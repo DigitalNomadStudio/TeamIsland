@@ -1,0 +1,471 @@
+# TeamIsland PRD
+
+Dec 4, 2026 · @Les Hornery · Decisions added 5 December 2026
+
+## Overview
+
+TeamIsland is a phone-based elimination game for team bonding and engagement. Players win immunity through real-world challenges, then scheme, form alliances and vote each other off inside the app. Tagline: **Be the last voted off the Island**.
+
+**The problem.** People want to play a reality-show style game with their club, mates or workmates but have nowhere to do it, and won't all travel to one place. Pre-season team bonding at clubs is usually a one-off night out that's forgotten by round one.
+
+**The answer.** Each player does the challenges wherever they are, proves it with a stamped photo or video, then meets everyone in the app for the drama. An AI host runs the show, so no organiser is stuck refereeing every night.
+
+**What makes it different.**
+
+- Real-world challenges, including car-rally style clue chains that unlock one location at a time
+- Pick an island and a host: each combination is a full themed package with its own art, music, challenges and twists
+- Nobody is truly out: voted-off players go to Exile Island, can fight their way back and become the jury
+- Anti-cheat built in from day one, borrowed from work apps that stamp every photo
+- Built for a room as well as a pocket: cast tribal council and the finale to the big screen, and meet your tribe in the app rather than on WhatsApp
+
+Domain: teamisland.com.au is available (checked 4 December 2026), not yet registered.
+
+## Story and pitch
+
+**The story.** Players get pulled into the island. The only way back to real life is to survive the challenges and be the last one standing. That story wraps the whole game, so it feels like an adventure rather than a list of tasks.
+
+**The internal pitch.** TeamIsland combines the old-style family car rally, the trapped-in-a-game story of Jumanji, the open-world missions and gamification of GTA, and the tribes, idols and votes of reality elimination shows. Saying it that way, people instantly picture it.
+
+Use that pitch freely with Mike, clubs and investors. Keep those brand and title names out of the app itself and all public marketing; describe the feeling, not the brands.
+
+## Users
+
+| User | Who they are | What they need |
+| --- | --- | --- |
+| Organiser / game master | Club coach, team manager, HR lead, or the mate who starts the game | Set up a game in minutes, pick island and host, step in only for disputes |
+| Adult club player | Competitive adult players at a sporting club. Some are semi-pro and paid to play, so the stakes have to be real | Real stakes, fair scoring, drama, bragging rights |
+| Mates | Friends spread across cities or countries | Easy invite, play from anywhere |
+| Workplace team | Staff at any business, from a small office to a company like BHP | Work-appropriate challenges, a clear start and finish, nothing that needs a change of clothes |
+| Junior player | Under 12s and other junior squads | Safe, parent-supervised, age-appropriate challenges |
+| Parent / guardian | Parent of a junior player | Consent, visibility, supervision |
+
+## Goals and success measures
+
+Success for the pilot is a full Newcastle Olympic season finished with most players still active at the end. Targets below are starting points to agree.
+
+| Goal | Measure | Pilot target |
+| --- | --- | --- |
+| Players stay engaged | Share of players who open the app each day of the season | 70% |
+| Challenges get done | Challenge completion rate among active players | 80% |
+| Social game lives in the app | Share of game chat that happens in-app vs elsewhere (survey) | Most |
+| Voted-out players stay in | Exile Island players still doing challenges at season end | 60% |
+| Disputes are rare | VAR flags per challenge | Under 1 in 20 |
+| People come back | Players who join a second game within 3 months | 40% |
+| It sells | Paid games started by clubs other than the pilot | 5 in the first season after |
+
+## Game structure
+
+A standard season is 20 players over about eight weeks of pre-season, but season length and challenge frequency are organiser choices made at setup, so the same game runs as an eight-week pre-season campaign or an eight-night blitz. See Game setup options below.
+
+1. **Set up.** The organiser creates a game, picks the season format, island, host and challenge packs, sets the council nights, the prize, the payment mode and how the finale runs, then invites players by link.
+2. **Tribe split.** The 20 players become two tribes of 10. The organiser chooses how:
+   - By challenge: a quick first challenge decides the two tribe captains, and they pick their teams one by one (most drama)
+   - Convener picks: the organiser puts the teams together themselves
+   - Random
+   - AI-balanced: spreads skill and experience evenly
+3. **Tribe identity.** Each tribe gets a name and a colour, shown as a bandana on every player's avatar.
+4. **Weekly loop.**
+   1. Challenge drops to every phone with a deadline.
+   2. Players complete it and submit stamped proof.
+   3. The AI host scores it and awards immunity.
+   4. Scheming happens in the chats, with idol drops along the way.
+   5. Tribal council on the set night: secret votes, revealed one by one, and one player goes to Exile Island.
+5. **Merge.** Around halfway, the tribes merge into one with a new name and bandana colour. Challenges become individual.
+6. **Return.** The top Exile Island player re-enters around week five or six.
+7. **Finale.** The last two or three face a jury of voted-out players. The organiser chooses at setup whether the last tribal council and the winner reveal happen in person at a function, run from the app, or fully remotely on everyone's phones. The remote flow is the base system; the in-person version is the same flow driven from one device on the big screen.
+
+**Dropouts and evacuation.** Nobody is refunded once a game has started. At $5 a player it isn't worth the admin, and it's stated at signup. If a player quits or goes quiet mid-season the organiser hits evacuate: the host announces they've left the island, and they're removed with no Exile Island place and no jury seat, so it reads as a different event from being voted off. A player who misses two challenges in a row with no chat activity is flagged to the organiser as inactive.
+
+## Game setup options
+
+Setup is the most important screen in the app. Everything the organiser chooses here shapes the whole season, and almost all of it is data rather than code, so new options are added without a new build.
+
+| Choice | Options | Notes |
+| --- | --- | --- |
+| Season format | Classic (8 weeks), Blitz (8 nights), Mini (3 weeks), or custom | Picking a format shows a live breakdown before the organiser confirms: total challenges, how many a week or a night, and which nights are tribal council |
+| Players | Up to 20 to start | Sets the tribe split and the headcount for a single payment |
+| Island | Tropical at launch, more later | Full themed package: artwork, music, challenge pack, twists |
+| Host | One at launch, three or more later | AI character with its own voice and catchphrases |
+| Challenge packs | Sporting Club, Club Ground, Around Town at launch; Workplace, Corporate, Rainy Day, Junior later | Ticked on top of the island's own pack |
+| Tribe split | By challenge, convener picks, random, or AI-balanced | Answers one question: how do we split the players into their initial teams? By challenge gives the most drama |
+| Council nights | Day and time, each week or each night | Drives the schedule, deadlines and push notifications |
+| Payment mode | Pay as you play, or one payment for the game | Pay as you play: every invite carries a payment link and each player pays their own $5. One payment: the organiser gets a single link and pays for everyone. Never worded as "the club pays", since half the market is businesses |
+| Prize | Free text, plus any sponsor prizes | Shown on the winner screen |
+| Sponsor | Optional business name | Shown in the season panel at setup, then on the winner screen and the team collage |
+| Finale | In person or fully remote | Remote is the base system; in person is the same flow run from one device on the big screen |
+
+**Presets.** Nobody should have to design a season from scratch. The three named formats fill in frequency, council nights and challenge counts, with full custom underneath for organisers who want it.
+
+**Season density.** The densest format we allow sets the floor for how deep the challenge library has to be: a Blitz season gets through as many challenges in eight nights as Classic does in eight weeks.
+
+## Islands and hosts
+
+Picking an island and a host is the first choice in every game. Together they set the whole look, sound and feel, so every game feels new without us building a new app.
+
+**Islands.** Each island is a full package: its own artwork, original theme music, challenge pack and twists. Starting set:
+
+| Island | Feel | Example twist |
+| --- | --- | --- |
+| Tropical | Classic palms, beach, tiki torches | Storm: a challenge deadline gets cut short |
+| Volcano | Fire, smoke, danger | Eruption: a random player loses their vote for a week |
+| Frozen | Ice, snow, survival | Blizzard: chats freeze for an hour |
+| Jungle Temple | Ruins, puzzles, treasure | Hidden chamber: an escape-room challenge unlocks |
+| City | Streets, rooftops, missions | Rally night: a clue-chain challenge across town |
+
+**Hosts.** The host is an AI character with its own avatar, voice (ElevenLabs, as in M4SP) and catchphrases. It announces challenges, scores what it can, recaps the drama and runs tribal council. Starting set: a gruff old sea captain, a cheeky surfer and a dramatic game-show type.
+
+**Game master.** The organiser can step in over the host for judgement calls, mainly VAR disputes. Nobody has to host every night.
+
+**Music.** Every island has its own original track in an epic drums-and-chants style, made with an AI music tool like Suno or by a paid composer. We never copy the TV show's theme.
+
+## Challenges
+
+The game lives or dies by the challenges. A good challenge is one anyone can have a go at, is fun to watch back, and can be scored fairly by the app.
+
+**Challenge packs.** The organiser ticks the packs that suit the group, on top of the island's own pack.
+
+| Pack | For | Style |
+| --- | --- | --- |
+| Sporting Club | Adult squads at a sporting club | Competitive, physical and skill, bold dares |
+| Club Ground | Any sporting club | Done at the club's own ground or courts |
+| Around Town | Anyone | Scavenger and rally style around the local area |
+| Workplace | Any team at work | Work-appropriate, problem solving and team trust, fitted around the working day |
+| Corporate | Bigger companies and offsites | Polished and scheduled. Nothing that needs a change of clothes |
+| Rainy Day | Anyone | At home, brain and creative tasks |
+| Junior | Under 12s and other junior squads | Parent-supervised, no live location, simple tasks |
+
+No pack assumes a sport, a grade or a level of fitness. A squad pack and a workplace
+pack are the same machine with different challenges in it, which is the point: the
+app should not need rebuilding to sell to an office.
+
+**Challenge types.**
+
+- **Scavenger:** find something and photograph it, e.g. "something red in 10 minutes"
+- **Skill:** bottle flip, coin stack, juggling
+- **Creative:** recreate a famous photo, three-ingredient cook-off, meme making (judged by vote)
+- **Physical:** plank hold, balance, scored on technique or personal improvement rather than raw speed or strength, so everyone competes fairly whatever their build, age or fitness
+- **Brain:** puzzles, anagrams, memory tasks in the app
+- **Social:** high-five a stranger, find someone born in your month
+- **Rally clue chain:** inspired by the old family car rallies. The next clue only unlocks when the player's GPS shows them at the right spot or they scan a QR code there, so nobody can skip ahead. A live map shows roughly how far along the others are (never for juniors).
+- **Escape room:** a chain of digital puzzles against the clock to "escape" and win immunity
+
+**Who writes them.** All challenges are written in-house. Coaches and organisers tick which packs they want and nothing else: there are no coach-written or player-submitted challenges, which keeps quality and safety under our control and keeps a moderation pipeline out of the build. Every challenge is play-tested against three tests before it ships — anyone can have a go at it, it's fun to watch back, and the app can score it fairly. Fail any one of the three and it doesn't ship. Plan on a pack drop of about six new challenges a month so a club's second season doesn't repeat its first.
+
+**Sources for ideas.** The fan-run [Survivor Wiki list of recurring challenges](https://survivor.fandom.com/wiki/Category:Recurring_Challenges) and online fan-game challenge lists, adapted and renamed in our own words.
+
+**Anti-cheat.**
+
+1. Photos and videos can only be taken inside the app; no gallery uploads.
+2. Every entry is stamped with game, challenge, player, date, time and GPS, like the stamped photos in work apps.
+3. A random twist on the day (e.g. "hold up three fingers", "include something blue") stops pre-made entries.
+4. Other players can flag a dodgy entry through VAR.
+
+**VAR (dispute review).**
+
+1. A player flags an entry.
+2. The AI host checks the stamp, GPS and twist and makes a first call.
+3. If it's still unclear, it goes to the game master for the final word.
+4. Each player gets two flags per season, spent whether the flag is upheld or not, so they don't flag everything. Expect players to hold flags back for the business end of the season; the host's automatic stamp, GPS and twist check is what covers the early weeks.
+
+## Social layer
+
+The social game has to live inside the app. We can't stop people using WhatsApp, so the in-app chats have to be worth more.
+
+**Chats.**
+
+| Chat | Who's in it | Notes |
+| --- | --- | --- |
+| Tribe chat | Everyone in one tribe | Becomes the merged tribe chat after the merge |
+| Private chat | Any two players | For alliances and deals |
+| Alliance group | Small groups players create | Secret from everyone else |
+| Exile chat | Voted-out players | Separate from the main game |
+| Host channel | Everyone | Announcements, challenge drops, recaps |
+
+**Why players stay in the app.**
+
+- Hidden idols, immunity and secret advantages only ever drop inside the chats.
+- Drops are random and short-lived, e.g. a clue that disappears after 10 minutes, so people keep the app open.
+- The AI host reads the chats and recaps "who's plotting with who" at tribal council.
+- Chat activity earns reputation points.
+
+**Exile Island.** Voted-out players are never just out:
+
+- They keep doing challenges in their own side game, and the best one returns around week five or six.
+- Once a week they get one anonymous message into the main game to stir things up.
+- They vote on a twist that hits the main game each week.
+- They form the jury that picks the winner.
+
+## On the big screen and in the room
+
+Added 5 December 2026.
+
+The game is played on phones, but the moments worth having are shared ones. A squad
+or an office watching the votes come up one at a time on the big screen is a very
+different night from twenty people looking down at their own hands. The whole product
+is sold as team bonding, so the app should help people be in a room together, really
+or virtually.
+
+This is two separate ideas with very different costs, and they should ship in this
+order.
+
+### 1. Big-screen mode
+
+A spectator view the game opens on any screen with a browser: a smart TV, a laptop
+plugged into the clubhouse HDMI, or a phone casting with AirPlay or Chromecast. The
+screen shows a six-digit code, the organiser types it into the app, and the two are
+paired to that game.
+
+What it shows:
+
+- The host announcing the challenge and recapping the week
+- The immunity result and the best entries, played back
+- Tribal council: the votes revealed one at a time, big, with the room reacting
+- The torch going out
+- The grand finale prize and the winner reveal
+
+Everyone still votes privately on their own phone. The screen is the shared surface,
+the phone stays the private one, which is exactly the split the game already has.
+
+The cost here is low. It reads the same data the phones read and streams nothing, so
+there is no per-minute bill. This is the version to build first.
+
+### 2. Video rooms inside the app
+
+Tribe strategy calls, alliance calls and a remote tribal council as video, in the app,
+in the style of a Teams or Zoom call.
+
+**Why it belongs here rather than on WhatsApp.** The PRD already fights to keep the
+social game inside the app: idols, advantages and clues only ever drop in-app, because
+a tribe that moves to WhatsApp takes the drama with it. A tribe call on FaceTime is the
+same leak as a WhatsApp group chat. If the tribe meets inside the app instead:
+
+- The host can drop an idol clue into the room while they are talking
+- The AI host can appear in the call to run a remote tribal council
+- Reputation can count who turned up, which rewards the behaviour we want
+- The organiser keeps the oversight the safety rules require
+
+**What it costs.** Group video is the one feature here that is not nearly free. It needs
+a provider (LiveKit, Daily, Agora or Twilio are the usual options), it is billed by the
+participant-minute, and at $5 a player a game the margin is thin enough that an hour of
+twenty-way video could swallow a whole season's fee. It also brings recording consent,
+moderation and junior-safety obligations with it. So: prove people want it, price it
+properly, and consider making it a paid add-on or capping minutes per game.
+
+**Juniors.** Junior games have no private player-to-player chats, so they get no private
+video either. Any junior room is organiser-run and organiser-visible, and nothing ships
+until the child-safety adviser has signed it off.
+
+## Gamification
+
+We borrow the feel of big open-world games like GTA 6, not the content. Nothing violent.
+
+- **Island map:** a stylised map of your town in the island's art style, with missions and clues dotted around it.
+- **Reputation:** a score that goes up and down with challenge results, chat activity, alliances kept and betrayals.
+- **Avatars:** each player has an avatar wearing their tribe bandana, with unlockable gear earned through the season.
+- **Big moments:** cinematic "mission passed" and immunity-won screens, plus a dramatic vote reveal.
+- **Bandanas:** the tribe colour on every avatar, and real bandanas sold to clubs as season merch.
+- **Season history:** a player profile showing past islands, wins and best moments, to bring people back for the next game.
+
+## The Guide
+
+Before players pick their own host, an overall TeamIsland guide character welcomes them and explains the game in a minute or two: the story, tribes, challenges, idols, Exile Island and voting. Then it hands over to the host they chose.
+
+- **Personality:** a quirky, self-aware non-player character (NPC), the kind in video games who loops the same lines and gestures. It glitches, repeats its catchphrases and knows it's stuck on the island.
+- **Where it shows up:** first-time onboarding, help screens, empty states, error messages and loading screens.
+- **Brand face:** the guide is the TeamIsland mascot for the website, app store listing and social posts.
+- **Our own character:** designed from scratch, never copying any film or game character.
+
+## Finale and sponsors
+
+Sponsors can attach prizes to weekly challenge winners and to the grand final, giving the prizes real weight and opening another revenue stream. It fits clubs well because they already have sponsors.
+
+- **Weekly prizes:** a sponsor backs a week's challenge, e.g. a free coffee for the immunity winner.
+- **Sponsored challenges:** a challenge built around the sponsor, e.g. "find our café and get a photo at the counter".
+- **Grand finale prize:** the major prize, presented at the in-person finale.
+- **Sponsor screens:** the sponsor's logo on the winner reveal and the "mission passed" screen.
+- **Team collage:** at the end of each week or the season, everyone takes an individual photo in the app. The app cuts each person out and collages them into one team photo standing in front of the sponsor's shop or logo, as if the whole squad got together outside it. It becomes a ready-made social post that players share themselves, giving the sponsor free reach.
+- **Consent:** a clear photo-use consent tick for every player before collages are made; parent consent for juniors, and junior collages are never shared publicly without it.
+
+## Feature requirements
+
+MVP is what the Newcastle Olympic pilot needs. Everything else waits until the pilot proves the game works.
+
+| Area | Feature | Done when | Priority |
+| --- | --- | --- | --- |
+| Setup | Create game, invite by link, set council night and prize | An organiser can launch a 20-player game in under 10 minutes | MVP |
+| Setup | Season format picker: Classic, Blitz, Mini or custom, with a live breakdown of challenges and council nights | Organiser sees how many challenges land and when before confirming | MVP |
+| Setup | Payment mode picker: pay as you play, or one payment for the game | Organiser chooses who pays before invites go out | MVP |
+| Setup | Finale mode picker: in person or fully remote | Choice recorded at setup and drives the finale | MVP |
+| Setup | Tribe split: by challenge, convener picks, random, AI-balanced | Two tribes of 10 formed, with names and bandana colours | MVP |
+| Guide | NPC guide onboarding: story and rules in 1 to 2 minutes, hand-over to host | New player understands the game before their first challenge | MVP |
+| Guide | Guide in help, empty, error and loading screens | Guide appears consistently across the app | Later |
+| Islands | One island (Tropical) with art, music and twists | Full look and sound in every screen | MVP |
+| Islands | Further islands (Volcano, Frozen, Jungle Temple, City) | Each selectable as a full package | Later |
+| Host | One AI host with voice, scoring and council | Host runs a full week with no human input | MVP |
+| Host | Host avatar picker and custom mascot hosts | Organiser chooses from 3 or more hosts | Later |
+| Challenges | Sporting Club, Club Ground and Around Town packs | At least 24 challenges ready for an 8-week season | MVP |
+| Challenges | Workplace, Corporate, Rainy Day and Junior packs | Approved by a child-safety adviser (Junior) | Later |
+| Challenges | In-app camera with stamped proof | No gallery uploads possible; stamp on every entry | MVP |
+| Challenges | Random twist per challenge | Twist shown only when the challenge opens | MVP |
+| Challenges | Rally clue chain with GPS or QR unlock | Next clue only appears at the right spot | MVP |
+| Challenges | Escape-room puzzle challenges | Timed puzzle chain playable in app | Later |
+| VAR | Flag, AI first check, game master final call | Dispute resolved before tribal council | MVP |
+| Chat | Tribe, private, alliance and Exile chats | All five chat types working with push notifications | MVP |
+| Chat | Timed idol and advantage drops | Drops expire on time; only claimable in app | MVP |
+| Voting | Secret votes, one-by-one reveal, tie-breaks | Full council runs live on the set night | MVP |
+| Exile | Exile challenges, return duel, weekly anonymous message, jury | Voted-out players stay active all season | MVP |
+| Finale | Grand finale prize and winner screen | Winner reveal runs at the in-person finale | MVP |
+| Finale | Fully remote finale: live jury vote and winner reveal on every phone | A game with no in-person finale still finishes properly in the app | MVP |
+| Big screen | Paired spectator view: code on the screen, council and winner reveal played big | A room can follow a whole council on one screen while voting on phones | Later |
+| Big screen | Video rooms for tribe and alliance calls, and a remote council | A tribe can meet in the app, with idol drops landing mid-call | Later |
+| Sponsors | Sponsor setup, weekly prizes, logo on winner screens | A sponsor can back a week in under 5 minutes | MVP |
+| Sponsors | Sponsored challenges (e.g. find our café) | Challenge links to a sponsor location | Later |
+| Sponsors | Team collage in front of sponsor shop or logo, with photo consent | Collage generated and shareable after each week | MVP |
+| Gamification | Avatars, bandanas, reputation, "mission passed" moments | Every player has an avatar and score | MVP |
+| Gamification | Town map with missions, unlockable gear, season history | Map shows live missions | Later |
+| Payments | $5 per player per game via Stripe, multiple games at once | Player can't join unless they or the organiser has paid | MVP |
+| Payments | One payment for the game: a single link covers everyone, with top-up for late joiners | One payment covers the whole group | MVP |
+| Payments | Comp and promo codes | Pilot group joins at zero price | MVP |
+| Admin | Game master controls, moderation, reporting, usage stats | Organiser can remove a message or player | MVP |
+| Admin | Evacuate button: removes a dropout with no Exile place and no jury seat | Host announces the departure and the season continues | MVP |
+
+## Tech and data
+
+Same stack as M4SP so we reuse what already works.
+
+- **App:** Next.js PWA installed to the home screen, deployed on Firebase App Hosting
+- **Backend:** Firebase Auth, Firestore, Storage, Cloud Functions for scheduled drops, deadlines and council
+- **AI host:** Google Gemini for scoring, recaps and host lines; ElevenLabs for host voices
+- **Media:** in-app camera, server-side stamping, image and video checks
+- **Location:** GPS checks for proof and rally clues; QR scanning
+- **Real-time:** Firestore listeners for chat, vote reveals and live map
+- **Payments:** Stripe
+- **Notifications:** web push for drops, deadlines and council
+
+**Core data.**
+
+| Entity | Holds |
+| --- | --- |
+| Game | Island, host, packs, schedule, prize, organiser, status |
+| Player | Profile, avatar, tribe, reputation, status (in, exile, jury, winner), photo consent |
+| Tribe | Name, colour, members, merged flag |
+| Island | Artwork, music, challenge pack, twists |
+| Host | Avatar, voice, personality, catchphrases |
+| Challenge | Type, pack, rules, twist, deadline, unlock locations, sponsor |
+| Entry | Player, challenge, media, stamp (time, GPS), score, flags |
+| Dispute | Entry, flagged by, AI ruling, game master ruling |
+| Chat and message | Type, members, messages, timed drops |
+| Idol / advantage | Clue, drop window, holder, used flag |
+| Vote | Council, voter, target (hidden until reveal) |
+| Sponsor | Business, logo, shop backdrop, linked games |
+| Prize | Sponsor, week or finale, description, winner |
+| Collage | Game, week, player photos, sponsor backdrop, final image |
+| Payment | Player or club, game, amount, status |
+
+**Platform.** Build the pilot as an installable web app (PWA), like M4SP, so one build covers Android and iPhone and changes go live straight away. Once proven, wrap it with Capacitor for the Google Play and Apple app stores, for stronger GPS, camera and push notifications and easier discovery.
+
+## Module architecture
+
+The app is built as separate modules, each owning its own data and talking to the others through a small, clear interface. Each module can be built and tested on its own, and new islands, hosts or challenge packs are added as data, not new code.
+
+| Module | Responsible for | Owns | Talks to |
+| --- | --- | --- | --- |
+| Game core | Game setup, players, tribes, schedule, merge, season state, game master controls | Game, Player, Tribe | All modules |
+| Challenge engine | Challenge packs, challenge types, rally clue chains (GPS/QR unlock), escape-room puzzles, deadlines, in-app camera, photo stamping, random twists, scoring, immunity, VAR disputes | Challenge, Pack, Entry, Dispute | Game core, Host, Messaging (drops), Finale and sponsors |
+| Messaging | Tribe, private, alliance, Exile and host chats; timed idol and advantage drops; Exile anonymous messages; moderation and reporting | Chat, Message, Idol | Game core, Host |
+| Island | Island theme packages: artwork, music, island challenge pack, twists; island picker | Island | Game core, Challenge engine |
+| Host | Host avatars, voices, personalities; AI that announces, recaps, scores and runs tribal council; host picker | Host | Every module (as the narrator) |
+| Guide | The NPC guide character: onboarding, help, empty and error states | Guide content | Host (hand-over), Game core |
+| Voting | Tribal council, secret ballots, one-by-one reveal, tie-breaks, the jury vote | Vote, Council | Game core, Host, Finale and sponsors |
+| Finale and sponsors | Sponsors, weekly and grand finale prizes, sponsored challenges, winner screens, team collages, photo consent | Sponsor, Prize, Collage | Challenge engine, Voting, Game core |
+| Gamification | Avatars, bandanas, reputation, unlockable gear, island map, "mission passed" moments, season history | Avatar, Reputation | Game core, Challenge engine, Messaging |
+| Big screen | The paired TV view and, later, in-app video rooms | Screen pairing, Room | Voting, Host, Messaging, Finale and sponsors |
+| Payments | $5 per player per game, pay as you play or one payment for the game, Stripe | Payment | Game core |
+| Admin | Our back office: users, games, usage stats, test-account flag, content management for islands, hosts and packs | Admin settings | All modules |
+
+**Build order for Claude Code.** Game core first, then Challenge engine, Messaging and Voting (the playable loop), then Host and Island, then Payments, then Guide, finale and sponsors, and Gamification. Each module gets its own folder, data types, tests and a short README describing its interface.
+
+## Money
+
+Every player pays **$5 per game** they enter. Players can be in more than one game at a time, and each game is charged separately. A 20-player game brings in $100.
+
+**Who pays is set at setup.** Pay as you play sends a payment link with every invite and each player pays their own $5. One payment for the game gives the organiser a single link covering everyone, which is how most clubs and every business will do it, since chasing 20 five-dollar payments is the most likely thing to stall a season before week one. A single payment needs a headcount at setup and a top-up path for a late joiner or a replacement player. No refunds once a game starts.
+
+Neither mode is ever worded as "the club pays". A business paying for its own staff is the same transaction, and the wording has to fit both.
+
+**Possible add-ons later:**
+
+- Premium islands and hosts
+- Custom host that looks like the club mascot
+- Real tribe bandanas as season merch
+- Sponsor packages: weekly prizes, sponsored challenges and team collages in front of the sponsor's shop
+
+**Where the money actually is.** Clubs prove the game and give us the case study, but
+businesses are the bigger market: they already budget for team building, they pay
+without being chased, and a workplace runs more than one team. A club season is
+$100. A company with ten teams of twenty is $2,000, twice a year, with no volunteer
+treasurer in the middle of it. Everything about the product has to stay usable by an
+office: no sport in the mechanics, no challenge that needs a ground, a change of
+clothes or a level of fitness, and no language that assumes a squad.
+
+Newcastle Olympic runs the pilot free or discounted, in return for a case study and testimonials to sell to other clubs.
+
+## Safety, privacy and legal
+
+**Juniors.** Junior games need parent consent, parent-supervised challenges, no live map or location sharing, no private one-to-one chats between players, and organiser oversight of all chats. Have a child-safety adviser review the Junior pack and settings before launch.
+
+**Privacy.** Location is only checked when proof is submitted or a clue is unlocked, never tracked in the background. Media and chats are deleted a set time after the season ends. Comply with the Australian Privacy Act.
+
+**Moderation.** Players can report messages; the game master can remove messages and players. The AI host flags bullying or abuse in chats.
+
+**Physical safety.** No challenges on roads or private property, nothing dangerous. Rally clues use public, walkable places, with a reminder never to use the phone while driving.
+
+**Trademark and copyright.**
+
+- Never use the word "Survivor", its logo, fonts, look or catchphrases like "the tribe has spoken".
+- House style: the last event of a season is **the finale**. Settled 5 December 2026,
+  reversing an earlier call to say "the final". "Finale" is nobody's trademark, it is
+  ordinary English for the last episode of anything, and it reads better than "the
+  final", which sounds like a grand final. The words we actually must never use are
+  "Survivor" and its catchphrases.
+- Islands, palms, tiki torches, bandanas, tribes, immunity and voting are generic and fine in our own art style.
+- Theme music is original; never copy "Ancient Voices".
+- Run an IP Australia trademark search on TeamIsland and get a quick IP lawyer opinion before launch. Not legal advice.
+
+**Domain.** Register teamisland.com.au now while it's free (and .com if available).
+
+## Release plan
+
+Build starts now, December 2026. The 2027 pre-season has already gone, so the pilot window is pre-season for the 2028 season, roughly late 2027. That leaves about ten months, which is enough to get a clickable prototype and a friends test done properly instead of building right up to the deadline. Phases below, with a check before each one.
+
+1. **Foundations.** Register the domain, trademark search, agree this PRD with Mike, write the first 24 challenges, design the Tropical island and first host.
+2. **Clickable prototype.** Screens for setup, challenge, chat and tribal council. Walk a few players through it and fix what confuses them.
+3. **MVP build.** All MVP features in the requirements table, with test accounts flagged and hidden from real numbers.
+4. **Friends test.** A short 2 to 3 week game with mates to shake out bugs, cheating and timing.
+5. **Pilot.** Full season with a Newcastle Olympic adult squad. Measure against the goals table.
+6. **Launch.** Open to other clubs and mates' groups, then the Workplace and Corporate packs, then more islands, hosts and the Junior pack.
+
+## Decisions
+
+Settled 5 December 2026.
+
+| Question | Decision |
+| --- | --- |
+| Season length and challenge frequency | A setup option, not a fixed rule. Presets (Classic 8 weeks, Blitz 8 nights, Mini 3 weeks) plus custom, with a live breakdown shown before the organiser confirms |
+| Who pays the $5 | A setup option with two modes: pay as you play (a payment link with each invite), or one payment for the game (a single link the organiser pays). Both are MVP |
+| Players who drop out or don't pay | Payment gates entry, so the unpaid never join. No refunds once a game starts. The organiser evacuates a dropout: removed at once, no Exile place, no jury seat |
+| VAR flags | Two per player per season, spent whether upheld or not |
+| Who writes the challenge packs | In-house only. No coach-written or player-submitted challenges. About six new challenges a month |
+| The finale, in person or in app | Both, organiser picks at setup. The remote flow is the base system; in person is the same flow on the big screen |
+| Build queue against AutoPlan, TotalUtil and M4SP | TeamIsland starts now |
+| Child-safety adviser for the Junior pack | Deferred, with a hard gate: no junior game ships until an adviser has reviewed the pack and the junior settings |
+
+## Open questions
+
+- [ ] Who is the child-safety adviser for the Junior pack? Nothing junior ships before this is answered
+- [ ] What happens if nobody completes a challenge? Immunity unawarded, or to the best partial attempt?
+- [ ] How does a tied jury vote resolve at the finale?
+- [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
+- [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
+- [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an advantage in the next challenge?
+- [ ] Do VAR flags stay at two for a Blitz season, or scale with the format?
