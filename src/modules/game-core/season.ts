@@ -1,0 +1,286 @@
+/**
+ * Season planning. Pure functions, no Firebase, so the setup screen can show a
+ * live breakdown as the organiser changes options, and so it is cheap to test.
+ *
+ * Decision (5 Dec 2026): season length and challenge frequency are organiser
+ * choices, not fixed rules. Picking a format shows the breakdown before the
+ * organiser confirms.
+ */
+import type {
+  GameSetup,
+  PeriodUnit,
+  PlannedChallenge,
+  PlannedCouncil,
+  SeasonFormat,
+  SeasonFormatId,
+  SeasonPeriod,
+  SeasonPlan,
+} from "./types";
+
+/** Challenges ready for the pilot. Used to warn when a format needs more than we have. */
+export const LAUNCH_LIBRARY_SIZE = 24;
+
+export const SEASON_FORMATS: Record<SeasonFormatId, SeasonFormat> = {
+  classic: {
+    id: "classic",
+    name: "Classic",
+    tagline: "Eight weeks of pre-season. One council night a week.",
+    unit: "week",
+    periods: 8,
+    quickFires: true,
+  },
+  blitz: {
+    id: "blitz",
+    name: "Blitz",
+    tagline: "Eight nights straight. A torch goes out every night.",
+    unit: "night",
+    periods: 8,
+    quickFires: false,
+  },
+  mini: {
+    id: "mini",
+    name: "Mini",
+    tagline: "Three weeks. Quick, brutal, good for a first go.",
+    unit: "week",
+    periods: 3,
+    quickFires: true,
+  },
+  custom: {
+    id: "custom",
+    name: "Custom",
+    tagline: "Set your own length and frequency.",
+    unit: "week",
+    periods: 8,
+    quickFires: true,
+  },
+};
+
+export function resolveFormat(setup: GameSetup): SeasonFormat {
+  const base = SEASON_FORMATS[setup.formatId] ?? SEASON_FORMATS.classic;
+  if (setup.formatId !== "custom") return base;
+  return {
+    ...base,
+    periods: clamp(setup.customPeriods ?? base.periods, 2, 26),
+    unit: setup.customUnit ?? base.unit,
+    quickFires: setup.customQuickFires ?? base.quickFires,
+  };
+}
+
+function clamp(n: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function periodLabel(unit: PeriodUnit, index: number, isFinale: boolean) {
+  if (isFinale) return "Finale";
+  return unit === "week" ? `Week ${index}` : `Night ${index}`;
+}
+
+function parseTime(time: string): [number, number] {
+  const [h, m] = time.split(":").map((v) => Number.parseInt(v, 10));
+  return [Number.isFinite(h) ? h : 20, Number.isFinite(m) ? m : 0];
+}
+
+/**
+ * Stand-in start date, used until the setup screen fills in the real one after
+ * mount. A Monday, so a weekly season reads sensibly either way.
+ */
+export const FALLBACK_START_DATE = "2027-01-04";
+
+/** Local-time date from "YYYY-MM-DD" so a season never slips a day across zones. */
+function parseDate(iso: string): Date {
+  const [y, m, d] = (iso || FALLBACK_START_DATE).split("-").map((v) => Number.parseInt(v, 10));
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) {
+    return parseDate(FALLBACK_START_DATE);
+  }
+  return new Date(y, m - 1, d, 12, 0, 0, 0);
+}
+
+function atTime(day: Date, time: string): Date {
+  const [h, m] = parseTime(time);
+  const out = new Date(day);
+  out.setHours(h, m, 0, 0);
+  return out;
+}
+
+function addDays(date: Date, days: number): Date {
+  const out = new Date(date);
+  out.setDate(out.getDate() + days);
+  return out;
+}
+
+/** First council night on or after the start date, on the chosen weekday. */
+function firstCouncil(setup: GameSetup, unit: PeriodUnit): Date {
+  const start = parseDate(setup.startDate);
+  if (unit === "night") return atTime(start, setup.councilTime);
+  const shift = (setup.councilDay - start.getDay() + 7) % 7;
+  return atTime(addDays(start, shift), setup.councilTime);
+}
+
+/**
+ * Spread the eliminations the maths demands across the council nights, heaviest
+ * first. Pre-merge there are two tribes voting, so early doubles are natural.
+ */
+export function distributeEliminations(total: number, councils: number): number[] {
+  if (councils <= 0) return [];
+  const base = Math.floor(total / councils);
+  const extra = total % councils;
+  return Array.from({ length: councils }, (_, i) => base + (i < extra ? 1 : 0));
+}
+
+export function planSeason(setup: GameSetup): SeasonPlan {
+  const format = resolveFormat(setup);
+  const unit = format.unit;
+  const totalPeriods = Math.max(2, format.periods);
+  const finalePeriod = totalPeriods;
+  const councilCount = totalPeriods - 1; // the finale is a jury vote, not a council
+  const warnings: string[] = [];
+
+  const playerCount = Math.max(3, Math.round(setup.playerCount));
+  const finalists = setup.finalistCount;
+  const returns = Math.max(0, Math.min(setup.exileReturns, 3));
+
+  // Every player bar the finalists has to be voted off, and a returning player
+  // has to be voted off twice.
+  const eliminationsNeeded = Math.max(0, playerCount - finalists + returns);
+  const perCouncil = distributeEliminations(eliminationsNeeded, councilCount);
+
+  const mergeAtPeriod = Math.max(2, Math.ceil(totalPeriods / 2));
+  const exileReturnPeriods: number[] = [];
+  for (let i = 0; i < returns; i++) {
+    const target = Math.round(totalPeriods * (0.65 + i * 0.15));
+    const period = clamp(target, mergeAtPeriod + 1, finalePeriod - 1);
+    if (!exileReturnPeriods.includes(period)) exileReturnPeriods.push(period);
+  }
+
+  const council0 = firstCouncil(setup, unit);
+  const step = unit === "week" ? 7 : 1;
+
+  let remaining = playerCount;
+  let immunityChallenges = 0;
+  let quickFires = 0;
+  let councils = 0;
+  let eliminations = 0;
+
+  const periods: SeasonPeriod[] = [];
+
+  for (let index = 1; index <= totalPeriods; index++) {
+    const isFinale = index === finalePeriod;
+    const councilAt = addDays(council0, (index - 1) * step);
+    const notes: string[] = [];
+    const challenges: PlannedChallenge[] = [];
+
+    if (!isFinale) {
+      const opens = unit === "week" ? addDays(councilAt, -5) : atTime(councilAt, "09:00");
+      const deadline = unit === "week" ? addDays(councilAt, -1) : addDays(councilAt, 0);
+      if (unit === "night") deadline.setHours(councilAt.getHours() - 1, 0, 0, 0);
+      challenges.push({
+        kind: "immunity",
+        opensAt: opens.toISOString(),
+        deadlineAt: deadline.toISOString(),
+        awardsImmunity: true,
+      });
+      immunityChallenges++;
+
+      if (format.quickFires) {
+        challenges.push({
+          kind: "quick-fire",
+          opensAt: addDays(councilAt, -3).toISOString(),
+          deadlineAt: addDays(councilAt, -2).toISOString(),
+          awardsImmunity: false,
+        });
+        quickFires++;
+      }
+    }
+
+    let council: PlannedCouncil | undefined;
+    if (!isFinale) {
+      const count = perCouncil[index - 1] ?? 0;
+      const preMerge = index < mergeAtPeriod;
+      council = { at: councilAt.toISOString(), eliminations: count, perTribe: preMerge && count > 1 };
+      // perTribe tells Voting to open one ballot per tribe rather than one for the game.
+      councils++;
+      eliminations += count;
+      remaining -= count;
+      if (count > 1) {
+        if (preMerge && count === 2) notes.push("Both tribes vote: a torch out of each");
+        else if (preMerge) notes.push(`Both tribes vote: ${count} torches go out`);
+        else if (count === 2) notes.push("Double elimination: two torches go out");
+        else notes.push(`${count} torches go out`);
+      }
+    }
+
+    if (index === 1) notes.unshift(`${playerCount} players, first challenge, first vote`);
+    if (index === mergeAtPeriod) notes.unshift("Tribes merge. New name, new bandana, individual challenges");
+    if (exileReturnPeriods.includes(index)) {
+      remaining += 1;
+      notes.push("An Exile Island player wins the return duel and re-enters");
+    }
+    if (isFinale) {
+      notes.push(
+        setup.finaleMode === "in-person"
+          ? `The last ${finalists} face the jury in person, run from the app`
+          : `The last ${finalists} face the jury live in the app`,
+      );
+    }
+
+    periods.push({
+      index,
+      label: periodLabel(unit, index, isFinale),
+      challenges,
+      council,
+      notes,
+      playersRemaining: Math.max(0, remaining),
+    });
+  }
+
+  // Sanity checks the organiser should see before they confirm.
+  const heaviest = Math.max(0, ...perCouncil);
+  if (heaviest > 3) {
+    warnings.push(
+      `${playerCount} players in ${councilCount} councils means up to ${heaviest} eliminations a night. Add length or start with fewer players.`,
+    );
+  }
+  const endRemaining = periods[periods.length - 1]?.playersRemaining ?? 0;
+  if (endRemaining !== finalists) {
+    warnings.push(
+      `The maths lands on ${endRemaining} players at the final, not ${finalists}. Check player count and Exile returns.`,
+    );
+  }
+  const totalChallenges = immunityChallenges + quickFires;
+  if (totalChallenges > LAUNCH_LIBRARY_SIZE) {
+    warnings.push(
+      `Needs ${totalChallenges} challenges. The launch library has ${LAUNCH_LIBRARY_SIZE}, so some would repeat.`,
+    );
+  }
+  if (playerCount < finalists + 2) {
+    warnings.push(`Too few players for a final ${finalists}.`);
+  }
+  if (unit === "night" && format.quickFires) {
+    warnings.push("Quick-fires on a nightly season stack up fast. Most groups turn them off.");
+  }
+
+  return {
+    formatId: setup.formatId,
+    unit,
+    periods,
+    totals: {
+      periods: totalPeriods,
+      immunityChallenges,
+      quickFires,
+      challenges: totalChallenges,
+      councils,
+      eliminations,
+    },
+    mergeAtPeriod,
+    exileReturnPeriods,
+    finalePeriod,
+    warnings,
+  };
+}
+
+/** One-line summary for the format cards on the setup screen. */
+export function summarisePlan(plan: SeasonPlan): string {
+  const unit = plan.unit === "week" ? "weeks" : "nights";
+  const quick = plan.totals.quickFires > 0 ? ` and ${plan.totals.quickFires} quick-fires` : "";
+  return `${plan.totals.periods} ${unit}, ${plan.totals.immunityChallenges} immunity challenges${quick}, ${plan.totals.eliminations} eliminations across ${plan.totals.councils} councils.`;
+}

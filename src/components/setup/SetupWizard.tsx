@@ -1,0 +1,505 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  defaultSetup,
+  planSeason,
+  SEASON_FORMATS,
+  gamePriceCents,
+  todayISO,
+  nextMondayISO,
+  summarisePlan,
+  type GameSetup,
+  type PaymentMode,
+  type FinaleMode,
+  type SeasonFormatId,
+  type TribeSplitMode,
+} from "@/modules/game-core";
+import { ISLANDS } from "@/modules/island";
+import { HOSTS } from "@/modules/host";
+import { CHALLENGE_PACKS } from "@/modules/challenge-engine";
+import { SeasonBreakdown } from "./SeasonBreakdown";
+import { SeasonDrawer } from "./SeasonDrawer";
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const TRIBE_SPLITS: { id: TribeSplitMode; name: string; blurb: string }[] = [
+  {
+    id: "by-challenge",
+    name: "By challenge",
+    blurb:
+      "A quick first challenge will determine the two tribe captains, and they will then pick their teams. Most drama.",
+  },
+  {
+    id: "convener",
+    name: "Convener picks",
+    blurb: "You put the teams together yourself before the season starts.",
+  },
+  { id: "random", name: "Random", blurb: "Straight draw. Fast and nobody can argue." },
+  {
+    id: "ai-balanced",
+    name: "AI-balanced",
+    blurb: "Spreads skill and experience evenly, so neither tribe is stacked.",
+  },
+];
+
+function Section({
+  step,
+  title,
+  blurb,
+  children,
+}: {
+  step: number;
+  title: string;
+  blurb?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-b border-edge py-6 first:pt-0 last:border-0">
+      <h2 className="flex items-baseline gap-3 text-xl text-gold">
+        <span className="font-sans text-xs font-bold text-mute">{String(step).padStart(2, "0")}</span>
+        {title}
+      </h2>
+      {blurb && <p className="mt-1 max-w-prose text-sm text-mute">{blurb}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Card({
+  selected,
+  disabled,
+  onClick,
+  title,
+  blurb,
+  meta,
+}: {
+  selected: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  title: string;
+  blurb?: string;
+  meta?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={selected}
+      className={`rounded-md border p-3 text-left transition ${
+        selected ? "border-gold bg-night-2" : "border-edge bg-night hover:border-mute"
+      } ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-semibold text-sand">{title}</span>
+        {meta && <span className="shrink-0 text-[11px] uppercase tracking-wide text-mute">{meta}</span>}
+      </div>
+      {blurb && <p className="mt-1 text-[13px] leading-snug text-mute">{blurb}</p>}
+    </button>
+  );
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  return <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-mute">{children}</span>;
+}
+
+const inputClass =
+  "w-full rounded-md border border-edge bg-night px-3 py-2 text-sand outline-none focus:border-gold";
+
+export function SetupWizard() {
+  const [setup, setSetup] = useState<GameSetup>(() => defaultSetup());
+  const set = (patch: Partial<GameSetup>) => setSetup((s) => ({ ...s, ...patch }));
+
+  const plan = useMemo(() => planSeason(setup), [setup]);
+  const datesProvisional = !setup.startDate;
+  const priceCents = gamePriceCents(setup.playerCount);
+  const paymentLine =
+    setup.paymentMode === "one-payment"
+      ? `One payment covers all ${setup.playerCount} players. $5 each.`
+      : `$5 each. Every invite carries its own payment link, so all ${setup.playerCount} pay their own way.`;
+
+  const togglePack = (id: string) =>
+    set({
+      packIds: setup.packIds.includes(id)
+        ? setup.packIds.filter((p) => p !== id)
+        : [...setup.packIds, id],
+    });
+
+  return (
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">
+      <div>
+        <header className="mb-2">
+          <h1 className="text-4xl text-sand sm:text-5xl">Set up a game</h1>
+          <p className="mt-2 max-w-prose text-mute">{summarisePlan(plan)}</p>
+        </header>
+
+        <Section step={1} title="Name it">
+          <input
+            className={inputClass}
+            placeholder="Olympic pre-season 2028"
+            value={setup.name}
+            onChange={(e) => set({ name: e.target.value })}
+          />
+        </Section>
+
+        <Section
+          step={2}
+          title="Season format"
+          blurb="How long it runs and how often challenges drop. Pick a preset or set your own."
+        >
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(Object.keys(SEASON_FORMATS) as SeasonFormatId[]).map((id) => {
+              const f = SEASON_FORMATS[id];
+              return (
+                <Card
+                  key={id}
+                  selected={setup.formatId === id}
+                  onClick={() => set({ formatId: id })}
+                  title={f.name}
+                  blurb={f.tagline}
+                  meta={id === "custom" ? "your call" : `${f.periods} ${f.unit}s`}
+                />
+              );
+            })}
+          </div>
+
+          {setup.formatId === "custom" && (
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <label>
+                <Label>How many</Label>
+                <input
+                  type="number"
+                  min={2}
+                  max={26}
+                  className={inputClass}
+                  value={setup.customPeriods ?? 8}
+                  onChange={(e) => set({ customPeriods: Number(e.target.value) })}
+                />
+              </label>
+              <label>
+                <Label>Weeks or nights</Label>
+                <select
+                  className={inputClass}
+                  value={setup.customUnit ?? "week"}
+                  onChange={(e) => set({ customUnit: e.target.value as "week" | "night" })}
+                >
+                  <option value="week">Weeks</option>
+                  <option value="night">Nights</option>
+                </select>
+              </label>
+              <label>
+                <Label>Quick-fires</Label>
+                <select
+                  className={inputClass}
+                  value={String(setup.customQuickFires ?? true)}
+                  onChange={(e) => set({ customQuickFires: e.target.value === "true" })}
+                >
+                  <option value="true">On</option>
+                  <option value="false">Off</option>
+                </select>
+              </label>
+            </div>
+          )}
+        </Section>
+
+        <Section
+          step={3}
+          title="Players"
+          blurb="Everyone bar the finalists has to be voted off, so the player count decides how many torches go out a night."
+        >
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label>
+              <Label>How many players</Label>
+              <input
+                type="number"
+                min={4}
+                max={60}
+                className={inputClass}
+                value={setup.playerCount}
+                onChange={(e) => set({ playerCount: Number(e.target.value) })}
+              />
+            </label>
+            <label>
+              <Label>Finalists</Label>
+              <select
+                className={inputClass}
+                value={setup.finalistCount}
+                onChange={(e) => set({ finalistCount: Number(e.target.value) as 2 | 3 })}
+              >
+                <option value={2}>Last 2 standing</option>
+                <option value={3}>Last 3 standing</option>
+              </select>
+            </label>
+            <label>
+              <Label>Exile returns</Label>
+              <select
+                className={inputClass}
+                value={setup.exileReturns}
+                onChange={(e) => set({ exileReturns: Number(e.target.value) })}
+              >
+                <option value={0}>Nobody comes back</option>
+                <option value={1}>One returns</option>
+                <option value={2}>Two return</option>
+              </select>
+            </label>
+          </div>
+        </Section>
+
+        <Section step={4} title="When" blurb="Council night is the fixed point of the week. Everything else hangs off it.">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label>
+              <Label>First day</Label>
+              <input
+                type="date"
+                className={inputClass}
+                value={setup.startDate}
+                onChange={(e) => set({ startDate: e.target.value })}
+              />
+              {/* Reading the clock during render would make this page unprerenderable,
+                  so the date arrives from a click rather than a default. */}
+              <span className="mt-1 flex gap-2 text-xs">
+                <button
+                  type="button"
+                  className="text-gold underline-offset-2 hover:underline"
+                  onClick={() => set({ startDate: todayISO() })}
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  className="text-gold underline-offset-2 hover:underline"
+                  onClick={() => set({ startDate: nextMondayISO() })}
+                >
+                  Next Monday
+                </button>
+              </span>
+            </label>
+            <label>
+              <Label>Council night</Label>
+              <select
+                className={inputClass}
+                disabled={plan.unit === "night"}
+                value={setup.councilDay}
+                onChange={(e) => set({ councilDay: Number(e.target.value) })}
+              >
+                {DAYS.map((d, i) => (
+                  <option key={d} value={i}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <Label>Council time</Label>
+              <input
+                type="time"
+                className={inputClass}
+                value={setup.councilTime}
+                onChange={(e) => set({ councilTime: e.target.value })}
+              />
+            </label>
+          </div>
+          {plan.unit === "night" && (
+            <p className="mt-2 text-[13px] text-mute">A nightly season councils every night, so the day picker is off.</p>
+          )}
+        </Section>
+
+        <Section step={5} title="Island" blurb="Artwork, music, challenges and twists. More islands land after the pilot.">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ISLANDS.map((island) => (
+              <Card
+                key={island.id}
+                selected={setup.islandId === island.id}
+                disabled={!island.available}
+                onClick={() => set({ islandId: island.id })}
+                title={island.name}
+                blurb={`${island.feel}. Twist: ${island.twist.name} — ${island.twist.effect.toLowerCase()}.`}
+                meta={island.available ? undefined : "soon"}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section step={6} title="Host" blurb="Announces the challenges, scores what it can, and runs tribal council.">
+          <div className="grid gap-2 sm:grid-cols-3">
+            {HOSTS.map((host) => (
+              <Card
+                key={host.id}
+                selected={setup.hostId === host.id}
+                disabled={!host.available}
+                onClick={() => set({ hostId: host.id })}
+                title={host.name}
+                blurb={`"${host.catchphrase}"`}
+                meta={host.available ? undefined : "soon"}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section step={7} title="Challenge packs" blurb="Ticked on top of the island's own pack. All challenges are written in-house.">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {CHALLENGE_PACKS.map((pack) => (
+              <Card
+                key={pack.id}
+                selected={setup.packIds.includes(pack.id)}
+                disabled={!pack.available}
+                onClick={() => togglePack(pack.id)}
+                title={pack.name}
+                blurb={`${pack.audience}. ${pack.style}.`}
+                meta={pack.available ? undefined : pack.needsSafetyReview ? "safety review" : "soon"}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          step={8}
+          title="Tribe split"
+          blurb="How do we split the players into their initial teams?"
+        >
+          <div className="grid gap-2 sm:grid-cols-2">
+            {TRIBE_SPLITS.map((mode) => (
+              <Card
+                key={mode.id}
+                selected={setup.tribeSplit === mode.id}
+                onClick={() => set({ tribeSplit: mode.id })}
+                title={mode.name}
+                blurb={mode.blurb}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section step={9} title="Who pays" blurb="$5 a player a game, every game charged separately. No refunds once it starts.">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                {
+                  id: "pay-as-you-play",
+                  name: "Pay as you play",
+                  blurb: "Every invite carries a payment link. Each player pays their own $5 as they join.",
+                },
+                {
+                  id: "one-payment",
+                  name: "One payment for the game",
+                  blurb:
+                    "The organiser pays for everyone in one go. Late joiners and replacements top up.",
+                },
+              ] as { id: PaymentMode; name: string; blurb: string }[]
+            ).map((mode) => (
+              <Card
+                key={mode.id}
+                selected={setup.paymentMode === mode.id}
+                onClick={() => set({ paymentMode: mode.id })}
+                title={mode.name}
+                blurb={mode.blurb}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          step={10}
+          title="The finale"
+          blurb="The remote finale is the real system. In person is the same thing on the big screen."
+        >
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                {
+                  id: "in-person",
+                  name: "In person",
+                  blurb: "Jury vote and winner reveal at a function, run from the app.",
+                },
+                { id: "remote", name: "Fully remote", blurb: "Everyone on their own phone. For groups spread across cities." },
+              ] as { id: FinaleMode; name: string; blurb: string }[]
+            ).map((mode) => (
+              <Card
+                key={mode.id}
+                selected={setup.finaleMode === mode.id}
+                onClick={() => set({ finaleMode: mode.id })}
+                title={mode.name}
+                blurb={mode.blurb}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section step={11} title="The prize" blurb="It has to matter. Cash, a voucher, skipping a recovery session, the captain's armband.">
+          <input
+            className={inputClass}
+            placeholder="A $500 voucher and the captain's armband for round one"
+            value={setup.prize}
+            onChange={(e) => set({ prize: e.target.value })}
+          />
+        </Section>
+
+        <Section
+          step={12}
+          title="Sponsor"
+          blurb="Optional. A business backing the game. Their name rides along on the winner screen and the team collage."
+        >
+          <input
+            className={inputClass}
+            placeholder="Mayfield West Kebabs"
+            value={setup.sponsor}
+            onChange={(e) => set({ sponsor: e.target.value })}
+          />
+        </Section>
+
+        <div className="pb-20 pt-6 lg:pb-6">
+          <button
+            type="button"
+            disabled
+            className="w-full cursor-not-allowed rounded-md bg-fire px-5 py-3 font-display text-xl text-night opacity-60 sm:w-auto"
+            title="Invites and payments are the next module"
+          >
+            Launch and send invites
+          </button>
+          <p className="mt-2 text-sm text-mute">
+            Not wired up yet. Game core comes first, then invites, payments and the challenge engine.
+          </p>
+        </div>
+      </div>
+
+      <aside className="hidden lg:sticky lg:top-6 lg:block lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
+        <SeasonBreakdown
+          plan={plan}
+          priceCents={priceCents}
+          paymentLine={paymentLine}
+          datesProvisional={datesProvisional}
+          name={setup.name}
+          sponsor={setup.sponsor}
+        />
+      </aside>
+
+      <SeasonDrawer
+        plan={plan}
+        priceCents={priceCents}
+        paymentLine={paymentLine}
+        datesProvisional={datesProvisional}
+        name={setup.name}
+        sponsor={setup.sponsor}
+      />
+
+      {/* The glance version, always in view on a phone. The drawer has the detail. */}
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-night-2/95 px-4 py-2 backdrop-blur lg:hidden">
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-mute">
+            <strong className="text-gold">{plan.totals.periods}</strong>{" "}
+            {plan.unit === "week" ? "weeks" : "nights"} ·{" "}
+            <strong className="text-gold">{plan.totals.challenges}</strong> challenges ·{" "}
+            <strong className="text-gold">{plan.totals.eliminations}</strong> out
+          </span>
+          <span className="font-display text-xl text-fire">
+            ${(priceCents / 100).toFixed(0)}
+          </span>
+        </div>
+        {plan.warnings.length > 0 && (
+          <p className="mt-1 truncate text-xs text-sand-2">{plan.warnings[0]}</p>
+        )}
+      </div>
+    </div>
+  );
+}

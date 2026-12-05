@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Island night palette. The organiser's chosen island will override these at
+ * runtime, which is why everything below is a token rather than a literal.
+ */
+@theme {
+  --color-night: #120f0b;
+  --color-night-2: #1c1710;
+  --color-edge: #3a2f20;
+  --color-sand: #f1e2bf;
+  --color-sand-2: #e6d09f;
+  --color-ink: #2a1d0e;
+  --color-fire: #ff7417;
+  --color-gold: #ffc142;
+  --color-leaf: #5d8a3a;
+  --color-txt: #f6ecd6;
+  --color-mute: #cdbb98;
+
+  --font-display: var(--font-rubik-dirt), Impact, sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night);
+  color: var(--color-txt);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+}
+
+/* The torch flame on the season timeline. */
+@keyframes flicker {
+  from {
+    transform: scaleY(1) rotate(-2deg);
+  }
+  to {
+    transform: scaleY(1.09) rotate(2deg);
+  }
+}
+
+.flame {
+  background: radial-gradient(
+    circle at 50% 70%,
+    #fff3b0,
+    var(--color-gold) 35%,
+    var(--color-fire) 70%,
+    transparent 72%
+  );
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flame-lit {
+    animation: flicker 1.6s ease-in-out infinite alternate;
+  }
+}
+
+.flame-out {
+  background: radial-gradient(circle at 50% 80%, #4a443c 0 25%, transparent 60%);
+  opacity: 0.55;
 }

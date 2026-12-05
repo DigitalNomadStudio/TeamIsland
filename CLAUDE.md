@@ -1,0 +1,49 @@
+# TeamIsland — working notes
+
+Product brief: [TeamIsland PRD.md](./TeamIsland%20PRD.md). It is the source of truth for
+game rules. Decisions were settled 5 December 2026 and are listed in its Decisions
+table; the code comments point back at them.
+
+## Conventions
+
+- **Modules own their rules.** `src/modules/<name>/` with `types.ts`, implementation,
+  `index.ts` and a `README.md` stating what it owns and who it talks to. Import from
+  `@/modules/<name>` only, never a file inside another module.
+- **Screens are thin.** Game rules live in modules so they can be tested without React.
+- **Planner stays pure.** `planSeason` runs on every keystroke in the setup wizard: no
+  I/O, no clock reads, no randomness without a seed.
+- **No clock reads during render.** `cacheComponents` is on, so `new Date()` in a
+  component body breaks the build. Read the clock in an event handler
+  (`todayISO`, `nextMondayISO`) and pass the value in.
+- **No `setState` in an effect.** The React 19 lint rule is on and it is right; derive
+  the value or set it from a user action.
+- **Firebase is optional at runtime.** Everything goes through `getDb()` and friends,
+  which return `null` when the project is not configured. The app must still run.
+- **Test the rules, not the pixels.** `npm test` covers the planner and lifecycle.
+  Add cases there when a rule changes.
+
+## Language
+
+Australian English, plain words, the voice of the PRD. "Torches go out", not
+"players are eliminated from the competition". Never the word "Survivor" anywhere
+in the code, UI, comments or commit messages.
+
+Three rules the UI keeps breaking if nobody writes them down:
+
+- **No vendor names on screen.** "A payment link", never "a Stripe link". Players do
+  not know what Stripe is. The same goes for Firebase, Gemini and ElevenLabs.
+- **Never "the club pays".** Half the market is businesses. Say "one payment for the
+  game", or "the organiser pays".
+- **Nothing assumes a sport.** No squads, grades, grounds or fitness in anything an
+  office would read. An adult squad and a workplace team run the same game.
+- **"The finale", not "the final".** Les's call, 5 December 2026, reversing an earlier
+  one. "Finale" is nobody's trademark and reads better than "the final", which sounds
+  like a grand final. `finalistCount` and "the last 3 standing" stay as they are: a
+  finale is an event, a finalist is a person. The words we must never use are
+  "Survivor" and its catchphrases, like "the tribe has spoken".
+
+## Before you call something done
+
+```bash
+npm test && npm run lint && npm run build
+```

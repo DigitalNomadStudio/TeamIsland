@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TeamIsland
 
-## Getting Started
+A reality-show elimination game played on players' phones, built for team bonding.
+Real-world challenges win immunity. The scheming, the alliances and the votes
+happen in the app.
 
-First, run the development server:
+**Be the last voted off the Island**
+
+The product brief lives in [TeamIsland PRD.md](./TeamIsland%20PRD.md). Read it before
+changing game rules: the decisions in it were argued through, and the code points
+back at them.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # season planner and game lifecycle
+npm run build   # production build, type-checks as it goes
+npm run lint
+npm run icons   # redraw the PWA icons after editing scripts/make-icons.mjs
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No Firebase project is needed to run the app. Firebase initialises lazily and
+`firebaseConfigured()` is false until `.env.local` has real values, so the setup
+screen works offline and keeps its game in memory.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What is built
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Area | State |
+| --- | --- |
+| Game core module | Season planner, tribe split, game and player lifecycle, 34 tests |
+| Setup wizard (`/setup`) | Every organiser choice, with the season breakdown updating live |
+| Landing page (`/`) | Hero, how a week runs |
+| PWA shell | Manifest, icons, offline page, service worker (production only) |
+| Firebase | Client wiring, Firestore layout, security rules, App Hosting config |
+| Everything else | README contracts only, see `src/modules/*/README.md` |
 
-## Learn More
+Nothing writes to a database yet. "Launch and send invites" is deliberately dead
+until the payments and messaging modules exist.
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/            Routes. Thin: screens compose modules, they do not hold rules.
+  components/     UI. setup/ is the organiser wizard.
+  lib/firebase/   Client init and the Firestore collection layout.
+  modules/        One folder per module, each with its own README and interface.
+scripts/          Build-time tools (icon generation).
+firestore.rules   Votes stay secret until the reveal; private chats stay private.
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Modules talk to each other through their `index.ts` only. Import
+`@/modules/game-core`, never `@/modules/game-core/season`.
 
-## Deploy on Vercel
+## Build order
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Game core → Challenge engine, Messaging, Voting (the playable loop) → Host and
+Island → Payments → Guide, finale and sponsors → Gamification.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## The one bit of maths worth knowing
+
+Twenty players cannot become a final three in eight weeks at one elimination a
+week: that only removes seven. The planner solves for it instead of assuming —
+`planSeason` works out how many eliminations the season needs, spreads the extras
+across the early councils where two tribes are voting anyway, and warns the
+organiser when a format cannot absorb the player count.
+
+## Legal
+
+Never the word "Survivor", its logo, fonts or catchphrases. Islands, tribes,
+immunity, idols and voting are generic mechanics and fine in our own art style.
+Music is original. See the PRD for the full position.

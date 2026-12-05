@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Challenge proof and collage images.
+// Uploads come from the in-app camera through a Cloud Function that stamps them,
+// so phones never write straight to Storage.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /games/{gameId}/entries/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /games/{gameId}/collages/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

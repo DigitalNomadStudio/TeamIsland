@@ -1,0 +1,31 @@
+# Payments
+
+Not built yet. This README is the module's contract.
+
+## Responsible for
+
+- $5 a player a game through Stripe, each game charged separately
+- Pay as you play: a payment link goes out with every invite (Stripe behind it, never
+  named in the UI: players do not know what Stripe is)
+- One payment for the game: a single link the organiser pays, covering everyone
+- Top-ups for a late joiner or a replacement player
+- Comp and promo codes, for the pilot group
+
+## Owns
+
+`Payment`
+
+## Talks to
+
+Game core
+
+## Decisions baked in
+
+- Payment mode is an organiser choice at setup: pay as you play, or one payment for the
+  game. Both are MVP. Never call it "the club pays": half the market is businesses.
+- No refunds once a game has started. At $5 it is not worth the admin, and it is stated at signup.
+- Payment gates entry, so an unpaid player never joins.
+
+## Still open
+
+- A single payment needs a headcount at setup. Charge for 20 seats up front, or per seat as players accept?

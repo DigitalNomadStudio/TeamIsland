@@ -1,0 +1,140 @@
+/**
+ * Game lifecycle: create from setup, launch, and the two ways a player leaves.
+ * Pure functions over plain objects; persistence lives in lib/firebase.
+ */
+import { planSeason } from "./season";
+import type { Game, GameSetup, Player, PlayerStatus } from "./types";
+
+/** Decision (5 Dec 2026): two VAR flags a season, spent whether upheld or not. */
+export const VAR_FLAGS_PER_SEASON = 2;
+
+/** Decision (5 Dec 2026): $5 a player a game, every game charged separately. */
+export const PRICE_PER_PLAYER_CENTS = 500;
+
+/** "YYYY-MM-DD" in local time. Call it from an event handler, never during render. */
+export function todayISO(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate(),
+  ).padStart(2, "0")}`;
+}
+
+/** The Monday after today. Most pre-seasons start on a Monday. */
+export function nextMondayISO(now: Date = new Date()): string {
+  const d = new Date(now);
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+  return todayISO(d);
+}
+
+/**
+ * Defaults hold no date on purpose. Reading the clock during render makes the
+ * page unprerenderable, so the setup screen fills the real date in on mount and
+ * the planner falls back to FALLBACK_START_DATE until it does.
+ */
+export function defaultSetup(partial: Partial<GameSetup> = {}): GameSetup {
+  return {
+    name: "",
+    formatId: "classic",
+    playerCount: 20,
+    startDate: "",
+    councilDay: 3, // Wednesday
+    councilTime: "20:00",
+    finalistCount: 3,
+    exileReturns: 1,
+    islandId: "tropical",
+    hostId: "sea-captain",
+    packIds: ["sporting-club", "club-ground", "around-town"],
+    tribeSplit: "by-challenge",
+    paymentMode: "pay-as-you-play",
+    finaleMode: "in-person",
+    prize: "",
+    sponsor: "",
+    ...partial,
+  };
+}
+
+/** What the whole game costs: $5 a head, whoever ends up paying it. */
+export function gamePriceCents(playerCount: number): number {
+  return Math.max(0, Math.round(playerCount)) * PRICE_PER_PLAYER_CENTS;
+}
+
+export function createGame(
+  setup: GameSetup,
+  organiserId: string,
+  options: { id?: string; now?: Date } = {},
+): Game {
+  const now = (options.now ?? new Date()).toISOString();
+  return {
+    id: options.id ?? `game_${Math.random().toString(36).slice(2, 10)}`,
+    setup,
+    status: "draft",
+    organiserId,
+    plan: planSeason(setup),
+    merged: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export function newPlayer(gameId: string, displayName: string, partial: Partial<Player> = {}): Player {
+  return {
+    id: `player_${Math.random().toString(36).slice(2, 10)}`,
+    gameId,
+    displayName,
+    status: "invited",
+    reputation: 0,
+    flagsLeft: VAR_FLAGS_PER_SEASON,
+    photoConsent: false,
+    paid: false,
+    isTestAccount: false,
+    ...partial,
+  };
+}
+
+const IN_PLAY: PlayerStatus[] = ["in", "finalist"];
+
+/**
+ * Voted out at tribal council. Goes to Exile Island while the return duel is
+ * still live, otherwise straight onto the jury.
+ */
+export function voteOut(player: Player, period: number, exileStillOpen: boolean): Player {
+  if (!IN_PLAY.includes(player.status)) return player;
+  return { ...player, status: exileStillOpen ? "exile" : "jury", leftAtPeriod: period };
+}
+
+/**
+ * Decision (5 Dec 2026): the organiser evacuates a dropout. Removed at once,
+ * no Exile Island place and no jury seat, so it reads as a different event from
+ * being voted off. No refund either: the game has started.
+ */
+export function evacuate(player: Player, period: number): Player {
+  if (player.status === "evacuated") return player;
+  return { ...player, status: "evacuated", tribeId: undefined, leftAtPeriod: period };
+}
+
+/** Missed two challenges in a row with no chat activity: flag it to the organiser. */
+export function isInactive(
+  player: Player,
+  history: { submitted: boolean; chatted: boolean }[],
+): boolean {
+  if (!IN_PLAY.includes(player.status)) return false;
+  const lastTwo = history.slice(-2);
+  return lastTwo.length === 2 && lastTwo.every((h) => !h.submitted && !h.chatted);
+}
+
+export function activePlayers(players: Player[]): Player[] {
+  return players.filter((p) => IN_PLAY.includes(p.status));
+}
+
+export function exilePlayers(players: Player[]): Player[] {
+  return players.filter((p) => p.status === "exile");
+}
+
+export function juryPlayers(players: Player[]): Player[] {
+  return players.filter((p) => p.status === "jury");
+}
+
+/** Pre-merge evacuation leaves tribes uneven. Open question in the PRD. */
+export function tribeImbalance(tribeSizes: number[]): number {
+  if (tribeSizes.length < 2) return 0;
+  return Math.max(...tribeSizes) - Math.min(...tribeSizes);
+}
