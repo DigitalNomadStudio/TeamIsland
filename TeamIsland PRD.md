@@ -167,7 +167,8 @@ borrowing a vivid word for a place, and VAR is another sport's term anyway.
 
 1. A team sends an entry to the bunker. Never one person: somebody raises it and
    somebody else has to back it, so it is the team's call and not one player's
-   whinge.
+   whinge. Before the merge that is your tribe. After it, when there is only one
+   team left, it is simply a seconder: any two of the remaining players.
 2. The AI host checks the stamp, GPS and twist and makes a first call. That is
    what covers the early weeks, before there is a panel worth having.
 3. If it is still unclear, the panel rules. The panel is everybody who is out of
@@ -484,6 +485,7 @@ Settled 5 December 2026, with the 6 December rows added as they were decided.
 | VAR flags | Superseded 6 December 2026. See the bunker rows below |
 | The bunker (was VAR) | Requests are made at team level, never by an individual: one player raises it, another backs it. Reverses the old "two per player". Les's call, 6 December 2026 |
 | Who rules in the bunker | A panel of everybody who is out, Exile Island and jury alike, opening once three are out. Majority wins, a tie leaves the entry standing. Not the season organiser and not the host, who only presents it. Jury-only was considered and rejected: it would not reach three until about week 6 of 8. Les's call, 6 December 2026 |
+| What a "team" is after the merge | Before the merge it is your tribe. After it, when there is only one team left, the rule becomes a seconder: two of the remaining players have to agree before a request goes up. Same spirit either side of the merge, which is that it is never one person's whinge. Les's call, 6 December 2026 |
 | A bunker request that is upheld | Comes back to the team. Reverses the 5 December decision that a flag is spent whether upheld or not, so that good judgement costs nothing. Les's call, 6 December 2026 |
 | Chat oversight | One setting at setup, locked at launch: either nobody reads the chats, or the people running the season do. In a chaperoned season nobody who runs it plays, and every chat screen names who can read it. Season level, not per person. Les's call, 6 December 2026 |
 | Who writes the challenge packs | In-house only. No coach-written or player-submitted challenges. About six new challenges a month |
@@ -499,9 +501,6 @@ Settled 5 December 2026, with the 6 December rows added as they were decided.
 - [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
 - [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
 - [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an advantage in the next challenge?
-- [ ] What is a "team" after the merge, when there is only one? Recommendation:
-      the requirement becomes a seconder rather than a tribe, so two of the
-      remaining players have to agree before it goes up
 - [ ] How many bunker requests does a team get, and does the number scale with
       the format? Two per tribe is the straight read of the old two-per-player
       rule, but a Blitz season is eight nights, not eight weeks
