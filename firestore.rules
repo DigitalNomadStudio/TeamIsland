@@ -23,7 +23,7 @@ service cloud.firestore {
     // What the game's current invite link grants. The link carries the
     // authority, so this is the only thing that decides what role somebody
     // arrives with: a player cannot hand themselves the controls by posting a
-    // document that says they are a co-organiser.
+    // document that says they are a offsider.
     function roleOnTheLink(gameId) {
       return get(/databases/$(database)/documents/invites/$(
         get(/databases/$(database)/documents/games/$(gameId)).data.inviteCode
@@ -51,7 +51,7 @@ service cloud.firestore {
 
       // "My games". Yours to read, and yours to write when you join one. The
       // organiser of a game can also write your line in it, so that stepping
-      // you up to co-organiser keeps both copies of the role in step.
+      // you up to offsider keeps both copies of the role in step.
       match /memberships/{gameId} {
         allow read: if signedIn() && request.auth.uid == userId;
         allow write: if (signedIn() && request.auth.uid == userId) ||
@@ -122,7 +122,10 @@ service cloud.firestore {
 
       match /challenges/{challengeId} {
         allow read: if isPlayer(gameId) || isOrganiser(gameId);
-        allow write: if isOrganiser(gameId); // and Cloud Functions, which bypass rules
+        // Challenges come out of the packs and are dropped by the host. The
+        // organiser does not write them, which is what stops somebody who is
+        // also playing choosing the challenge they happen to be good at.
+        allow write: if false; // Cloud Functions only, which bypass rules
       }
 
       match /entries/{entryId} {
@@ -137,25 +140,32 @@ service cloud.firestore {
         allow update, delete: if isOrganiser(gameId);
       }
 
+      // Private chats are where the scheming happens, so the people in a chat
+      // are the only people who can read it. The organiser is not one of them,
+      // even though they own the season: an organiser who is also playing
+      // would otherwise be reading every alliance in the game. Decision
+      // (6 Dec 2026): the organiser runs the people, the host runs the game.
+      // Moderation is the host's job and goes through a Cloud Function, which
+      // bypasses these rules.
       match /chats/{chatId} {
-        allow read: if isOrganiser(gameId) ||
-          (isPlayer(gameId) && request.auth.uid in resource.data.memberIds);
+        allow read: if isPlayer(gameId) && request.auth.uid in resource.data.memberIds;
         allow create: if isPlayer(gameId) && request.auth.uid in request.resource.data.memberIds;
-        allow update, delete: if isOrganiser(gameId);
+        allow update, delete: if false;
 
         match /messages/{messageId} {
-          allow read: if isOrganiser(gameId) ||
-            (isPlayer(gameId) &&
-             request.auth.uid in get(/databases/$(database)/documents/games/$(gameId)/chats/$(chatId)).data.memberIds);
+          allow read: if isPlayer(gameId) &&
+            request.auth.uid in get(/databases/$(database)/documents/games/$(gameId)/chats/$(chatId)).data.memberIds;
           allow create: if isPlayer(gameId) && request.resource.data.senderId == request.auth.uid;
-          allow update: if false;
-          allow delete: if isOrganiser(gameId); // moderation
+          allow update, delete: if false;
         }
       }
 
+      // Council is the host's, start to finish. The organiser can watch it
+      // like everybody else and cannot touch it: no moving a council, no
+      // changing how many torches go out, no reaching into a vote.
       match /councils/{councilId} {
         allow read: if isPlayer(gameId) || isOrganiser(gameId);
-        allow write: if isOrganiser(gameId);
+        allow write: if false; // Cloud Functions only
 
         // Votes are write-only from a phone. Nobody reads them until the server
         // publishes the reveal, which is what keeps the drama intact.

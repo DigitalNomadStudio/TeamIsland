@@ -3,9 +3,9 @@ import Link from "next/link";
 const STEPS = [
   {
     n: 1,
-    title: "Players are invited to the game",
+    title: "Players are invited to the season",
     body:
-      "A link goes out to the group. Each player pays their own $5 as they join, or the organiser pays for the game in one go.",
+      "A link goes out to the group. Each player pays their own $5 as they join, or the organiser pays for the season in one go.",
   },
   { n: 2, title: "Challenge drops", body: "Pushed to every phone with a deadline." },
   { n: 3, title: "Players compete", body: "Wherever they are. Photo or video proof, stamped with time and place." },
@@ -104,7 +104,7 @@ export default function Home() {
               href="/setup"
               className="mt-6 inline-block rounded-md bg-fire px-6 py-3 font-display text-xl text-night transition hover:bg-gold"
             >
-              Set up a game
+              Set up a season
             </Link>
           </div>
         </div>
@@ -112,7 +112,7 @@ export default function Home() {
 
       <section className="border-t border-edge bg-night-2 px-4 py-12 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-3xl text-gold sm:text-4xl">How a game runs</h2>
+          <h2 className="text-3xl text-gold sm:text-4xl">How a season runs</h2>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map((step) => (
               <li key={step.n} className="rounded-md border border-edge bg-night p-4">

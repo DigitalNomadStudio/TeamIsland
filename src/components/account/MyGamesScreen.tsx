@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Every game this person is in, and what they are in each one.
+ * Every season this person is in, and what they are in each one.
  *
  * This is the screen that makes an account worth having: a coach can run the
  * under 12s on Saturday and play in the Thursday night game, and they are the
@@ -16,7 +16,7 @@ import { SignInPanel } from "./SignInPanel";
 
 const ROLE_WORDS: Record<Membership["role"], string> = {
   organiser: "You run this one",
-  "co-organiser": "You help run this one",
+  "offsider": "You help run this one",
   player: "You play in this one",
 };
 
@@ -37,8 +37,8 @@ export function MyGamesScreen() {
 
   if (!user) {
     return (
-      <Shell title="My games">
-        <p className="max-w-prose text-mute">Sign in to see the games you are in.</p>
+      <Shell title="My seasons">
+        <p className="max-w-prose text-mute">Sign in to see the seasons you are in.</p>
         <div className="mt-8">
           <SignInPanel onDone={() => undefined} />
         </div>
@@ -47,7 +47,7 @@ export function MyGamesScreen() {
   }
 
   return (
-    <Shell title="My games">
+    <Shell title="My seasons">
       <p className="text-mute">
         Signed in as {user.displayName || user.email}
         {" · "}
@@ -61,14 +61,14 @@ export function MyGamesScreen() {
       ) : games.length === 0 ? (
         <div className="mt-8">
           <p className="max-w-prose text-mute">
-            You are not in any games yet. Either somebody sends you a link, or you set one up
+            You are not in any seasons yet. Either somebody sends you a link, or you set one up
             yourself.
           </p>
           <Link
             href="/setup"
             className="mt-6 inline-block rounded-md bg-fire px-6 py-3 font-display text-xl text-night transition hover:bg-gold"
           >
-            Set up a game
+            Set up a season
           </Link>
         </div>
       ) : (
@@ -78,7 +78,7 @@ export function MyGamesScreen() {
             .map((m) => (
               <li key={m.gameId} className="flex flex-wrap items-center gap-3 px-4 py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg text-sand">{m.gameName || "Unnamed game"}</p>
+                  <p className="truncate text-lg text-sand">{m.gameName || "Unnamed season"}</p>
                   <p className="text-sm text-mute">{ROLE_WORDS[m.role]}</p>
                 </div>
                 <Link

@@ -60,7 +60,7 @@ export type PlayerStatus =
  * administer. A game has far less, so this collapses to three: the person who
  * made it, the people they trust with the same controls, and everybody else.
  */
-export type GameRole = "organiser" | "co-organiser" | "player";
+export type GameRole = "organiser" | "offsider" | "player";
 
 export type ChallengeKind = "immunity" | "quick-fire" | "exile" | "return-duel";
 

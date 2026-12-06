@@ -3,7 +3,7 @@
 /**
  * Sign in or make an account.
  *
- * Used in two places: the organiser before they launch a game, and the player
+ * Used in two places: the season organiser before they launch, and the player
  * who has just tapped an invite link. Both need a real account, because the
  * link decides what you get but not who you are.
  */

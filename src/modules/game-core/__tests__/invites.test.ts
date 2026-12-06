@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   INVITE_CODE_LENGTH,
-  MAX_CO_ORGANISERS,
-  canAddCoOrganiser,
+  MAX_OFFSIDERS,
+  canAddOffsider,
   canChangeRole,
-  coOrganisers,
+  offsiders,
   createInvite,
   inviteLink,
   isValidCodeShape,
@@ -181,37 +181,37 @@ describe("roles", () => {
   const boss = newPlayer("g1", "Boss", { id: "uid-boss", role: "organiser" });
 
   it("hands the arriving player whatever the link grants", () => {
-    const result = joinCheck(invite({ role: "co-organiser" }), empty, "Ada", { now: NOW });
-    expect(result).toMatchObject({ ok: true, role: "co-organiser" });
+    const result = joinCheck(invite({ role: "offsider" }), empty, "Ada", { now: NOW });
+    expect(result).toMatchObject({ ok: true, role: "offsider" });
   });
 
-  it("lets a game take two co-organisers and no more", () => {
-    const two = [player("Ada", "in", "co-organiser"), player("Bo", "in", "co-organiser")];
-    expect(coOrganisers(two)).toHaveLength(MAX_CO_ORGANISERS);
-    expect(canAddCoOrganiser(two)).toBe(false);
-    expect(canAddCoOrganiser(two.slice(0, 1))).toBe(true);
+  it("lets a game take two offsiders and no more", () => {
+    const two = [player("Ada", "in", "offsider"), player("Bo", "in", "offsider")];
+    expect(offsiders(two)).toHaveLength(MAX_OFFSIDERS);
+    expect(canAddOffsider(two)).toBe(false);
+    expect(canAddOffsider(two.slice(0, 1))).toBe(true);
   });
 
-  it("does not count the organiser against the co-organiser limit", () => {
-    const squad = [boss, player("Ada", "in", "co-organiser")];
-    expect(canAddCoOrganiser(squad)).toBe(true);
+  it("does not count the organiser against the offsider limit", () => {
+    const squad = [boss, player("Ada", "in", "offsider")];
+    expect(canAddOffsider(squad)).toBe(true);
   });
 
   it("only lets the organiser change roles", () => {
     const ada = player("Ada", "in");
-    expect(canChangeRole("uid-Ada", game, ada, "co-organiser", [ada])).toMatchObject({ ok: false });
-    expect(canChangeRole("uid-boss", game, ada, "co-organiser", [ada])).toEqual({ ok: true });
+    expect(canChangeRole("uid-Ada", game, ada, "offsider", [ada])).toMatchObject({ ok: false });
+    expect(canChangeRole("uid-boss", game, ada, "offsider", [ada])).toEqual({ ok: true });
   });
 
-  it("refuses a third co-organiser and says why", () => {
+  it("refuses a third offsider and says why", () => {
     const squad = [
-      player("Ada", "in", "co-organiser"),
-      player("Bo", "in", "co-organiser"),
+      player("Ada", "in", "offsider"),
+      player("Bo", "in", "offsider"),
       player("Cy", "in"),
     ];
-    const result = canChangeRole("uid-boss", game, squad[2], "co-organiser", squad);
+    const result = canChangeRole("uid-boss", game, squad[2], "offsider", squad);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.message).toContain(String(MAX_CO_ORGANISERS));
+    if (!result.ok) expect(result.message).toContain(String(MAX_OFFSIDERS));
   });
 
   it("will not let the organiser strip their own controls or clone the job", () => {
@@ -221,12 +221,12 @@ describe("roles", () => {
   });
 
   it("does not bother changing a role that is already set", () => {
-    const ada = player("Ada", "in", "co-organiser");
-    expect(canChangeRole("uid-boss", game, ada, "co-organiser", [ada])).toMatchObject({ ok: false });
+    const ada = player("Ada", "in", "offsider");
+    expect(canChangeRole("uid-boss", game, ada, "offsider", [ada])).toMatchObject({ ok: false });
   });
 
-  it("steps a co-organiser back down", () => {
-    const ada = player("Ada", "in", "co-organiser");
+  it("steps a offsider back down", () => {
+    const ada = player("Ada", "in", "offsider");
     expect(canChangeRole("uid-boss", game, ada, "player", [ada])).toEqual({ ok: true });
   });
 });

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SetupWizard } from "@/components/setup/SetupWizard";
 
 export const metadata: Metadata = {
-  title: "Set up a game · TeamIsland",
+  title: "Set up a season · TeamIsland",
   description: "Pick the format, the island and the host. See the whole season before you commit.",
 };
 

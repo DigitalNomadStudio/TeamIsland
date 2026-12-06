@@ -148,7 +148,7 @@ export function SetupWizard() {
       console.error("Launch failed", err);
       setLaunchError(
         err instanceof NotConfiguredError
-          ? "This build has no database behind it yet, so the game cannot be saved."
+          ? "This build has no database behind it yet, so the season cannot be saved."
           : "That did not save. Check your connection and have another go.",
       );
       setLaunching(false);
@@ -166,9 +166,30 @@ export function SetupWizard() {
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">
       <div>
         <header className="mb-2">
-          <h1 className="text-4xl text-sand sm:text-5xl">Set up a game</h1>
+          <h1 className="text-4xl text-sand sm:text-5xl">Set up a season</h1>
           <p className="mt-2 max-w-prose text-mute">{summarisePlan(plan)}</p>
         </header>
+
+        {/*
+          Decision (6 Dec 2026): say what the job is before somebody takes it
+          on, not after. A season organiser who thinks they have to run the
+          whole show will not volunteer, and one who thinks they can steer it
+          will be disappointed. Both are fixed by saying it here.
+        */}
+        <section className="mb-8 rounded-md border border-edge bg-night-2 p-4">
+          <h2 className="text-xl text-gold">What you are taking on</h2>
+          <p className="mt-1 max-w-prose text-sm text-mute">
+            You set the season up here, and then you look after the people in it: who is in, who
+            is out, who has paid, and who helps you. You can bring in up to two offsiders to share
+            that.
+          </p>
+          <p className="mt-2 max-w-prose text-sm text-mute">
+            The rest is not yours and cannot be. The host drops the challenges, runs tribal
+            council and counts the votes. You cannot read the votes, you cannot read anybody&rsquo;s
+            private chats, and you have no extra say at council. That is what lets you take a spot
+            and play the season yourself without anybody wondering.
+          </p>
+        </section>
 
         <Section step={1} title="Name it">
           <input
@@ -407,7 +428,7 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={9} title="Who pays" blurb="$5 a player a game, every game charged separately. No refunds once it starts.">
+        <Section step={9} title="Who pays" blurb="$5 a player a season, every season charged separately. No refunds once it starts.">
           <div className="grid gap-2 sm:grid-cols-2">
             {(
               [
@@ -418,7 +439,7 @@ export function SetupWizard() {
                 },
                 {
                   id: "one-payment",
-                  name: "One payment for the game",
+                  name: "One payment for the season",
                   blurb:
                     "The organiser pays for everyone in one go. Late joiners and replacements top up.",
                 },
@@ -474,7 +495,7 @@ export function SetupWizard() {
         <Section
           step={12}
           title="Sponsor"
-          blurb="Optional. A business backing the game. Their name rides along on the winner screen and the team collage."
+          blurb="Optional. A business backing the season. Their name rides along on the winner screen and the team collage."
         >
           <input
             className={inputClass}
@@ -489,7 +510,7 @@ export function SetupWizard() {
             <div className="mb-6 rounded-md border border-edge bg-night-2 p-4">
               <h2 className="text-xl text-gold">Sign in to launch it</h2>
               <p className="mt-1 max-w-prose text-sm text-mute">
-                The game belongs to your account, not this browser. Sign in and it is still yours
+                The season belongs to your account, not this browser. Sign in and it is still yours
                 on your phone, and after you clear your history.
               </p>
               <div className="mt-4">
@@ -515,7 +536,7 @@ export function SetupWizard() {
             </p>
           ) : (
             <p className="mt-2 text-sm text-mute">
-              This creates the game and gives you one link to send to your group. Nobody is charged
+              This creates the season and gives you one link to send to your group. Nobody is charged
               until they take a spot.
             </p>
           )}

@@ -9,7 +9,7 @@
  * says so.
  *
  * Two jobs: get the $5 paid, and make the wait feel like something is coming.
- * Decision (5 Dec 2026): payment gates entry, so nobody is in the game proper
+ * Decision (5 Dec 2026): payment gates entry, so nobody is in the season proper
  * until the money is there.
  */
 import { useEffect, useState } from "react";
@@ -49,11 +49,11 @@ export function DepartureLoungeScreen({ gameId }: { gameId: string }) {
     return (
       <Shell title="You&rsquo;re not in this one">
         <p className="max-w-prose text-mute">
-          If somebody sent you a link to join this game, open that instead.
+          If somebody sent you a link to join this season, open that instead.
         </p>
         <p className="mt-4 text-mute">
           <Link href="/games" className="text-gold underline">
-            My games
+            My seasons
           </Link>
         </p>
       </Shell>
@@ -78,7 +78,7 @@ export function DepartureLoungeScreen({ gameId }: { gameId: string }) {
         <section className="mt-8 rounded-md border border-fire bg-night-2 p-4">
           <h2 className="text-2xl text-gold">Your $5</h2>
           <p className="mt-1 max-w-prose text-sm text-mute">
-            Your spot is held but not paid for, and the game cannot start without it. Payment is
+            Your spot is held but not paid for, and the season cannot start without it. Payment is
             the last thing we are wiring up; for now the organiser can tick you off once you have
             squared up with them.
           </p>
@@ -158,7 +158,7 @@ function Shell({
   children,
 }: {
   title: string;
-  /** Names the screen above the game's own name, so the lounge is a place. */
+  /** Names the screen above the season's own name, so the lounge is a place. */
   kicker?: string;
   children: React.ReactNode;
 }) {

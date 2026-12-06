@@ -4,7 +4,7 @@
  * What a player sees when they tap the link in the group chat.
  *
  * The link carries the authority, not the identity. So: a word on what this
- * is, then sign in as yourself, then the game and the spot, then payment.
+ * is, then sign in as yourself, then the season and the spot, then payment.
  * Whatever role the organiser put on the link is what they arrive with, and
  * the rules check that against the link rather than trusting the screen.
  */
@@ -102,7 +102,7 @@ export function JoinScreen({ code }: { code: string }) {
   // it over to somebody who has not signed in.
   if (!user) {
     return (
-      <Shell title="You&rsquo;ve been put up for a game">
+      <Shell title="You&rsquo;ve been put up for a season">
         <p className="max-w-prose text-mute">
           TeamIsland is a reality-show elimination game for your club, your mates or your
           workmates. Real-world challenges win immunity. The scheming, the alliances and the votes
@@ -123,7 +123,7 @@ export function JoinScreen({ code }: { code: string }) {
   if (!invite) {
     return (
       <Shell title="This link is a dead end">
-        <p className="text-mute">{problem ?? "That code does not match a game."}</p>
+        <p className="text-mute">{problem ?? "That code does not match a season."}</p>
         <Home />
       </Shell>
     );
@@ -135,7 +135,7 @@ export function JoinScreen({ code }: { code: string }) {
   const canJoin = preview.ok && !joining;
 
   return (
-    <Shell title={invite.gameName || "A game on the island"}>
+    <Shell title={invite.gameName || "A season on the island"}>
       <p className="max-w-prose text-mute">
         Eight weeks, real-world challenges, one torch going out at a time. You win immunity by
         doing the challenges, and you survive the vote by being good at the rest of it.

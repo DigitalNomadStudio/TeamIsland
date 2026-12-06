@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The organiser's screen between launching a game and starting it.
+ * The season organiser's screen between launching a season and starting it.
  *
  * One link, who has taken a spot, who has paid, and who helps run it. The link
  * carries the authority: the organiser picks what it grants, copies it once
@@ -11,9 +11,9 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
-  MAX_CO_ORGANISERS,
+  MAX_OFFSIDERS,
   canChangeRole,
-  coOrganisers,
+  offsiders,
   inviteLink,
   remainingSeats,
   rosterFromPlayers,
@@ -48,23 +48,23 @@ function useOrigin(): string {
 const STATUS_WORDS: Partial<Record<Player["status"], string>> = {
   invited: "Not paid",
   paid: "Paid",
-  in: "In the game",
+  in: "Still in",
   withdrawn: "Withdrew",
   evacuated: "Evacuated",
 };
 
 const ROLE_WORDS: Record<GameRole, string> = {
-  organiser: "Organiser",
-  "co-organiser": "Co-organiser",
+  organiser: "Season organiser",
+  offsider: "Offsider",
   player: "Player",
 };
 
 const LINK_ROLES: { id: GameRole; name: string; blurb: string }[] = [
-  { id: "player", name: "Player", blurb: "Plays the game. What almost everybody gets." },
+  { id: "player", name: "Player", blurb: "Plays the season. What almost everybody gets." },
   {
-    id: "co-organiser",
-    name: "Co-organiser",
-    blurb: "Same controls as you, for when you are away. Two of these, no more.",
+    id: "offsider",
+    name: "Offsider",
+    blurb: "Helps you with the people: who is in, who is out, who does what. Two, no more.",
   },
 ];
 
@@ -105,7 +105,7 @@ export function RosterScreen({ gameId }: { gameId: string }) {
     return (
       <Shell title="No database behind this build">
         <p className="text-mute">
-          The setup screen still works, but a game cannot be saved or shared until the project is
+          The setup screen still works, but a season cannot be saved or shared until the project is
           connected.
         </p>
       </Shell>
@@ -116,9 +116,9 @@ export function RosterScreen({ gameId }: { gameId: string }) {
 
   if (!user) {
     return (
-      <Shell title="Sign in to see this game">
+      <Shell title="Sign in to see this season">
         <p className="max-w-prose text-mute">
-          A game belongs to an account, not a browser. Sign in with the one you launched it on.
+          A season belongs to an account, not a browser. Sign in with the one you launched it on.
         </p>
         <div className="mt-8">
           <SignInPanel onDone={() => undefined} />
@@ -129,7 +129,7 @@ export function RosterScreen({ gameId }: { gameId: string }) {
 
   if (refused) {
     return (
-      <Shell title="This game is not yours to see">
+      <Shell title="This season is not yours to see">
         <p className="max-w-prose text-mute">
           You do not run this game and you have not taken a spot in it. If somebody sent you a
           link to join, use that instead.
@@ -139,14 +139,14 @@ export function RosterScreen({ gameId }: { gameId: string }) {
     );
   }
 
-  if (!game) return <Shell title="Finding your game">{null}</Shell>;
+  if (!game) return <Shell title="Finding your season">{null}</Shell>;
 
   const isOrganiser = user.uid === game.organiserId;
   const roster = rosterFromPlayers(players);
   const seatsLeft = invite ? remainingSeats(invite, roster) : game.setup.playerCount - roster.taken;
   const link = invite && origin ? inviteLink(origin, invite.code) : "";
   const paidCount = players.filter((p) => p.paid).length;
-  const helpersLeft = MAX_CO_ORGANISERS - coOrganisers(players).length;
+  const helpersLeft = MAX_OFFSIDERS - offsiders(players).length;
   const iAmPlaying = players.some((p) => p.id === user.uid);
 
   const changeRole = async (target: Player, next: GameRole) => {
@@ -170,7 +170,7 @@ export function RosterScreen({ gameId }: { gameId: string }) {
           Send this to your group. Whoever opens it signs in as themselves and takes a spot.
           {game.setup.paymentMode === "pay-as-you-play"
             ? " Each player pays their own $5 as they join."
-            : " You have covered the game in one payment, so nobody is asked for money."}
+            : " You have covered the season in one payment, so nobody is asked for money."}
         </p>
 
         {invite ? (
@@ -182,7 +182,7 @@ export function RosterScreen({ gameId }: { gameId: string }) {
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {LINK_ROLES.map((r) => {
-                    const blockedHelper = r.id === "co-organiser" && helpersLeft <= 0;
+                    const blockedHelper = r.id === "offsider" && helpersLeft <= 0;
                     return (
                       <button
                         key={r.id}
@@ -202,10 +202,10 @@ export function RosterScreen({ gameId }: { gameId: string }) {
                     );
                   })}
                 </div>
-                {invite.role === "co-organiser" && (
+                {invite.role === "offsider" && (
                   <p className="mt-2 text-sm text-sand-2">
-                    Careful: anybody who opens this link now gets your controls. Switch it back to
-                    Player once your co-organiser is in.
+                    Careful: anybody who opens this link now arrives as an offsider and can move
+                    people in and out. Switch it back to Player once yours is in.
                   </p>
                 )}
               </div>
@@ -232,7 +232,7 @@ export function RosterScreen({ gameId }: { gameId: string }) {
                   <strong className="text-gold">{seatsLeft}</strong> left
                 </>
               ) : (
-                " · the game is full"
+                " · the season is full"
               )}
               {" · "}
               <strong className="text-gold">{paidCount}</strong> paid
@@ -264,7 +264,7 @@ export function RosterScreen({ gameId }: { gameId: string }) {
             )}
           </>
         ) : (
-          <p className="mt-3 text-sand-2">This game has no invite link yet.</p>
+          <p className="mt-3 text-sand-2">This season has no invite link yet.</p>
         )}
       </section>
 
@@ -273,8 +273,8 @@ export function RosterScreen({ gameId }: { gameId: string }) {
         {isOrganiser && (
           <p className="mt-1 text-sm text-mute">
             {helpersLeft > 0
-              ? `You can hand the controls to ${helpersLeft} more ${helpersLeft === 1 ? "person" : "people"}.`
-              : `You have ${MAX_CO_ORGANISERS} co-organisers, which is the limit.`}
+              ? `You can bring in ${helpersLeft} more ${helpersLeft === 1 ? "offsider" : "offsiders"} to help with the people.`
+              : `You have ${MAX_OFFSIDERS} offsiders, which is the limit.`}
           </p>
         )}
         {problem && (
@@ -316,12 +316,12 @@ export function RosterScreen({ gameId }: { gameId: string }) {
                     <button
                       type="button"
                       onClick={() =>
-                        changeRole(p, p.role === "co-organiser" ? "player" : "co-organiser")
+                        changeRole(p, p.role === "offsider" ? "player" : "offsider")
                       }
-                      disabled={p.role !== "co-organiser" && helpersLeft <= 0}
+                      disabled={p.role !== "offsider" && helpersLeft <= 0}
                       className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      {p.role === "co-organiser" ? "Step down" : "Make co-organiser"}
+                      {p.role === "offsider" ? "Step down" : "Make offsider"}
                     </button>
                   )}
                 </li>
@@ -345,7 +345,7 @@ function MyGamesLink() {
   return (
     <p className="mt-4 text-sm text-mute">
       <Link href="/games" className="text-gold underline">
-        All my games
+        All my seasons
       </Link>
     </p>
   );

@@ -20,12 +20,12 @@ export const INVITE_CODE_LENGTH = 6;
 export const INVITE_DAYS_TO_LIVE = 30;
 
 /**
- * How many co-organisers a game can have.
+ * How many offsiders a game can have.
  *
  * Two, because the pre-season runs over the holidays and somebody is always
  * away. More than that and nobody knows who is actually running the thing.
  */
-export const MAX_CO_ORGANISERS = 2;
+export const MAX_OFFSIDERS = 2;
 
 /**
  * One invite, one game. Stored at the root so somebody who is not yet a player
@@ -236,18 +236,18 @@ export function joinCheck(
   return { ok: true, status: paid ? "paid" : "invited", paid, role: invite.role };
 }
 
-export function coOrganisers(players: Player[]): Player[] {
-  return players.filter((p) => p.role === "co-organiser");
+export function offsiders(players: Player[]): Player[] {
+  return players.filter((p) => p.role === "offsider");
 }
 
 /**
- * Can this game take another co-organiser?
+ * Can this game take another offsider?
  *
  * The organiser who made the game does not count against the limit: they are
- * not a co-organiser, they are the one handing the job out.
+ * not a offsider, they are the one handing the job out.
  */
-export function canAddCoOrganiser(players: Player[]): boolean {
-  return coOrganisers(players).length < MAX_CO_ORGANISERS;
+export function canAddOffsider(players: Player[]): boolean {
+  return offsiders(players).length < MAX_OFFSIDERS;
 }
 
 export type RoleChange =
@@ -274,10 +274,10 @@ export function canChangeRole(
   if (target.role === next) {
     return { ok: false, message: `${target.displayName} is already a ${next}.` };
   }
-  if (next === "co-organiser" && !canAddCoOrganiser(players)) {
+  if (next === "offsider" && !canAddOffsider(players)) {
     return {
       ok: false,
-      message: `A game can have ${MAX_CO_ORGANISERS} co-organisers. Step one down first.`,
+      message: `A game can have ${MAX_OFFSIDERS} offsiders. Step one down first.`,
     };
   }
   return { ok: true };

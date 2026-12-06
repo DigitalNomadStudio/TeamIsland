@@ -4,7 +4,7 @@ import Link from "next/link";
 import { JoinScreen } from "@/components/roster/JoinScreen";
 
 export const metadata: Metadata = {
-  title: "Join a game · TeamIsland",
+  title: "Join a season · TeamIsland",
   description: "Take your spot on the island.",
 };
 

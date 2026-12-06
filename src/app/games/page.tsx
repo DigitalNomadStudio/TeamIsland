@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MyGamesScreen } from "@/components/account/MyGamesScreen";
 
 export const metadata: Metadata = {
-  title: "My games · TeamIsland",
+  title: "My seasons · TeamIsland",
 };
 
 export default function MyGamesPage() {

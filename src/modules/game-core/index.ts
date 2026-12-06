@@ -41,9 +41,9 @@ export {
   rosterFromInvite,
   remainingSeats,
   joinCheck,
-  MAX_CO_ORGANISERS,
-  coOrganisers,
-  canAddCoOrganiser,
+  MAX_OFFSIDERS,
+  offsiders,
+  canAddOffsider,
   canChangeRole,
 } from "./invites";
 export type { Invite, JoinCheck, JoinRefusalReason, Roster, RoleChange } from "./invites";
