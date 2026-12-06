@@ -46,3 +46,7 @@ next-env.d.ts
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# local test accounts and scratch notes, never committed
+*.local.md
+*.local.txt
