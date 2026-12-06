@@ -32,7 +32,7 @@ Use that pitch freely with Mike, clubs and investors. Keep those brand and title
 
 | User | Who they are | What they need |
 | --- | --- | --- |
-| Organiser / game master | Club coach, team manager, HR lead, or the mate who starts the game | Set up a game in minutes, pick island and host, step in only for disputes |
+| Season organiser | Club coach, team manager, HR lead, or the mate who starts the season | Set up a season in minutes, pick island and host, then look after the people and nothing else |
 | Adult club player | Competitive adult players at a sporting club. Some are semi-pro and paid to play, so the stakes have to be real | Real stakes, fair scoring, drama, bragging rights |
 | Mates | Friends spread across cities or countries | Easy invite, play from anywhere |
 | Workplace team | Staff at any business, from a small office to a company like BHP | Work-appropriate challenges, a clear start and finish, nothing that needs a change of clothes |
@@ -49,7 +49,7 @@ Success for the pilot is a full Newcastle Olympic season finished with most play
 | Challenges get done | Challenge completion rate among active players | 80% |
 | Social game lives in the app | Share of game chat that happens in-app vs elsewhere (survey) | Most |
 | Voted-out players stay in | Exile Island players still doing challenges at season end | 60% |
-| Disputes are rare | VAR flags per challenge | Under 1 in 20 |
+| Disputes are rare | Bunker requests per challenge | Under 1 in 20 |
 | People come back | Players who join a second game within 3 months | 40% |
 | It sells | Paid games started by clubs other than the pilot | 5 in the first season after |
 
@@ -114,7 +114,7 @@ Picking an island and a host is the first choice in every game. Together they se
 
 **Hosts.** The host is an AI character with its own avatar, voice (ElevenLabs, as in M4SP) and catchphrases. It announces challenges, scores what it can, recaps the drama and runs tribal council. Starting set: a gruff old sea captain, a cheeky surfer and a dramatic game-show type.
 
-**Game master.** The organiser can step in over the host for judgement calls, mainly VAR disputes. Nobody has to host every night.
+**Nobody has to host.** The host runs every night by itself. The season organiser does not step in over it: judgement calls go to the bunker, not to them. See The bunker below, and Decisions, 6 December 2026.
 
 **Music.** Every island has its own original track in an epic drums-and-chants style, made with an AI music tool like Suno or by a paid composer. We never copy the TV show's theme.
 
@@ -158,14 +158,31 @@ app should not need rebuilding to sell to an office.
 1. Photos and videos can only be taken inside the app; no gallery uploads.
 2. Every entry is stamped with game, challenge, player, date, time and GPS, like the stamped photos in work apps.
 3. A random twist on the day (e.g. "hold up three fingers", "include something blue") stops pre-made entries.
-4. Other players can flag a dodgy entry through VAR.
+4. The other team can send a dodgy entry to the bunker.
 
-**VAR (dispute review).**
+**The bunker (dispute review).** Named after the NRL's, because "send it to the
+bunker" needs no explaining to anybody who has watched a game. The house rule
+against assuming a sport is about squads, grades and grounds, not about
+borrowing a vivid word for a place, and VAR is another sport's term anyway.
 
-1. A player flags an entry.
-2. The AI host checks the stamp, GPS and twist and makes a first call.
-3. If it's still unclear, it goes to the game master for the final word.
-4. Each player gets two flags per season, spent whether the flag is upheld or not, so they don't flag everything. Expect players to hold flags back for the business end of the season; the host's automatic stamp, GPS and twist check is what covers the early weeks.
+1. A team sends an entry to the bunker. Never one person: somebody raises it and
+   somebody else has to back it, so it is the team's call and not one player's
+   whinge.
+2. The AI host checks the stamp, GPS and twist and makes a first call. That is
+   what covers the early weeks, before there is a panel worth having.
+3. If it is still unclear, the panel rules. The panel is eliminated players, a
+   minimum of three, and the majority wins. A tie means the entry stands,
+   because the burden is on the team that raised it.
+4. Both sides see the entry, the rule and the verdict. The host presents it and
+   announces the outcome. The host never decides it.
+5. A team gets a set number of bunker requests a season. One that is upheld
+   comes back to them, so good judgement costs nothing and a fishing expedition
+   runs the team dry.
+
+The panel is the eliminated players because they are the only people left with
+nothing to win this week, and because it gives everybody who has gone out a job
+that still matters. The threat of it changes how people behave while they are
+still in: be careful who you vote off, you may need their ruling.
 
 ## Social layer
 
@@ -309,7 +326,7 @@ MVP is what the Newcastle Olympic pilot needs. Everything else waits until the p
 | Challenges | Random twist per challenge | Twist shown only when the challenge opens | MVP |
 | Challenges | Rally clue chain with GPS or QR unlock | Next clue only appears at the right spot | MVP |
 | Challenges | Escape-room puzzle challenges | Timed puzzle chain playable in app | Later |
-| VAR | Flag, AI first check, game master final call | Dispute resolved before tribal council | MVP |
+| The bunker | Team request, AI first check, panel of eliminated players for the final word | Dispute resolved before tribal council | MVP |
 | Chat | Tribe, private, alliance and Exile chats | All five chat types working with push notifications | MVP |
 | Chat | Timed idol and advantage drops | Drops expire on time; only claimable in app | MVP |
 | Voting | Secret votes, one-by-one reveal, tie-breaks | Full council runs live on the set night | MVP |
@@ -353,7 +370,7 @@ Same stack as M4SP so we reuse what already works.
 | Host | Avatar, voice, personality, catchphrases |
 | Challenge | Type, pack, rules, twist, deadline, unlock locations, sponsor |
 | Entry | Player, challenge, media, stamp (time, GPS), score, flags |
-| Dispute | Entry, flagged by, AI ruling, game master ruling |
+| Dispute | Entry, raised by, backed by, AI ruling, panel ruling, verdict shown to both sides |
 | Chat and message | Type, members, messages, timed drops |
 | Idol / advantage | Clue, drop window, holder, used flag |
 | Vote | Council, voter, target (hidden until reveal) |
@@ -371,7 +388,7 @@ The app is built as separate modules, each owning its own data and talking to th
 | Module | Responsible for | Owns | Talks to |
 | --- | --- | --- | --- |
 | Game core | Game setup, players, tribes, schedule, merge, season state, game master controls | Game, Player, Tribe | All modules |
-| Challenge engine | Challenge packs, challenge types, rally clue chains (GPS/QR unlock), escape-room puzzles, deadlines, in-app camera, photo stamping, random twists, scoring, immunity, VAR disputes | Challenge, Pack, Entry, Dispute | Game core, Host, Messaging (drops), Finale and sponsors |
+| Challenge engine | Challenge packs, challenge types, rally clue chains (GPS/QR unlock), escape-room puzzles, deadlines, in-app camera, photo stamping, random twists, scoring, immunity, bunker disputes | Challenge, Pack, Entry, Dispute | Game core, Host, Messaging (drops), Finale and sponsors |
 | Messaging | Tribe, private, alliance, Exile and host chats; timed idol and advantage drops; Exile anonymous messages; moderation and reporting | Chat, Message, Idol | Game core, Host |
 | Island | Island theme packages: artwork, music, island challenge pack, twists; island picker | Island | Game core, Challenge engine |
 | Host | Host avatars, voices, personalities; AI that announces, recaps, scores and runs tribal council; host picker | Host | Every module (as the narrator) |
@@ -447,14 +464,18 @@ Build starts now, December 2026. The 2027 pre-season has already gone, so the pi
 
 ## Decisions
 
-Settled 5 December 2026.
+Settled 5 December 2026, with the 6 December rows added as they were decided.
 
 | Question | Decision |
 | --- | --- |
 | Season length and challenge frequency | A setup option, not a fixed rule. Presets (Classic 8 weeks, Blitz 8 nights, Mini 3 weeks) plus custom, with a live breakdown shown before the organiser confirms |
 | Who pays the $5 | A setup option with two modes: pay as you play (a payment link with each invite), or one payment for the game (a single link the organiser pays). Both are MVP |
 | Players who drop out or don't pay | Payment gates entry, so the unpaid never join. No refunds once a game starts. The organiser evacuates a dropout: removed at once, no Exile place, no jury seat |
-| VAR flags | Two per player per season, spent whether upheld or not |
+| VAR flags | Superseded 6 December 2026. See the bunker rows below |
+| The bunker (was VAR) | Requests are made at team level, never by an individual: one player raises it, another backs it. Reverses the old "two per player". Les's call, 6 December 2026 |
+| Who rules in the bunker | A panel of eliminated players, minimum three, majority wins, a tie leaves the entry standing. Not the season organiser and not the host, who only presents it. Les's call, 6 December 2026 |
+| A bunker request that is upheld | Comes back to the team. Reverses the 5 December decision that a flag is spent whether upheld or not, so that good judgement costs nothing. Les's call, 6 December 2026 |
+| Chat oversight | One setting at setup, locked at launch: either nobody reads the chats, or the people running the season do. In a chaperoned season nobody who runs it plays, and every chat screen names who can read it. Season level, not per person. Les's call, 6 December 2026 |
 | Who writes the challenge packs | In-house only. No coach-written or player-submitted challenges. About six new challenges a month |
 | The finale, in person or in app | Both, organiser picks at setup. The remote flow is the base system; in person is the same flow on the big screen |
 | Build queue against AutoPlan, TotalUtil and M4SP | TeamIsland starts now |
@@ -468,4 +489,17 @@ Settled 5 December 2026.
 - [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
 - [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
 - [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an advantage in the next challenge?
-- [ ] Do VAR flags stay at two for a Blitz season, or scale with the format?
+- [ ] **Blocking.** Is the bunker panel the jury only, or everybody who is out? The
+      planner says a Classic season merges at week 4 and the first Exile return
+      is week 5, so a jury-only panel does not reach three until about week 6 of
+      8. By then the tribes are four weeks gone and a team-level request has no
+      team to belong to. Recommendation: the panel is everybody who is out,
+      Exile Island and jury alike, which opens the bunker at week 2 and overlaps
+      the tribe phase. The one Exile player who returns is a thin stake against
+      a panel of three or more
+- [ ] What is a "team" after the merge, when there is only one? Recommendation:
+      the requirement becomes a seconder rather than a tribe, so two of the
+      remaining players have to agree before it goes up
+- [ ] How many bunker requests does a team get, and does the number scale with
+      the format? Two per tribe is the straight read of the old two-per-player
+      rule, but a Blitz season is eight nights, not eight weeks
