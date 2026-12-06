@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   defaultSetup,
   planSeason,
@@ -20,6 +21,9 @@ import { HOSTS } from "@/modules/host";
 import { CHALLENGE_PACKS } from "@/modules/challenge-engine";
 import { SeasonBreakdown } from "./SeasonBreakdown";
 import { SeasonDrawer } from "./SeasonDrawer";
+import { useUser } from "@/lib/firebase/auth";
+import { launchGame, NotConfiguredError } from "@/lib/firebase/games";
+import { SignInPanel } from "@/components/account/SignInPanel";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -108,7 +112,11 @@ const inputClass =
   "w-full rounded-md border border-edge bg-night px-3 py-2 text-sand outline-none focus:border-gold";
 
 export function SetupWizard() {
+  const router = useRouter();
+  const { user } = useUser();
   const [setup, setSetup] = useState<GameSetup>(() => defaultSetup());
+  const [launching, setLaunching] = useState(false);
+  const [launchError, setLaunchError] = useState<string | null>(null);
   const set = (patch: Partial<GameSetup>) => setSetup((s) => ({ ...s, ...patch }));
 
   const plan = useMemo(() => planSeason(setup), [setup]);
@@ -118,6 +126,34 @@ export function SetupWizard() {
     setup.paymentMode === "one-payment"
       ? `One payment covers all ${setup.playerCount} players. $5 each.`
       : `$5 each. Every invite carries its own payment link, so all ${setup.playerCount} pay their own way.`;
+
+  // What is still missing before this can go out to people.
+  const blockers: string[] = [];
+  if (!setup.name.trim()) blockers.push("a name");
+  if (!setup.startDate) blockers.push("a start date");
+  if (setup.packIds.length === 0) blockers.push("at least one challenge pack");
+
+  /**
+   * Launch. Reads the clock and writes to the database, which is exactly why
+   * it lives in a handler and not in the render path.
+   */
+  const launch = async () => {
+    if (blockers.length > 0 || launching || !user) return;
+    setLaunching(true);
+    setLaunchError(null);
+    try {
+      const { game } = await launchGame(setup, user.uid);
+      router.push(`/game/${game.id}/roster`);
+    } catch (err) {
+      console.error("Launch failed", err);
+      setLaunchError(
+        err instanceof NotConfiguredError
+          ? "This build has no database behind it yet, so the game cannot be saved."
+          : "That did not save. Check your connection and have another go.",
+      );
+      setLaunching(false);
+    }
+  };
 
   const togglePack = (id: string) =>
     set({
@@ -449,17 +485,45 @@ export function SetupWizard() {
         </Section>
 
         <div className="pb-20 pt-6 lg:pb-6">
+          {!user && blockers.length === 0 && (
+            <div className="mb-6 rounded-md border border-edge bg-night-2 p-4">
+              <h2 className="text-xl text-gold">Sign in to launch it</h2>
+              <p className="mt-1 max-w-prose text-sm text-mute">
+                The game belongs to your account, not this browser. Sign in and it is still yours
+                on your phone, and after you clear your history.
+              </p>
+              <div className="mt-4">
+                <SignInPanel onDone={() => undefined} />
+              </div>
+            </div>
+          )}
           <button
             type="button"
-            disabled
-            className="w-full cursor-not-allowed rounded-md bg-fire px-5 py-3 font-display text-xl text-night opacity-60 sm:w-auto"
-            title="Invites and payments are the next module"
+            onClick={launch}
+            disabled={blockers.length > 0 || launching || !user}
+            className={`w-full rounded-md bg-fire px-5 py-3 font-display text-xl text-night transition sm:w-auto ${
+              blockers.length > 0 || launching || !user
+                ? "cursor-not-allowed opacity-60"
+                : "cursor-pointer hover:bg-gold"
+            }`}
           >
-            Launch and send invites
+            {launching ? "Launching…" : "Launch and get the invite link"}
           </button>
-          <p className="mt-2 text-sm text-mute">
-            Not wired up yet. Game core comes first, then invites, payments and the challenge engine.
-          </p>
+          {blockers.length > 0 ? (
+            <p className="mt-2 text-sm text-sand-2">
+              Still needs {blockers.join(", ").replace(/, ([^,]*)$/, " and $1")}.
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-mute">
+              This creates the game and gives you one link to send to your group. Nobody is charged
+              until they take a spot.
+            </p>
+          )}
+          {launchError && (
+            <p role="alert" className="mt-2 text-sm text-fire">
+              {launchError}
+            </p>
+          )}
         </div>
       </div>
 

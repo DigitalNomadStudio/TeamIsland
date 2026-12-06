@@ -22,6 +22,9 @@ export const COLLECTIONS = {
   collages: "collages",
   payments: "payments",
   // Root collections
+  // Invites live at the root so a code can be resolved by somebody who is not
+  // a player of that game yet. See firestore.rules.
+  invites: "invites",
   islands: "islands",
   hosts: "hosts",
   packs: "packs",
@@ -30,6 +33,7 @@ export const COLLECTIONS = {
 
 export const paths = {
   game: (gameId: string) => `${COLLECTIONS.games}/${gameId}`,
+  invite: (code: string) => `${COLLECTIONS.invites}/${code}`,
   players: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.players}`,
   player: (gameId: string, playerId: string) => `${paths.players(gameId)}/${playerId}`,
   tribes: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.tribes}`,

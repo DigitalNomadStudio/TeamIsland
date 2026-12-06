@@ -1,0 +1,284 @@
+/**
+ * Invites: how a game gets its players.
+ *
+ * The organiser launches a game and gets one link. The link carries a short
+ * code, the code resolves to a game, and whoever opens it can take a spot until
+ * the spots run out. Everything here is pure so the rules can be tested without
+ * a database: persistence lives in lib/firebase.
+ */
+import type { GameRole, GameSetup, PaymentMode, Player, PlayerStatus } from "./types";
+
+/**
+ * No I, L, O, 0 or 1. Codes get read off a screen and typed into a phone by
+ * somebody standing in a car park, so the ambiguous characters are out.
+ */
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+export const INVITE_CODE_LENGTH = 6;
+
+/** How long an invite stays open before the organiser has to reissue it. */
+export const INVITE_DAYS_TO_LIVE = 30;
+
+/**
+ * How many co-organisers a game can have.
+ *
+ * Two, because the pre-season runs over the holidays and somebody is always
+ * away. More than that and nobody knows who is actually running the thing.
+ */
+export const MAX_CO_ORGANISERS = 2;
+
+/**
+ * One invite, one game. Stored at the root so somebody who is not yet a player
+ * can resolve the code before they have any claim on the game itself.
+ */
+export interface Invite {
+  code: string;
+  gameId: string;
+  /** Copied from the game so the join screen can name it without reading the game. */
+  gameName: string;
+  organiserId: string;
+  /**
+   * What this link grants. The link carries the authority, never the identity:
+   * the organiser picks the role, copies one link and sends it to the group.
+   */
+  role: GameRole;
+  /** Seats the organiser paid for, or expects to. From setup.playerCount. */
+  capacity: number;
+  paymentMode: PaymentMode;
+  createdAt: string;
+  expiresAt: string;
+  /** The organiser can shut the door early, before the season starts. */
+  closed: boolean;
+  /**
+   * Seats gone and names used, carried on the invite itself.
+   *
+   * Somebody opening the link is not a player yet, so the rules will not let
+   * them read the roster. These two are the only thing they can see, and the
+   * only thing they are allowed to write. The roster stays the truth: the
+   * organiser sees that, and a Cloud Function takes the check over for good
+   * once payment is wired up, which is when getting it wrong starts to matter.
+   */
+  seatsTaken: number;
+  /** Lower-cased, so the join screen can refuse a second Dave. */
+  takenNames: string[];
+}
+
+/** What joinCheck needs to know about who is already in. */
+export interface Roster {
+  taken: number;
+  names: string[];
+  userIds?: string[];
+}
+
+export type JoinRefusalReason =
+  | "unknown-code"
+  | "closed"
+  | "expired"
+  | "full"
+  | "name-taken"
+  | "name-missing"
+  | "already-in";
+
+export type JoinCheck =
+  | { ok: true; status: PlayerStatus; paid: boolean; role: GameRole }
+  | { ok: false; reason: JoinRefusalReason; message: string };
+
+/**
+ * A code is six characters, which is short enough to read out over the phone
+ * and long enough that nobody guesses their way into somebody else's game.
+ */
+export function makeInviteCode(random: () => number = Math.random): string {
+  let code = "";
+  for (let i = 0; i < INVITE_CODE_LENGTH; i++) {
+    code += CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)];
+  }
+  return code;
+}
+
+/** People type codes with spaces, hyphens and the wrong case. Take them all. */
+export function normaliseCode(input: string): string {
+  return input.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function isValidCodeShape(input: string): boolean {
+  const code = normaliseCode(input);
+  if (code.length !== INVITE_CODE_LENGTH) return false;
+  return [...code].every((c) => CODE_ALPHABET.includes(c));
+}
+
+/** The link that goes out to the group. Origin comes from the caller, never window. */
+export function inviteLink(origin: string, code: string): string {
+  return `${origin.replace(/\/$/, "")}/join/${normaliseCode(code)}`;
+}
+
+export function createInvite(
+  gameId: string,
+  setup: GameSetup,
+  organiserId: string,
+  options: { code?: string; now?: Date; random?: () => number; role?: GameRole } = {},
+): Invite {
+  const now = options.now ?? new Date();
+  const expires = new Date(now);
+  expires.setDate(expires.getDate() + INVITE_DAYS_TO_LIVE);
+  return {
+    code: options.code ?? makeInviteCode(options.random),
+    gameId,
+    gameName: setup.name.trim(),
+    organiserId,
+    role: options.role ?? "player",
+    capacity: setup.playerCount,
+    paymentMode: setup.paymentMode,
+    createdAt: now.toISOString(),
+    expiresAt: expires.toISOString(),
+    closed: false,
+    seatsTaken: 0,
+    takenNames: [],
+  };
+}
+
+/** Anybody who has taken a spot, whether or not they have paid for it yet. */
+const HOLDS_A_SPOT: PlayerStatus[] = [
+  "invited",
+  "paid",
+  "in",
+  "exile",
+  "jury",
+  "finalist",
+  "winner",
+  "voted-out",
+];
+
+export function takenSeats(players: Player[]): number {
+  return players.filter((p) => HOLDS_A_SPOT.includes(p.status)).length;
+}
+
+/** The truth, from the roster itself. What the organiser's screen uses. */
+export function rosterFromPlayers(players: Player[]): Roster {
+  const holding = players.filter((p) => HOLDS_A_SPOT.includes(p.status));
+  return {
+    taken: holding.length,
+    names: holding.map((p) => p.displayName.trim().toLowerCase()),
+    userIds: holding.map((p) => p.id),
+  };
+}
+
+/** The copy a joiner can actually see. What the join screen uses. */
+export function rosterFromInvite(invite: Invite): Roster {
+  return { taken: invite.seatsTaken, names: invite.takenNames };
+}
+
+export function remainingSeats(invite: Invite, roster: Roster): number {
+  return Math.max(0, invite.capacity - roster.taken);
+}
+
+/**
+ * Can this person take a spot?
+ *
+ * Decision (5 Dec 2026): payment gates entry, so nobody is ever "in" before the
+ * money is there. Under one payment for the game the organiser has already
+ * covered the group, so a joiner lands paid. Under pay as you play they land
+ * invited and the payment link finishes the job.
+ */
+export function joinCheck(
+  invite: Invite | null,
+  roster: Roster,
+  displayName: string,
+  options: { now?: Date; userId?: string } = {},
+): JoinCheck {
+  const now = options.now ?? new Date();
+
+  if (!invite) {
+    return {
+      ok: false,
+      reason: "unknown-code",
+      message: "That code does not match a game. Check it with whoever sent you the link.",
+    };
+  }
+
+  if (options.userId && roster.userIds?.includes(options.userId)) {
+    return { ok: false, reason: "already-in", message: "You are already in this game." };
+  }
+
+  if (invite.closed) {
+    return { ok: false, reason: "closed", message: "This game has closed its invites." };
+  }
+
+  if (new Date(invite.expiresAt).getTime() <= now.getTime()) {
+    return {
+      ok: false,
+      reason: "expired",
+      message: "This invite has run out. Ask the organiser for a new link.",
+    };
+  }
+
+  const name = displayName.trim();
+  if (name.length < 2) {
+    return { ok: false, reason: "name-missing", message: "Put in the name your group knows you by." };
+  }
+
+  if (remainingSeats(invite, roster) <= 0) {
+    return {
+      ok: false,
+      reason: "full",
+      message: `This game is full. All ${invite.capacity} spots have gone.`,
+    };
+  }
+
+  if (roster.names.includes(name.toLowerCase())) {
+    return {
+      ok: false,
+      reason: "name-taken",
+      message: `Somebody in this game is already called ${name}. Add a surname or a nickname.`,
+    };
+  }
+
+  const paid = invite.paymentMode === "one-payment";
+  return { ok: true, status: paid ? "paid" : "invited", paid, role: invite.role };
+}
+
+export function coOrganisers(players: Player[]): Player[] {
+  return players.filter((p) => p.role === "co-organiser");
+}
+
+/**
+ * Can this game take another co-organiser?
+ *
+ * The organiser who made the game does not count against the limit: they are
+ * not a co-organiser, they are the one handing the job out.
+ */
+export function canAddCoOrganiser(players: Player[]): boolean {
+  return coOrganisers(players).length < MAX_CO_ORGANISERS;
+}
+
+export type RoleChange =
+  | { ok: true }
+  | { ok: false; message: string };
+
+/** The organiser hands the controls out, and takes them back. */
+export function canChangeRole(
+  actorId: string,
+  game: { organiserId: string },
+  target: Player,
+  next: GameRole,
+  players: Player[],
+): RoleChange {
+  if (actorId !== game.organiserId) {
+    return { ok: false, message: "Only the organiser can change who runs the game." };
+  }
+  if (next === "organiser") {
+    return { ok: false, message: "A game has one organiser. Hand the whole game over instead." };
+  }
+  if (target.id === game.organiserId) {
+    return { ok: false, message: "You cannot take your own controls away." };
+  }
+  if (target.role === next) {
+    return { ok: false, message: `${target.displayName} is already a ${next}.` };
+  }
+  if (next === "co-organiser" && !canAddCoOrganiser(players)) {
+    return {
+      ok: false,
+      message: `A game can have ${MAX_CO_ORGANISERS} co-organisers. Step one down first.`,
+    };
+  }
+  return { ok: true };
+}

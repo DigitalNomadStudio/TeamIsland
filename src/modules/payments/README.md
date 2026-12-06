@@ -2,6 +2,10 @@
 
 Not built yet. This README is the module's contract.
 
+**Standing in for it right now:** a player joins with `paid: false` and the organiser
+presses "Mark paid" on the roster screen (`markPlayerPaid` in `lib/firebase/games.ts`).
+That is a placeholder for the real payment link and has to go when this module lands.
+
 ## Responsible for
 
 - $5 a player a game through Stripe, each game charged separately

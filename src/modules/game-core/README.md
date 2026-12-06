@@ -10,6 +10,7 @@ other module hangs off this one.
 | `Game` | Setup choices, status, and the generated `SeasonPlan` |
 | `Player` | Status, tribe, reputation, VAR flags left, payment and photo consent |
 | `Tribe` | Name, bandana colour, members, merged flag |
+| `Invite` | The code on the link, its game, seats and who has taken them |
 
 ## Public interface
 
@@ -30,6 +31,28 @@ import { defaultSetup, planSeason, createGame, splitTribes, evacuate } from "@/m
 - `voteOut(player, period, exileStillOpen)` — to Exile Island, or to the jury.
 - `evacuate(player, period)` — a dropout, removed with no Exile place and no jury seat.
 
+### Invites (`invites.ts`)
+
+```ts
+import { createInvite, joinCheck, inviteLink, rosterFromInvite } from "@/modules/game-core";
+```
+
+- `createInvite(gameId, setup, organiserId)` — one invite per game. Six characters
+  from an alphabet with no I, L, O, 0 or 1, because codes get read off a screen and
+  typed into a phone. Lasts 30 days.
+- `joinCheck(invite, roster, displayName)` — pure. Can this person take a spot?
+  Checks the door first (closed, expired), then the person (name, seat, already in).
+- `rosterFromPlayers` / `rosterFromInvite` — the same shape from two sources. The
+  organiser's screen has the real roster; a joiner is not a player yet, so the rules
+  will not let them read it and they get the counters carried on the invite instead.
+
+**Where this is loose, on purpose.** The seat count and the used names live on the
+invite document, and a joiner is allowed to increment them. Somebody holding a valid
+code could corrupt those counters. They cannot touch the capacity, the game it points
+at or the closed flag, the organiser's roster stays the truth, and the whole check
+moves to a Cloud Function when payments land, which is the point at which getting it
+wrong starts to cost money.
+
 ## Decisions baked in (5 December 2026)
 
 - **Season length and frequency are organiser choices**, not constants. Presets are
@@ -43,6 +66,9 @@ import { defaultSetup, planSeason, createGame, splitTribes, evacuate } from "@/m
 
 ## Still open
 
+- A single payment needs a headcount at setup. Charge for the seats up front, or per
+  seat as players accept? The invite carries `capacity` either way, so this is a
+  payments question, not an invites one.
 - What happens if nobody completes a challenge: immunity unawarded, or to the best
   partial attempt?
 - A tied jury vote at the final.

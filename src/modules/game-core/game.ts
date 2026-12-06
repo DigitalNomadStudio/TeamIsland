@@ -80,6 +80,7 @@ export function newPlayer(gameId: string, displayName: string, partial: Partial<
     id: `player_${Math.random().toString(36).slice(2, 10)}`,
     gameId,
     displayName,
+    role: "player",
     status: "invited",
     reputation: 0,
     flagsLeft: VAR_FLAGS_PER_SEASON,

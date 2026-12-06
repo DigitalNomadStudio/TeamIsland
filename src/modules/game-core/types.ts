@@ -53,6 +53,15 @@ export type PlayerStatus =
   | "evacuated"
   | "withdrawn";
 
+/**
+ * What somebody can do in a game. One axis, not two.
+ *
+ * Veo splits role from permission because a season of footage has a lot to
+ * administer. A game has far less, so this collapses to three: the person who
+ * made it, the people they trust with the same controls, and everybody else.
+ */
+export type GameRole = "organiser" | "co-organiser" | "player";
+
 export type ChallengeKind = "immunity" | "quick-fire" | "exile" | "return-duel";
 
 export interface SeasonFormat {
@@ -93,6 +102,30 @@ export interface GameSetup {
   sponsor: string;
 }
 
+/**
+ * A person, across every game they are in.
+ *
+ * A Player is what somebody is inside one game. This is who they are
+ * everywhere: one account, many games, a different role in each. It is what
+ * lets a coach run the under 12s and play in the Thursday night one.
+ */
+export interface UserProfile {
+  id: string;
+  displayName: string;
+  email: string | null;
+  photoURL: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One line in "my games". Kept under the user so it needs no index to read. */
+export interface Membership {
+  gameId: string;
+  gameName: string;
+  role: GameRole;
+  joinedAt: string;
+}
+
 export interface Game {
   id: string;
   setup: GameSetup;
@@ -101,6 +134,8 @@ export interface Game {
   /** Generated from the setup. Regenerated if the organiser changes the format before launch. */
   plan: SeasonPlan;
   merged: boolean;
+  /** The code on the invite link. Lives on the game so the roster can find it. */
+  inviteCode?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -109,6 +144,8 @@ export interface Player {
   id: string;
   gameId: string;
   displayName: string;
+  /** What they can do. Comes from the invite link they arrived on. */
+  role: GameRole;
   avatarId?: string;
   tribeId?: string;
   status: PlayerStatus;

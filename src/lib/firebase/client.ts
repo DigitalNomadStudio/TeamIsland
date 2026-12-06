@@ -7,7 +7,7 @@
  */
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 
 const config = {
@@ -28,9 +28,28 @@ export function getFirebaseApp(): FirebaseApp | null {
   return getApps().length ? getApp() : initializeApp(config as Required<typeof config>);
 }
 
+let firestore: Firestore | null = null;
+
+/**
+ * Firestore, set up to drop undefined fields rather than throw on them.
+ *
+ * Half the types here have optional fields that are only filled in sometimes:
+ * the custom season settings, a player's tribe, the period they went out. In
+ * TypeScript that is undefined, and Firestore refuses to write undefined, so
+ * without this every write needs hand-stripping and one day somebody forgets.
+ */
 export function getDb(): Firestore | null {
   const app = getFirebaseApp();
-  return app ? getFirestore(app) : null;
+  if (!app) return null;
+  if (!firestore) {
+    try {
+      firestore = initializeFirestore(app, { ignoreUndefinedProperties: true });
+    } catch {
+      // Already initialised somewhere else this session.
+      firestore = getFirestore(app);
+    }
+  }
+  return firestore;
 }
 
 export function getAuthClient(): Auth | null {

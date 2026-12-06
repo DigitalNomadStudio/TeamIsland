@@ -20,6 +20,16 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/games/$(gameId)/players/$(request.auth.uid));
     }
 
+    // What the game's current invite link grants. The link carries the
+    // authority, so this is the only thing that decides what role somebody
+    // arrives with: a player cannot hand themselves the controls by posting a
+    // document that says they are a co-organiser.
+    function roleOnTheLink(gameId) {
+      return get(/databases/$(database)/documents/invites/$(
+        get(/databases/$(database)/documents/games/$(gameId)).data.inviteCode
+      )).data.role;
+    }
+
     // Reference content: readable by anyone signed in, written from the back office only.
     match /islands/{islandId} {
       allow read: if signedIn();
@@ -38,6 +48,36 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read, write: if signedIn() && request.auth.uid == userId;
+
+      // "My games". Yours to read, and yours to write when you join one. The
+      // organiser of a game can also write your line in it, so that stepping
+      // you up to co-organiser keeps both copies of the role in step.
+      match /memberships/{gameId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow write: if (signedIn() && request.auth.uid == userId) ||
+          (signedIn() &&
+           get(/databases/$(database)/documents/games/$(gameId)).data.organiserId == request.auth.uid);
+      }
+    }
+
+    // Invites sit at the root on purpose. Somebody opening the link is not a
+    // player yet, so they have no claim on the game document and cannot read
+    // the roster. The invite carries its own copy of the game name, the seat
+    // count and the names already used, which is all the join screen needs.
+    match /invites/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.organiserId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.organiserId == request.auth.uid;
+
+      // The organiser can change anything. A joiner can only move the two
+      // counters, never the capacity, the game it points at or the closed flag.
+      allow update: if (signedIn() && resource.data.organiserId == request.auth.uid) ||
+        (signedIn() &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['seatsTaken', 'takenNames']) &&
+         request.resource.data.seatsTaken == resource.data.seatsTaken + 1 &&
+         request.resource.data.seatsTaken <= resource.data.capacity &&
+         resource.data.closed == false);
     }
 
     match /games/{gameId} {
@@ -46,13 +86,33 @@ service cloud.firestore {
       allow update, delete: if isOrganiser(gameId);
 
       match /players/{playerId} {
-        allow read: if isPlayer(gameId) || isOrganiser(gameId);
+        // Your own row is always yours to read, even before you have one. The
+        // join transaction has to look for it to know whether you are already
+        // in this game, and at that moment you are not a player yet.
+        allow read: if isPlayer(gameId) || isOrganiser(gameId) ||
+          (signedIn() && request.auth.uid == playerId);
         // A player edits their own profile; only the organiser changes status,
         // so nobody can evacuate or un-eliminate themselves.
+        // Only the organiser moves somebody's status or role. A player can
+        // change their own name and their photo consent, nothing else that
+        // matters: nobody evacuates themselves or promotes themselves.
         allow update: if isOrganiser(gameId) ||
           (signedIn() && request.auth.uid == playerId &&
-           request.resource.data.status == resource.data.status);
-        allow create, delete: if isOrganiser(gameId);
+           request.resource.data.status == resource.data.status &&
+           request.resource.data.role == resource.data.role &&
+           request.resource.data.paid == resource.data.paid);
+        // The organiser adds players, and a player takes their own spot from an
+        // invite link. Their document id is their uid, which is what isPlayer()
+        // checks, so nobody can write a seat for anybody else. They may only
+        // arrive invited or paid: being "in" is the game's call, not theirs.
+        allow create: if isOrganiser(gameId) ||
+          (signedIn() && request.auth.uid == playerId &&
+           request.resource.data.status in ['invited', 'paid'] &&
+           request.resource.data.reputation == 0 &&
+           request.resource.data.isTestAccount == false &&
+           request.resource.data.gameId == gameId &&
+           request.resource.data.role == roleOnTheLink(gameId));
+        allow delete: if isOrganiser(gameId);
       }
 
       match /tribes/{tribeId} {
