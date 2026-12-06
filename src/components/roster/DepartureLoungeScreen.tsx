@@ -150,6 +150,17 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
           )}
         </p>
         <FillBar taken={taken} paid={paidCount} capacity={capacity} />
+        {/* The lounge used to go quiet at the exact moment it should speak up:
+            the "waiting on N more" clause simply vanished when the last spot
+            went, so the fullest the season ever gets read the same as a season
+            nobody had joined. This is the handover line. */}
+        {waitingOn === 0 && (
+          <p className="mt-3 max-w-prose text-sand">
+            {paidCount >= taken
+              ? "That is everybody, and everybody has paid. Nothing left to do but wait for the organiser to start the season."
+              : "That is every spot gone. The season starts once the last few have paid."}
+          </p>
+        )}
         <ul className="mt-4 flex flex-wrap gap-2">
           {[...players]
             .sort((a, b) => a.displayName.localeCompare(b.displayName))

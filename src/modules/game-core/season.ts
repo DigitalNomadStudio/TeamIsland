@@ -301,9 +301,22 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
   };
 }
 
+/**
+ * "1 council", "7 councils". A twenty-player season is plural everywhere, so
+ * this only shows up on the small ones, which is exactly where somebody is
+ * trying the app out for the first time.
+ */
+function count(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 /** One-line summary for the format cards on the setup screen. */
 export function summarisePlan(plan: SeasonPlan): string {
-  const unit = plan.unit === "week" ? "weeks" : "nights";
-  const quick = plan.totals.quickFires > 0 ? ` and ${plan.totals.quickFires} quick-fires` : "";
-  return `${plan.totals.periods} ${unit}, ${plan.totals.immunityChallenges} immunity challenges${quick}, ${plan.totals.eliminations} eliminations across ${plan.totals.councils} councils.`;
+  const quick =
+    plan.totals.quickFires > 0 ? ` and ${count(plan.totals.quickFires, "quick-fire")}` : "";
+  return [
+    count(plan.totals.periods, plan.unit),
+    `${count(plan.totals.immunityChallenges, "immunity challenge")}${quick}`,
+    `${count(plan.totals.eliminations, "elimination")} across ${count(plan.totals.councils, "council")}.`,
+  ].join(", ");
 }

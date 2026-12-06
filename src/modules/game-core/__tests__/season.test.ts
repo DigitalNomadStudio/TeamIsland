@@ -110,6 +110,25 @@ describe("planSeason", () => {
     expect(summarisePlan(plan)).toMatch(/8 weeks, 7 immunity challenges and 7 quick-fires/);
   });
 
+  it("counts in singular when there is only one of something", () => {
+    // A two-player season is what somebody builds to try the app out, and it
+    // used to read "1 eliminations across 7 councils".
+    const plan = planSeason(
+      defaultSetup({ formatId: "classic", playerCount: 2, finalistCount: 2, exileReturns: 0 }),
+    );
+    const line = summarisePlan(plan);
+    expect(line).toContain("1 elimination across");
+    expect(line).not.toContain("1 eliminations");
+  });
+
+  it("counts a one-period season in singular too", () => {
+    const plan = planSeason(
+      defaultSetup({ formatId: "custom", customPeriods: 2, customQuickFires: false }),
+    );
+    expect(summarisePlan(plan)).toMatch(/^2 weeks, 1 immunity challenge, /);
+    expect(summarisePlan(plan)).toContain("across 1 council.");
+  });
+
   it("keeps every preset format sane", () => {
     for (const id of Object.keys(SEASON_FORMATS) as (keyof typeof SEASON_FORMATS)[]) {
       const plan = planSeason(defaultSetup({ formatId: id }));
