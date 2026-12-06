@@ -41,6 +41,11 @@ Three rules the UI keeps breaking if nobody writes them down:
   like a grand final. `finalistCount` and "the last 3 standing" stay as they are: a
   finale is an event, a finalist is a person. The words we must never use are
   "Survivor" and its catchphrases, like "the tribe has spoken".
+- **"Tribes" stays.** Les's call, 6 December 2026, closing the question. It was put
+  up for replacement with "camps" on the grounds that it is the show's signature
+  word and sits right beside the banned catchphrase. Decided against: tribes is
+  what the two sides are, the ban is on the catchphrase and not the noun, and no
+  replacement read better. Settled, so do not raise it again.
 
 ## Before you call something done
 
