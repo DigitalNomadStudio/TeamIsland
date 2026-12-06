@@ -39,7 +39,7 @@ disagree in useful places.
 | Pacing? | Easy foothold, spike at about two thirds, easy and ceremonial at the end. |
 | Hints? | **Pushed, not requested.** This is the single most important finding in the document. |
 | Red herrings? | None. Hunt convention bans them outright and the room literature is close to unanimous. |
-| What breaks when the solver is alone? | The game master. 95% of rooms are watched by a human whose job is to stop people stalling. We have nobody. |
+| What breaks when the solver is alone? | Less than this document first claimed. 95% of rooms are watched by a human whose job is to stop people stalling, and **we have one** — the AI host. See the correction below. |
 
 ## Where the material came from
 
@@ -291,6 +291,48 @@ breaks the week it ships. **Target 80% or better finishing, and get there by mak
 gates generous rather than by making the puzzles trivial.** The mechanisms for that are in
 the recommendation.
 
+### The thing no source has, and we do: a consequence for not finishing
+
+Every source in this sweep is about an entertainment product somebody paid for, where the
+worst outcome of failing is that you did not escape and you had a nice time anyway. Not one
+of them has a stake. We have two, and they are already in the brief:
+
+- A player who **misses two challenges in a row with no chat activity** is flagged to the
+  organiser as inactive.
+- The organiser can then **evacuate** them: removed at once, the host announces they have
+  left the island, and — the sharp bit — **no Exile Island place and no jury seat**, so it
+  reads as a different event from being voted off.
+
+That is a real motivator and it is the one design lever the escape room literature cannot
+advise us on. It cuts both ways and the second way is the one to watch.
+
+**In our favour.** The escape room industry's whole stalling problem is that a bored team
+has no reason to push on. Ours do. A player who knows the host is counting, and that two
+misses puts their jury seat at risk, has a reason to come back and finish stop four. That
+is a stronger engine than any hint system, and it means the 41% figure is not the right
+reference class at all — it is the completion rate of people with nothing to lose.
+
+**Against us, and this is the risk.** A consequence for non-completion converts every
+fairness problem in this document into an exclusion problem. A chain whose stops are a
+twenty-minute drive away, or whose deadline lands on somebody's night shift, no longer
+merely scores them badly — it puts them on a path to losing their jury seat. The person
+most likely to miss two in a row is not the person who could not solve it. It is the person
+who was at work, or had a sick kid, or lives the furthest out. **A stake makes the generous
+gates compulsory rather than nice.** Everything in the recommendation below — the working
+set of two, the pushed hints, the one skip, the chain that always terminates, the personal
+start time — stops being polish and becomes the thing that keeps the consequence fair.
+
+**One distinction the brief and the shorthand disagree on, and it needs settling.** The
+natural way to describe this is "if you don't finish, you go to Exile Island", and that is a
+much better-designed consequence than what the brief currently specifies. Today, Exile
+Island is where you go when you are **voted off** — it keeps you playing, you can fight
+back in, and you become the jury. Non-completion does not route there: it routes to
+*inactive*, and then to *evacuated*, which strips the Exile place and the jury seat. So the
+soft consequence (you are still in the game, just on the back foot) and the hard one (you
+are gone, with less than the voted-off get) are currently the same path at different
+severities, with an organiser's judgement in between. Open question 10 recommends splitting
+them.
+
 ### Stalling, and the finding that should change the build
 
 The operator survey's numbers on supervision are stark once you read them with our game
@@ -304,8 +346,56 @@ in mind:
 | **Nobody monitoring the room at all** | **5%** |
 | No help provided to teams under any circumstances | 3% |
 
-The escape room industry solved stalling by paying a human to watch. We have nobody, which
-puts us in the 5% and the 3% at once, and those are the outliers for a reason.
+The escape room industry solved stalling by paying a human to watch, and **so have we.**
+
+### A correction, because this document first got it wrong
+
+An earlier draft of this document said the game master was gone, that we had nobody, and
+that every single thing the human does would have to be automated or dropped. That was
+wrong, and it was wrong in the way research goes wrong: the sweep read the escape room
+literature, asked "who watches the room", and never checked what the product already
+ships.
+
+The product brief is explicit, in eight places. An AI host **runs the show, so no
+organiser is stuck refereeing every night**. It announces challenges, scores what it can,
+recaps the drama and runs tribal council. It **runs every night by itself**, and "host
+runs a full week with no human input" is an MVP acceptance criterion, not a later ambition.
+It reads the chats. It has a voice and catchphrases. The `Host` module is listed as a
+dependency of every other module, as the narrator, and it is named in the challenge
+engine's own dependency list.
+
+So we are not in the 5% and the 3%. We are in the 82%, and the escape room industry's
+answer to stalling is available to us rather than foreclosed.
+
+Two things follow, and the second is the more interesting one.
+
+**The pushed-hint recommendation survives intact, and gets better.** The argument never
+rested on having nobody — it rested on the operators' finding that players who *can* ask
+for help mostly do not. That finding is about the players, not about the staffing, so it
+holds whoever is doing the pushing. What changes is the quality of the push. A tiered hint
+delivered as a system toast is a help tooltip. The same hint delivered in character, in a
+gruff sea captain's voice, is the game master leaning into the room — which is exactly the
+thing 82% of facilities pay for. The survey is explicit that being a good game master is
+akin to being a good teacher: intervene when needed, and leave people alone when they are
+working. That is a writing and timing problem, and it is now ours to solve rather than ours
+to route around.
+
+**The host also closes the gap I said we could not close: stall detection.** The survey's
+game masters watch by video (76%) and the operator blogs name the behavioural tells —
+the room goes quiet, and people re-check the same things over and over. I wrote that we had
+no equivalent signal. We have two. The app knows every tap, so re-checking is directly
+observable, and the host already reads the chats, so going quiet is too. A stall timer is
+the crude version of this. The host can do the real thing: notice that somebody has opened
+the same clue six times in ten minutes and said nothing in their tribe chat since Tuesday.
+
+**And one limit worth stating, because it is a good limit.** The brief is equally explicit
+that the host does *not* adjudicate: judgement calls go to the bunker, a panel of everybody
+who is out, and the decisions table says plainly that it is "not the season organiser and
+not the host, who only presents it". That is the same division of labour the survey
+describes for a human game master, whose job is a fair experience and help when stuck,
+never a verdict. The host is a game master with bounded authority: it can nudge, chase,
+score what is automatic, run the clock and carry the drama. It cannot rule. Nothing in the
+recommendation below asks it to.
 
 Hint policies, same survey:
 
@@ -434,10 +524,12 @@ Seven things, and they are the whole design brief.
 1. **Nobody splits up.** Path-based layout loses the reason it is most common. It keeps
    the two reasons that matter to us: it lets you scaffold difficulty, and it means being
    beaten by one gate is survivable.
-2. **The game master is gone.** 82% of rooms have a human whose job is to stop you
-   stalling, and 95% have someone watching. Every single thing that human does must be
-   automated or consciously dropped. There is no third option and pretending otherwise is
-   how this feature fails.
+2. **The game master is not gone — but it cannot see the room.** We have the AI host, and
+   the correction above is the long version. What it does not have is a camera on a
+   physical space. A human game master watches hands hovering over the wrong drawer; the
+   host watches taps, submissions, clue re-opens and chat silence. Those are different
+   signals, and three of them are better than video: they are machine-readable, they work
+   at four in the morning, and they do not require anybody to be watching live.
 3. **Group energy is gone.** The bottleneck craft — hold everybody's attention, put your
    reveal where nobody can miss it, keep the cutscene under two minutes — has no analogue
    for one person. The one piece that transfers is the **progress meter**: the flow essays
@@ -498,15 +590,30 @@ handed more work.
 
 ### Hints: pushed, tiered, free, and on a clock that respects sleep
 
-Three tiers per stop, released by a **stall timer, without being asked.** The operators'
-own data says the people who need a hint do not request one, so a request button is not a
-hint system, it is a filter that excludes the players it was built for.
+Three tiers per stop, **pushed by the host without being asked.** The operators' own data
+says the people who need a hint do not request one, so a request button is not a hint
+system, it is a filter that excludes the players it was built for.
+
+**The host delivers them, in character.** This is not decoration. The survey's own
+description of a good game master is somebody who intervenes when it is needed and leaves
+people alone when they are working, and it warns that it is very frustrating to be on the
+cusp of a breakthrough and have the moment taken away by a badly-timed hint. A hint with a
+personality can be hedged — the captain *wonders whether* you have looked at the plaque —
+in a way a system message cannot, and a hedged nudge that arrives thirty seconds early
+costs the player nothing. A bare answer that arrives thirty seconds early costs them the
+best bit.
 
 | Tier | Trigger | What it gives |
 | --- | --- | --- |
-| 1 | 10 minutes stuck | A nudge about what kind of thing the answer is. |
-| 2 | 25 minutes stuck | Narrow it. Name the category, or the first letter, or the suburb. |
+| 1 | 10 minutes stuck, or the clue re-opened four times with nothing submitted | A nudge about what kind of thing the answer is. |
+| 2 | 25 minutes stuck, or a wrong answer submitted twice | Narrow it. Name the category, or the first letter, or the suburb. |
 | 3 | 45 minutes stuck, or 80% of the deadline elapsed | The answer. The stop is marked as unlocked with help. |
+
+The second trigger in each row is the part a timer alone cannot do, and it is the host's
+real advantage over the stall clock. Re-opening the same clue without submitting anything
+is the digital form of the tell the operator blogs describe — a team re-checking the same
+objects over and over — and it is a much better signal than elapsed time, because it
+distinguishes somebody who is stuck from somebody who put the phone down to cook dinner.
 
 **The timer counts engaged time, not wall-clock.** Time with the app closed does not burn
 hints. A solver who reads a clue at nine, sleeps, and comes back at seven the next morning
@@ -534,11 +641,15 @@ gives us somewhere to put the small social challenges that cost nothing to run.
 ### Two in the morning
 
 The question in the brief, answered directly. A player is at stop three at 2am, the
-deadline is tomorrow evening, and they are beaten. Four things happen, none of which
-involves a human.
+deadline is tomorrow evening, and they are beaten. Five things happen, none of which
+involves a human being awake — **and the host is the one that is awake**, which is the
+whole reason this answer works. An organiser cannot be on call at 2am and should never be
+asked to be; the brief is explicit that no organiser is stuck refereeing. The host has no
+such problem.
 
 1. **The pushed tiers have already fired.** By the time it is 2am and they are still there,
-   tiers one and two are on screen. They did not have to ask, which is the point.
+   tiers one and two are on screen, in the host's voice. They did not have to ask, which is
+   the point.
 2. **Tier three is available, and taking it is not shameful.** It is a scored choice,
    visible as one, and it keeps them in the game.
 3. **One skip per run.** Burning it marks the stop skipped, hands over the next clue, and
@@ -548,6 +659,12 @@ involves a human.
 4. **Nothing expires overnight.** Hint timers pause with the app closed, and the planner
    should refuse to schedule a clue chain whose deadline lands between midnight and
    daylight. A deadline at 2am is our bug, not the player's.
+5. **The host says so out loud.** A player at stop three at 2am with a deadline tomorrow
+   evening is not behind, and the only person who thinks they are is them. The host telling
+   them that — you are third of twenty, there is a day left, go to bed — is worth more than
+   any of the four mechanisms above, and it is the cheapest line of content in the whole
+   feature. The chase and the reassurance are the same mechanism pointed in opposite
+   directions, and a host that only ever chases is a worse game master than no host.
 
 ### The rule that makes all of it safe
 
@@ -601,6 +718,8 @@ Numbered, with a recommendation against each, in the house style.
    pushing anyway, and make it a mode.* The operator data says the alternative excludes
    exactly the players it exists for, and the three-mode choice means the player who finds
    it patronising can turn it off in one tap and get a better leaderboard for doing so.
+   Having the host deliver it rather than the app softens this considerably: a character
+   with opinions is allowed to have one about your progress, and a dialog box is not.
 3. **Does a hinted or skipped stop count for immunity?** The chain is an immunity challenge
    in the PRD. If a player can skip every stop and still win, the challenge means nothing;
    if skipping disqualifies, the skip does not do its job. *Recommend scoring, not
@@ -629,7 +748,28 @@ Numbered, with a recommendation against each, in the house style.
    *Recommend making the stop count a property of the chain and letting the planner pick*,
    with three or four for night formats and six for week formats. The structure does not
    change; only the spine's length does.
-8. **The paywalled taxonomy.** The atomic puzzle taxonomy that would tell us which puzzle
+8. **How hard does the host chase, and does the player get to set that too?** The host can
+   nudge, and the brief wants it to. A host that pings you every two hours about an
+   unfinished stop is a host people mute, and a muted host cannot do any of the other jobs
+   in this document. *Recommend one chase per stop per day, at an hour the player chose at
+   signup, and never between their stated bedtime and morning.* The same three-mode switch
+   that governs hints should govern chasing, because they are the same mechanism.
+9. **Does the chase go to the player, the tribe, or both?** Announcing publicly that four
+   people have not submitted is real social pressure and it is also how you get somebody
+   bullied in a tribe chat the week before they are voted out. *Recommend private by
+   default, with an aggregate count visible to everybody — "sixteen of twenty in" — and no
+   names.* The count creates the urgency; the names create the pile-on, and the brief
+   already asks the host to flag bullying rather than cause it.
+10. **Split the soft consequence from the hard one.** Non-completion currently routes to
+    *inactive*, then to the organiser's *evacuate*, which costs the Exile place and the
+    jury seat. That is the heaviest penalty in the game applied to the softest failure, and
+    it lands hardest on shift workers and people who live furthest out. *Recommend making
+    repeated non-completion a scored and narrative setback that keeps the player in the
+    season — the host can send them to Exile Island as a story beat without stripping
+    anything — and reserving evacuation for a genuine quit, which is what the brief says it
+    is for.* This is a product decision for Les, not a research finding, and it is the most
+    consequential thing in either document.
+11. **The paywalled taxonomy.** The atomic puzzle taxonomy that would tell us which puzzle
    atoms survive digitisation is behind a publisher paywall that refused every route
    tried, and it is the one source in this sweep whose absence actually costs us something.
    *Recommend buying it.* It is a single paper and it is the only academic attempt at the

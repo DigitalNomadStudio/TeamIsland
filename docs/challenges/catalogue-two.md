@@ -15,33 +15,33 @@ Written 6 December 2026. Companion documents:
 
 | | Count |
 | --- | --- |
-| Distinct archetypes found | **108** |
-| **Genuinely new** against the first 102 | **108** |
-| Finds that merely duplicated an existing archetype, and were dropped to a line | 41 |
-| **Runs as-is** — already a phone game | 86 |
-| **Adapts** — needs a build or a judgement call | 16 |
+| Distinct archetypes found | **114** |
+| **Genuinely new** against the first 102 | **114** |
+| Finds that merely duplicated an existing archetype, and were dropped to a line | 42 |
+| **Runs as-is** — already a phone game | 90 |
+| **Adapts** — needs a build or a judgement call | 18 |
 | **Live only** | 1 |
 | **Drop it** | 5 |
-| Keepers (as-is + adapts), numbered B01–B102 | **102** |
+| Keepers (as-is + adapts), numbered B01–B108 | **108** |
 | Keepers needing a camera | **3** |
 | Keepers needing an audio asset | 1 |
 | Keepers needing a drawing canvas | 1 |
 
-The keepers are numbered B01 to B102. The six that did not survive are described in
+The keepers are numbered B01 to B108. The six that did not survive are described in
 *Dropped, and why* without numbers, because numbering something we are not going to build
 makes the inventory harder to read, which is the first sweep's own reason for keeping its
 drops in a separate table.
 
 Two numbers matter more than the headline count.
 
-**A hundred and two keepers, and three of them need a camera.** The first sweep's ratio was
-22 in 82. This one's is 3 in 102. That is not luck: the first sweep was reading a
+**A hundred and eight keepers, and three of them need a camera.** The first sweep's ratio
+was 22 in 82. This one's is 3 in 108. That is not luck: the first sweep was reading a
 television programme, where the camera is the medium, and this one is reading games built
 for people who are already holding a phone and would rather not be filmed. If media cost is
 what decides what ships — and the first sweep was right that it is — then this document is
 the cheaper half of the library by a very wide margin.
 
-**Forty of the hundred and two are social**, in the first sweep's sense: the content is the
+**Forty of the hundred and eight are social**, in the first sweep's sense: the content is the
 other players. The first sweep found fourteen (A09–A13, A58, A59, A76–A82) and called them
 the best value in the game. There are now fifty-four. That is the finding.
 
@@ -82,7 +82,12 @@ use, as the first sweep did about the fan wiki.
     shapes, all of which fit our game better than they fit football.
 11. **Two posts arguing against red herrings** and **Wikipedia on alternate reality
     games**, both covered in the chaining document.
-12. **Two pages on digital escape rooms built for learners**, and **a medical-education
+12. **The product brief itself**, which is not an outside source and is listed here because
+    the sweep should have read it earlier than it did. The AI host it specifies invalidated
+    a load-bearing claim in the first draft of the chaining document and opened a family of
+    six mechanics that no outside source could have supplied. The correction is recorded in
+    both documents rather than quietly fixed.
+13. **Two pages on digital escape rooms built for learners**, and **a medical-education
     paper on building teaching escape room puzzles** (read through a mirror after the
     primary host returned a bot check).
 
@@ -202,8 +207,9 @@ first because they are what the sweep was for.
 | B15 | One Skip Each | A stop can be passed once per run at the cost of its points, so the chain always terminates | **As-is** | — | no | yes |
 
 B01 is the one to build first and the chaining document is twelve pages of argument for
-it. B10 is the one that will be argued about. B08 is free and it is the cheapest insurance
-in either catalogue.
+it. B10 is the one that will be argued about, and *The host as game master* below is where
+it ends up once you remember who is delivering the hint. B08 is free and it is the cheapest
+insurance in either catalogue.
 
 ### Puzzle atoms the first sweep did not have
 
@@ -473,6 +479,59 @@ B97 is geocaching's own answer to the problem we have, arrived at by a community
 twenty years of complaints from players who cannot reach the container. Virtual stops. They
 are not a consolation prize; several of its cache types are nothing else.
 
+### The host as game master
+
+Added after the first draft, and the reason is worth recording. The chaining document
+originally argued that our hardest constraint was having no game master — that 82% of
+escape rooms pay a human to stop people stalling and we had nobody. That was wrong. The
+product brief gives us an AI host that announces challenges, scores what it can, reads the
+chats, runs tribal council and runs a full week with no human input, and the sweep simply
+failed to check the brief against the literature it was reading. The correction is in
+[chaining-and-structure.md](./chaining-and-structure.md); these six are the mechanics it
+opens up, and they are the only family here that no outside source could have supplied,
+because no outside source has an AI host.
+
+| # | Archetype | The mechanic underneath | Verdict | Media | Live | Auto |
+| --- | --- | --- | --- | --- | --- | --- |
+| B103 | The Host Chases | A private, in-character nudge to a player who has not submitted, at an hour they chose at signup | **As-is** | — | no | yes |
+| B104 | Sixteen of Twenty In | A running count of how many have submitted, visible to everybody, with no names attached | **As-is** | — | no | yes |
+| B105 | Last Chance | A short window after the deadline where a submission still scores, at a reduced rate rather than zero | **As-is** | — | no | yes |
+| B106 | The Host Reads the Room | A stall is detected from behaviour — the same clue re-opened without a submission, no chat activity — rather than from a clock | **Adapts** | — | no | yes |
+| B107 | The Host Turns the Dial | Generosity is adjusted mid-challenge for a player who is visibly struggling: an earlier hint, a longer window, a softer gate | **Adapts** | — | no | yes |
+| B108 | Well Done, Go to Bed | The host tells a player who thinks they are behind that they are not, with their actual standing and the time remaining | **As-is** | — | no | yes |
+
+B106 is the one with real research behind it, and it is the one thing in this sweep where
+we can beat the industry rather than catch up to it. A human game master watches a team on
+video and reads two tells: the room goes quiet, and people start re-checking the same
+objects over and over. Both of those are inferences from a camera. We get them as events.
+Re-opening the same clue six times in ten minutes with nothing submitted *is* the
+re-checking tell, exactly, and the host already reads the chats, so the silence tell is
+there too. A stall timer is the crude version of this and B10 specifies it because it is
+cheap. B106 is the version worth building second.
+
+B107 is the one to be careful with, and it is worth saying why at length because it looks
+free and is not. The alternate reality game literature has a well-documented move where the
+people running the game adjust it mid-run in response to the players — and in every
+documented case the adjustment is to make it *harder*, because the crowd outran the
+designers. Nobody writes up the opposite. Quietly making a challenge easier for one player
+is a different thing from a hint: it changes the competition without telling the other
+nineteen, in a game where the prize is immunity from a vote. *If it ships, it has to be
+visible* — the standings already distinguish unaided finishes from helped ones, and a
+dialled-down stop belongs in the same column. A secret handicap is not kindness, it is a
+rigged result.
+
+B108 is the cheapest line of content in either catalogue and it is the one most likely to
+be left out. Every other mechanism here pushes. A host that only ever chases is a worse
+game master than no host at all, and the operator survey's description of the job is
+explicit that it is as much about leaving people alone as intervening. Telling somebody at
+2am that they are third of twenty with a day to go costs one templated sentence and saves a
+player.
+
+**And the limit on all six.** The brief is clear that the host does not adjudicate:
+judgement calls go to the bunker, and the decisions table says plainly that it is not the
+organiser and not the host, who only presents it. None of these six asks it to rule on
+anything. The host runs the clock, carries the drama, and chases. It does not decide.
+
 ### Dropped, and why
 
 Five, and not one of them for safety. That is the difference between reading a television
@@ -492,7 +551,7 @@ It belongs with the first sweep's nine, on a live night with the organiser prese
 
 ## What duplicated the first 102
 
-Forty-one finds matched an existing archetype closely enough that a table row would be
+Forty-two finds matched an existing archetype closely enough that a table row would be
 dishonest. Listed here as one line each, in the brief's own terms, because knowing what is
 *not* new is half the value of a second sweep.
 
@@ -509,6 +568,11 @@ A40, A28. Rhythm or beeps read as a code → A28. Searching somewhere cluttered 
 → A41. Items retrieved from out of reach, searching odd places → A41. Chess-like strategic
 thinking → A79, A80. Hand-eye targeting puzzles → A56, A60, A61, A63. Scavenger lists → A38.
 Mini-runarounds → A97. A stop built on reaching a decoded spot → A39.
+
+**One more, from the host family:** the host offering something good to whoever gives up
+first, applied to a deadline rather than to an endurance hold → A49, which the first sweep
+already identified as a reusable layer rather than a challenge. It is the same layer with a
+clock instead of a grip, and A49 is right that you build it once.
 
 **The one duplicate worth more than a line:** the operator survey finds **team
 communication is the second most common puzzle type in real escape rooms, at 58% of
@@ -533,9 +597,9 @@ Recreating a known image → A70. Costume from what is at hand → A74.
 
 ## What needs a camera
 
-Of the 102 keepers, **three need a photo** and none needs video. One needs an audio asset
-the pack has to ship, one needs an in-app drawing canvas, and the other ninety-seven need
-nothing at all.
+Of the 108 keepers, **three need a photo** and none needs video. One needs an audio asset
+the pack has to ship, one needs an in-app drawing canvas, and the other hundred and three
+need nothing at all.
 
 | Need | Archetypes |
 | --- | --- |
@@ -543,7 +607,7 @@ nothing at all.
 | Video | none |
 | Audio asset shipped in the pack | B30 — and the audio or music *forms* of B82 and B86, which are the same archetype with a different asset type rather than separate ones |
 | In-app drawing canvas | B50 |
-| Nothing at all | the other 97 |
+| Nothing at all | the other 103 |
 
 Three things follow.
 
@@ -570,13 +634,13 @@ a camera.
 
 ## What is genuinely new, in one paragraph
 
-All 102 keepers are new as archetypes, which is why they are numbered rather than
+All 108 keepers are new as archetypes, which is why they are numbered rather than
 cross-referenced. But "new" is doing two different jobs and it is worth separating them.
 Sixty-seven are new *content* — mechanics the first sweep's library simply does not
-contain, mostly in the social and daily families. Thirty-five are new *structure*: shapes,
+contain, mostly in the social and daily families. Forty-one are new *structure*: shapes,
 rules and engine behaviours that the first sweep's A99–A102 gestures at with four entries:
-all of B01–B15 and B81–B90, plus the scheduling and gating behaviours scattered through
-the daily and place families. The structural
+all of B01–B15, B81–B90 and B103–B108, plus the scheduling and gating behaviours scattered
+through the daily and place families. The structural
 ones are the more valuable half, and they are not a bigger library — they are what makes
 the library we already have playable. B01, B10 and B15 together turn A97 and A32 from a
 sentence into a feature. B13 decides whether A32 can ship at all. B81 and B12 change how a
@@ -636,9 +700,26 @@ not repeated; these are new.
    tried, and it is the only source whose absence actually costs this sweep something.
    *Recommend buying it* before the challenge library is declared closed. One paper, and it
    is about precisely the question these two documents have been circling.
-10. **There are now 184 keeper archetypes against an MVP target of 24 challenges.** The
+10. **How hard does the host chase, and what happens if you don't finish?** B103–B108 are
+    the host acting as a game master, and the brief wants it to: an AI host runs the show so
+    no organiser is stuck refereeing. Two things need deciding together, because they are
+    the same lever. *On chasing, recommend private nudges by default* — once per stop per
+    day, at an hour the player picked, with only an anonymous aggregate count shown to the
+    group. A public list of who has not submitted is real urgency and it is also how
+    somebody gets piled on in a tribe chat the week before they are voted out, and the
+    brief already asks the host to flag bullying rather than generate it. *On the
+    consequence, recommend splitting the soft case from the hard one.* Today, repeated
+    non-completion routes to *inactive* and then to the organiser's *evacuate*, which costs
+    the Exile Island place and the jury seat — the heaviest penalty in the game attached to
+    the softest failure, and it lands hardest on shift workers and whoever lives furthest
+    from the stops. A setback that keeps somebody in the season, which the host can narrate
+    as being sent to Exile Island, is a better consequence than one that removes them, and
+    evacuation should stay what the brief says it is for: a genuine quit. **This is the most
+    consequential open question in either document**, because it decides whether the stake
+    that makes people finish is also the thing that pushes out the players least able to.
+11. **There are now 190 keeper archetypes against an MVP target of 24 challenges.** The
     first sweep said the library is not the bottleneck and the engine is. That was true at
-    82 and it is embarrassing at 184. *Recommend no third sweep.* The next useful piece of
+    82 and it is embarrassing at 190. *Recommend no third sweep.* The next useful piece of
     work on challenges is not more archetypes; it is a decision on the engine proposal and
     then eight built components — B16, B34, B49, B63, B92, B01, B10 and A66 — which between
     them cover roughly half of everything in both documents.
