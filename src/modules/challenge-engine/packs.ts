@@ -20,7 +20,7 @@ export interface ChallengePack {
   audience: string;
   style: string;
   available: boolean;
-  /** Junior games cannot ship until a child-safety adviser signs off. */
+  /** Junior seasons cannot ship until a child-safety adviser signs off. */
   needsSafetyReview?: boolean;
 }
 
@@ -85,6 +85,6 @@ export function getPack(id: string): ChallengePack | undefined {
 export const PROOF_RULES = {
   inAppCameraOnly: true,
   galleryUploads: false,
-  stamp: ["game", "challenge", "player", "date", "time", "gps"] as const,
+  stamp: ["season", "challenge", "player", "date", "time", "gps"] as const,
   randomTwistOnTheDay: true,
 } as const;

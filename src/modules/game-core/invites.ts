@@ -1,12 +1,12 @@
 /**
- * Invites: how a game gets its players.
+ * Invites: how a season gets its players.
  *
- * The organiser launches a game and gets one link. The link carries a short
- * code, the code resolves to a game, and whoever opens it can take a spot until
+ * The organiser launches a season and gets one link. The link carries a short
+ * code, the code resolves to a season, and whoever opens it can take a spot until
  * the spots run out. Everything here is pure so the rules can be tested without
  * a database: persistence lives in lib/firebase.
  */
-import type { GameRole, GameSetup, PaymentMode, Player, PlayerStatus } from "./types";
+import type { SeasonRole, SeasonSetup, PaymentMode, Player, PlayerStatus } from "./types";
 
 /**
  * No I, L, O, 0 or 1. Codes get read off a screen and typed into a phone by
@@ -20,7 +20,7 @@ export const INVITE_CODE_LENGTH = 6;
 export const INVITE_DAYS_TO_LIVE = 30;
 
 /**
- * How many offsiders a game can have.
+ * How many offsiders a season can have.
  *
  * Two, because the pre-season runs over the holidays and somebody is always
  * away. More than that and nobody knows who is actually running the thing.
@@ -28,20 +28,20 @@ export const INVITE_DAYS_TO_LIVE = 30;
 export const MAX_OFFSIDERS = 2;
 
 /**
- * One invite, one game. Stored at the root so somebody who is not yet a player
- * can resolve the code before they have any claim on the game itself.
+ * One invite, one season. Stored at the root so somebody who is not yet a player
+ * can resolve the code before they have any claim on the season itself.
  */
 export interface Invite {
   code: string;
-  gameId: string;
-  /** Copied from the game so the join screen can name it without reading the game. */
-  gameName: string;
+  seasonId: string;
+  /** Copied from the season so the join screen can name it without reading the season. */
+  seasonName: string;
   organiserId: string;
   /**
    * What this link grants. The link carries the authority, never the identity:
    * the organiser picks the role, copies one link and sends it to the group.
    */
-  role: GameRole;
+  role: SeasonRole;
   /** Seats the organiser paid for, or expects to. From setup.playerCount. */
   capacity: number;
   paymentMode: PaymentMode;
@@ -80,12 +80,12 @@ export type JoinRefusalReason =
   | "already-in";
 
 export type JoinCheck =
-  | { ok: true; status: PlayerStatus; paid: boolean; role: GameRole }
+  | { ok: true; status: PlayerStatus; paid: boolean; role: SeasonRole }
   | { ok: false; reason: JoinRefusalReason; message: string };
 
 /**
  * A code is six characters, which is short enough to read out over the phone
- * and long enough that nobody guesses their way into somebody else's game.
+ * and long enough that nobody guesses their way into somebody else's season.
  */
 export function makeInviteCode(random: () => number = Math.random): string {
   let code = "";
@@ -112,18 +112,18 @@ export function inviteLink(origin: string, code: string): string {
 }
 
 export function createInvite(
-  gameId: string,
-  setup: GameSetup,
+  seasonId: string,
+  setup: SeasonSetup,
   organiserId: string,
-  options: { code?: string; now?: Date; random?: () => number; role?: GameRole } = {},
+  options: { code?: string; now?: Date; random?: () => number; role?: SeasonRole } = {},
 ): Invite {
   const now = options.now ?? new Date();
   const expires = new Date(now);
   expires.setDate(expires.getDate() + INVITE_DAYS_TO_LIVE);
   return {
     code: options.code ?? makeInviteCode(options.random),
-    gameId,
-    gameName: setup.name.trim(),
+    seasonId,
+    seasonName: setup.name.trim(),
     organiserId,
     role: options.role ?? "player",
     capacity: setup.playerCount,
@@ -175,7 +175,7 @@ export function remainingSeats(invite: Invite, roster: Roster): number {
  * Can this person take a spot?
  *
  * Decision (5 Dec 2026): payment gates entry, so nobody is ever "in" before the
- * money is there. Under one payment for the game the organiser has already
+ * money is there. Under one payment for the season the organiser has already
  * covered the group, so a joiner lands paid. Under pay as you play they land
  * invited and the payment link finishes the job.
  */
@@ -191,16 +191,16 @@ export function joinCheck(
     return {
       ok: false,
       reason: "unknown-code",
-      message: "That code does not match a game. Check it with whoever sent you the link.",
+      message: "That code does not match a season. Check it with whoever sent you the link.",
     };
   }
 
   if (options.userId && roster.userIds?.includes(options.userId)) {
-    return { ok: false, reason: "already-in", message: "You are already in this game." };
+    return { ok: false, reason: "already-in", message: "You are already in this season." };
   }
 
   if (invite.closed) {
-    return { ok: false, reason: "closed", message: "This game has closed its invites." };
+    return { ok: false, reason: "closed", message: "This season has closed its invites." };
   }
 
   if (new Date(invite.expiresAt).getTime() <= now.getTime()) {
@@ -220,7 +220,7 @@ export function joinCheck(
     return {
       ok: false,
       reason: "full",
-      message: `This game is full. All ${invite.capacity} spots have gone.`,
+      message: `This season is full. All ${invite.capacity} spots have gone.`,
     };
   }
 
@@ -228,7 +228,7 @@ export function joinCheck(
     return {
       ok: false,
       reason: "name-taken",
-      message: `Somebody in this game is already called ${name}. Add a surname or a nickname.`,
+      message: `Somebody in this season is already called ${name}. Add a surname or a nickname.`,
     };
   }
 
@@ -241,9 +241,9 @@ export function offsiders(players: Player[]): Player[] {
 }
 
 /**
- * Can this game take another offsider?
+ * Can this season take another offsider?
  *
- * The organiser who made the game does not count against the limit: they are
+ * The organiser who made the season does not count against the limit: they are
  * not a offsider, they are the one handing the job out.
  */
 export function canAddOffsider(players: Player[]): boolean {
@@ -257,18 +257,18 @@ export type RoleChange =
 /** The organiser hands the controls out, and takes them back. */
 export function canChangeRole(
   actorId: string,
-  game: { organiserId: string },
+  season: { organiserId: string },
   target: Player,
-  next: GameRole,
+  next: SeasonRole,
   players: Player[],
 ): RoleChange {
-  if (actorId !== game.organiserId) {
-    return { ok: false, message: "Only the organiser can change who runs the game." };
+  if (actorId !== season.organiserId) {
+    return { ok: false, message: "Only the organiser can change who runs the season." };
   }
   if (next === "organiser") {
-    return { ok: false, message: "A game has one organiser. Hand the whole game over instead." };
+    return { ok: false, message: "A season has one organiser. Hand the whole season over instead." };
   }
-  if (target.id === game.organiserId) {
+  if (target.id === season.organiserId) {
     return { ok: false, message: "You cannot take your own controls away." };
   }
   if (target.role === next) {
@@ -277,7 +277,7 @@ export function canChangeRole(
   if (next === "offsider" && !canAddOffsider(players)) {
     return {
       ok: false,
-      message: `A game can have ${MAX_OFFSIDERS} offsiders. Step one down first.`,
+      message: `A season can have ${MAX_OFFSIDERS} offsiders. Step one down first.`,
     };
   }
   return { ok: true };

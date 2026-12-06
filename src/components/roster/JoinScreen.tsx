@@ -20,7 +20,7 @@ import {
   type Invite,
 } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
-import { getInvite, joinGame } from "@/lib/firebase/games";
+import { getInvite, joinSeason } from "@/lib/firebase/seasons";
 import { firebaseConfigured } from "@/lib/firebase/client";
 import { SignInPanel } from "@/components/account/SignInPanel";
 
@@ -46,7 +46,7 @@ export function JoinScreen({ code }: { code: string }) {
   const [problem, setProblem] = useState<string | null>(null);
 
   // The invite is only readable once somebody is signed in, which is exactly
-  // the order the organiser asked for: sign in, then see the game.
+  // the order the organiser asked for: sign in, then see the season.
   useEffect(() => {
     if (blocked || !user) return;
     let live = true;
@@ -74,9 +74,9 @@ export function JoinScreen({ code }: { code: string }) {
     setJoining(true);
     setProblem(null);
     try {
-      const result = await joinGame(tidyCode, user.uid, nameToUse, photoConsent);
+      const result = await joinSeason(tidyCode, user.uid, nameToUse, photoConsent);
       if (result.ok) {
-        router.push(`/game/${invite.gameId}/departure-lounge`);
+        router.push(`/season/${invite.seasonId}/departure-lounge`);
       } else {
         setProblem(result.message);
         setJoining(false);
@@ -98,7 +98,7 @@ export function JoinScreen({ code }: { code: string }) {
 
   if (loading) return <Shell title="One moment">{null}</Shell>;
 
-  // Step one: who are you? No game detail yet, because the rules will not hand
+  // Step one: who are you? No season detail yet, because the rules will not hand
   // it over to somebody who has not signed in.
   if (!user) {
     return (
@@ -109,7 +109,7 @@ export function JoinScreen({ code }: { code: string }) {
           happen in the app. Last one standing wins.
         </p>
         <p className="mt-3 max-w-prose text-mute">
-          Sign in and we&rsquo;ll show you which game this is.
+          Sign in and we&rsquo;ll show you which season this is.
         </p>
         <div className="mt-8">
           <SignInPanel onDone={() => undefined} />
@@ -135,7 +135,7 @@ export function JoinScreen({ code }: { code: string }) {
   const canJoin = preview.ok && !joining;
 
   return (
-    <Shell title={invite.gameName || "A season on the island"}>
+    <Shell title={invite.seasonName || "A season on the island"}>
       <p className="max-w-prose text-mute">
         Eight weeks, real-world challenges, one torch going out at a time. You win immunity by
         doing the challenges, and you survive the vote by being good at the rest of it.

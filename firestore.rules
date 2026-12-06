@@ -10,23 +10,23 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOrganiser(gameId) {
+    function isOrganiser(seasonId) {
       return signedIn() &&
-        get(/databases/$(database)/documents/games/$(gameId)).data.organiserId == request.auth.uid;
+        get(/databases/$(database)/documents/seasons/$(seasonId)).data.organiserId == request.auth.uid;
     }
 
-    function isPlayer(gameId) {
+    function isPlayer(seasonId) {
       return signedIn() &&
-        exists(/databases/$(database)/documents/games/$(gameId)/players/$(request.auth.uid));
+        exists(/databases/$(database)/documents/seasons/$(seasonId)/players/$(request.auth.uid));
     }
 
-    // What the game's current invite link grants. The link carries the
+    // What the season's current invite link grants. The link carries the
     // authority, so this is the only thing that decides what role somebody
     // arrives with: a player cannot hand themselves the controls by posting a
     // document that says they are a offsider.
-    function roleOnTheLink(gameId) {
+    function roleOnTheLink(seasonId) {
       return get(/databases/$(database)/documents/invites/$(
-        get(/databases/$(database)/documents/games/$(gameId)).data.inviteCode
+        get(/databases/$(database)/documents/seasons/$(seasonId)).data.inviteCode
       )).data.role;
     }
 
@@ -49,20 +49,20 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if signedIn() && request.auth.uid == userId;
 
-      // "My games". Yours to read, and yours to write when you join one. The
-      // organiser of a game can also write your line in it, so that stepping
+      // "My seasons". Yours to read, and yours to write when you join one. The
+      // organiser of a season can also write your line in it, so that stepping
       // you up to offsider keeps both copies of the role in step.
-      match /memberships/{gameId} {
+      match /memberships/{seasonId} {
         allow read: if signedIn() && request.auth.uid == userId;
         allow write: if (signedIn() && request.auth.uid == userId) ||
           (signedIn() &&
-           get(/databases/$(database)/documents/games/$(gameId)).data.organiserId == request.auth.uid);
+           get(/databases/$(database)/documents/seasons/$(seasonId)).data.organiserId == request.auth.uid);
       }
     }
 
     // Invites sit at the root on purpose. Somebody opening the link is not a
-    // player yet, so they have no claim on the game document and cannot read
-    // the roster. The invite carries its own copy of the game name, the seat
+    // player yet, so they have no claim on the season document and cannot read
+    // the roster. The invite carries its own copy of the season name, the seat
     // count and the names already used, which is all the join screen needs.
     match /invites/{code} {
       allow read: if signedIn();
@@ -70,7 +70,7 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.organiserId == request.auth.uid;
 
       // The organiser can change anything. A joiner can only move the two
-      // counters, never the capacity, the game it points at or the closed flag.
+      // counters, never the capacity, the season it points at or the closed flag.
       allow update: if (signedIn() && resource.data.organiserId == request.auth.uid) ||
         (signedIn() &&
          request.resource.data.diff(resource.data).affectedKeys()
@@ -80,23 +80,23 @@ service cloud.firestore {
          resource.data.closed == false);
     }
 
-    match /games/{gameId} {
-      allow read: if isPlayer(gameId) || isOrganiser(gameId);
+    match /seasons/{seasonId} {
+      allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
       allow create: if signedIn() && request.resource.data.organiserId == request.auth.uid;
-      allow update, delete: if isOrganiser(gameId);
+      allow update, delete: if isOrganiser(seasonId);
 
       match /players/{playerId} {
         // Your own row is always yours to read, even before you have one. The
         // join transaction has to look for it to know whether you are already
-        // in this game, and at that moment you are not a player yet.
-        allow read: if isPlayer(gameId) || isOrganiser(gameId) ||
+        // in this season, and at that moment you are not a player yet.
+        allow read: if isPlayer(seasonId) || isOrganiser(seasonId) ||
           (signedIn() && request.auth.uid == playerId);
         // A player edits their own profile; only the organiser changes status,
         // so nobody can evacuate or un-eliminate themselves.
         // Only the organiser moves somebody's status or role. A player can
         // change their own name and their photo consent, nothing else that
         // matters: nobody evacuates themselves or promotes themselves.
-        allow update: if isOrganiser(gameId) ||
+        allow update: if isOrganiser(seasonId) ||
           (signedIn() && request.auth.uid == playerId &&
            request.resource.data.status == resource.data.status &&
            request.resource.data.role == resource.data.role &&
@@ -105,23 +105,23 @@ service cloud.firestore {
         // invite link. Their document id is their uid, which is what isPlayer()
         // checks, so nobody can write a seat for anybody else. They may only
         // arrive invited or paid: being "in" is the game's call, not theirs.
-        allow create: if isOrganiser(gameId) ||
+        allow create: if isOrganiser(seasonId) ||
           (signedIn() && request.auth.uid == playerId &&
            request.resource.data.status in ['invited', 'paid'] &&
            request.resource.data.reputation == 0 &&
            request.resource.data.isTestAccount == false &&
-           request.resource.data.gameId == gameId &&
-           request.resource.data.role == roleOnTheLink(gameId));
-        allow delete: if isOrganiser(gameId);
+           request.resource.data.seasonId == seasonId &&
+           request.resource.data.role == roleOnTheLink(seasonId));
+        allow delete: if isOrganiser(seasonId);
       }
 
       match /tribes/{tribeId} {
-        allow read: if isPlayer(gameId) || isOrganiser(gameId);
-        allow write: if isOrganiser(gameId);
+        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
+        allow write: if isOrganiser(seasonId);
       }
 
       match /challenges/{challengeId} {
-        allow read: if isPlayer(gameId) || isOrganiser(gameId);
+        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
         // Challenges come out of the packs and are dropped by the host. The
         // organiser does not write them, which is what stops somebody who is
         // also playing choosing the challenge they happen to be good at.
@@ -129,33 +129,33 @@ service cloud.firestore {
       }
 
       match /entries/{entryId} {
-        allow read: if isPlayer(gameId) || isOrganiser(gameId);
+        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
         // Entries are written by the server after stamping, never straight from a phone.
         allow create, update, delete: if false;
       }
 
       match /disputes/{disputeId} {
-        allow read: if isPlayer(gameId) || isOrganiser(gameId);
-        allow create: if isPlayer(gameId) && request.resource.data.flaggedBy == request.auth.uid;
-        allow update, delete: if isOrganiser(gameId);
+        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
+        allow create: if isPlayer(seasonId) && request.resource.data.flaggedBy == request.auth.uid;
+        allow update, delete: if isOrganiser(seasonId);
       }
 
       // Private chats are where the scheming happens, so the people in a chat
       // are the only people who can read it. The organiser is not one of them,
       // even though they own the season: an organiser who is also playing
-      // would otherwise be reading every alliance in the game. Decision
+      // would otherwise be reading every alliance in the season. Decision
       // (6 Dec 2026): the organiser runs the people, the host runs the game.
       // Moderation is the host's job and goes through a Cloud Function, which
       // bypasses these rules.
       match /chats/{chatId} {
-        allow read: if isPlayer(gameId) && request.auth.uid in resource.data.memberIds;
-        allow create: if isPlayer(gameId) && request.auth.uid in request.resource.data.memberIds;
+        allow read: if isPlayer(seasonId) && request.auth.uid in resource.data.memberIds;
+        allow create: if isPlayer(seasonId) && request.auth.uid in request.resource.data.memberIds;
         allow update, delete: if false;
 
         match /messages/{messageId} {
-          allow read: if isPlayer(gameId) &&
-            request.auth.uid in get(/databases/$(database)/documents/games/$(gameId)/chats/$(chatId)).data.memberIds;
-          allow create: if isPlayer(gameId) && request.resource.data.senderId == request.auth.uid;
+          allow read: if isPlayer(seasonId) &&
+            request.auth.uid in get(/databases/$(database)/documents/seasons/$(seasonId)/chats/$(chatId)).data.memberIds;
+          allow create: if isPlayer(seasonId) && request.resource.data.senderId == request.auth.uid;
           allow update, delete: if false;
         }
       }
@@ -164,22 +164,22 @@ service cloud.firestore {
       // like everybody else and cannot touch it: no moving a council, no
       // changing how many torches go out, no reaching into a vote.
       match /councils/{councilId} {
-        allow read: if isPlayer(gameId) || isOrganiser(gameId);
+        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
         allow write: if false; // Cloud Functions only
 
         // Votes are write-only from a phone. Nobody reads them until the server
         // publishes the reveal, which is what keeps the drama intact.
         match /votes/{voteId} {
           allow read: if false;
-          allow create: if isPlayer(gameId) && request.resource.data.voterId == request.auth.uid;
+          allow create: if isPlayer(seasonId) && request.resource.data.voterId == request.auth.uid;
           allow update, delete: if false;
         }
       }
 
       match /payments/{paymentId} {
         // Written by Stripe webhooks through a Cloud Function only.
-        allow read: if isOrganiser(gameId) ||
-          (isPlayer(gameId) && resource.data.playerId == request.auth.uid);
+        allow read: if isOrganiser(seasonId) ||
+          (isPlayer(seasonId) && resource.data.playerId == request.auth.uid);
         allow write: if false;
       }
 

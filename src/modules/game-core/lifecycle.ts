@@ -1,14 +1,20 @@
 /**
- * Game lifecycle: create from setup, launch, and the two ways a player leaves.
+ * Season lifecycle: create from setup, launch, and the two ways a player leaves.
  * Pure functions over plain objects; persistence lives in lib/firebase.
  */
 import { planSeason } from "./season";
-import type { Game, GameSetup, Player, PlayerStatus } from "./types";
+import type { Season, SeasonSetup, Player, PlayerStatus } from "./types";
 
-/** Decision (5 Dec 2026): two VAR flags a season, spent whether upheld or not. */
+/**
+ * Superseded 6 Dec 2026 and kept only so nothing breaks while the dispute
+ * system is unbuilt. VAR is now the bunker: requests belong to a team rather
+ * than a player, and one that is upheld comes back. `Player.flagsLeft` is
+ * wrong for the same reason. Both go when the bunker is built. See the
+ * Decisions table in the PRD.
+ */
 export const VAR_FLAGS_PER_SEASON = 2;
 
-/** Decision (5 Dec 2026): $5 a player a game, every game charged separately. */
+/** Decision (5 Dec 2026): $5 a player a season, every season charged separately. */
 export const PRICE_PER_PLAYER_CENTS = 500;
 
 /** "YYYY-MM-DD" in local time. Call it from an event handler, never during render. */
@@ -30,7 +36,7 @@ export function nextMondayISO(now: Date = new Date()): string {
  * page unprerenderable, so the setup screen fills the real date in on mount and
  * the planner falls back to FALLBACK_START_DATE until it does.
  */
-export function defaultSetup(partial: Partial<GameSetup> = {}): GameSetup {
+export function defaultSetup(partial: Partial<SeasonSetup> = {}): SeasonSetup {
   return {
     name: "",
     formatId: "classic",
@@ -52,19 +58,19 @@ export function defaultSetup(partial: Partial<GameSetup> = {}): GameSetup {
   };
 }
 
-/** What the whole game costs: $5 a head, whoever ends up paying it. */
-export function gamePriceCents(playerCount: number): number {
+/** What the whole season costs: $5 a head, whoever ends up paying it. */
+export function seasonPriceCents(playerCount: number): number {
   return Math.max(0, Math.round(playerCount)) * PRICE_PER_PLAYER_CENTS;
 }
 
-export function createGame(
-  setup: GameSetup,
+export function createSeason(
+  setup: SeasonSetup,
   organiserId: string,
   options: { id?: string; now?: Date } = {},
-): Game {
+): Season {
   const now = (options.now ?? new Date()).toISOString();
   return {
-    id: options.id ?? `game_${Math.random().toString(36).slice(2, 10)}`,
+    id: options.id ?? `season_${Math.random().toString(36).slice(2, 10)}`,
     setup,
     status: "draft",
     organiserId,
@@ -75,10 +81,10 @@ export function createGame(
   };
 }
 
-export function newPlayer(gameId: string, displayName: string, partial: Partial<Player> = {}): Player {
+export function newPlayer(seasonId: string, displayName: string, partial: Partial<Player> = {}): Player {
   return {
     id: `player_${Math.random().toString(36).slice(2, 10)}`,
-    gameId,
+    seasonId,
     displayName,
     role: "player",
     status: "invited",
@@ -105,7 +111,7 @@ export function voteOut(player: Player, period: number, exileStillOpen: boolean)
 /**
  * Decision (5 Dec 2026): the organiser evacuates a dropout. Removed at once,
  * no Exile Island place and no jury seat, so it reads as a different event from
- * being voted off. No refund either: the game has started.
+ * being voted off. No refund either: the season has started.
  */
 export function evacuate(player: Player, period: number): Player {
   if (player.status === "evacuated") return player;

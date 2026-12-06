@@ -6,7 +6,7 @@
  * Real accounts, not anonymous ones. The invite link carries the authority,
  * never the identity: whoever opens it signs in as themselves, and the link
  * decides what they get when they arrive. That is what lets one person be a
- * offsider in one game and a player in another, and what stops a cleared
+ * offsider in one season and a player in another, and what stops a cleared
  * browser taking somebody's season away from them.
  *
  * Signing in always happens from a button. Nothing here runs on its own.

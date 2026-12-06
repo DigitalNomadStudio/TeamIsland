@@ -17,8 +17,8 @@ import {
   takenSeats,
   type Invite,
 } from "../invites";
-import { defaultSetup, newPlayer } from "../game";
-import type { GameRole, Player, PlayerStatus } from "../types";
+import { defaultSetup, newPlayer } from "../lifecycle";
+import type { SeasonRole, Player, PlayerStatus } from "../types";
 
 const NOW = new Date("2026-12-06T09:00:00Z");
 
@@ -30,7 +30,7 @@ const invite = (over: Partial<Invite> = {}): Invite => ({
   ...over,
 });
 
-const player = (name: string, status: PlayerStatus = "invited", role: GameRole = "player"): Player =>
+const player = (name: string, status: PlayerStatus = "invited", role: SeasonRole = "player"): Player =>
   newPlayer("g1", name, { status, role, id: `uid-${name.replace(/\s/g, "")}` });
 
 /** Most checks read the same whichever side the counts came from. */
@@ -66,12 +66,12 @@ describe("invite codes", () => {
 });
 
 describe("createInvite", () => {
-  it("copies the game name, seats and payment mode, and expires 30 days out", () => {
+  it("copies the season name, seats and payment mode, and expires 30 days out", () => {
     const i = createInvite("g1", defaultSetup({ name: " Olympic ", playerCount: 20 }), "org1", {
       code: "ABC234",
       now: NOW,
     });
-    expect(i.gameName).toBe("Olympic");
+    expect(i.seasonName).toBe("Olympic");
     expect(i.capacity).toBe(20);
     expect(i.paymentMode).toBe("pay-as-you-play");
     expect(i.role).toBe("player");
@@ -117,7 +117,7 @@ describe("joinCheck", () => {
     expect(result).toEqual({ ok: true, status: "invited", paid: false, role: "player" });
   });
 
-  it("lands them paid when the organiser covers the game in one payment", () => {
+  it("lands them paid when the organiser covers the season in one payment", () => {
     const result = joinCheck(invite({ paymentMode: "one-payment" }), empty, "Ada", { now: NOW });
     expect(result).toEqual({ ok: true, status: "paid", paid: true, role: "player" });
   });
@@ -137,7 +137,7 @@ describe("joinCheck", () => {
     expect(result).toMatchObject({ ok: false, reason: "expired" });
   });
 
-  it("refuses a game that has filled up, and says how many spots there were", () => {
+  it("refuses a season that has filled up, and says how many spots there were", () => {
     const players = Array.from({ length: 4 }, (_, i) => player(`P${i}`, "in"));
     const result = joinCheck(invite(), roster(players), "Ada", { now: NOW });
     expect(result).toMatchObject({ ok: false, reason: "full" });
@@ -177,7 +177,7 @@ describe("joinCheck", () => {
 });
 
 describe("roles", () => {
-  const game = { organiserId: "uid-boss" };
+  const season = { organiserId: "uid-boss" };
   const boss = newPlayer("g1", "Boss", { id: "uid-boss", role: "organiser" });
 
   it("hands the arriving player whatever the link grants", () => {
@@ -185,7 +185,7 @@ describe("roles", () => {
     expect(result).toMatchObject({ ok: true, role: "offsider" });
   });
 
-  it("lets a game take two offsiders and no more", () => {
+  it("lets a season take two offsiders and no more", () => {
     const two = [player("Ada", "in", "offsider"), player("Bo", "in", "offsider")];
     expect(offsiders(two)).toHaveLength(MAX_OFFSIDERS);
     expect(canAddOffsider(two)).toBe(false);
@@ -199,8 +199,8 @@ describe("roles", () => {
 
   it("only lets the organiser change roles", () => {
     const ada = player("Ada", "in");
-    expect(canChangeRole("uid-Ada", game, ada, "offsider", [ada])).toMatchObject({ ok: false });
-    expect(canChangeRole("uid-boss", game, ada, "offsider", [ada])).toEqual({ ok: true });
+    expect(canChangeRole("uid-Ada", season, ada, "offsider", [ada])).toMatchObject({ ok: false });
+    expect(canChangeRole("uid-boss", season, ada, "offsider", [ada])).toEqual({ ok: true });
   });
 
   it("refuses a third offsider and says why", () => {
@@ -209,24 +209,24 @@ describe("roles", () => {
       player("Bo", "in", "offsider"),
       player("Cy", "in"),
     ];
-    const result = canChangeRole("uid-boss", game, squad[2], "offsider", squad);
+    const result = canChangeRole("uid-boss", season, squad[2], "offsider", squad);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.message).toContain(String(MAX_OFFSIDERS));
   });
 
   it("will not let the organiser strip their own controls or clone the job", () => {
     const ada = player("Ada", "in");
-    expect(canChangeRole("uid-boss", game, boss, "player", [boss])).toMatchObject({ ok: false });
-    expect(canChangeRole("uid-boss", game, ada, "organiser", [ada])).toMatchObject({ ok: false });
+    expect(canChangeRole("uid-boss", season, boss, "player", [boss])).toMatchObject({ ok: false });
+    expect(canChangeRole("uid-boss", season, ada, "organiser", [ada])).toMatchObject({ ok: false });
   });
 
   it("does not bother changing a role that is already set", () => {
     const ada = player("Ada", "in", "offsider");
-    expect(canChangeRole("uid-boss", game, ada, "offsider", [ada])).toMatchObject({ ok: false });
+    expect(canChangeRole("uid-boss", season, ada, "offsider", [ada])).toMatchObject({ ok: false });
   });
 
   it("steps a offsider back down", () => {
     const ada = player("Ada", "in", "offsider");
-    expect(canChangeRole("uid-boss", game, ada, "player", [ada])).toEqual({ ok: true });
+    expect(canChangeRole("uid-boss", season, ada, "player", [ada])).toEqual({ ok: true });
   });
 });

@@ -1,4 +1,4 @@
-/** Game core public interface. Other modules import from here, never from files inside. */
+/** Season core public interface. Other modules import from here, never from files inside. */
 export * from "./types";
 export {
   SEASON_FORMATS,
@@ -17,8 +17,8 @@ export {
   defaultSetup,
   todayISO,
   nextMondayISO,
-  gamePriceCents,
-  createGame,
+  seasonPriceCents,
+  createSeason,
   newPlayer,
   voteOut,
   evacuate,
@@ -27,7 +27,7 @@ export {
   exilePlayers,
   juryPlayers,
   tribeImbalance,
-} from "./game";
+} from "./lifecycle";
 export {
   INVITE_CODE_LENGTH,
   INVITE_DAYS_TO_LIVE,

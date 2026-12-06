@@ -17,42 +17,42 @@ import Link from "next/link";
 import {
   summarisePlan,
   takenSeats,
-  type Game,
+  type Season,
   type Player,
 } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
-import { watchGame, watchMyPlayer, watchPlayers } from "@/lib/firebase/games";
+import { watchSeason, watchMyPlayer, watchPlayers } from "@/lib/firebase/seasons";
 
-export function DepartureLoungeScreen({ gameId }: { gameId: string }) {
+export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
   const { user, loading, configured } = useUser();
-  const [game, setGame] = useState<Game | null>(null);
+  const [season, setSeason] = useState<Season | null>(null);
   const [me, setMe] = useState<Player | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [refused, setRefused] = useState(false);
 
-  useEffect(() => watchGame(gameId, setGame, () => setRefused(true)), [gameId]);
-  useEffect(() => watchPlayers(gameId, setPlayers), [gameId]);
+  useEffect(() => watchSeason(seasonId, setSeason, () => setRefused(true)), [seasonId]);
+  useEffect(() => watchPlayers(seasonId, setPlayers), [seasonId]);
   useEffect(() => {
     if (!user) return;
-    return watchMyPlayer(gameId, user.uid, setMe);
-  }, [gameId, user]);
+    return watchMyPlayer(seasonId, user.uid, setMe);
+  }, [seasonId, user]);
 
   if (!configured) {
     return <Shell title="No database behind this build">{null}</Shell>;
   }
 
-  if (loading || (!game && !refused)) {
+  if (loading || (!season && !refused)) {
     return <Shell title="One moment">{null}</Shell>;
   }
 
-  if (!user || refused || !game) {
+  if (!user || refused || !season) {
     return (
       <Shell title="You&rsquo;re not in this one">
         <p className="max-w-prose text-mute">
           If somebody sent you a link to join this season, open that instead.
         </p>
         <p className="mt-4 text-mute">
-          <Link href="/games" className="text-gold underline">
+          <Link href="/seasons" className="text-gold underline">
             My seasons
           </Link>
         </p>
@@ -61,14 +61,14 @@ export function DepartureLoungeScreen({ gameId }: { gameId: string }) {
   }
 
   const taken = takenSeats(players);
-  const capacity = game.setup.playerCount;
+  const capacity = season.setup.playerCount;
   const waitingOn = Math.max(0, capacity - taken);
   const paidCount = players.filter((p) => p.paid).length;
-  const owesMoney = me && !me.paid && game.setup.paymentMode === "pay-as-you-play";
+  const owesMoney = me && !me.paid && season.setup.paymentMode === "pay-as-you-play";
 
   return (
-    <Shell kicker="The departure lounge" title={game.setup.name || "Your game"}>
-      <p className="max-w-prose text-mute">{summarisePlan(game.plan)}</p>
+    <Shell kicker="The departure lounge" title={season.setup.name || "Your season"}>
+      <p className="max-w-prose text-mute">{summarisePlan(season.plan)}</p>
       <p className="mt-3 max-w-prose text-mute">
         You have your spot. This is where everybody waits while the rest of the group takes
         theirs, and the island opens the moment the organiser starts the season.

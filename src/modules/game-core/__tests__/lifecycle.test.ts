@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activePlayers,
-  createGame,
+  createSeason,
   defaultSetup,
   evacuate,
   exilePlayers,
@@ -10,11 +10,11 @@ import {
   newPlayer,
   nextMondayISO,
   todayISO,
-  gamePriceCents,
+  seasonPriceCents,
   tribeImbalance,
   VAR_FLAGS_PER_SEASON,
   voteOut,
-} from "../game";
+} from "../lifecycle";
 import { splitTribes, type SplitCandidate } from "../tribes";
 
 const squad = (n: number): SplitCandidate[] =>
@@ -25,19 +25,19 @@ const squad = (n: number): SplitCandidate[] =>
     group: i % 2 === 0 ? "m" : "f",
   }));
 
-describe("createGame", () => {
+describe("createSeason", () => {
   it("starts as a draft with a plan attached", () => {
-    const game = createGame(defaultSetup({ name: "Olympic pre-season" }), "org1", { id: "g1" });
-    expect(game.status).toBe("draft");
-    expect(game.plan.periods.length).toBeGreaterThan(0);
-    expect(game.merged).toBe(false);
+    const season = createSeason(defaultSetup({ name: "Olympic pre-season" }), "org1", { id: "g1" });
+    expect(season.status).toBe("draft");
+    expect(season.plan.periods.length).toBeGreaterThan(0);
+    expect(season.merged).toBe(false);
   });
 });
 
 describe("pricing", () => {
   it("charges $5 a head", () => {
-    expect(gamePriceCents(20)).toBe(10000);
-    expect(gamePriceCents(1)).toBe(500);
+    expect(seasonPriceCents(20)).toBe(10000);
+    expect(seasonPriceCents(1)).toBe(500);
   });
 });
 
@@ -86,7 +86,7 @@ describe("players", () => {
     ).toBe(false);
   });
 
-  it("counts only players still in the game as active", () => {
+  it("counts only players still in the season as active", () => {
     const players = [
       newPlayer("g1", "A", { status: "in" }),
       newPlayer("g1", "B", { status: "exile" }),

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Everything that writes a game, its invite and its players to Firestore.
+ * Everything that writes a season, its invite and its players to Firestore.
  *
  * The rules live in @/modules/game-core and are pure. This file is the only
  * place that knows about documents. Every function returns null or throws a
@@ -19,16 +19,16 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import {
-  createGame,
+  createSeason,
   createInvite,
   joinCheck,
   newPlayer,
   normaliseCode,
   rosterFromInvite,
   VAR_FLAGS_PER_SEASON,
-  type Game,
-  type GameRole,
-  type GameSetup,
+  type Season,
+  type SeasonRole,
+  type SeasonSetup,
   type Invite,
   type JoinCheck,
   type Membership,
@@ -52,42 +52,42 @@ function db() {
 }
 
 /**
- * Launch: write the game, write its invite, hand back both.
+ * Launch: write the season, write its invite, hand back both.
  *
- * The game goes straight to "inviting" rather than "draft". The organiser has
+ * The season goes straight to "inviting" rather than "draft". The organiser has
  * finished choosing; what happens next is people arriving.
  */
-export async function launchGame(
-  setup: GameSetup,
+export async function launchSeason(
+  setup: SeasonSetup,
   organiserId: string,
-): Promise<{ game: Game; invite: Invite }> {
+): Promise<{ season: Season; invite: Invite }> {
   const d = db();
-  const gameRef = doc(collection(d, COLLECTIONS.games));
-  const invite = createInvite(gameRef.id, setup, organiserId);
-  const game: Game = {
-    ...createGame(setup, organiserId, { id: gameRef.id }),
+  const seasonRef = doc(collection(d, COLLECTIONS.seasons));
+  const invite = createInvite(seasonRef.id, setup, organiserId);
+  const season: Season = {
+    ...createSeason(setup, organiserId, { id: seasonRef.id }),
     status: "inviting",
     inviteCode: invite.code,
   };
 
-  // The organiser gets a membership so the game shows up in their list, but no
-  // player document: running a game and playing in one are different things,
+  // The organiser gets a membership so the season shows up in their list, but no
+  // player document: running a season and playing in one are different things,
   // and plenty of conveners never take a spot. They can take one from the
   // roster screen if they want to play as well.
   const membership: Membership = {
-    gameId: game.id,
-    gameName: setup.name.trim(),
+    seasonId: season.id,
+    seasonName: setup.name.trim(),
     role: "organiser",
-    joinedAt: game.createdAt,
+    joinedAt: season.createdAt,
   };
 
   await runTransaction(d, async (tx) => {
-    tx.set(gameRef, { ...game, serverCreatedAt: serverTimestamp() });
+    tx.set(seasonRef, { ...season, serverCreatedAt: serverTimestamp() });
     tx.set(doc(d, COLLECTIONS.invites, invite.code), invite);
-    tx.set(doc(d, userPaths.membership(organiserId, game.id)), membership);
+    tx.set(doc(d, userPaths.membership(organiserId, season.id)), membership);
   });
 
-  return { game, invite };
+  return { season, invite };
 }
 
 export async function getInvite(code: string): Promise<Invite | null> {
@@ -103,7 +103,7 @@ export async function getInvite(code: string): Promise<Invite | null> {
  * counters on the invite: a joiner is not a player yet, so the rules will not
  * let them read the roster.
  */
-export async function joinGame(
+export async function joinSeason(
   code: string,
   userId: string,
   displayName: string,
@@ -120,7 +120,7 @@ export async function joinGame(
     // counters, because a joiner cannot read the players collection.
     const roster = invite ? rosterFromInvite(invite) : { taken: 0, names: [] };
     if (invite) {
-      const mine = await tx.get(doc(d, paths.player(invite.gameId, userId)));
+      const mine = await tx.get(doc(d, paths.player(invite.seasonId, userId)));
       if (mine.exists()) roster.userIds = [userId];
     }
 
@@ -129,7 +129,7 @@ export async function joinGame(
 
     const name = displayName.trim();
     const player: Player = {
-      ...newPlayer(invite.gameId, name, {
+      ...newPlayer(invite.seasonId, name, {
         id: userId,
         role: check.role,
         status: check.status,
@@ -140,14 +140,14 @@ export async function joinGame(
     };
 
     const membership: Membership = {
-      gameId: invite.gameId,
-      gameName: invite.gameName,
+      seasonId: invite.seasonId,
+      seasonName: invite.seasonName,
       role: check.role,
       joinedAt: new Date().toISOString(),
     };
 
-    tx.set(doc(d, paths.player(invite.gameId, userId)), player);
-    tx.set(doc(d, userPaths.membership(userId, invite.gameId)), membership);
+    tx.set(doc(d, paths.player(invite.seasonId, userId)), player);
+    tx.set(doc(d, userPaths.membership(userId, invite.seasonId)), membership);
     tx.update(inviteRef, {
       seatsTaken: invite.seatsTaken + 1,
       takenNames: [...invite.takenNames, name.toLowerCase()],
@@ -168,34 +168,34 @@ type WatchError = (error: Error) => void;
 
 /** Live roster for the organiser's screen. Returns a cleanup function. */
 export function watchPlayers(
-  gameId: string,
+  seasonId: string,
   onChange: Watch<Player[]>,
   onError?: WatchError,
 ): () => void {
   const d = getDb();
   if (!d) return () => {};
   return onSnapshot(
-    collection(d, paths.players(gameId)),
+    collection(d, paths.players(seasonId)),
     (snap) => onChange(snap.docs.map((docSnap) => docSnap.data() as Player)),
     onError,
   );
 }
 
-export function watchGame(
-  gameId: string,
-  onChange: Watch<Game | null>,
+export function watchSeason(
+  seasonId: string,
+  onChange: Watch<Season | null>,
   onError?: WatchError,
 ): () => void {
   const d = getDb();
   if (!d) return () => {};
   return onSnapshot(
-    doc(d, paths.game(gameId)),
-    (snap) => onChange(snap.exists() ? (snap.data() as Game) : null),
+    doc(d, paths.season(seasonId)),
+    (snap) => onChange(snap.exists() ? (snap.data() as Season) : null),
     onError,
   );
 }
 
-export function watchInviteForGame(
+export function watchInviteForSeason(
   code: string,
   onChange: Watch<Invite | null>,
   onError?: WatchError,
@@ -209,9 +209,9 @@ export function watchInviteForGame(
   );
 }
 
-/** One player's own row, so a screen can tell whether they are in this game. */
+/** One player's own row, so a screen can tell whether they are in this season. */
 export function watchMyPlayer(
-  gameId: string,
+  seasonId: string,
   uid: string,
   onChange: Watch<Player | null>,
   onError?: WatchError,
@@ -219,7 +219,7 @@ export function watchMyPlayer(
   const d = getDb();
   if (!d) return () => {};
   return onSnapshot(
-    doc(d, paths.player(gameId, uid)),
+    doc(d, paths.player(seasonId, uid)),
     (snap) => onChange(snap.exists() ? (snap.data() as Player) : null),
     onError,
   );
@@ -230,17 +230,17 @@ export function watchMyPlayer(
  * pure check is canChangeRole, and the rules enforce the same thing.
  */
 export async function changePlayerRole(
-  gameId: string,
+  seasonId: string,
   playerId: string,
-  role: GameRole,
+  role: SeasonRole,
 ): Promise<void> {
   const d = db();
-  await setDoc(doc(d, paths.player(gameId, playerId)), { role }, { merge: true });
-  await setDoc(doc(d, userPaths.membership(playerId, gameId)), { role }, { merge: true });
+  await setDoc(doc(d, paths.player(seasonId, playerId)), { role }, { merge: true });
+  await setDoc(doc(d, userPaths.membership(playerId, seasonId)), { role }, { merge: true });
 }
 
 /** Change what a fresh invite link grants, without reissuing the code. */
-export async function setInviteRole(code: string, role: GameRole): Promise<void> {
+export async function setInviteRole(code: string, role: SeasonRole): Promise<void> {
   await updateDoc(doc(db(), COLLECTIONS.invites, normaliseCode(code)), { role });
 }
 
@@ -254,11 +254,11 @@ export async function setInviteClosed(code: string, closed: boolean): Promise<vo
  *
  * A stand-in until the payments module lands. Decision (5 Dec 2026): payment
  * gates entry, so this is the step that turns an invited player into one who
- * is actually in the game.
+ * is actually in the season.
  */
-export async function markPlayerPaid(gameId: string, playerId: string): Promise<void> {
+export async function markPlayerPaid(seasonId: string, playerId: string): Promise<void> {
   await setDoc(
-    doc(db(), paths.player(gameId, playerId)),
+    doc(db(), paths.player(seasonId, playerId)),
     { paid: true, status: "paid" },
     { merge: true },
   );

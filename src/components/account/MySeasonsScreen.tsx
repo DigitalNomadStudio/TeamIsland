@@ -4,14 +4,14 @@
  * Every season this person is in, and what they are in each one.
  *
  * This is the screen that makes an account worth having: a coach can run the
- * under 12s on Saturday and play in the Thursday night game, and they are the
+ * under 12s on Saturday and play in the Thursday night season, and they are the
  * same person in both with a different job in each.
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Membership } from "@/modules/game-core";
 import { useUser, signOutNow } from "@/lib/firebase/auth";
-import { watchMyGames } from "@/lib/firebase/users";
+import { watchMySeasons } from "@/lib/firebase/users";
 import { SignInPanel } from "./SignInPanel";
 
 const ROLE_WORDS: Record<Membership["role"], string> = {
@@ -20,13 +20,13 @@ const ROLE_WORDS: Record<Membership["role"], string> = {
   player: "You play in this one",
 };
 
-export function MyGamesScreen() {
+export function MySeasonsScreen() {
   const { user, loading, configured } = useUser();
-  const [games, setGames] = useState<Membership[] | null>(null);
+  const [seasons, setSeasons] = useState<Membership[] | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    return watchMyGames(user.uid, setGames, () => setGames([]));
+    return watchMySeasons(user.uid, setSeasons, () => setSeasons([]));
   }, [user]);
 
   if (!configured) {
@@ -56,9 +56,9 @@ export function MyGamesScreen() {
         </button>
       </p>
 
-      {games === null ? (
+      {seasons === null ? (
         <p className="mt-8 text-mute">Looking them up.</p>
-      ) : games.length === 0 ? (
+      ) : seasons.length === 0 ? (
         <div className="mt-8">
           <p className="max-w-prose text-mute">
             You are not in any seasons yet. Either somebody sends you a link, or you set one up
@@ -73,16 +73,16 @@ export function MyGamesScreen() {
         </div>
       ) : (
         <ul className="mt-8 divide-y divide-edge rounded-md border border-edge">
-          {[...games]
+          {[...seasons]
             .sort((a, b) => b.joinedAt.localeCompare(a.joinedAt))
             .map((m) => (
-              <li key={m.gameId} className="flex flex-wrap items-center gap-3 px-4 py-4">
+              <li key={m.seasonId} className="flex flex-wrap items-center gap-3 px-4 py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg text-sand">{m.gameName || "Unnamed season"}</p>
+                  <p className="truncate text-lg text-sand">{m.seasonName || "Unnamed season"}</p>
                   <p className="text-sm text-mute">{ROLE_WORDS[m.role]}</p>
                 </div>
                 <Link
-                  href={m.role === "player" ? `/game/${m.gameId}/departure-lounge` : `/game/${m.gameId}/roster`}
+                  href={m.role === "player" ? `/season/${m.seasonId}/departure-lounge` : `/season/${m.seasonId}/roster`}
                   className="rounded-md border border-edge px-4 py-2 text-sm text-sand transition hover:border-gold"
                 >
                   Open

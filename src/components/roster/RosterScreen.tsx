@@ -19,8 +19,8 @@ import {
   rosterFromPlayers,
   summarisePlan,
   takenSeats,
-  type Game,
-  type GameRole,
+  type Season,
+  type SeasonRole,
   type Invite,
   type Player,
 } from "@/modules/game-core";
@@ -30,10 +30,10 @@ import {
   markPlayerPaid,
   setInviteClosed,
   setInviteRole,
-  watchGame,
-  watchInviteForGame,
+  watchSeason,
+  watchInviteForSeason,
   watchPlayers,
-} from "@/lib/firebase/games";
+} from "@/lib/firebase/seasons";
 import { SignInPanel } from "@/components/account/SignInPanel";
 
 /** The browser's origin, without a hydration mismatch and without an effect. */
@@ -53,13 +53,13 @@ const STATUS_WORDS: Partial<Record<Player["status"], string>> = {
   evacuated: "Evacuated",
 };
 
-const ROLE_WORDS: Record<GameRole, string> = {
+const ROLE_WORDS: Record<SeasonRole, string> = {
   organiser: "Season organiser",
   offsider: "Offsider",
   player: "Player",
 };
 
-const LINK_ROLES: { id: GameRole; name: string; blurb: string }[] = [
+const LINK_ROLES: { id: SeasonRole; name: string; blurb: string }[] = [
   { id: "player", name: "Player", blurb: "Plays the season. What almost everybody gets." },
   {
     id: "offsider",
@@ -85,21 +85,21 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-export function RosterScreen({ gameId }: { gameId: string }) {
+export function RosterScreen({ seasonId }: { seasonId: string }) {
   const { user, loading, configured } = useUser();
   const origin = useOrigin();
-  const [game, setGame] = useState<Game | null>(null);
+  const [season, setSeason] = useState<Season | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [invite, setInvite] = useState<Invite | null>(null);
   const [refused, setRefused] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  useEffect(() => watchGame(gameId, setGame, () => setRefused(true)), [gameId]);
-  useEffect(() => watchPlayers(gameId, setPlayers, () => setRefused(true)), [gameId]);
+  useEffect(() => watchSeason(seasonId, setSeason, () => setRefused(true)), [seasonId]);
+  useEffect(() => watchPlayers(seasonId, setPlayers, () => setRefused(true)), [seasonId]);
   useEffect(() => {
-    if (!game?.inviteCode) return;
-    return watchInviteForGame(game.inviteCode, setInvite, () => setRefused(true));
-  }, [game?.inviteCode]);
+    if (!season?.inviteCode) return;
+    return watchInviteForSeason(season.inviteCode, setInvite, () => setRefused(true));
+  }, [season?.inviteCode]);
 
   if (!configured) {
     return (
@@ -131,44 +131,44 @@ export function RosterScreen({ gameId }: { gameId: string }) {
     return (
       <Shell title="This season is not yours to see">
         <p className="max-w-prose text-mute">
-          You do not run this game and you have not taken a spot in it. If somebody sent you a
+          You do not run this season and you have not taken a spot in it. If somebody sent you a
           link to join, use that instead.
         </p>
-        <MyGamesLink />
+        <MySeasonsLink />
       </Shell>
     );
   }
 
-  if (!game) return <Shell title="Finding your season">{null}</Shell>;
+  if (!season) return <Shell title="Finding your season">{null}</Shell>;
 
-  const isOrganiser = user.uid === game.organiserId;
+  const isOrganiser = user.uid === season.organiserId;
   const roster = rosterFromPlayers(players);
-  const seatsLeft = invite ? remainingSeats(invite, roster) : game.setup.playerCount - roster.taken;
+  const seatsLeft = invite ? remainingSeats(invite, roster) : season.setup.playerCount - roster.taken;
   const link = invite && origin ? inviteLink(origin, invite.code) : "";
   const paidCount = players.filter((p) => p.paid).length;
   const helpersLeft = MAX_OFFSIDERS - offsiders(players).length;
   const iAmPlaying = players.some((p) => p.id === user.uid);
 
-  const changeRole = async (target: Player, next: GameRole) => {
-    const allowed = canChangeRole(user.uid, game, target, next, players);
+  const changeRole = async (target: Player, next: SeasonRole) => {
+    const allowed = canChangeRole(user.uid, season, target, next, players);
     if (!allowed.ok) {
       setProblem(allowed.message);
       return;
     }
     setProblem(null);
-    await changePlayerRole(gameId, target.id, next);
+    await changePlayerRole(seasonId, target.id, next);
   };
 
   return (
-    <Shell title={game.setup.name || "Your game"}>
-      <p className="max-w-prose text-mute">{summarisePlan(game.plan)}</p>
-      <MyGamesLink />
+    <Shell title={season.setup.name || "Your season"}>
+      <p className="max-w-prose text-mute">{summarisePlan(season.plan)}</p>
+      <MySeasonsLink />
 
       <section className="mt-8 rounded-md border border-edge bg-night-2 p-4">
         <h2 className="text-2xl text-gold">The invite</h2>
         <p className="mt-1 max-w-prose text-sm text-mute">
           Send this to your group. Whoever opens it signs in as themselves and takes a spot.
-          {game.setup.paymentMode === "pay-as-you-play"
+          {season.setup.paymentMode === "pay-as-you-play"
             ? " Each player pays their own $5 as they join."
             : " You have covered the season in one payment, so nobody is asked for money."}
         </p>
@@ -306,13 +306,13 @@ export function RosterScreen({ gameId }: { gameId: string }) {
                   {isOrganiser && !p.paid && (
                     <button
                       type="button"
-                      onClick={() => markPlayerPaid(gameId, p.id)}
+                      onClick={() => markPlayerPaid(seasonId, p.id)}
                       className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand"
                     >
                       Mark paid
                     </button>
                   )}
-                  {isOrganiser && p.id !== game.organiserId && (
+                  {isOrganiser && p.id !== season.organiserId && (
                     <button
                       type="button"
                       onClick={() =>
@@ -341,10 +341,10 @@ export function RosterScreen({ gameId }: { gameId: string }) {
   );
 }
 
-function MyGamesLink() {
+function MySeasonsLink() {
   return (
     <p className="mt-4 text-sm text-mute">
-      <Link href="/games" className="text-gold underline">
+      <Link href="/seasons" className="text-gold underline">
         All my seasons
       </Link>
     </p>

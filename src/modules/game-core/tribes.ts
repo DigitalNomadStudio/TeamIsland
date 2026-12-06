@@ -55,7 +55,7 @@ function shuffle<T>(items: T[], seed: number): T[] {
 export interface SplitResult {
   mode: TribeSplitMode;
   /** Empty when the mode needs the first challenge to run before picking. */
-  tribes: Omit<Tribe, "gameId">[];
+  tribes: Omit<Tribe, "seasonId">[];
   /** True when the split needs something to happen first: a challenge, or the organiser. */
   pending: boolean;
   note: string;

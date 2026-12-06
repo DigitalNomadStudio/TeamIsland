@@ -1,6 +1,6 @@
 /**
- * Game core — the types every other module builds on.
- * Owns: Game, Player, Tribe. See README.md for the module interface.
+ * Season core — the types every other module builds on.
+ * Owns: Season, Player, Tribe. See README.md for the module interface.
  */
 
 /** How long a season runs and how densely challenges land. Chosen at setup. */
@@ -27,7 +27,7 @@ export type TribeSplitMode =
   | "random"
   | "ai-balanced";
 
-export type GameStatus =
+export type SeasonStatus =
   | "draft" // organiser still in setup
   | "inviting" // invites out, waiting on players and payment
   | "running" // season under way
@@ -54,13 +54,13 @@ export type PlayerStatus =
   | "withdrawn";
 
 /**
- * What somebody can do in a game. One axis, not two.
+ * What somebody can do in a season. One axis, not two.
  *
  * Veo splits role from permission because a season of footage has a lot to
- * administer. A game has far less, so this collapses to three: the person who
+ * administer. A season has far less, so this collapses to three: the person who
  * made it, the people they trust with the same controls, and everybody else.
  */
-export type GameRole = "organiser" | "offsider" | "player";
+export type SeasonRole = "organiser" | "offsider" | "player";
 
 export type ChallengeKind = "immunity" | "quick-fire" | "exile" | "return-duel";
 
@@ -76,7 +76,7 @@ export interface SeasonFormat {
 }
 
 /** Everything the organiser chooses on the setup screen. */
-export interface GameSetup {
+export interface SeasonSetup {
   name: string;
   formatId: SeasonFormatId;
   /** Only read when formatId is "custom". */
@@ -98,15 +98,15 @@ export interface GameSetup {
   paymentMode: PaymentMode;
   finaleMode: FinaleMode;
   prize: string;
-  /** Business backing the game. Shown on the winner screen and the team collage. */
+  /** Business backing the season. Shown on the winner screen and the team collage. */
   sponsor: string;
 }
 
 /**
- * A person, across every game they are in.
+ * A person, across every season they are in.
  *
- * A Player is what somebody is inside one game. This is who they are
- * everywhere: one account, many games, a different role in each. It is what
+ * A Player is what somebody is inside one season. This is who they are
+ * everywhere: one account, many seasons, a different role in each. It is what
  * lets a coach run the under 12s and play in the Thursday night one.
  */
 export interface UserProfile {
@@ -118,23 +118,23 @@ export interface UserProfile {
   updatedAt: string;
 }
 
-/** One line in "my games". Kept under the user so it needs no index to read. */
+/** One line in "my seasons". Kept under the user so it needs no index to read. */
 export interface Membership {
-  gameId: string;
-  gameName: string;
-  role: GameRole;
+  seasonId: string;
+  seasonName: string;
+  role: SeasonRole;
   joinedAt: string;
 }
 
-export interface Game {
+export interface Season {
   id: string;
-  setup: GameSetup;
-  status: GameStatus;
+  setup: SeasonSetup;
+  status: SeasonStatus;
   organiserId: string;
   /** Generated from the setup. Regenerated if the organiser changes the format before launch. */
   plan: SeasonPlan;
   merged: boolean;
-  /** The code on the invite link. Lives on the game so the roster can find it. */
+  /** The code on the invite link. Lives on the season so the roster can find it. */
   inviteCode?: string;
   createdAt: string;
   updatedAt: string;
@@ -142,10 +142,10 @@ export interface Game {
 
 export interface Player {
   id: string;
-  gameId: string;
+  seasonId: string;
   displayName: string;
   /** What they can do. Comes from the invite link they arrived on. */
-  role: GameRole;
+  role: SeasonRole;
   avatarId?: string;
   tribeId?: string;
   status: PlayerStatus;
@@ -161,7 +161,7 @@ export interface Player {
 
 export interface Tribe {
   id: string;
-  gameId: string;
+  seasonId: string;
   name: string;
   /** Bandana colour, shown on every member's avatar. */
   colour: string;
@@ -192,7 +192,7 @@ export interface SeasonPeriod {
   council?: PlannedCouncil;
   /** Plain-English notes the setup screen shows against the period. */
   notes: string[];
-  /** Players still in the game at the end of this period. */
+  /** Players still in the season at the end of this period. */
   playersRemaining: number;
 }
 

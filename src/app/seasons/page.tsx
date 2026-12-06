@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MyGamesScreen } from "@/components/account/MyGamesScreen";
+import { MySeasonsScreen } from "@/components/account/MySeasonsScreen";
 
 export const metadata: Metadata = {
   title: "My seasons · TeamIsland",
 };
 
-export default function MyGamesPage() {
+export default function MySeasonsPage() {
   return (
     <main>
       <nav className="border-b border-edge px-4 py-3 lg:px-8">
@@ -14,7 +14,7 @@ export default function MyGamesPage() {
           TeamIsland
         </Link>
       </nav>
-      <MyGamesScreen />
+      <MySeasonsScreen />
     </main>
   );
 }

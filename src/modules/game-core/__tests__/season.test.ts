@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSetup } from "../game";
+import { defaultSetup } from "../lifecycle";
 import { distributeEliminations, planSeason, SEASON_FORMATS, summarisePlan } from "../season";
 
 describe("distributeEliminations", () => {

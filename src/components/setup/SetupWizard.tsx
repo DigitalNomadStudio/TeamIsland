@@ -6,11 +6,11 @@ import {
   defaultSetup,
   planSeason,
   SEASON_FORMATS,
-  gamePriceCents,
+  seasonPriceCents,
   todayISO,
   nextMondayISO,
   summarisePlan,
-  type GameSetup,
+  type SeasonSetup,
   type PaymentMode,
   type FinaleMode,
   type SeasonFormatId,
@@ -22,7 +22,7 @@ import { CHALLENGE_PACKS } from "@/modules/challenge-engine";
 import { SeasonBreakdown } from "./SeasonBreakdown";
 import { SeasonDrawer } from "./SeasonDrawer";
 import { useUser } from "@/lib/firebase/auth";
-import { launchGame, NotConfiguredError } from "@/lib/firebase/games";
+import { launchSeason, NotConfiguredError } from "@/lib/firebase/seasons";
 import { SignInPanel } from "@/components/account/SignInPanel";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -114,14 +114,14 @@ const inputClass =
 export function SetupWizard() {
   const router = useRouter();
   const { user } = useUser();
-  const [setup, setSetup] = useState<GameSetup>(() => defaultSetup());
+  const [setup, setSetup] = useState<SeasonSetup>(() => defaultSetup());
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
-  const set = (patch: Partial<GameSetup>) => setSetup((s) => ({ ...s, ...patch }));
+  const set = (patch: Partial<SeasonSetup>) => setSetup((s) => ({ ...s, ...patch }));
 
   const plan = useMemo(() => planSeason(setup), [setup]);
   const datesProvisional = !setup.startDate;
-  const priceCents = gamePriceCents(setup.playerCount);
+  const priceCents = seasonPriceCents(setup.playerCount);
   const paymentLine =
     setup.paymentMode === "one-payment"
       ? `One payment covers all ${setup.playerCount} players. $5 each.`
@@ -142,8 +142,8 @@ export function SetupWizard() {
     setLaunching(true);
     setLaunchError(null);
     try {
-      const { game } = await launchGame(setup, user.uid);
-      router.push(`/game/${game.id}/roster`);
+      const { season } = await launchSeason(setup, user.uid);
+      router.push(`/season/${season.id}/roster`);
     } catch (err) {
       console.error("Launch failed", err);
       setLaunchError(

@@ -1,12 +1,12 @@
 /**
- * Firestore layout. One document per entity, games at the root and everything
- * that belongs to a game underneath it, so security rules can be written per game.
+ * Firestore layout. One document per entity, seasons at the root and everything
+ * that belongs to a season underneath it, so security rules can be written per season.
  *
  * Mirrors the Core data table in the PRD.
  */
 export const COLLECTIONS = {
-  games: "games",
-  // Subcollections of games/{gameId}
+  seasons: "seasons",
+  // Subcollections of seasons/{seasonId}
   players: "players",
   tribes: "tribes",
   challenges: "challenges",
@@ -23,7 +23,7 @@ export const COLLECTIONS = {
   payments: "payments",
   // Root collections
   // Invites live at the root so a code can be resolved by somebody who is not
-  // a player of that game yet. See firestore.rules.
+  // a player of that season yet. See firestore.rules.
   invites: "invites",
   islands: "islands",
   hosts: "hosts",
@@ -32,16 +32,16 @@ export const COLLECTIONS = {
 } as const;
 
 export const paths = {
-  game: (gameId: string) => `${COLLECTIONS.games}/${gameId}`,
+  season: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}`,
   invite: (code: string) => `${COLLECTIONS.invites}/${code}`,
-  players: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.players}`,
-  player: (gameId: string, playerId: string) => `${paths.players(gameId)}/${playerId}`,
-  tribes: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.tribes}`,
-  challenges: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.challenges}`,
-  entries: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.entries}`,
-  chats: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.chats}`,
-  messages: (gameId: string, chatId: string) => `${paths.chats(gameId)}/${chatId}/${COLLECTIONS.messages}`,
-  councils: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.councils}`,
-  votes: (gameId: string, councilId: string) => `${paths.councils(gameId)}/${councilId}/${COLLECTIONS.votes}`,
-  payments: (gameId: string) => `${COLLECTIONS.games}/${gameId}/${COLLECTIONS.payments}`,
+  players: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.players}`,
+  player: (seasonId: string, playerId: string) => `${paths.players(seasonId)}/${playerId}`,
+  tribes: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.tribes}`,
+  challenges: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.challenges}`,
+  entries: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.entries}`,
+  chats: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.chats}`,
+  messages: (seasonId: string, chatId: string) => `${paths.chats(seasonId)}/${chatId}/${COLLECTIONS.messages}`,
+  councils: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.councils}`,
+  votes: (seasonId: string, councilId: string) => `${paths.councils(seasonId)}/${councilId}/${COLLECTIONS.votes}`,
+  payments: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.payments}`,
 } as const;

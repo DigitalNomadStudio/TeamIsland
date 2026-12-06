@@ -3,7 +3,7 @@
  *
  * The app has to run before a Firebase project exists, so nothing here throws on
  * import. Call `firebaseConfigured()` before reaching for a service: when it is
- * false the setup screen still works, it just keeps the game in memory.
+ * false the setup screen still works, it just keeps the season in memory.
  */
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";

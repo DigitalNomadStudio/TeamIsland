@@ -7,7 +7,7 @@
  * organiser confirms.
  */
 import type {
-  GameSetup,
+  SeasonSetup,
   PeriodUnit,
   PlannedChallenge,
   PlannedCouncil,
@@ -55,7 +55,7 @@ export const SEASON_FORMATS: Record<SeasonFormatId, SeasonFormat> = {
   },
 };
 
-export function resolveFormat(setup: GameSetup): SeasonFormat {
+export function resolveFormat(setup: SeasonSetup): SeasonFormat {
   const base = SEASON_FORMATS[setup.formatId] ?? SEASON_FORMATS.classic;
   if (setup.formatId !== "custom") return base;
   return {
@@ -109,7 +109,7 @@ function addDays(date: Date, days: number): Date {
 }
 
 /** First council night on or after the start date, on the chosen weekday. */
-function firstCouncil(setup: GameSetup, unit: PeriodUnit): Date {
+function firstCouncil(setup: SeasonSetup, unit: PeriodUnit): Date {
   const start = parseDate(setup.startDate);
   if (unit === "night") return atTime(start, setup.councilTime);
   const shift = (setup.councilDay - start.getDay() + 7) % 7;
@@ -127,7 +127,7 @@ export function distributeEliminations(total: number, councils: number): number[
   return Array.from({ length: councils }, (_, i) => base + (i < extra ? 1 : 0));
 }
 
-export function planSeason(setup: GameSetup): SeasonPlan {
+export function planSeason(setup: SeasonSetup): SeasonPlan {
   const format = resolveFormat(setup);
   const unit = format.unit;
   const totalPeriods = Math.max(2, format.periods);
@@ -197,7 +197,7 @@ export function planSeason(setup: GameSetup): SeasonPlan {
       const count = perCouncil[index - 1] ?? 0;
       const preMerge = index < mergeAtPeriod;
       council = { at: councilAt.toISOString(), eliminations: count, perTribe: preMerge && count > 1 };
-      // perTribe tells Voting to open one ballot per tribe rather than one for the game.
+      // perTribe tells Voting to open one ballot per tribe rather than one for the season.
       councils++;
       eliminations += count;
       remaining -= count;

@@ -374,7 +374,7 @@ Same stack as M4SP so we reuse what already works.
 
 | Entity | Holds |
 | --- | --- |
-| Game | Island, host, packs, schedule, prize, organiser, status |
+| Season | Island, host, packs, schedule, prize, season organiser, status |
 | Player | Profile, avatar, tribe, reputation, status (in, exile, jury, winner), photo consent |
 | Tribe | Name, colour, members, merged flag |
 | Island | Artwork, music, challenge pack, twists |
@@ -398,7 +398,7 @@ The app is built as separate modules, each owning its own data and talking to th
 
 | Module | Responsible for | Owns | Talks to |
 | --- | --- | --- | --- |
-| Game core | Game setup, players, tribes, schedule, merge, season state, game master controls | Game, Player, Tribe | All modules |
+| Game core | Season setup, players, tribes, schedule, merge, season state, roster controls | Season, Player, Tribe | All modules |
 | Challenge engine | Challenge packs, challenge types, rally clue chains (GPS/QR unlock), escape-room puzzles, deadlines, in-app camera, photo stamping, random twists, scoring, immunity, bunker disputes | Challenge, Pack, Entry, Dispute | Game core, Host, Messaging (drops), Finale and sponsors |
 | Messaging | Tribe, private, alliance, Exile and host chats; timed idol and advantage drops; Exile anonymous messages; moderation and reporting | Chat, Message, Idol | Game core, Host |
 | Island | Island theme packages: artwork, music, island challenge pack, twists; island picker | Island | Game core, Challenge engine |
