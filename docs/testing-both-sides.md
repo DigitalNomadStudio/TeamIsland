@@ -36,7 +36,9 @@ Then open http://localhost:3000 in both windows.
    working out loud; nothing is saved yet.
 2. Scroll to the bottom. If you are signed out you get **Sign in to launch it**
    first, because the game belongs to your account and not to the browser.
-   Continue with Google is the quickest.
+   Continue with Google is the quickest, though nobody has run a real Google
+   account through it yet; if the popup misbehaves, **Make an account** with an
+   email and password works and is well tested.
 3. **Launch and get the invite link.** This is the moment the game becomes
    real, and you land on the roster.
 4. The roster is your control room. The six-character code and the full link
