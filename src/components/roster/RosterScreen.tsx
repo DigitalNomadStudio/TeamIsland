@@ -212,7 +212,13 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <span className="font-display text-4xl tracking-[0.2em] text-sand">{invite.code}</span>
+              {/* Mono, not the display font. This is the one string in the app
+                  somebody has to read off a screen and type into a phone, and
+                  Rubik Dirt knocks chunks out of its glyphs: 8 reads as B and 5
+                  reads as S, and all four are in the code alphabet. */}
+              <span className="font-mono text-4xl font-bold tracking-[0.25em] text-sand">
+                {invite.code}
+              </span>
               <CopyButton value={invite.code} label="Copy code" />
             </div>
 
