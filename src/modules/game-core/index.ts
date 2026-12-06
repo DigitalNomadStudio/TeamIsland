@@ -41,6 +41,8 @@ export {
   rosterFromInvite,
   remainingSeats,
   joinCheck,
+  renameCheck,
+  MAX_NAME_LENGTH,
   MAX_OFFSIDERS,
   offsiders,
   canAddOffsider,

@@ -244,6 +244,27 @@ export async function setInviteRole(code: string, role: SeasonRole): Promise<voi
   await updateDoc(doc(db(), COLLECTIONS.invites, normaliseCode(code)), { role });
 }
 
+/**
+ * Change a player's name in this season.
+ *
+ * People tap through the join screen with whatever the browser prefilled, so
+ * the lounge has to let them fix it. The rules let a player write their own
+ * row as long as status, role and paid are untouched, and let the organiser
+ * write anybody's.
+ *
+ * The invite's takenNames is deliberately left alone: only the organiser may
+ * write it, and it is a snapshot of the names used at join time so that two
+ * people do not land on the same one. A name freed up by a rename stays spoken
+ * for until the season starts, which is the harmless way to be wrong.
+ */
+export async function renamePlayer(
+  seasonId: string,
+  playerId: string,
+  displayName: string,
+): Promise<void> {
+  await setDoc(doc(db(), paths.player(seasonId, playerId)), { displayName }, { merge: true });
+}
+
 /** Shut the door. The organiser's call, any time before the season starts. */
 export async function setInviteClosed(code: string, closed: boolean): Promise<void> {
   await updateDoc(doc(db(), COLLECTIONS.invites, normaliseCode(code)), { closed });

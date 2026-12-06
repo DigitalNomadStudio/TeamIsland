@@ -12,6 +12,8 @@ import {
   makeInviteCode,
   normaliseCode,
   remainingSeats,
+  renameCheck,
+  MAX_NAME_LENGTH,
   rosterFromInvite,
   rosterFromPlayers,
   takenSeats,
@@ -228,5 +230,34 @@ describe("roles", () => {
   it("steps a offsider back down", () => {
     const ada = player("Ada", "in", "offsider");
     expect(canChangeRole("uid-boss", season, ada, "player", [ada])).toEqual({ ok: true });
+  });
+});
+
+describe("changing your name after you have joined", () => {
+  it("takes a new name that nobody else is using", () => {
+    const squad = [player("Newcastle Olympic"), player("Bo")];
+    expect(renameCheck(squad, "uid-NewcastleOlympic", "  Leso  ")).toEqual({
+      ok: true,
+      name: "Leso",
+    });
+  });
+
+  it("lets you keep your own name, so a save with no change is not an error", () => {
+    const squad = [player("Ada")];
+    expect(renameCheck(squad, "uid-Ada", "ada")).toMatchObject({ ok: true });
+  });
+
+  it("will not let two people in a season answer to the same name", () => {
+    const squad = [player("Ada"), player("Bo")];
+    const result = renameCheck(squad, "uid-Bo", "ADA");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toContain("already called");
+  });
+
+  it("wants something that reads as a name", () => {
+    expect(renameCheck([], "uid-Ada", " A ")).toMatchObject({ ok: false });
+    expect(renameCheck([], "uid-Ada", "x".repeat(MAX_NAME_LENGTH + 1))).toMatchObject({
+      ok: false,
+    });
   });
 });

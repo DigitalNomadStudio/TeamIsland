@@ -11,8 +11,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
+  MAX_NAME_LENGTH,
   MAX_OFFSIDERS,
   canChangeRole,
+  renameCheck,
   offsiders,
   inviteLink,
   remainingSeats,
@@ -28,6 +30,7 @@ import { useUser } from "@/lib/firebase/auth";
 import {
   changePlayerRole,
   markPlayerPaid,
+  renamePlayer,
   setInviteClosed,
   setInviteRole,
   watchSeason,
@@ -35,6 +38,7 @@ import {
   watchPlayers,
 } from "@/lib/firebase/seasons";
 import { SignInPanel } from "@/components/account/SignInPanel";
+import { FillBar } from "./FillBar";
 
 /** The browser's origin, without a hydration mismatch and without an effect. */
 function useOrigin(): string {
@@ -93,6 +97,10 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [refused, setRefused] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // Which row is being renamed, and what has been typed into it. Seeded on the
+  // tap rather than in an effect, so the live watcher cannot overwrite it.
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
 
   useEffect(() => watchSeason(seasonId, setSeason, () => setRefused(true)), [seasonId]);
   useEffect(() => watchPlayers(seasonId, setPlayers, () => setRefused(true)), [seasonId]);
@@ -157,6 +165,17 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
     }
     setProblem(null);
     await changePlayerRole(seasonId, target.id, next);
+  };
+
+  const saveName = async (target: Player) => {
+    const check = renameCheck(players, target.id, draftName);
+    if (!check.ok) {
+      setProblem(check.message);
+      return;
+    }
+    setProblem(null);
+    await renamePlayer(seasonId, target.id, check.name);
+    setRenaming(null);
   };
 
   return (
@@ -243,6 +262,11 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
               {" · "}
               <strong className="text-gold">{paidCount}</strong> paid
             </p>
+            <FillBar
+              taken={takenSeats(players)}
+              paid={paidCount}
+              capacity={invite.capacity}
+            />
 
             {isOrganiser && (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -299,16 +323,61 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
               .sort((a, b) => a.displayName.localeCompare(b.displayName))
               .map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <span className="min-w-0 flex-1 truncate text-sand">
-                    {p.displayName}
-                    {p.id === user.uid && <span className="text-mute"> (you)</span>}
-                  </span>
+                  {renaming === p.id ? (
+                    <input
+                      className="min-w-0 flex-1 rounded-md border border-gold bg-night px-2 py-1 text-sand outline-none"
+                      value={draftName}
+                      maxLength={MAX_NAME_LENGTH}
+                      autoFocus
+                      onChange={(e) => setDraftName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") void saveName(p);
+                        if (e.key === "Escape") setRenaming(null);
+                      }}
+                    />
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate text-sand">
+                      {p.displayName}
+                      {p.id === user.uid && <span className="text-mute"> (you)</span>}
+                    </span>
+                  )}
                   <span className="text-xs uppercase tracking-wide text-mute">
                     {ROLE_WORDS[p.role]}
                   </span>
                   <span className={`text-sm ${p.paid ? "text-leaf" : "text-sand-2"}`}>
                     {STATUS_WORDS[p.status] ?? p.status}
                   </span>
+                  {(isOrganiser || p.id === user.uid) &&
+                    (renaming === p.id ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void saveName(p)}
+                          className="rounded-md border border-gold px-3 py-1 text-xs text-sand transition hover:bg-gold hover:text-night"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRenaming(null)}
+                          className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftName(p.displayName);
+                          setProblem(null);
+                          setRenaming(p.id);
+                        }}
+                        className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand"
+                      >
+                        Rename
+                      </button>
+                    ))}
                   {isOrganiser && !p.paid && (
                     <button
                       type="button"

@@ -27,6 +27,9 @@ export const INVITE_DAYS_TO_LIVE = 30;
  */
 export const MAX_OFFSIDERS = 2;
 
+/** What fits on a chip in the lounge and on a roster row without truncating. */
+export const MAX_NAME_LENGTH = 40;
+
 /**
  * One invite, one season. Stored at the root so somebody who is not yet a player
  * can resolve the code before they have any claim on the season itself.
@@ -281,4 +284,39 @@ export function canChangeRole(
     };
   }
   return { ok: true };
+}
+
+/**
+ * Can this player change their name to this one?
+ *
+ * The same two rules the join screen applies, without the seat arithmetic:
+ * long enough to be a name, and not already somebody else's in this season.
+ * People tap "Take my spot" faster than they read the field they just filled,
+ * so this is the undo for that.
+ */
+export function renameCheck(
+  players: Player[],
+  userId: string,
+  displayName: string,
+): { ok: true; name: string } | { ok: false; message: string } {
+  const name = displayName.trim();
+  if (name.length < 2) {
+    return { ok: false, message: "Put in the name your group knows you by." };
+  }
+  if (name.length > MAX_NAME_LENGTH) {
+    return {
+      ok: false,
+      message: `That is a bit long. Keep it to ${MAX_NAME_LENGTH} characters.`,
+    };
+  }
+  const clash = players.some(
+    (p) => p.id !== userId && p.displayName.trim().toLowerCase() === name.toLowerCase(),
+  );
+  if (clash) {
+    return {
+      ok: false,
+      message: `Somebody in this season is already called ${name}. Add a surname or a nickname.`,
+    };
+  }
+  return { ok: true, name };
 }

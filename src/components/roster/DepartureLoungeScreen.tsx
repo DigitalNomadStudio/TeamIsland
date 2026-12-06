@@ -17,11 +17,19 @@ import Link from "next/link";
 import {
   summarisePlan,
   takenSeats,
+  renameCheck,
+  MAX_NAME_LENGTH,
   type Season,
   type Player,
 } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
-import { watchSeason, watchMyPlayer, watchPlayers } from "@/lib/firebase/seasons";
+import {
+  watchSeason,
+  watchMyPlayer,
+  watchPlayers,
+  renamePlayer,
+} from "@/lib/firebase/seasons";
+import { FillBar } from "./FillBar";
 
 export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
   const { user, loading, configured } = useUser();
@@ -29,6 +37,13 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
   const [me, setMe] = useState<Player | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [refused, setRefused] = useState(false);
+  // Name editing is opened by a tap and seeded from the player at that moment,
+  // never from an effect: the live watcher would otherwise overwrite what is
+  // being typed every time somebody else joins.
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [nameProblem, setNameProblem] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
 
   useEffect(() => watchSeason(seasonId, setSeason, () => setRefused(true)), [seasonId]);
   useEffect(() => watchPlayers(seasonId, setPlayers), [seasonId]);
@@ -65,6 +80,25 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
   const waitingOn = Math.max(0, capacity - taken);
   const paidCount = players.filter((p) => p.paid).length;
   const owesMoney = me && !me.paid && season.setup.paymentMode === "pay-as-you-play";
+
+  const saveName = async () => {
+    if (!me || savingName) return;
+    const check = renameCheck(players, me.id, draftName);
+    if (!check.ok) {
+      setNameProblem(check.message);
+      return;
+    }
+    setSavingName(true);
+    try {
+      await renamePlayer(seasonId, me.id, check.name);
+      setEditingName(false);
+      setNameProblem(null);
+    } catch {
+      setNameProblem("That did not save. Try again in a moment.");
+    } finally {
+      setSavingName(false);
+    }
+  };
 
   return (
     <Shell kicker="The departure lounge" title={season.setup.name || "Your season"}>
@@ -115,6 +149,7 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
             </>
           )}
         </p>
+        <FillBar taken={taken} paid={paidCount} capacity={capacity} />
         <ul className="mt-4 flex flex-wrap gap-2">
           {[...players]
             .sort((a, b) => a.displayName.localeCompare(b.displayName))
@@ -130,6 +165,66 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
               </li>
             ))}
         </ul>
+
+        {me && (
+          <div className="mt-4">
+            {editingName ? (
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-mute">
+                    The name your group knows you by
+                  </span>
+                  <input
+                    className="w-64 rounded-md border border-edge bg-night px-3 py-2 text-sand outline-none focus:border-gold"
+                    value={draftName}
+                    maxLength={MAX_NAME_LENGTH}
+                    autoFocus
+                    onChange={(e) => setDraftName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void saveName();
+                      if (e.key === "Escape") setEditingName(false);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={savingName}
+                  onClick={() => void saveName()}
+                  className="rounded-md bg-fire px-4 py-2 text-sm font-semibold text-night transition hover:bg-gold disabled:opacity-60"
+                >
+                  {savingName ? "Saving…" : "Save"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingName(false);
+                    setNameProblem(null);
+                  }}
+                  className="rounded-md border border-edge px-4 py-2 text-sm text-mute transition hover:border-gold hover:text-sand"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftName(me.displayName);
+                  setNameProblem(null);
+                  setEditingName(true);
+                }}
+                className="text-sm text-mute underline transition hover:text-sand"
+              >
+                Change my name
+              </button>
+            )}
+            {nameProblem && (
+              <p role="alert" className="mt-2 text-sm text-fire">
+                {nameProblem}
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="mt-8 rounded-md border border-edge bg-night-2 p-4">
