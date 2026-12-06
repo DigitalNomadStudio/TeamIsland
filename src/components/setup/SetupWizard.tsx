@@ -27,6 +27,15 @@ import { SignInPanel } from "@/components/account/SignInPanel";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+/** "Monday 7 December". Locale is pinned so the server and the browser agree. */
+function longDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-AU", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}
+
 const TRIBE_SPLITS: { id: TribeSplitMode; name: string; blurb: string }[] = [
   {
     id: "by-challenge",
@@ -121,6 +130,7 @@ export function SetupWizard() {
 
   const plan = useMemo(() => planSeason(setup), [setup]);
   const datesProvisional = !setup.startDate;
+  const firstCouncilAt = plan.periods[0]?.council?.at;
   const priceCents = seasonPriceCents(setup.playerCount);
   const paymentLine =
     setup.paymentMode === "one-payment"
@@ -303,7 +313,11 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={4} title="When" blurb="Council night is the fixed point of the week. Everything else hangs off it.">
+        <Section
+          step={4}
+          title="When"
+          blurb="Two different dates, and people mix them up. The first day is when the season opens and the first challenge goes live. Council night is the weekday a torch goes out, every week from then on."
+        >
           <div className="grid gap-3 sm:grid-cols-3">
             <label>
               <Label>First day</Label>
@@ -359,6 +373,15 @@ export function SetupWizard() {
           </div>
           {plan.unit === "night" && (
             <p className="mt-2 text-[13px] text-mute">A nightly season councils every night, so the day picker is off.</p>
+          )}
+          {/* The organiser never saw a single real date before this, which is why
+              nobody could tell what "first day" meant. Say it back to them. */}
+          {!datesProvisional && firstCouncilAt && (
+            <p className="mt-3 max-w-prose text-[13px] text-sand-2">
+              So: the season opens <strong className="text-sand">{longDate(`${setup.startDate}T12:00:00`)}</strong>{" "}
+              and the first challenge goes live that day. The first torch goes out at council on{" "}
+              <strong className="text-sand">{longDate(firstCouncilAt)}</strong>.
+            </p>
           )}
         </Section>
 

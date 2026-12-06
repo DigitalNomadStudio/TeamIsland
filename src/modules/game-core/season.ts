@@ -155,6 +155,15 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
   const council0 = firstCouncil(setup, unit);
   const step = unit === "week" ? 7 : 1;
 
+  // Nothing may open before the season does. The first council is the first
+  // council night on or after the first day, so with a Monday start and a
+  // Wednesday council the week-one challenge would otherwise open on the
+  // Friday before — three days before the season exists.
+  const seasonStart = atTime(parseDate(setup.startDate), "09:00");
+  const notBeforeStart = (d: Date) => (d < seasonStart ? new Date(seasonStart) : d);
+  const atLeastAfter = (deadline: Date, opens: Date) =>
+    deadline.getTime() <= opens.getTime() ? new Date(opens.getTime() + 2 * 60 * 60 * 1000) : deadline;
+
   let remaining = playerCount;
   let immunityChallenges = 0;
   let quickFires = 0;
@@ -170,9 +179,11 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
     const challenges: PlannedChallenge[] = [];
 
     if (!isFinale) {
-      const opens = unit === "week" ? addDays(councilAt, -5) : atTime(councilAt, "09:00");
-      const deadline = unit === "week" ? addDays(councilAt, -1) : addDays(councilAt, 0);
-      if (unit === "night") deadline.setHours(councilAt.getHours() - 1, 0, 0, 0);
+      const rawOpens = unit === "week" ? addDays(councilAt, -5) : atTime(councilAt, "09:00");
+      const rawDeadline = unit === "week" ? addDays(councilAt, -1) : addDays(councilAt, 0);
+      if (unit === "night") rawDeadline.setHours(councilAt.getHours() - 1, 0, 0, 0);
+      const opens = notBeforeStart(rawOpens);
+      const deadline = atLeastAfter(notBeforeStart(rawDeadline), opens);
       challenges.push({
         kind: "immunity",
         opensAt: opens.toISOString(),
@@ -182,10 +193,12 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
       immunityChallenges++;
 
       if (format.quickFires) {
+        const qOpens = notBeforeStart(addDays(councilAt, -3));
+        const qDeadline = atLeastAfter(notBeforeStart(addDays(councilAt, -2)), qOpens);
         challenges.push({
           kind: "quick-fire",
-          opensAt: addDays(councilAt, -3).toISOString(),
-          deadlineAt: addDays(councilAt, -2).toISOString(),
+          opensAt: qOpens.toISOString(),
+          deadlineAt: qDeadline.toISOString(),
           awardsImmunity: false,
         });
         quickFires++;
@@ -243,8 +256,18 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
   const endRemaining = periods[periods.length - 1]?.playersRemaining ?? 0;
   if (endRemaining !== finalists) {
     warnings.push(
-      `The maths lands on ${endRemaining} players at the final, not ${finalists}. Check player count and Exile returns.`,
+      `The maths lands on ${endRemaining} players at the finale, not ${finalists}. Check player count and Exile returns.`,
     );
+  }
+  if (unit === "week" && setup.startDate) {
+    const daysToFirstCouncil = Math.round(
+      (council0.getTime() - seasonStart.getTime()) / (24 * 60 * 60 * 1000),
+    );
+    if (daysToFirstCouncil < 3) {
+      warnings.push(
+        `Week one is only ${daysToFirstCouncil === 0 ? "a few hours" : `${daysToFirstCouncil} day${daysToFirstCouncil === 1 ? "" : "s"}`} long: the first council falls that soon after the first day. Start earlier in the week for a full run at the first challenge.`,
+      );
+    }
   }
   const totalChallenges = immunityChallenges + quickFires;
   if (totalChallenges > LAUNCH_LIBRARY_SIZE) {

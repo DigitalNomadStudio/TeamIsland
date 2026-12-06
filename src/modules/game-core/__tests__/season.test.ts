@@ -134,3 +134,31 @@ describe("start date fallback", () => {
     expect(() => planSeason(defaultSetup({ startDate: "not-a-date" }))).not.toThrow();
   });
 });
+
+describe("the first day is the first day", () => {
+  it("never opens a challenge before the season starts", () => {
+    // Monday start, Wednesday council: the week-one challenge used to open on
+    // the Friday before, three days before the season existed.
+    const plan = planSeason(defaultSetup({ startDate: "2026-12-07", councilDay: 3 }));
+    const startOfDay = new Date("2026-12-07T00:00:00").getTime();
+    for (const period of plan.periods) {
+      for (const challenge of period.challenges) {
+        expect(new Date(challenge.opensAt).getTime()).toBeGreaterThanOrEqual(startOfDay);
+        expect(new Date(challenge.deadlineAt).getTime()).toBeGreaterThan(
+          new Date(challenge.opensAt).getTime(),
+        );
+      }
+    }
+  });
+
+  it("warns when council night lands too soon after the first day", () => {
+    const plan = planSeason(defaultSetup({ startDate: "2026-12-07", councilDay: 3 }));
+    expect(plan.warnings.join(" ")).toContain("Week one is only 2 days long");
+  });
+
+  it("says nothing when the first week has room", () => {
+    // Thursday start, Wednesday council: six clear days.
+    const plan = planSeason(defaultSetup({ startDate: "2026-12-03", councilDay: 3 }));
+    expect(plan.warnings.join(" ")).not.toContain("Week one");
+  });
+});
