@@ -173,10 +173,12 @@ service cloud.firestore {
         allow write: if false;
       }
 
-      match /{document=**} {
-        allow read: if isOrganiser(gameId);
-        allow write: if false;
-      }
+      // No catch-all here, and that is deliberate. Rules are permissive: if any
+      // matching rule allows a read, the read happens, and a later
+      // "allow read: if false" does not take it back. A recursive wildcard
+      // granting the organiser everything therefore handed them the votes,
+      // which are the one thing this file exists to keep secret. Anything new
+      // gets its own rule above, or nobody reads it.
     }
   }
 }
