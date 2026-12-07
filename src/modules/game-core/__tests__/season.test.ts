@@ -81,6 +81,37 @@ describe("planSeason", () => {
     expect(plan.unit).toBe("night");
   });
 
+  it("lays the week out so Tuesday is free for the bunker and Wednesday for the scramble", () => {
+    // Settled 7 Dec 2026. Monday start, Wednesday 8pm council. Week 3 is a
+    // steady-state week: week one is clamped by the start date.
+    const plan = planSeason(
+      defaultSetup({ startDate: "2027-02-01", councilDay: 3, councilTime: "20:00" }),
+    );
+    const week3 = plan.periods[2];
+    const immunity = week3.challenges.find((c) => c.kind === "immunity")!;
+    const quickFire = week3.challenges.find((c) => c.kind === "quick-fire")!;
+
+    const day = (iso: string) => new Date(iso).getDay(); // Sunday is 0
+    const hour = (iso: string) => new Date(iso).getHours();
+
+    expect(day(immunity.opensAt)).toBe(5); // Friday
+    expect(day(immunity.deadlineAt)).toBe(1); // Monday, not Tuesday
+    expect(day(quickFire.opensAt)).toBe(6); // Saturday, the flattest day
+    expect(day(quickFire.deadlineAt)).toBe(0); // Sunday
+    expect(day(week3.council!.at)).toBe(3); // Wednesday
+
+    for (const iso of [immunity.opensAt, immunity.deadlineAt, week3.council!.at]) {
+      expect(hour(iso)).toBe(20);
+    }
+
+    // A clear day either side of the deadline: scoring and the bunker on the
+    // Tuesday, the scramble on the Wednesday.
+    const oneDay = 24 * 60 * 60 * 1000;
+    expect(new Date(week3.council!.at).getTime() - new Date(immunity.deadlineAt).getTime()).toBe(
+      2 * oneDay,
+    );
+  });
+
   it("opens the immunity challenge before its deadline, and the deadline before council", () => {
     const plan = planSeason(defaultSetup());
     for (const period of plan.periods.filter((p) => p.council)) {

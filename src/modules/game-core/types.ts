@@ -171,7 +171,12 @@ export interface Tribe {
 
 export interface PlannedChallenge {
   kind: ChallengeKind;
-  /** Immunity challenges open a day before the deadline on week formats. */
+  /**
+   * On a week format the immunity challenge opens five days before council and
+   * closes two days before it, so the day after the deadline is free for scoring
+   * and the bunker and council day is free for the scramble. The quick-fire sits
+   * inside that window, on the weekend.
+   */
   opensAt: string;
   deadlineAt: string;
   awardsImmunity: boolean;

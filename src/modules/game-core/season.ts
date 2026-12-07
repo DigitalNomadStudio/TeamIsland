@@ -179,8 +179,15 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
     const challenges: PlannedChallenge[] = [];
 
     if (!isFinale) {
+      // The weekly shape, settled 7 December 2026. With a Wednesday council:
+      // Thursday is the fallout and has nothing in it on purpose, the challenge
+      // opens Friday, the quick-fire fills Saturday and Sunday, the immunity
+      // deadline is Monday, Tuesday is scoring and the bunker, and Wednesday is
+      // the scramble. The deadline moved off Tuesday because a bunker panel of
+      // eliminated players and a twenty-player scramble cannot both fit between
+      // a Tuesday night deadline and an 8pm Wednesday council.
       const rawOpens = unit === "week" ? addDays(councilAt, -5) : atTime(councilAt, "09:00");
-      const rawDeadline = unit === "week" ? addDays(councilAt, -1) : addDays(councilAt, 0);
+      const rawDeadline = unit === "week" ? addDays(councilAt, -2) : addDays(councilAt, 0);
       if (unit === "night") rawDeadline.setHours(councilAt.getHours() - 1, 0, 0, 0);
       const opens = notBeforeStart(rawOpens);
       const deadline = atLeastAfter(notBeforeStart(rawDeadline), opens);
@@ -193,8 +200,10 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
       immunityChallenges++;
 
       if (format.quickFires) {
-        const qOpens = notBeforeStart(addDays(councilAt, -3));
-        const qDeadline = atLeastAfter(notBeforeStart(addDays(councilAt, -2)), qOpens);
+        // Saturday to Sunday: it keeps the flattest part of the week warm and
+        // leaves Monday to the immunity deadline on its own.
+        const qOpens = notBeforeStart(addDays(councilAt, -4));
+        const qDeadline = atLeastAfter(notBeforeStart(addDays(councilAt, -3)), qOpens);
         challenges.push({
           kind: "quick-fire",
           opensAt: qOpens.toISOString(),
