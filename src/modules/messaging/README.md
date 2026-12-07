@@ -5,7 +5,12 @@ contract in this README.
 
 ## Responsible for
 
-- Tribe, private, alliance, Exile and host chats
+- Twelve kinds of room. Mapped out in
+  [docs/messaging-areas.md](../../../docs/messaging-areas.md): tribe, private,
+  alliance, Exile, Exile tribe, jury, bunker case thread, host channel, host direct,
+  organiser-and-player, the back room, and support
+- Opening and closing rooms on game events, which is the hard part: a player's set
+  of rooms changes at least four times in a season and never because they asked
 - Timed idol and advantage drops that expire
 - The one anonymous message a week from Exile Island into the main game
 - Moderation and reporting
@@ -59,6 +64,9 @@ Game core, Host
 ## Still open
 
 - Junior games have no private player-to-player chats. Enforced here or in Game core?
+- The six open questions in [docs/messaging-areas.md](../../../docs/messaging-areas.md),
+  the first two of which matter most: whether a player's private chats close when
+  they are voted out, and whether jurors can still be lobbied in a direct message.
 - Who curates the real word lists, and where they load from.
 - Whether a run of notes auto-escalates to a review, and at what count.
 - What a warning looks like to the player who gets one.
