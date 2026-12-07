@@ -64,14 +64,27 @@ A standard season is 20 players over about eight weeks of pre-season, but season
    - Random
    - AI-balanced: spreads skill and experience evenly
 3. **Tribe identity.** Each tribe gets a name and a colour, shown as a bandana on every player's avatar.
-4. **Weekly loop.**
-   1. Challenge drops to every phone with a deadline.
-   2. Players complete it and submit stamped proof.
-   3. The AI host scores it and awards immunity.
-   4. Scheming happens in the chats, with idol drops along the way.
-   5. Tribal council on the set night: secret votes, revealed one by one, and one player goes to Exile Island.
+4. **Weekly loop.** The days below are a week format with a Wednesday council,
+   which is the shape the planner builds. Settled 7 December 2026 after walking a
+   real season through it; see docs/season-walkthrough.md.
+   1. **Thursday, the fallout.** Nothing is scheduled, on purpose. A council was
+      last night, an alliance just broke, and the only thing in the app is each
+      other. It is the highest-energy day of the week and it belongs to the chats.
+   2. **Friday.** The immunity challenge drops to every phone with its twist and a
+      three-day deadline.
+   3. **Saturday and Sunday.** A quick-fire runs for 24 hours over the weekend. No
+      immunity: it pays reputation and idol clues, and it keeps the flattest part
+      of the week warm.
+   4. **Monday night.** Immunity deadline. Everything is in and stamped, and from
+      here the week is politics. A team that thinks an entry is dodgy raises it to
+      the bunker now.
+   5. **Tuesday.** The host scores every entry and announces immunity. If an entry
+      is disputed, the bunker panel has a full day to rule on it.
+   6. **Wednesday.** Everybody knows who is immune and has all day to do something
+      about it. Tribal council at the set time: secret votes, revealed one by one,
+      and at least one player goes to Exile Island. Early weeks send three.
 5. **Merge.** Around halfway, the tribes merge into one with a new name and bandana colour. Challenges become individual.
-6. **Return.** The top Exile Island player re-enters around week five or six.
+6. **Return.** One Exile Island player wins the return duel and re-enters around week five or six. The duel goes on recent form, not the season ladder, so an early exit cannot win it by having been there longest.
 7. **Finale.** The last two or three face a jury of voted-out players. The organiser chooses at setup whether the last tribal council and the winner reveal happen in person at a function, run from the app, or fully remotely on everyone's phones. The remote flow is the base system; the in-person version is the same flow driven from one device on the big screen.
 
 **Dropouts and evacuation.** Nobody is refunded once a game has started. At $5 a player it isn't worth the admin, and it's stated at signup. If a player quits or goes quiet mid-season the organiser hits evacuate: the host announces they've left the island, and they're removed with no Exile Island place and no jury seat, so it reads as a different event from being voted off. A player who misses two challenges in a row with no chat activity is flagged to the organiser as inactive.
@@ -213,15 +226,44 @@ The social game has to live inside the app. We can't stop people using WhatsApp,
 
 - Hidden idols, immunity and secret advantages only ever drop inside the chats.
 - Drops are random and short-lived, e.g. a clue that disappears after 10 minutes, so people keep the app open.
-- The AI host reads the chats and recaps "who's plotting with who" at tribal council.
+- In a chaperoned season the AI host reads the chats and recaps "who's plotting with
+  who" at tribal council. In a season where nobody reads the chats, the host does not
+  read them either, and the recap is built from results, immunity and votes cast.
+  See Decisions, 7 December 2026.
 - Chat activity earns reputation points.
 
-**Exile Island.** Voted-out players are never just out:
+**Exile Island.** Voted-out players are never just out. Exile Island is a
+competition of its own, running the main game's structure upside down. Settled
+7 December 2026; the full spec is docs/exile-island.md.
 
-- They keep doing challenges in their own side game, and the best one returns around week five or six.
-- Once a week they get one anonymous message into the main game to stir things up.
-- They vote on a twist that hits the main game each week.
-- They form the jury that picks the winner.
+The reason it earns that much is arithmetic. From the merge onward most of a
+season's players are on Exile Island — by the finale it is seventeen to three — and
+the average player goes out around week four and spends four weeks there. The median
+experience of TeamIsland is about half a season in the main game and half on Exile,
+so most of what a group pays for is the Exile experience.
+
+- **It is the same game flipped.** The main game starts as two tribes and merges
+  into one. Exile Island starts as individuals and splits into two tribes, at the
+  same council. Two tribes become one and one group becomes two on the same night.
+- **Exile tribes are named for them**, at random, from the island's own name pool.
+  Main-game tribes name themselves, because they chose to be there.
+- **Nobody is ever knocked out of Exile Island.** There is no vote and no second
+  elimination. You can lose there; you can never be out of it.
+- **A ladder, not a knockout**, because players keep arriving until the last
+  council and no draw could ever close.
+- **Two prizes.** The season-long ladder wins the Exile title, awarded at the
+  finale, so going out in week one starts a different season rather than ending one.
+  The way back into the main game is decided on recent form and the return duel, not
+  on the ladder, or an early exit would win it every time.
+- **The winning Exile tribe chooses the weekly twist** that hits the main game. That
+  is what makes Exile matter to the people who are not in it.
+- **One anonymous message a week** into the main game to stir things up.
+- **Seats on the bunker panel**, which is everybody who is out.
+- **Early exits compete, late exits judge.** Exile closes after the return duel.
+  Players voted out before it compete for the title; players voted out after it form
+  the jury. The Exile champion gets a jury vote too, which keeps the jury odd.
+- **It costs almost no new content.** Exile players do the same challenge the main
+  game is doing, scored on their own ladder. Only the return duel is new.
 
 ## On the big screen and in the room
 
@@ -340,8 +382,10 @@ MVP is what the Newcastle Olympic pilot needs. Everything else waits until the p
 | The bunker | Team request, AI first check, panel of eliminated players for the final word | Dispute resolved before tribal council | MVP |
 | Chat | Tribe, private, alliance and Exile chats | All five chat types working with push notifications | MVP |
 | Chat | Timed idol and advantage drops | Drops expire on time; only claimable in app | MVP |
+| Chat | Chat safety: word list on write, report button, three tiers, routing by oversight setting | A flagged message reaches a person the same night, and no model reads every message | MVP |
+| Chat | The case queue: warn, remove, evacuate | A reviewer can close a case in under a minute | MVP |
 | Voting | Secret votes, one-by-one reveal, tie-breaks | Full council runs live on the set night | MVP |
-| Exile | Exile challenges, return duel, weekly anonymous message, jury | Voted-out players stay active all season | MVP |
+| Exile | Exile ladder and title, two Exile tribes from the merge, return duel, weekly twist choice, anonymous message, jury | Voted-out players have a competition of their own all season | MVP |
 | Finale | Grand finale prize and winner screen | Winner reveal runs at the in-person finale | MVP |
 | Finale | Fully remote finale: live jury vote and winner reveal on every phone | A game with no in-person finale still finishes properly in the app | MVP |
 | Big screen | Paired spectator view: code on the screen, council and winner reveal played big | A room can follow a whole council on one screen while voting on phones | Later |
@@ -385,6 +429,8 @@ Same stack as M4SP so we reuse what already works.
 | Chat and message | Type, members, messages, timed drops |
 | Idol / advantage | Clue, drop window, holder, used flag |
 | Vote | Council, voter, target (hidden until reveal) |
+| Exile ladder | Season, player, points per period, season total, title holder |
+| Flag and case | Message, tier, source (word list or report), who was told, outcome |
 | Sponsor | Business, logo, shop backdrop, linked games |
 | Prize | Sponsor, week or finale, description, winner |
 | Collage | Game, week, player photos, sponsor backdrop, final image |
@@ -400,7 +446,7 @@ The app is built as separate modules, each owning its own data and talking to th
 | --- | --- | --- | --- |
 | Game core | Season setup, players, tribes, schedule, merge, season state, roster controls | Season, Player, Tribe | All modules |
 | Challenge engine | Challenge packs, challenge types, rally clue chains (GPS/QR unlock), escape-room puzzles, deadlines, in-app camera, photo stamping, random twists, scoring, immunity, bunker disputes | Challenge, Pack, Entry, Dispute | Game core, Host, Messaging (drops), Finale and sponsors |
-| Messaging | Tribe, private, alliance, Exile and host chats; timed idol and advantage drops; Exile anonymous messages; moderation and reporting | Chat, Message, Idol | Game core, Host |
+| Messaging | Tribe, private, alliance, Exile and host chats; timed idol and advantage drops; Exile anonymous messages; chat-safety screening, reporting and routing | Chat, Message, Idol, Flag | Game core, Host, Admin |
 | Island | Island theme packages: artwork, music, island challenge pack, twists; island picker | Island | Game core, Challenge engine |
 | Host | Host avatars, voices, personalities; AI that announces, recaps, scores and runs tribal council; host picker | Host | Every module (as the narrator) |
 | Guide | The NPC guide character: onboarding, help, empty and error states | Guide content | Host (hand-over), Game core |
@@ -409,7 +455,7 @@ The app is built as separate modules, each owning its own data and talking to th
 | Gamification | Avatars, bandanas, reputation, unlockable gear, island map, "mission passed" moments, season history | Avatar, Reputation | Game core, Challenge engine, Messaging |
 | Big screen | The paired TV view and, later, in-app video rooms | Screen pairing, Room | Voting, Host, Messaging, Finale and sponsors |
 | Payments | $5 per player per game, pay as you play or one payment for the game, Stripe | Payment | Game core |
-| Admin | Our back office: users, games, usage stats, test-account flag, content management for islands, hosts and packs | Admin settings | All modules |
+| Admin | Our back office: users, games, usage stats, test-account flag, content management for islands, hosts and packs; the chat-safety case queue | Admin settings, Case | All modules |
 
 **Build order for Claude Code.** Game core first, then Challenge engine, Messaging and Voting (the playable loop), then Host and Island, then Payments, then Guide, finale and sponsors, and Gamification. Each module gets its own folder, data types, tests and a short README describing its interface.
 
@@ -444,7 +490,14 @@ Newcastle Olympic runs the pilot free or discounted, in return for a case study 
 
 **Privacy.** Location is only checked when proof is submitted or a clue is unlocked, never tracked in the background. Media and chats are deleted a set time after the season ends. Comply with the Australian Privacy Act.
 
-**Moderation.** Players can report messages; the game master can remove messages and players. The AI host flags bullying or abuse in chats.
+**Moderation.** Abuse is caught two ways, neither of which reads every message with
+a model: a word list matched when a message is written, and the report button.
+A person then handles each case, one at a time. Three tiers — a note is counted and
+alerts nobody, a review is queued for a person, a hold never sends. Routing follows
+the chat-oversight setting: the organiser where they already read the chats, us
+where nobody may. Junior seasons hold anything past a note before it sends. The host
+is neither the detector nor the moderator; a removal reaches the players as a
+departure, and it never says why. Settled 7 December 2026; see docs/chat-safety.md.
 
 **Physical safety.** No challenges on roads or private property, nothing dangerous. Rally clues use public, walkable places, with a reminder never to use the phone while driving.
 
@@ -475,7 +528,7 @@ Build starts now, December 2026. The 2027 pre-season has already gone, so the pi
 
 ## Decisions
 
-Settled 5 December 2026, with the 6 December rows added as they were decided.
+Settled 5 December 2026, with the 6 and 7 December rows added as they were decided.
 
 | Question | Decision |
 | --- | --- |
@@ -492,15 +545,43 @@ Settled 5 December 2026, with the 6 December rows added as they were decided.
 | The finale, in person or in app | Both, organiser picks at setup. The remote flow is the base system; in person is the same flow on the big screen |
 | Build queue against AutoPlan, TotalUtil and M4SP | TeamIsland starts now |
 | Child-safety adviser for the Junior pack | Deferred, with a hard gate: no junior game ships until an adviser has reviewed the pack and the junior settings |
+| The weekly rhythm | Immunity closes Monday night, not Tuesday. Tuesday is scoring and the bunker, Wednesday is the scramble and council. The quick-fire moves to the weekend. A bunker panel of eliminated players and a twenty-player scramble cannot both fit between a Tuesday deadline and an 8pm council. Les's call, 7 December 2026 |
+| How abuse is caught | A word list matched on write, plus the report button, then a person case by case. Never a model reading every message: that was the one unbounded cost in the product and it grew the better a season went. Three tiers, routed by the chat-oversight setting. Les's call, 7 December 2026 |
+| Does chat oversight bind the host | Yes. Taking chat safety off the host removed the conflict rather than settling it: the only reason the host had to read every chat was abuse detection. In an unchaperoned season it does not read them at all. The one exception to "nobody reads the chats" — a message that trips the safety list or gets reported is read by us — is named on the chat screen. Les's call, 7 December 2026 |
+| What Exile Island is | A competition of its own, not a side game: individuals on a ladder, splitting into two randomly named tribes at the merge, with a title of its own and one way back. No eliminations, ever. Most of a season's players are there from the merge on, so most of what a group pays for is Exile. Les's call, 7 December 2026 |
+| Who is on the jury | Early exits compete, late exits judge. Exile closes after the return duel; players out before it compete for the title, players out after it form the jury. The Exile champion gets a vote too, which makes the jury odd so it cannot tie. Les's call, 7 December 2026 |
+| What the host is | A job list with a personality painted over it: nineteen duties, each with what it is handed, what it must never say, and a hand-written fallback line so a season still runs when the model does not. Personality is data, so a host swap is a swap of words. What it may never say is enforced by a filter that fails closed, not by a prompt. Les's call, 7 December 2026 |
 
 ## Open questions
 
 - [ ] Who is the child-safety adviser for the Junior pack? Nothing junior ships before this is answered
 - [ ] What happens if nobody completes a challenge? Immunity unawarded, or to the best partial attempt?
-- [ ] How does a tied jury vote resolve at the finale?
+- [x] ~~How does a tied jury vote resolve at the finale?~~ It cannot tie: the jury is
+      the late exits plus the Exile champion, which is an odd number. Settled
+      7 December 2026
 - [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
 - [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
 - [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an advantage in the next challenge?
-- [ ] How many bunker requests does a team get, and does the number scale with
-      the format? Two per tribe is the straight read of the old two-per-player
-      rule, but a Blitz season is eight nights, not eight weeks
+- [ ] **What going to the bunker should cost.** Its own discussion, raised
+      7 December 2026. Three models: a limited number of requests a season, a
+      wagered stake, or both. The wager comes from the club's trivia nights, where
+      disputing an answer costs the table money and a wrong call loses it. It
+      matters more now that Exile Island has a way back, because the panel finally
+      has a stake in who is still in the main game, which is the opposite of why
+      they were chosen. The obvious currency is reputation. The old question — how
+      many requests a team gets, and whether it scales with the format — resolves
+      into this one
+- [ ] **Pre-merge immunity: individual, one per tribe?** Both tribes vote every
+      week, so immunity cannot be a tribal prize: a tribe that won safety would not
+      be voting. It has to be something and it is written down nowhere
+- [ ] **Week one is too short.** A Monday start with a Wednesday council leaves week
+      one two days, and the Monday deadline cuts the first challenge window to
+      eleven hours. Recommend a start day at setup once the council night is
+      chosen, or give week one no council
+- [ ] **Week eight is empty.** The finalists are set at the week-seven council and
+      nothing is scheduled until the finale, which has no date. The team collage is
+      the obvious filler: it is the only MVP feature that brings all twenty players
+      back at once
+- [ ] **No result event is scheduled.** The immunity result decides who cannot be
+      voted out, and the plan has no slot for it. Announcing it Tuesday morning or
+      Tuesday night is the same rules and a different game
