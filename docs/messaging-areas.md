@@ -136,40 +136,70 @@ rewrite.
 - **Chats and media are deleted a set time after the season ends.** Whether that is
   one retention rule or per room kind is not decided.
 
+## Settled: one rule, not three decisions
+
+**No player who is out shares a writable room with a player still in.** Les's call,
+7 December 2026.
+
+Both of the questions that mattered here were answered no, and they turn out to be
+the same question. Written as one rule it also answers a third:
+
+- **Private chats close when a torch goes out.** If they stayed open, Exile Island
+  would leak into the main game every day and the one anonymous message a week —
+  the whole point of the mechanic — would be worth nothing.
+- **A juror cannot be lobbied in a direct message.** Otherwise the finale is decided
+  by whoever worked hardest where nobody could see it. The jury room is their place.
+- **An alliance group carries on without them.** Not decided separately: it falls
+  out of the same rule, because a group holding both out and in players is the leak
+  wearing a different hat. Worth a yes, but there is nothing else it could be.
+
+**What "close" means.** The room goes read-only, not deleted. Both people can still
+read what was said; neither can add to it. That is enough to stop information
+flowing, it does not take anybody's history off them, and the retention rule clears
+it with everything else after the season.
+
+### Why the rule holds across all twelve rooms
+
+Checked against the list above, and it needs no exceptions. Tribe chats are in-play
+only. Exile, Exile tribe and jury rooms are out only. The bunker thread is the
+panel, who are all out, and the verdict reaches both sides through the host rather
+than through the room. Host direct, organiser-and-player, the back room and support
+are all one player at a time. And the host channel, though everybody reads it, is a
+broadcast, so nothing flows out of the out-group through it.
+
+Which leaves exactly one channel, by design:
+
+> **The out-group has one way into the main game: a single anonymous message a week,
+> delivered by the host.**
+
+That is the designed leak, and now it is the only one. It is also why it has teeth.
+
 ## Open questions
 
-**1. When a player is voted out, do their private chats close?**
+**1. Do out players get private chats with each other?**
 
-Recommended: yes. If they stay open, Exile Island leaks into the main game every
-day, and the one anonymous message a week — which is the whole point of the
-mechanic — stops being worth anything. This is the most consequential question in
-the document.
+The rule above says nothing about it, because both would be out. It cuts both ways.
+Exile Island has no vote, so private scheming has no mechanic to serve and a private
+room is one more surface to screen. But two mates voted out in the same week
+currently have nowhere to talk except a room of twelve, and Exile engagement is a
+target we have put a number against.
 
-**2. Do jurors keep private chats with the finalists?**
+**2. What does a returning player bring back?**
 
-Recommended: no. If a juror can be lobbied in a direct message, the finale is
-decided by whoever worked hardest where nobody could see it. The jury room is their
-place. Same reasoning as the first question and probably the same decision.
+They have spent weeks in the Exile chat and the Exile tribe chats, so they return
+knowing everything said there. That part is good drama. The question is their old
+rooms: do the closed private chats reopen with their history, or do they start
+again? Reopening is the kinder read and probably right — they are back in the game,
+and a fresh start would be arbitrary — but it wants saying out loud. And they should
+certainly stop reading Exile the moment they leave it, by the same rule as above.
 
-**3. What happens to an alliance group when one of its members goes out?**
-
-Three options: they are removed and the group carries on, the group closes, or it
-follows them to Exile and becomes something else. Nobody has decided.
-
-**4. What does a returning player bring back?**
-
-They have spent weeks in the Exile chat and the Exile tribe chats, so they come
-back knowing everything said there. That part is good drama. The question is their
-old rooms: if private chats closed when they went out, do they reopen with full
-history, or do they start again? And do they keep reading Exile after they leave it?
-
-**5. Does the bunker thread show who voted which way?**
+**3. Does the bunker thread show who voted which way?**
 
 The verdict goes to both sides, and the PRD says never how an individual panel
 member ruled. So the thread needs to show deliberation without attributing the
 ballot, which is the same split tribal council already has.
 
-**6. Can anybody react in the host channel?**
+**4. Can anybody react in the host channel?**
 
 Read-only is the straight read, since the host has no duty to answer. Emoji
 reactions would be cheap engagement with no reply expectation, but they are also
@@ -189,6 +219,11 @@ Nothing here is built. `src/modules/messaging/` holds chat safety and nothing el
    rooms to close, and the membership to add or remove. No I/O, no clock, fully
    testable, so every one of the questions above becomes a test case rather than a
    paragraph somebody has to remember.
+
+   The settled rule is the first test to write, and it is a cheap one: no room may
+   ever hold both an out player and an in-play player, the host channel aside. That
+   is one assertion over the whole room list and it would catch the leak however it
+   got reintroduced.
 4. **Expiring messages**, for the drops.
 5. **Firestore rules** that check membership with the single lookup the fixed
    participant id allows.

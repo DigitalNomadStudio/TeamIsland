@@ -217,7 +217,7 @@ The social game has to live inside the app. We can't stop people using WhatsApp,
 | Chat | Who's in it | Notes |
 | --- | --- | --- |
 | Tribe chat | Everyone in one tribe | Becomes the merged tribe chat after the merge |
-| Private chat | Any two players | For alliances and deals |
+| Private chat | Any two players still in the game | For alliances and deals. Closes when either player's torch goes out |
 | Alliance group | Small groups players create | Secret from everyone else |
 | Exile chat | Voted-out players | Separate from the main game |
 | Host channel | Everyone | Announcements, challenge drops, recaps |
@@ -234,7 +234,10 @@ The social game has to live inside the app. We can't stop people using WhatsApp,
 
 **Exile Island.** Voted-out players are never just out. Exile Island is a
 competition of its own, running the main game's structure upside down. Settled
-7 December 2026; the full spec is docs/exile-island.md.
+7 December 2026; the full spec is docs/exile-island.md. It is also sealed off: no
+player who is out shares a writable room with a player still in, so the one
+anonymous message a week is the only way anything reaches the main game. See
+Decisions, and docs/messaging-areas.md for all twelve rooms.
 
 The reason it earns that much is arithmetic. From the merge onward most of a
 season's players are on Exile Island — by the finale it is seventeen to three — and
@@ -550,6 +553,7 @@ Settled 5 December 2026, with the 6 and 7 December rows added as they were decid
 | Does chat oversight bind the host | Yes. Taking chat safety off the host removed the conflict rather than settling it: the only reason the host had to read every chat was abuse detection. In an unchaperoned season it does not read them at all. The one exception to "nobody reads the chats" — a message that trips the safety list or gets reported is read by us — is named on the chat screen. Les's call, 7 December 2026 |
 | What Exile Island is | A competition of its own, not a side game: individuals on a ladder, splitting into two randomly named tribes at the merge, with a title of its own and one way back. No eliminations, ever. Most of a season's players are there from the merge on, so most of what a group pays for is Exile. Les's call, 7 December 2026 |
 | Who is on the jury | Early exits compete, late exits judge. Exile closes after the return duel; players out before it compete for the title, players out after it form the jury. The Exile champion gets a vote too, which makes the jury odd so it cannot tie. Les's call, 7 December 2026 |
+| What the out-group can reach | No player who is out shares a writable room with a player still in. Private chats close when a torch goes out, an alliance group carries on without them, and a juror cannot be lobbied in a direct message. So the out-group has exactly one channel into the main game: the single anonymous message a week, delivered by the host. Otherwise Exile leaks every day and that message is worth nothing, and a finale settled in direct messages is settled where nobody can see it. Closing a room makes it read-only, not deleted. Les's call, 7 December 2026 |
 | What the host is | A job list with a personality painted over it: nineteen duties, each with what it is handed, what it must never say, and a hand-written fallback line so a season still runs when the model does not. Personality is data, so a host swap is a swap of words. What it may never say is enforced by a filter that fails closed, not by a prompt. Les's call, 7 December 2026 |
 
 ## Open questions

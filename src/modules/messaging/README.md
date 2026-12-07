@@ -60,6 +60,13 @@ Game core, Host
   read the chats, us where nobody may. A hold always reaches us.
 - **Junior seasons pre-moderate**: anything past a note is held before it sends.
 - **The serious terms are not in source control.** They load as data, like islands.
+- **No player who is out shares a writable room with a player still in.** Les's
+  call, 7 December 2026. Private chats close when a torch goes out, an alliance
+  group carries on without them, and a juror cannot be lobbied in a direct message.
+  The out-group has one channel into the main game and it is the weekly anonymous
+  message. Closing a room makes it read-only, not deleted. This is the first test to
+  write against the room lifecycle: one assertion over the whole room list catches
+  the leak however it gets reintroduced.
 
 ## Still open
 
