@@ -18,7 +18,7 @@ TeamIsland is a phone-based elimination game for team bonding and engagement. Pl
 - Anti-cheat built in from day one, borrowed from work apps that stamp every photo
 - Built for a room as well as a pocket: cast tribal council and the finale to the big screen, and meet your tribe in the app rather than on WhatsApp
 
-Domain: teamisland.com.au is available (checked 4 December 2026), not yet registered.
+Domain: teamisland.com.au and teamisland.au are both registered, held until 6 December 2027.
 
 ## Story and pitch
 
@@ -516,13 +516,15 @@ departure, and it never says why. Settled 7 December 2026; see docs/chat-safety.
 - Theme music is original; never copy "Ancient Voices".
 - Run an IP Australia trademark search on TeamIsland and get a quick IP lawyer opinion before launch. Not legal advice.
 
-**Domain.** Register teamisland.com.au now while it's free (and .com if available).
+**Domain.** teamisland.com.au and teamisland.au are registered and held until 6 December
+2027. Both sit on the registrar's nameservers and serve nothing yet, so they need
+pointing at the real site once there is one.
 
 ## Release plan
 
 Build starts now, December 2026. The 2027 pre-season has already gone, so the pilot window is pre-season for the 2028 season, roughly late 2027. That leaves about ten months, which is enough to get a clickable prototype and a friends test done properly instead of building right up to the deadline. Phases below, with a check before each one.
 
-1. **Foundations.** Register the domain, trademark search, agree this PRD with Mike, write the first 24 challenges, design the Tropical island and first host.
+1. **Foundations.** Trademark search, agree this PRD with Mike, write the first 24 challenges, design the Tropical island and first host. The domain is done.
 2. **Clickable prototype.** Screens for setup, challenge, chat and tribal council. Walk a few players through it and fix what confuses them.
 3. **MVP build.** All MVP features in the requirements table, with test accounts flagged and hidden from real numbers.
 4. **Friends test.** A short 2 to 3 week game with mates to shake out bugs, cheating and timing.
