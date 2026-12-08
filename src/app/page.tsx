@@ -138,7 +138,7 @@ export default function Home() {
           <div>
             <h2 className="text-3xl text-gold sm:text-4xl">Built for your group</h2>
             <p className="mt-3 max-w-prose text-mute">
-              Eight weeks of pre-season or eight nights straight. Twenty players or six. Everyone in
+              Eight weeks or eight nights straight. Twenty players or six. Everyone in
               one room for the finale, or everyone on their own phone in four different cities. You
               pick it all at setup and see the whole season before you commit.
             </p>

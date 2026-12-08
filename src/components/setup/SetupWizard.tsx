@@ -204,7 +204,7 @@ export function SetupWizard() {
         <Section step={1} title="Name it">
           <input
             className={inputClass}
-            placeholder="Olympic pre-season 2028"
+            placeholder="Our 2028 season"
             value={setup.name}
             onChange={(e) => set({ name: e.target.value })}
           />
@@ -417,7 +417,7 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={7} title="Challenge packs" blurb="Ticked on top of the island's own pack. All challenges are written in-house.">
+        <Section step={7} title="Challenge packs" blurb="Your challenges are drawn from the packs you tick, on top of the island's own. Tick more than one to widen the mix: a club that also wants challenges away from the ground can take both. All of them are written in-house.">
           <div className="grid gap-2 sm:grid-cols-2">
             {CHALLENGE_PACKS.map((pack) => (
               <Card

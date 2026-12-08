@@ -24,7 +24,7 @@ export const SEASON_FORMATS: Record<SeasonFormatId, SeasonFormat> = {
   classic: {
     id: "classic",
     name: "Classic",
-    tagline: "Eight weeks of pre-season. One council night a week.",
+    tagline: "Eight weeks, the full experience. One tribal council a week.",
     unit: "week",
     periods: 8,
     quickFires: true,

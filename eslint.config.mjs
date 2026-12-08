@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Deploy cache and the worktrees other sessions build in: not our code.
+    ".firebase/**",
+    ".claude/worktrees/**",
   ]),
 ]);
 
