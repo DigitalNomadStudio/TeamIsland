@@ -18,6 +18,7 @@ import {
 } from "@/modules/game-core";
 import { ISLANDS } from "@/modules/island";
 import { HOSTS } from "@/modules/host";
+import { HostAvatar } from "./HostAvatar";
 import { CHALLENGE_PACKS } from "@/modules/challenge-engine";
 import { SeasonBreakdown } from "./SeasonBreakdown";
 import { SeasonDrawer } from "./SeasonDrawer";
@@ -86,6 +87,7 @@ function Card({
   title,
   blurb,
   meta,
+  avatar,
 }: {
   selected: boolean;
   disabled?: boolean;
@@ -93,6 +95,7 @@ function Card({
   title: string;
   blurb?: string;
   meta?: string;
+  avatar?: React.ReactNode;
 }) {
   return (
     <button
@@ -104,11 +107,16 @@ function Card({
         selected ? "border-gold bg-night-2" : "border-edge bg-night hover:border-mute"
       } ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold text-sand">{title}</span>
-        {meta && <span className="shrink-0 text-[11px] uppercase tracking-wide text-mute">{meta}</span>}
+      <div className="flex items-start gap-3">
+        {avatar}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-semibold text-sand">{title}</span>
+            {meta && <span className="shrink-0 text-[11px] uppercase tracking-wide text-mute">{meta}</span>}
+          </div>
+          {blurb && <p className="mt-1 text-[13px] leading-snug text-mute">{blurb}</p>}
+        </div>
       </div>
-      {blurb && <p className="mt-1 text-[13px] leading-snug text-mute">{blurb}</p>}
     </button>
   );
 }
@@ -412,6 +420,7 @@ export function SetupWizard() {
                 title={host.name}
                 blurb={`"${host.catchphrase}"`}
                 meta={host.available ? undefined : "soon"}
+                avatar={<HostAvatar hostId={host.id} name={host.name} />}
               />
             ))}
           </div>
