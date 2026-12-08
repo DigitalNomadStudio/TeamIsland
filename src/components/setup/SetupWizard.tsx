@@ -401,8 +401,8 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={6} title="Host" blurb="Announces the challenges, scores what it can, and runs tribal council.">
-          <div className="grid gap-2 sm:grid-cols-3">
+        <Section step={6} title="Host" blurb="Announces the challenges, scores what it can, and runs tribal council. Two to pick from; they run the same game very differently.">
+          <div className="grid gap-2 sm:grid-cols-2">
             {HOSTS.map((host) => (
               <Card
                 key={host.id}

@@ -47,7 +47,7 @@ export function defaultSetup(partial: Partial<SeasonSetup> = {}): SeasonSetup {
     finalistCount: 3,
     exileReturns: 1,
     islandId: "tropical",
-    hostId: "sea-captain",
+    hostId: "hollis",
     packIds: ["sporting-club", "club-ground", "around-town"],
     tribeSplit: "by-challenge",
     paymentMode: "pay-as-you-play",
