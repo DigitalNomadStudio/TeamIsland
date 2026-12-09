@@ -26,7 +26,9 @@ import {
   type Tribe,
 } from "@/modules/game-core";
 import {
+  getChallenge,
   openInstance,
+  pickChallenges,
   scoreEntry,
   settleChallenge,
   stampEntry,
@@ -59,63 +61,34 @@ function scoreFor(playerId: string, period: number): number {
   return (h + period * 7) % 100;
 }
 
-function challengeFor(period: number): Challenge {
-  return {
-    id: `ch-${period}`,
-    packIds: ["core", "club-ground"],
-    familyId: `family-${period}`,
-    name: `Week ${period} immunity`,
-    type: "skill",
-    kinds: ["immunity"],
-    format: "hold",
-    scoring: "highest",
-    normalise: "raw",
-    judging: "auto",
-    result: "score",
-    media: "none",
-    needsLocation: false,
-    scope: "individual",
-    attempts: "one",
-    minutes: { typical: 10 },
-    players: { min: 2 },
-    units: ["week"],
-    twists: [],
-    copy: {
-      drop: "The week's challenge is live.",
-      brief: "The week's immunity challenge.",
-      proof: "The app keeps the score.",
-      recap: "Immunity is settled.",
-    },
-  };
-}
-
 function instanceFor(
   challenge: Challenge,
-  period: number,
+  pick: { periodIndex: number; opensAt: string; deadlineAt: string },
   players: Player[],
   scope: "per-tribe" | "whole-game",
   tribeIds?: string[],
 ): ChallengeInstance {
-  const day = String(period * 3).padStart(2, "0");
   return openInstance({
-    id: `inst-${period}-${tribeIds?.join("-") ?? "all"}`,
+    id: `inst-${pick.periodIndex}-${tribeIds?.join("-") ?? "all"}`,
     seasonId: SEASON,
     challenge,
-    periodIndex: period,
+    periodIndex: pick.periodIndex,
     kind: "immunity",
     awardsImmunity: true,
-    opensAt: `2027-02-${day}T09:00:00.000Z`,
-    deadlineAt: `2027-02-${day}T20:00:00.000Z`,
+    opensAt: pick.opensAt,
+    deadlineAt: pick.deadlineAt,
     scope,
     tribeIds,
     eligiblePlayerIds: players.map((p) => p.id),
-    seed: `seed-${period}`,
+    seed: `seed-${pick.periodIndex}`,
   });
 }
 
 /** Everybody still in has a go, and the app scores it. */
 function runChallenge(instance: ChallengeInstance, players: Player[]): Entry[] {
-  const day = instance.opensAt.slice(0, 10);
+  const midway = new Date(
+    (Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2,
+  ).toISOString();
   return players.map((p) => {
     const { entry, check } = submitEntry({
       id: `entry-${instance.id}-${p.id}`,
@@ -127,10 +100,10 @@ function runChallenge(instance: ChallengeInstance, players: Player[]): Entry[] {
         seasonId: SEASON,
         instanceId: instance.id,
         playerId: p.id,
-        takenAt: `${day}T14:00:00.000Z`,
+        takenAt: midway,
         gps: { lat: -32.9, lng: 151.7 },
       }),
-      submittedAt: `${day}T14:01:00.000Z`,
+      submittedAt: midway,
       twistMet: true,
     });
     expect(check.ok, `${p.id} could not submit in ${instance.id}`).toBe(true);
@@ -209,6 +182,18 @@ describe("a whole Classic season", () => {
     const season = createSeason(setup, ORGANISER, { id: SEASON, now: new Date("2027-01-20") });
     const plan = planSeason(setup);
 
+    // The season's challenges, drawn the way the setup wizard draws them.
+    const draw = pickChallenges({
+      plan,
+      packIds: ["club-ground"],
+      playerCount: 20,
+      unit: plan.unit,
+      photoConsentComplete: true,
+      pairsPossible: true,
+      seed: SEASON,
+    });
+    expect(draw.unfilled, "the draw left a slot empty").toBe(0);
+
     expect(plan.totals.periods).toBe(8);
     expect(plan.mergeAtPeriod).toBe(4);
     expect(plan.exileReturnPeriods).toEqual([5]);
@@ -239,7 +224,12 @@ describe("a whole Classic season", () => {
       if (!period.council) continue;
       const perTribe = period.council.perTribe;
       const inPlay = activePlayers(players);
-      const challenge = challengeFor(period.index);
+      const pick = draw.picks.find(
+        (c) => c.periodIndex === period.index && c.awardsImmunity,
+      );
+      expect(pick, `week ${period.index} drew no immunity challenge`).toBeDefined();
+      const challenge = getChallenge(pick!.challengeId);
+      expect(challenge, `${pick!.challengeId} is not in the catalogue`).toBeDefined();
 
       // The week's challenge, scored, and immunity announced. Before the merge
       // it runs once per tribe, so each side has somebody safe; after it, once.
@@ -256,8 +246,8 @@ describe("a whole Classic season", () => {
       const immuneIds: string[] = [];
       for (const side of sides) {
         const instance = instanceFor(
-          challenge,
-          period.index,
+          challenge!,
+          pick!,
           side.members,
           perTribe ? "per-tribe" : "whole-game",
           side.tribeIds,
@@ -266,7 +256,7 @@ describe("a whole Classic season", () => {
         entries.push(...sideEntries);
         const result = settleChallenge({
           instance,
-          challenge,
+          challenge: challenge!,
           entries: sideEntries,
           settledAt: instance.deadlineAt,
         });

@@ -1,8 +1,9 @@
 # Challenge engine
 
-Five files. `packs.ts` holds the seven packs and the proof rules, `entries.ts` the
-stamp and the window, `score.ts` the ladder and immunity, `tribes.ts` the roll-up
-before the merge, `bunker.ts` dispute review.
+Seven files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+challenges themselves, `pick.ts` the season draw, `entries.ts` the stamp and the
+window, `score.ts` the ladder and immunity, `tribes.ts` the roll-up before the merge,
+`bunker.ts` dispute review.
 
 Built to the shape in [the engine proposal](../../../docs/challenges/engine-proposal.md),
 which the research sweeps settled on: three types rather than one, twelve scoring
@@ -39,11 +40,10 @@ the point: a twist readable in advance is a twist somebody has already filmed fo
 - Rolling individual results up into a tribe result before the merge
 - Bunker disputes: team raises, host first call, panel of everybody who is out
 
-**Not built yet.** `catalogue.ts` and `pick.ts` — the challenge data itself and the
-seeded draw that fills a season's slots without repeating a family. Both need the
-catalogue's 82 keepers written out as data and two of the decisions below. Also rally
-clue chains, escape-room puzzle chains, the in-app camera, and the live map. Those are
-screens and content rather than rules, so they wait until there is a screen.
+**Not built yet.** Rally clue chains, escape-room puzzle chains, the in-app camera,
+and the live map. Those are screens and content rather than rules, so they wait until
+there is a screen. The catalogue holds seven challenges against the 82 the sweeps
+found keepable — see below.
 
 ## Owns
 
@@ -61,6 +61,10 @@ Import from `@/modules/challenge-engine` only.
 import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/modules/challenge-engine";
 ```
 
+- `pickChallenges(args)` — the whole season's challenges in one pass, seeded on the
+  game id. Same contract as `planSeason`: the setup wizard can show the organiser the
+  season it would draw, live, and it will still be that season when they confirm.
+- `CATALOGUE` / `getChallenge(id)` — the templates.
 - `openInstance(args)` — draws the twist, freezes the field, lets entries in.
 - `drawTwist(challenge, seed)` — seeded, so every player in the season gets the same
   one and it can be replayed afterwards.
@@ -77,6 +81,33 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   the twist and nothing else. Anything it cannot judge returns `unclear` and goes to
   the panel.
 - `raiseRequest(args)` / `rulePanel(request)` — the bunker.
+
+## The draw
+
+Seven filters in order, and none of them is a preference: pack (core is always in
+scope), slot, format and season unit, roster, photo consent, not already played, and
+a family cooldown of three periods. What survives is scored on spread — an unused
+family, an unused format, a ticked pack over core, effort balanced inside a period,
+and the season-aware ones pushed past the merge, since a question about what has
+already happened is worthless in week one.
+
+When the pool runs dry it relaxes the family cooldown, then allows a rematch after
+two periods, and only then repeats something from last period. A rematch is a feature
+and not a failure — the show does it on purpose, and the players who did badly the
+first time have a story — but it is announced as one, and the organiser is told at
+setup rather than finding out in week six.
+
+**Two divergences from the proposal**, both because applying it literally breaks its
+own seed set:
+
+- A quick-fire is capped at ten minutes and auto-judged. The proposal also bars media
+  outright and caps it at six, which makes A37 unpickable — it is auto-scored, ten
+  minutes, and quick-fire is the only slot the catalogue gives it. Media is left to
+  the consent filter, which is the step that exists for it.
+- `players.min` is checked against a **side**, not the game. Before the merge a
+  challenge runs once per tribe, so a challenge wanting eight players needs eight on
+  a side. The proposal checks it against the number still in, which passes a group
+  challenge into a tribe half that size.
 
 ## Decisions baked in
 
@@ -129,9 +160,19 @@ place to change each when the call is made.
 
 ## Still open
 
-- **`catalogue.ts` and `pick.ts`.** The proposal's step one is six seed challenges and
-  a seeded season-wide draw that avoids repeating a family inside three periods. The
-  rules here are ready for it; the data is not written.
+- **The quick-fire pool is two challenges deep.** The real limit of the seed set, and
+  it is content rather than code: the quick-fire screw rules out the peer vote and
+  the long ones, Who Said What wants eight on a side, Hold the Rope is immunity only,
+  and Ten Minutes is not in core. That leaves Lights in Order and Pairs in the Sand
+  to cover seven quick-fire slots. A08, A15, A63, A64, A81 and A82 are all in the
+  catalogue, all auto-scored and all under four minutes — four of them would close it.
+- **The seed set is seven of 82.** An eight-week season draws it with eight rematches
+  and says so in amber, which is what the proposal expected ("those six fill an
+  eight-week season with rematches, or three weeks without"). Writing out the rest is
+  content work.
+- **A02 Pairs in the Sand is an addition.** The proposal's six list A01 against
+  `fastest`, but A01's own catalogue entry scores on the round reached, which is
+  `progress`. Without A02 the seed set never exercises a timed challenge at all.
 - **The personal-best baseline.** Where no player has a mark the whole field is ranked
   raw, which is internally fair. Where only some have marks, a player without one is
   treated as having matched their own baseline, because a raw duration and a
@@ -151,4 +192,9 @@ place to change each when the call is made.
 
 `npm test` covers the window and the stamp, the twist draw, every mode's direction,
 the fairness rule, the tie-break cascade, the three ways immunity can land, the tribe
-roll-up against 10 v 9, and the bunker.
+roll-up against 10 v 9, the draw (determinism, the filters, the fallbacks and the
+amber warnings), and the bunker.
+
+`src/__tests__/season-walk.test.ts` runs a whole eight-week season through the real
+draw and the real catalogue: plan, draw, open, submit, score, immunity, council,
+jury, winner.

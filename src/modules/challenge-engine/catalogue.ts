@@ -1,0 +1,299 @@
+/**
+ * The challenges themselves, as data.
+ *
+ * The seed set from [the engine proposal](../../../docs/challenges/engine-proposal.md):
+ * one per scoring mode, one per piece of plumbing, and together a season that
+ * works. Written out from the catalogue sweeps in `docs/challenges/`.
+ *
+ * Reference data, not a season's copy of one — nothing here knows about a game.
+ * `ChallengeInstance` is the per-season thing.
+ */
+import type { Challenge } from "./types";
+
+/**
+ * Not a pack the organiser ticks. It is the pack-agnostic pool, always in
+ * scope, and it is the important part of the picker: the catalogue found 55
+ * pack-agnostic archetypes against 8 for Sporting Club, and a game that can
+ * only draw on its ticked packs runs dry by week three.
+ */
+export const CORE_PACK_ID = "core";
+
+/** A09. The social heart, and it needs nothing but the roster. */
+const whoSaidWhat: Challenge = {
+  id: "A09",
+  packIds: [CORE_PACK_ID],
+  familyId: "knowing-the-others",
+  name: "Who Said What",
+  type: "social",
+  kinds: ["immunity", "quick-fire"],
+  format: "peer-quiz",
+  scoring: "mostCorrect",
+  normalise: "raw",
+  judging: "auto",
+  result: "answers",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 6 },
+  players: { min: 8 },
+  units: ["week", "night"],
+  seasonAware: true,
+  twists: [
+    { id: "A09-t1", kind: "rule", text: "No conferring. The chat is watched." },
+    { id: "A09-t2", kind: "rule", text: "Answer every question. A blank counts as wrong." },
+  ],
+  copy: {
+    drop: "The island wants to know how well you have been listening.",
+    brief:
+      "Questions about the other players, drawn from what they have told the island. Answer as many as you can, as fast as you can.",
+    proof: "The app keeps the score.",
+    recap: "Some of you have been paying attention. Some of you have not.",
+  },
+};
+
+/** A01. The pure quick-fire: three minutes, no equipment, works at the bus stop. */
+const lightsInOrder: Challenge = {
+  id: "A01",
+  packIds: [CORE_PACK_ID],
+  familyId: "sequence-memory",
+  name: "Lights in Order",
+  type: "brain",
+  kinds: ["quick-fire", "immunity", "return-duel"],
+  format: "sequence-memory",
+  scoring: "progress",
+  normalise: "raw",
+  judging: "auto",
+  result: "progress",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 3 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A01-t1", kind: "rule", text: "The symbols are in a different order to last time." },
+    { id: "A01-t2", kind: "rule", text: "One wrong tap and your go is over." },
+  ],
+  copy: {
+    drop: "Watch the lights. Tap them back.",
+    brief:
+      "A sequence of island symbols lights up. Tap them back in the order they came. One longer every round until you miss.",
+    proof: "The app keeps the score.",
+    recap: "The sequence got long. Most of you did not.",
+  },
+};
+
+/**
+ * A02. Not one of the proposal's six, added because they leave `fastest`
+ * unexercised: the proposal lists A01 against that mode, but A01's own entry
+ * in the catalogue scores on the round reached, which is `progress`. This is
+ * the obvious timed challenge and it costs nothing to seed with.
+ */
+const pairsInTheSand: Challenge = {
+  id: "A02",
+  packIds: [CORE_PACK_ID],
+  familyId: "pairs",
+  name: "Pairs in the Sand",
+  type: "brain",
+  kinds: ["quick-fire", "return-duel"],
+  format: "pairs",
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 4 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A02-t1", kind: "rule", text: "The board is bigger than last time." },
+    { id: "A02-t2", kind: "rule", text: "Every flip counts, so no sweeping the board." },
+  ],
+  copy: {
+    drop: "Face-down tiles. Find the pairs.",
+    brief:
+      "Flip two tiles at a time and clear the board. Quickest wins, and every wasted flip costs you.",
+    proof: "The app keeps the time.",
+    recap: "Some of you remembered. Some of you flipped the same tile four times.",
+  },
+};
+
+/**
+ * A42. Real immunity drama from nothing but a finger and a counter — and the
+ * one in the six that carries the PRD's fairness rule, because a hold scored
+ * raw is a challenge the strongest hand wins every week.
+ */
+const holdTheRope: Challenge = {
+  id: "A42",
+  packIds: [CORE_PACK_ID],
+  familyId: "hold",
+  name: "Hold the Rope",
+  type: "physical",
+  kinds: ["immunity"],
+  format: "hold",
+  scoring: "longest",
+  normalise: "personal-best",
+  judging: "auto",
+  result: "duration",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 20, cap: 40 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A42-t1", kind: "rule", text: "Standing up for the whole hold." },
+    { id: "A42-t2", kind: "rule", text: "Your other hand stays behind your back." },
+  ],
+  copy: {
+    drop: "Finger on the screen. Last one holding takes it.",
+    brief:
+      "Hold a finger on the screen. Lift it, leave the app or take a call and your go is over. You can see how many are still holding.",
+    proof: "The app keeps the time.",
+    recap: "It came down to who could sit still.",
+  },
+  safetyNote: "Rest the phone on something steady, and not anywhere you would mind dropping it.",
+};
+
+/**
+ * A37. The whole media pipeline in one small challenge: camera, stamp, twist
+ * check, VAR and the consent filter.
+ *
+ * Note it is **not** in core, which the proposal says it is. Core is
+ * deliberately camera-free — a season built from core alone needs no stamping,
+ * no storage and no consent — so this one sits in the packs the catalogue puts
+ * it in, and a game that ticks neither never sees it.
+ */
+const tenMinutesSomethingRed: Challenge = {
+  id: "A37",
+  packIds: ["around-town", "rainy-day", "workplace"],
+  familyId: "photo-brief",
+  name: "Ten Minutes, Something Red",
+  type: "scavenger",
+  kinds: ["quick-fire"],
+  format: "photo-brief",
+  scoring: "checklist",
+  normalise: "raw",
+  judging: "auto",
+  result: "media",
+  media: "photo",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "best-of-many",
+  minutes: { typical: 10 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A37-t1", kind: "media", text: "Your hand has to be in the shot", check: "a hand" },
+    {
+      id: "A37-t2",
+      kind: "media",
+      text: "Something you would normally throw away, in shot",
+      check: "a discarded item",
+    },
+  ],
+  copy: {
+    drop: "Ten minutes. Find it and photograph it.",
+    brief:
+      "The brief is open on purpose. Photograph something that matches it, in the app, before the clock runs out.",
+    proof: "One photo, taken in the app, with the twist in shot.",
+    recap: "Ten minutes was plenty for some of you.",
+  },
+  safetyNote: "Nowhere you would not normally go, and do not hurry near a road.",
+};
+
+/**
+ * A71. The only peer-voted challenge that needs no camera, so the vote
+ * plumbing can be proved before the media plumbing.
+ */
+const bestCaption: Challenge = {
+  id: "A71",
+  packIds: [CORE_PACK_ID],
+  familyId: "caption",
+  name: "Best Caption",
+  type: "creative",
+  kinds: ["quick-fire", "immunity"],
+  format: "caption",
+  scoring: "peerVote",
+  normalise: "raw",
+  judging: "peer-vote",
+  result: "text",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 5 },
+  players: { min: 6 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A71-t1", kind: "rule", text: "Six words at most." },
+    { id: "A71-t2", kind: "rule", text: "No naming another player." },
+  ],
+  copy: {
+    drop: "One picture. Your best line.",
+    brief:
+      "Write a caption for the picture. Then you will rank everybody else's, without knowing who wrote what.",
+    proof: "Your caption, and your ranking of the others.",
+    recap: "The island has ranked you, blind, so nobody can claim a favour.",
+  },
+};
+
+/**
+ * A59. Pure social, no equipment, and the most talked-about mechanic in the
+ * catalogue: every board revealed at once, in the host's voice, one at a time.
+ *
+ * Week format only. It is meant to sit open across a day with people guessing
+ * at each other, which a night format has no room for.
+ */
+const secretAllocation: Challenge = {
+  id: "A59",
+  packIds: [CORE_PACK_ID],
+  familyId: "allocation",
+  name: "Secret Allocation",
+  type: "social",
+  kinds: ["quick-fire", "immunity"],
+  format: "allocation",
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "allocation",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 15 },
+  players: { min: 6 },
+  units: ["week"],
+  twists: [
+    { id: "A59-t1", kind: "rule", text: "You cannot put everything on one square." },
+    { id: "A59-t2", kind: "rule", text: "One square has to be left empty." },
+  ],
+  copy: {
+    drop: "Shots to spend, and nobody can see where.",
+    brief:
+      "Spread your shots across the board however you like. Nobody sees anybody's until the deadline, and then the whole lot is revealed at once.",
+    proof: "Your board, locked in at the deadline.",
+    recap: "Every board, one at a time. Watch who went where.",
+  },
+};
+
+/** The seed catalogue. Seven challenges across seven scoring modes. */
+export const CATALOGUE: Challenge[] = [
+  whoSaidWhat,
+  lightsInOrder,
+  pairsInTheSand,
+  holdTheRope,
+  tenMinutesSomethingRed,
+  bestCaption,
+  secretAllocation,
+];
+
+export function getChallenge(id: string): Challenge | undefined {
+  return CATALOGUE.find((c) => c.id === id);
+}

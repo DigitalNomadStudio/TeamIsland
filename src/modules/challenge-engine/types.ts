@@ -144,6 +144,12 @@ export interface Challenge {
   safetyNote?: string;
   /** Live-night only. Never reached by the picker. */
   inPersonOnly?: boolean;
+  /**
+   * Feeds off what has already happened this season, so it is worthless in
+   * week one and among the best in the game by week six. The picker pushes
+   * these past the merge.
+   */
+  seasonAware?: boolean;
 }
 
 export type InstanceStatus =

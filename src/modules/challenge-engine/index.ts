@@ -1,5 +1,12 @@
 /** Challenge engine. See README.md for the module interface. */
 export * from "./packs";
+export { CATALOGUE, CORE_PACK_ID, getChallenge } from "./catalogue";
+export {
+  FAMILY_COOLDOWN,
+  QUICK_FIRE_MINUTES,
+  pickChallenges,
+} from "./pick";
+export type { PickArgs, PickResult, PickedChallenge } from "./pick";
 export * from "./types";
 export {
   TWISTS,
