@@ -561,7 +561,12 @@ Settled 5 December 2026, with the 6 and 7 December rows added as they were decid
 ## Open questions
 
 - [ ] Who is the child-safety adviser for the Junior pack? Nothing junior ships before this is answered
-- [ ] What happens if nobody completes a challenge? Immunity unawarded, or to the best partial attempt?
+- [ ] What happens if nobody completes a challenge? Immunity unawarded, or to the best partial
+      attempt? The engine is built to split it three ways and waits on a yes: immunity to the
+      best entry however poor, or to the best partial attempt if none finished, and unawarded
+      only when nothing came in at all. Of the 82 challenges in the catalogue 60 score
+      automatically, so "nobody completed it" nearly always means nobody opened the app, which
+      is a different problem from everybody trying and failing.
 - [x] ~~How does a tied jury vote resolve at the finale?~~ It cannot tie: the jury is
       the late exits plus the Exile champion, which is an odd number. Settled
       7 December 2026
@@ -573,7 +578,11 @@ Settled 5 December 2026, with the 6 and 7 December rows added as they were decid
       10 December 2026
 - [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
 - [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
-- [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an advantage in the next challenge?
+- [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an
+      advantage in the next challenge? The engine scores both sides on their best nine, so
+      there is no advantage to hand out, explain or balance — being a player down costs depth
+      and not the challenge. Needs a yes, and it also covers the commoner case of one person
+      going quiet.
 - [ ] **What going to the bunker should cost.** Its own discussion, raised
       7 December 2026. Three models: a limited number of requests a season, a
       wagered stake, or both. The wager comes from the club's trivia nights, where

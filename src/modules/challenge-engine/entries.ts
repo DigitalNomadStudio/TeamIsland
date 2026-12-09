@@ -1,19 +1,24 @@
 /**
- * Entries: the stamp, the window and the proof rules.
+ * Entries: opening an instance, the stamp, the window and the proof rules.
  *
  * The anti-cheat lives here and it is deliberately boring. In-app camera only,
- * every entry stamped, a twist drawn on the day so nothing can be pre-made, and
- * a deadline that does not move. None of it reads a clock: the caller passes the
- * moment in, the same rule the planner follows.
+ * every entry stamped, a twist drawn when the instance opens so nothing can be
+ * pre-made, and a deadline that does not move.
+ *
+ * Nothing reads a clock: the caller passes the moment in, the same rule the
+ * planner follows. The twist is drawn by `openInstance` and not before, because
+ * a twist readable in advance is a twist somebody has already filmed for.
  */
 import { PROOF_RULES } from "./packs";
 import type {
   Challenge,
+  ChallengeInstance,
   Entry,
   EntryCheck,
   EntryRefusal,
   EntrySource,
   EntryStamp,
+  Twist,
 } from "./types";
 
 const REFUSAL_MESSAGES: Record<EntryRefusal, string> = {
@@ -24,60 +29,108 @@ const REFUSAL_MESSAGES: Record<EntryRefusal, string> = {
   "no-stamp": "Something went wrong stamping this entry. Try again.",
   "wrong-challenge": "That entry belongs to a different challenge.",
   "wrong-player": "That entry was stamped for somebody else.",
+  "not-eligible": "You are not in this challenge.",
 };
 
 /**
- * A twist is drawn on the day so an entry cannot be filmed in advance.
- * Deliberately plain and nothing that assumes a sport, a body or a place.
+ * The fallback twist pool, used by a challenge that carries none of its own.
+ * Nothing in it assumes a sport, a body or a place.
  */
-export const TWISTS: string[] = [
-  "Hold up three fingers somewhere in the shot",
-  "Include something blue",
-  "Say the name of your tribe out loud",
-  "Have today's date written down and visible",
-  "Include a second person, even just a hand",
-  "Start the entry sitting down",
-  "Finish the entry with both arms up",
-  "Include something round",
-  "Say what day it is before you start",
-  "Have your bandana or tribe colour in shot",
-  "Include something you would normally throw away",
-  "Count to three out loud at the start",
+export const TWISTS: Twist[] = [
+  { id: "t-fingers", kind: "media", text: "Hold up three fingers somewhere in the shot", check: "three raised fingers" },
+  { id: "t-blue", kind: "media", text: "Include something blue", check: "a blue object" },
+  { id: "t-tribe", kind: "rule", text: "Say the name of your tribe out loud" },
+  { id: "t-date", kind: "media", text: "Have today's date written down and visible", check: "today's date, written" },
+  { id: "t-second", kind: "media", text: "Include a second person, even just a hand", check: "a second person" },
+  { id: "t-sitting", kind: "rule", text: "Start the entry sitting down" },
+  { id: "t-arms", kind: "rule", text: "Finish the entry with both arms up" },
+  { id: "t-round", kind: "media", text: "Include something round", check: "a round object" },
+  { id: "t-day", kind: "rule", text: "Say what day it is before you start" },
+  { id: "t-colour", kind: "media", text: "Have your bandana or tribe colour in shot", check: "the tribe colour" },
+  { id: "t-bin", kind: "media", text: "Include something you would normally throw away", check: "a discarded item" },
+  { id: "t-count", kind: "rule", text: "Count to three out loud at the start" },
 ];
 
+function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return Math.abs(h);
+}
+
 /**
- * The twist for one challenge. Seeded on the challenge, so every player in the
- * season is given the same twist and it can be replayed afterwards.
+ * Draw the twist for an instance. Seeded, so every player in the season is
+ * given the same one and it can be replayed afterwards.
  */
-export function twistFor(challengeId: string, seed = 0): string {
-  let h = 2166136261 ^ seed;
-  for (let i = 0; i < challengeId.length; i++) {
-    h = Math.imul(h ^ challengeId.charCodeAt(i), 16777619);
-  }
-  return TWISTS[Math.abs(h) % TWISTS.length];
+export function drawTwist(challenge: Challenge, seed: string): Twist {
+  const pool = challenge.twists.length > 0 ? challenge.twists : TWISTS;
+  return pool[hash(`${challenge.id}:${seed}`) % pool.length];
+}
+
+export interface OpenInstanceArgs {
+  id: string;
+  seasonId: string;
+  challenge: Challenge;
+  periodIndex: number;
+  kind: ChallengeInstance["kind"];
+  awardsImmunity: boolean;
+  opensAt: string;
+  deadlineAt: string;
+  scope: "per-tribe" | "whole-game";
+  tribeIds?: string[];
+  /** Who could have entered. Frozen here, so a mid-period departure cannot shift it. */
+  eligiblePlayerIds: string[];
+  /** Stable per instance. The season id plus the slot is the usual choice. */
+  seed: string;
+}
+
+/** Open it: draw the twist, freeze the field, and let entries in. */
+export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
+  const twist = drawTwist(args.challenge, args.seed);
+  return {
+    id: args.id,
+    seasonId: args.seasonId,
+    challengeId: args.challenge.id,
+    periodIndex: args.periodIndex,
+    kind: args.kind,
+    awardsImmunity: args.awardsImmunity,
+    opensAt: args.opensAt,
+    deadlineAt: args.deadlineAt,
+    twistId: twist.id,
+    twist: twist.text,
+    seed: args.seed,
+    scope: args.scope,
+    tribeIds: args.tribeIds,
+    status: "open",
+    eligiblePlayerIds: [...new Set(args.eligiblePlayerIds)],
+  };
 }
 
 const at = (iso: string) => Date.parse(iso);
 
-export function isOpen(challenge: Challenge, now: string): boolean {
-  return at(now) >= at(challenge.opensAt) && at(now) <= at(challenge.deadlineAt);
+export function isOpen(instance: ChallengeInstance, now: string): boolean {
+  return at(now) >= at(instance.opensAt) && at(now) <= at(instance.deadlineAt);
 }
 
-export function isPastDeadline(challenge: Challenge, now: string): boolean {
-  return at(now) > at(challenge.deadlineAt);
+export function isPastDeadline(instance: ChallengeInstance, now: string): boolean {
+  return at(now) > at(instance.deadlineAt);
 }
 
 /** How long is left, in whole minutes. Negative once the deadline has gone. */
-export function minutesLeft(challenge: Challenge, now: string): number {
-  return Math.floor((at(challenge.deadlineAt) - at(now)) / 60000);
+export function minutesLeft(instance: ChallengeInstance, now: string): number {
+  return Math.floor((at(instance.deadlineAt) - at(now)) / 60000);
+}
+
+/** Lock it. Entries are in and nothing more can be taken. */
+export function closeInstance(instance: ChallengeInstance): ChallengeInstance {
+  return { ...instance, status: "closed" };
 }
 
 export interface StampArgs {
   seasonId: string;
-  challengeId: string;
+  instanceId: string;
   playerId: string;
   takenAt: string; // ISO
-  gps?: { lat: number; lng: number };
+  gps?: { lat: number; lng: number; accuracy?: number };
   twist?: string;
   /**
    * The phone's own local date and time. Passed in rather than worked out here,
@@ -91,7 +144,7 @@ export interface StampArgs {
 export function stampEntry(args: StampArgs): EntryStamp {
   return {
     seasonId: args.seasonId,
-    challengeId: args.challengeId,
+    instanceId: args.instanceId,
     playerId: args.playerId,
     date: args.localDate ?? args.takenAt.slice(0, 10),
     time: args.localTime ?? args.takenAt.slice(11, 16),
@@ -103,7 +156,7 @@ export function stampEntry(args: StampArgs): EntryStamp {
 
 export interface SubmitArgs {
   id: string;
-  challenge: Challenge;
+  instance: ChallengeInstance;
   playerId: string;
   tribeId?: string;
   source: EntrySource;
@@ -113,6 +166,7 @@ export interface SubmitArgs {
   twistMet?: boolean;
   /** Something came in but the task was not finished. */
   partial?: boolean;
+  attempt?: number;
 }
 
 /**
@@ -126,21 +180,22 @@ export function checkEntry(args: SubmitArgs): EntryCheck {
     message: REFUSAL_MESSAGES[reason],
   });
 
-  const { challenge, stamp } = args;
+  const { instance, stamp } = args;
   if (!stamp || !stamp.takenAt) return refuse("no-stamp");
-  if (stamp.challengeId !== challenge.id) return refuse("wrong-challenge");
+  if (stamp.instanceId !== instance.id) return refuse("wrong-challenge");
   if (stamp.playerId !== args.playerId) return refuse("wrong-player");
+  if (!instance.eligiblePlayerIds.includes(args.playerId)) return refuse("not-eligible");
 
   if (PROOF_RULES.inAppCameraOnly && args.source !== "in-app-camera") {
     return refuse("not-in-app-camera");
   }
 
-  if (at(stamp.takenAt) < at(challenge.opensAt)) return refuse("not-yet-open");
+  if (at(stamp.takenAt) < at(instance.opensAt)) return refuse("not-yet-open");
   // The stamp is what counts, not when the upload finished: a player on a bad
   // signal should not lose an entry they took in time.
-  if (at(stamp.takenAt) > at(challenge.deadlineAt)) return refuse("past-deadline");
+  if (at(stamp.takenAt) > at(instance.deadlineAt)) return refuse("past-deadline");
 
-  if (challenge.twist && args.twistMet === false) return refuse("twist-not-met");
+  if (instance.twist && args.twistMet === false) return refuse("twist-not-met");
 
   return { ok: true };
 }
@@ -152,36 +207,35 @@ export function submitEntry(args: SubmitArgs): { entry?: Entry; check: EntryChec
     check,
     entry: {
       id: args.id,
-      seasonId: args.challenge.seasonId,
-      challengeId: args.challenge.id,
+      seasonId: args.instance.seasonId,
+      instanceId: args.instance.id,
       playerId: args.playerId,
       tribeId: args.tribeId,
       source: args.source,
       stamp: args.stamp,
       status: "submitted",
       score: null,
+      secondary: null,
       partial: args.partial ?? false,
+      attempt: args.attempt ?? 1,
       submittedAt: args.submittedAt,
     },
   };
 }
 
 /**
- * Who did not get anything in. Called once the deadline has gone, so the host
- * can recap it and the organiser can see an inactive player coming.
+ * Who did not get anything in. The field was frozen when the instance opened,
+ * so this is the list the host recaps and the organiser sees an inactive player
+ * coming from.
  */
-export function missedBy(
-  challenge: Challenge,
-  expectedPlayerIds: string[],
-  entries: Entry[],
-): string[] {
+export function missedBy(instance: ChallengeInstance, entries: Entry[]): string[] {
   const got = new Set(
-    entries.filter((e) => e.challengeId === challenge.id).map((e) => e.playerId),
+    entries.filter((e) => e.instanceId === instance.id).map((e) => e.playerId),
   );
-  return expectedPlayerIds.filter((id) => !got.has(id));
+  return instance.eligiblePlayerIds.filter((id) => !got.has(id));
 }
 
 /** Mark an entry struck. Used by the bunker and by a proof-rule failure. */
 export function strikeEntry(entry: Entry): Entry {
-  return { ...entry, status: "struck", score: null };
+  return { ...entry, status: "struck", score: null, normalisedScore: null };
 }

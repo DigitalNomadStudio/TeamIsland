@@ -18,7 +18,7 @@ import type {
   BunkerRequest,
   BunkerVerdict,
   BunkerVote,
-  Challenge,
+  ChallengeInstance,
   Entry,
   HostCall,
 } from "./types";
@@ -159,20 +159,20 @@ export function raiseRequest(args: RaiseArgs): { request?: BunkerRequest; check:
  */
 export function hostFirstCall(
   entry: Entry,
-  challenge: Challenge,
+  instance: ChallengeInstance,
   options: { gpsExpected?: boolean; twistMet?: boolean } = {},
 ): HostCall {
   if (entry.source !== "in-app-camera") return "struck";
-  if (entry.stamp.challengeId !== challenge.id) return "struck";
+  if (entry.stamp.instanceId !== instance.id) return "struck";
   if (entry.stamp.playerId !== entry.playerId) return "struck";
-  if (Date.parse(entry.stamp.takenAt) > Date.parse(challenge.deadlineAt)) return "struck";
-  if (Date.parse(entry.stamp.takenAt) < Date.parse(challenge.opensAt)) return "struck";
+  if (Date.parse(entry.stamp.takenAt) > Date.parse(instance.deadlineAt)) return "struck";
+  if (Date.parse(entry.stamp.takenAt) < Date.parse(instance.opensAt)) return "struck";
   if (options.gpsExpected && !entry.stamp.gps) return "struck";
-  if (challenge.twist && options.twistMet === false) return "struck";
+  if (instance.twist && options.twistMet === false) return "struck";
 
   // The stamp is sound. Whether the entry actually met the task is not the
   // host's to decide, so anything still in doubt goes to the panel.
-  if (challenge.twist && options.twistMet === undefined) return "unclear";
+  if (instance.twist && options.twistMet === undefined) return "unclear";
   return "stands";
 }
 

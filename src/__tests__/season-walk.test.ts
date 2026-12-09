@@ -26,11 +26,13 @@ import {
   type Tribe,
 } from "@/modules/game-core";
 import {
-  awardImmunity,
+  openInstance,
   scoreEntry,
+  settleChallenge,
   stampEntry,
   submitEntry,
   type Challenge,
+  type ChallengeInstance,
   type Entry,
 } from "@/modules/challenge-engine";
 import {
@@ -57,43 +59,82 @@ function scoreFor(playerId: string, period: number): number {
   return (h + period * 7) % 100;
 }
 
-function challengeFor(period: number, perTribe: boolean): Challenge {
-  const day = String(period * 3).padStart(2, "0");
+function challengeFor(period: number): Challenge {
   return {
     id: `ch-${period}`,
-    seasonId: SEASON,
-    packId: "club-ground",
-    type: "skill",
+    packIds: ["core", "club-ground"],
+    familyId: `family-${period}`,
     name: `Week ${period} immunity`,
-    brief: "The week's immunity challenge.",
-    stakes: ["immunity"],
-    opensAt: `2027-02-${day}T09:00:00.000Z`,
-    deadlineAt: `2027-02-${day}T20:00:00.000Z`,
-    perTribe,
+    type: "skill",
+    kinds: ["immunity"],
+    format: "hold",
+    scoring: "highest",
+    normalise: "raw",
+    judging: "auto",
+    result: "score",
+    media: "none",
+    needsLocation: false,
+    scope: "individual",
+    attempts: "one",
+    minutes: { typical: 10 },
+    players: { min: 2 },
+    units: ["week"],
+    twists: [],
+    copy: {
+      drop: "The week's challenge is live.",
+      brief: "The week's immunity challenge.",
+      proof: "The app keeps the score.",
+      recap: "Immunity is settled.",
+    },
   };
 }
 
-/** Everybody still in has a go, and the host scores it. */
-function runChallenge(challenge: Challenge, players: Player[]): Entry[] {
-  const day = challenge.opensAt.slice(0, 10);
+function instanceFor(
+  challenge: Challenge,
+  period: number,
+  players: Player[],
+  scope: "per-tribe" | "whole-game",
+  tribeIds?: string[],
+): ChallengeInstance {
+  const day = String(period * 3).padStart(2, "0");
+  return openInstance({
+    id: `inst-${period}-${tribeIds?.join("-") ?? "all"}`,
+    seasonId: SEASON,
+    challenge,
+    periodIndex: period,
+    kind: "immunity",
+    awardsImmunity: true,
+    opensAt: `2027-02-${day}T09:00:00.000Z`,
+    deadlineAt: `2027-02-${day}T20:00:00.000Z`,
+    scope,
+    tribeIds,
+    eligiblePlayerIds: players.map((p) => p.id),
+    seed: `seed-${period}`,
+  });
+}
+
+/** Everybody still in has a go, and the app scores it. */
+function runChallenge(instance: ChallengeInstance, players: Player[]): Entry[] {
+  const day = instance.opensAt.slice(0, 10);
   return players.map((p) => {
     const { entry, check } = submitEntry({
-      id: `entry-${challenge.id}-${p.id}`,
-      challenge,
+      id: `entry-${instance.id}-${p.id}`,
+      instance,
       playerId: p.id,
       tribeId: p.tribeId,
       source: "in-app-camera",
       stamp: stampEntry({
         seasonId: SEASON,
-        challengeId: challenge.id,
+        instanceId: instance.id,
         playerId: p.id,
         takenAt: `${day}T14:00:00.000Z`,
         gps: { lat: -32.9, lng: 151.7 },
       }),
       submittedAt: `${day}T14:01:00.000Z`,
+      twistMet: true,
     });
-    expect(check.ok, `${p.id} could not submit in ${challenge.id}`).toBe(true);
-    return scoreEntry(entry as Entry, scoreFor(p.id, challenge.perTribe ? 1 : 2));
+    expect(check.ok, `${p.id} could not submit in ${instance.id}`).toBe(true);
+    return scoreEntry(entry as Entry, scoreFor(p.id, instance.periodIndex));
   });
 }
 
@@ -198,16 +239,45 @@ describe("a whole Classic season", () => {
       if (!period.council) continue;
       const perTribe = period.council.perTribe;
       const inPlay = activePlayers(players);
-      const challenge = challengeFor(period.index, perTribe);
+      const challenge = challengeFor(period.index);
 
-      // The week's challenge, scored, and immunity announced.
-      const entries = runChallenge(challenge, inPlay);
-      const immunity = awardImmunity({
-        challenge,
-        entries,
-        tribeIds: perTribe ? tribes.filter((t) => !t.merged).map((t) => t.id) : undefined,
-      });
-      expect(immunity.unawarded, `week ${period.index} awarded nobody immunity`).toBe(false);
+      // The week's challenge, scored, and immunity announced. Before the merge
+      // it runs once per tribe, so each side has somebody safe; after it, once.
+      const sides: { tribeIds?: string[]; members: Player[] }[] = perTribe
+        ? tribes
+            .filter((t) => !t.merged)
+            .map((t) => ({
+              tribeIds: [t.id],
+              members: inPlay.filter((p) => p.tribeId === t.id),
+            }))
+        : [{ members: inPlay }];
+
+      const entries: Entry[] = [];
+      const immuneIds: string[] = [];
+      for (const side of sides) {
+        const instance = instanceFor(
+          challenge,
+          period.index,
+          side.members,
+          perTribe ? "per-tribe" : "whole-game",
+          side.tribeIds,
+        );
+        const sideEntries = runChallenge(instance, side.members);
+        entries.push(...sideEntries);
+        const result = settleChallenge({
+          instance,
+          challenge,
+          entries: sideEntries,
+          settledAt: instance.deadlineAt,
+        });
+        expect(
+          result.immunityUnawarded,
+          `week ${period.index} awarded nobody immunity`,
+        ).toBeUndefined();
+        expect(result.immunePlayerIds).toHaveLength(1);
+        immuneIds.push(...result.immunePlayerIds);
+      }
+      const immunity = { immuneIds };
       expect(immunity.immuneIds.length).toBe(perTribe ? 2 : 1);
       immunityLog.push({ period: period.index, immuneIds: immunity.immuneIds });
 

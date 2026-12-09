@@ -14,50 +14,13 @@ import {
   verdictSummary,
 } from "../bunker";
 import type { RaiseArgs } from "../bunker";
-import type { BunkerRequest, Challenge, Entry } from "../types";
+import type { BunkerRequest, ChallengeInstance, Entry } from "../types";
+import { anEntry, anInstance } from "./fixtures";
 
-const OPENS = "2027-02-05T09:00:00.000Z";
-const DEADLINE = "2027-02-08T08:00:00.000Z";
+const instance = (overrides: Partial<ChallengeInstance> = {}) => anInstance(overrides);
 
-const challenge = (overrides: Partial<Challenge> = {}): Challenge => ({
-  id: "ch-1",
-  seasonId: "season-1",
-  packId: "around-town",
-  type: "scavenger",
-  name: "Something red",
-  brief: "Photograph something red.",
-  stakes: ["immunity"],
-  opensAt: OPENS,
-  deadlineAt: DEADLINE,
-  perTribe: true,
-  ...overrides,
-});
-
-const entry = (overrides: Partial<Entry> = {}): Entry => {
-  const playerId = overrides.playerId ?? "zoe";
-  return {
-    id: "entry-1",
-    seasonId: "season-1",
-    challengeId: "ch-1",
-    playerId,
-    tribeId: "tribe-2",
-    source: "in-app-camera",
-    stamp: {
-      seasonId: "season-1",
-      challengeId: "ch-1",
-      playerId,
-      date: "2027-02-06",
-      time: "14:30",
-      takenAt: "2027-02-06T14:30:00.000Z",
-      gps: { lat: -32.9, lng: 151.7 },
-    },
-    status: "scored",
-    score: 9,
-    partial: false,
-    submittedAt: "2027-02-06T14:31:00.000Z",
-    ...overrides,
-  };
-};
+const entry = (overrides: Partial<Entry> = {}): Entry =>
+  anEntry(overrides.playerId ?? "zoe", 9, { id: "entry-1", tribeId: "tribe-2", ...overrides });
 
 const IN_PLAY = [
   { id: "ana", tribeId: "tribe-1" },
@@ -247,48 +210,48 @@ describe("raiseRequest", () => {
 
 describe("hostFirstCall", () => {
   it("stands a clean entry", () => {
-    expect(hostFirstCall(entry(), challenge())).toBe("stands");
+    expect(hostFirstCall(entry(), instance(), { twistMet: true })).toBe("stands");
   });
 
   it("strikes anything that did not come from the app's camera", () => {
-    expect(hostFirstCall(entry({ source: "gallery" }), challenge())).toBe("struck");
+    expect(hostFirstCall(entry({ source: "gallery" }), instance())).toBe("struck");
   });
 
   it("strikes an entry stamped after the deadline", () => {
     const late = entry();
     late.stamp = { ...late.stamp, takenAt: "2027-02-08T08:30:00.000Z" };
-    expect(hostFirstCall(late, challenge())).toBe("struck");
+    expect(hostFirstCall(late, instance())).toBe("struck");
   });
 
   it("strikes an entry stamped before it opened", () => {
     const early = entry();
     early.stamp = { ...early.stamp, takenAt: "2027-02-01T08:30:00.000Z" };
-    expect(hostFirstCall(early, challenge())).toBe("struck");
+    expect(hostFirstCall(early, instance())).toBe("struck");
   });
 
   it("strikes a stamp belonging to another challenge or player", () => {
     const wrongChallenge = entry();
-    wrongChallenge.stamp = { ...wrongChallenge.stamp, challengeId: "ch-9" };
+    wrongChallenge.stamp = { ...wrongChallenge.stamp, instanceId: "inst-9" };
     const wrongPlayer = entry();
     wrongPlayer.stamp = { ...wrongPlayer.stamp, playerId: "someone-else" };
-    expect(hostFirstCall(wrongChallenge, challenge())).toBe("struck");
-    expect(hostFirstCall(wrongPlayer, challenge())).toBe("struck");
+    expect(hostFirstCall(wrongChallenge, instance())).toBe("struck");
+    expect(hostFirstCall(wrongPlayer, instance())).toBe("struck");
   });
 
   it("strikes a rally entry with no location on it", () => {
     const noGps = entry();
     noGps.stamp = { ...noGps.stamp, gps: undefined };
-    expect(hostFirstCall(noGps, challenge({ type: "rally" }), { gpsExpected: true })).toBe("struck");
-    expect(hostFirstCall(noGps, challenge())).toBe("stands");
+    expect(hostFirstCall(noGps, instance(), { gpsExpected: true })).toBe("struck");
+    expect(hostFirstCall(noGps, instance(), { twistMet: true })).toBe("stands");
   });
 
   it("strikes an entry that plainly missed the twist", () => {
-    const ch = challenge({ twist: "Include something blue" });
+    const ch = instance({ twist: "Include something blue" });
     expect(hostFirstCall(entry(), ch, { twistMet: false })).toBe("struck");
   });
 
   it("sends a twist it cannot judge to the panel rather than guessing", () => {
-    const ch = challenge({ twist: "Include something blue" });
+    const ch = instance({ twist: "Include something blue" });
     expect(hostFirstCall(entry(), ch)).toBe("unclear");
     expect(hostFirstCall(entry(), ch, { twistMet: true })).toBe("stands");
   });

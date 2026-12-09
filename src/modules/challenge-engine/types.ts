@@ -1,45 +1,205 @@
 /**
  * Challenge engine — the types the rest of the module builds on.
  * Owns: Challenge, Pack, Entry, Dispute. See README.md for the module interface.
+ *
+ * Three things get confused with each other, so they get three names, which is
+ * the shape [the engine proposal](../../../docs/challenges/engine-proposal.md)
+ * argues for:
+ *
+ * - `Challenge` is the template. Reference data, written from the back office,
+ *   drawn by a netball club in Bendigo and an accounting firm in Perth alike.
+ * - `ChallengeInstance` is this challenge, this season, this period. It carries
+ *   the twist and the seed, which must not exist in readable form before it
+ *   opens or the anti-cheat story collapses.
+ * - `Entry` is one player's go at an instance.
  */
+import type { ChallengeKind, PeriodUnit } from "@/modules/game-core";
 import type { ChallengeType } from "./packs";
 
 /** What a challenge is worth. Only immunity changes who can be voted out. */
 export type ChallengeStake = "immunity" | "reputation" | "idol-clue" | "exile-ladder";
 
+/**
+ * How a pile of entries becomes an order. Twelve modes cover the 82 keepers in
+ * the catalogue; any more is a mode per challenge, any fewer squeezes something
+ * into the wrong shape.
+ */
+export type ScoringMode =
+  /** Lowest time wins. Puzzles, mazes, anagrams. */
+  | "fastest"
+  /** Highest score wins. Word games, counts, hunts. */
+  | "highest"
+  /** Longest duration wins. The holds. */
+  | "longest"
+  /** Correct answers, then time taken. Every quiz. */
+  | "mostCorrect"
+  /** Smallest distance from a hidden target. Guess-the-number. */
+  | "closest"
+  /** Required elements present, then time. Photo briefs and lists. */
+  | "checklist"
+  /** Stops or rounds reached, then time. Rally and escape chains. */
+  | "progress"
+  /** Bracket position. */
+  | "headToHead"
+  /** The round you were knocked out in. */
+  | "survival"
+  /** Points from other players' rankings. Creative, filmed, caption. */
+  | "peerVote"
+  /** The organiser's score against a rubric. Builds, live nights. */
+  | "judged"
+  /** No ranking at all: it hands out items. The auction. */
+  | "bid";
+
+/**
+ * Applied on top of the mode. This is how the PRD's fairness rule is kept:
+ * physical challenges are scored on improvement, not on raw strength, so build,
+ * age and fitness do not decide a season.
+ */
+export type Normalise =
+  /** The number is the number. */
+  | "raw"
+  /** How far the player beat their own previous mark on this family, as a proportion. */
+  | "personal-best";
+
+/** How individual results roll up into a tribe result before the merge. */
+export type Aggregate = "mean-of-best-n" | "mean" | "sum" | "best";
+
+/** Whether a dead heat can be left standing. */
+export type TiePolicy = "share" | "break";
+
+/** What separated a dead heat, in the order the cascade tries them. */
+export type TieBreaker =
+  /** The mode's own secondary value: fewer wrong moves, time taken. */
+  | "secondary"
+  /** Whoever did it when it dropped. */
+  | "earlier-submission"
+  /** The island has been keeping score. */
+  | "reputation"
+  /** Seeded from the instance and the tied ids. Replayable, and announced as a draw. */
+  | "draw";
+
+export type ChallengeFormat =
+  | "sequence-memory" | "pairs" | "grid-recall" | "quiz" | "peer-quiz"
+  | "word-grid" | "anagram" | "slide-puzzle" | "jigsaw" | "shape-fit"
+  | "ordering" | "logic-grid" | "cipher" | "count-and-code" | "maze"
+  | "escape-chain" | "spot-the-one" | "spot-the-difference" | "hold"
+  | "tilt-balance" | "reaction" | "guided-maze" | "allocation" | "auction"
+  | "sabotage" | "turn-based-board" | "guess-number" | "group-guess"
+  | "photo-brief" | "photo-list" | "video-brief" | "caption"
+  | "rally-chain" | "organiser-entered";
+
+/** What a phone sends up. Drives the submit screen and the stamp. */
+export type ResultKind =
+  | "score" | "duration" | "time" | "answers" | "progress"
+  | "text" | "number" | "allocation" | "bid" | "media" | "ranking";
+
+export interface Twist {
+  id: string;
+  /** "media" is checkable in the photo; "rule" changes how the game plays. */
+  kind: "media" | "rule";
+  text: string;
+  /** For media twists: what the vision check looks for. */
+  check?: string;
+}
+
+/**
+ * The template. Reference data, not a season's copy of one.
+ */
 export interface Challenge {
   id: string;
-  seasonId: string;
-  packId: string;
-  type: ChallengeType;
+  /** More than one, because a challenge can suit more than one audience. */
+  packIds: string[];
+  /** Grouping for repeat avoidance: two memory-sequence challenges share a family. */
+  familyId: string;
   name: string;
-  /** What the player is asked to do, in plain words. */
-  brief: string;
-  stakes: ChallengeStake[];
-  opensAt: string; // ISO
-  deadlineAt: string; // ISO
-  /** The twist drawn for the day. Empty until the challenge opens. */
+  type: ChallengeType;
+  /** Which planned slots it can fill. */
+  kinds: ChallengeKind[];
+  format: ChallengeFormat;
+  scoring: ScoringMode;
+  normalise: Normalise;
+  judging: "auto" | "peer-vote" | "organiser";
+  result: ResultKind;
+  media: "none" | "photo" | "video";
+  /** True only for rally and sponsor stops. */
+  needsLocation: boolean;
+  scope: "individual" | "pairs" | "tribe";
+  /** One go, or keep your best. */
+  attempts: "one" | "best-of-many";
+  /** Defaults to "break" where the slot awards immunity, "share" otherwise. */
+  tiePolicy?: TiePolicy;
+  aggregate?: Aggregate;
+  minutes: { typical: number; cap?: number };
+  players: { min: number; max?: number };
+  /** Night formats cannot run a booked time or a multi-day bracket. */
+  units: PeriodUnit[];
+  /** Pool. One is drawn when the instance opens, never before. */
+  twists: Twist[];
+  copy: {
+    drop: string;
+    brief: string;
+    proof: string;
+    recap: string;
+  };
+  safetyNote?: string;
+  /** Live-night only. Never reached by the picker. */
+  inPersonOnly?: boolean;
+}
+
+export type InstanceStatus =
+  | "scheduled"
+  | "open"
+  | "closed"
+  | "voting"
+  | "judging"
+  | "settled"
+  | "void";
+
+/**
+ * This challenge, this season, this period.
+ *
+ * `twistId` and `seed` are absent until it opens, which is the point: a twist
+ * readable in advance is a twist somebody pre-made their entry for.
+ */
+export interface ChallengeInstance {
+  id: string;
+  seasonId: string;
+  challengeId: string;
+  periodIndex: number;
+  /** Copied from PlannedChallenge, not re-derived, so a replan cannot move a live one. */
+  kind: ChallengeKind;
+  awardsImmunity: boolean;
+  opensAt: string;
+  deadlineAt: string;
+  twistId?: string;
+  /** Seeds the generated content, and any draw the result needs. */
+  seed?: string;
+  /** Pre-merge a tribe challenge runs once per tribe; after it, once for everyone. */
+  scope: "per-tribe" | "whole-game";
+  tribeIds?: string[];
+  status: InstanceStatus;
+  /** Who could have entered. Frozen at open, so a mid-period departure cannot shift it. */
+  eligiblePlayerIds: string[];
+  /** The twist as the players were shown it, kept for the bunker. */
   twist?: string;
-  /** Pre-merge a challenge runs per tribe; after the merge there is one. */
-  perTribe: boolean;
+  result?: ChallengeResult;
 }
 
 /**
  * Stamped onto every entry at the moment it is taken, inside the app.
  *
- * Decision (5 Dec 2026): in-app camera only, no gallery uploads. The stamp is
- * the anti-cheat, so it is part of the entry rather than metadata hanging off a
- * photo somewhere.
+ * In-app camera only, no gallery uploads. The stamp is the anti-cheat, so it is
+ * part of the entry rather than metadata hanging off a photo somewhere.
  */
 export interface EntryStamp {
   seasonId: string;
-  challengeId: string;
+  instanceId: string;
   playerId: string;
   /** Split date from time because both get shown, and on different screens. */
   date: string; // YYYY-MM-DD
   time: string; // HH:MM
   takenAt: string; // ISO, the authoritative one
-  gps?: { lat: number; lng: number };
+  gps?: { lat: number; lng: number; accuracy?: number };
   /** The twist as the player was shown it, so the bunker can check they met it. */
   twist?: string;
 }
@@ -48,30 +208,31 @@ export interface EntryStamp {
 export type EntrySource = "in-app-camera" | "gallery" | "unknown";
 
 export type EntryStatus =
-  /** Taken and submitted, waiting on the host to score it. */
   | "submitted"
-  /** Scored and standing. */
   | "scored"
-  /** Sent to the bunker and not yet ruled on. */
   | "disputed"
-  /** The bunker struck it, or it broke a proof rule. */
   | "struck"
-  /** Nothing came in before the deadline. */
   | "missed";
 
 export interface Entry {
   id: string;
   seasonId: string;
-  challengeId: string;
+  instanceId: string;
   playerId: string;
   tribeId?: string;
   source: EntrySource;
   stamp: EntryStamp;
   status: EntryStatus;
-  /** Set by the host or a judged vote. Null until it is scored. */
+  /** The mode's raw comparable number. Null until it is scored. */
   score: number | null;
-  /** True when the player got something in but did not finish the task. */
+  /** The mode's secondary, used before the cascade reaches submission time. */
+  secondary?: number | null;
+  /** After normalising. Equals `score` where normalise is "raw". */
+  normalisedScore?: number | null;
+  /** Something came in but the task was not finished. */
   partial: boolean;
+  /** Which go this was. */
+  attempt?: number;
   submittedAt: string; // ISO
 }
 
@@ -82,7 +243,8 @@ export type EntryRefusal =
   | "twist-not-met"
   | "no-stamp"
   | "wrong-challenge"
-  | "wrong-player";
+  | "wrong-player"
+  | "not-eligible";
 
 export interface EntryCheck {
   ok: boolean;
@@ -91,30 +253,32 @@ export interface EntryCheck {
   message?: string;
 }
 
-export interface ScoredEntry {
-  entry: Entry;
-  score: number;
-  /** 1-based, shared on a dead heat. */
+/**
+ * One line of the ladder.
+ *
+ * A player who never submitted is a `state`, not a number. Scoring them zero
+ * would sometimes put them above a negative score, and a player who tried and
+ * did badly is always above a player who did not try.
+ */
+export interface Standing {
+  playerId: string;
   rank: number;
+  /** The comparable number after normalising. Null for a non-submitter. */
+  value: number | null;
+  state: "scored" | "did-not-submit" | "voided";
 }
 
-/**
- * What to do when nobody finished the task. Open in the PRD: immunity
- * unawarded, or to the best partial attempt.
- */
-export type NoCompletionRule = "unawarded" | "best-partial";
-
-/** What to do when the top score is a dead heat. */
-export type ImmunityTieRule = "share" | "nobody";
-
-export interface ImmunityResult {
-  challengeId: string;
-  /** Who cannot be voted out. More than one pre-merge, or on a shared dead heat. */
-  immuneIds: string[];
-  /** The ladder behind the result, best first. */
-  standings: ScoredEntry[];
-  /** True when nobody finished and the rule left it unawarded. */
-  unawarded: boolean;
+export interface ChallengeResult {
+  instanceId: string;
+  settledAt: string;
+  /** Best first. Non-submitters are in here, last, in a block. */
+  standings: Standing[];
+  immunePlayerIds: string[];
+  tribeStandings?: { tribeId: string; value: number; rank: number }[];
+  /** Set when a dead heat had to be separated, and how. Auditable on purpose. */
+  tieBreaks?: { playerIds: string[]; brokenBy: TieBreaker }[];
+  /** Set when immunity went unawarded, with the reason in plain words. */
+  immunityUnawarded?: string;
   /** Plain English for the host's immunity-result duty. */
   summary: string;
 }
@@ -123,20 +287,12 @@ export interface ImmunityResult {
  * A bunker request. Never one player's: somebody raises it and somebody else
  * backs it. Decision, 6 December 2026.
  */
-export type BunkerStatus =
-  /** Raised and seconded, waiting on the host's first call. */
-  | "open"
-  /** The host could not settle it, so the panel is voting. */
-  | "with-panel"
-  /** Ruled on. */
-  | "settled"
-  /** Withdrawn, or the entry was struck for another reason first. */
-  | "closed";
+export type BunkerStatus = "open" | "with-panel" | "settled" | "closed";
 
 /** The host checks the stamp, the GPS and the twist, and nothing else. */
 export type HostCall = "stands" | "struck" | "unclear";
 
-/** What the bunker decided. A tie leaves the entry standing: the burden is on the team that raised it. */
+/** A tie leaves the entry standing: the burden is on the team that raised it. */
 export type BunkerVerdict = "stands" | "struck";
 
 export interface BunkerVote {
@@ -151,13 +307,11 @@ export interface BunkerRequest {
   id: string;
   seasonId: string;
   entryId: string;
-  /** The period it was raised in. */
   period: number;
   raisedById: string;
   secondedById: string;
   /** The tribe raising it, or undefined after the merge. */
   tribeId?: string;
-  /** What the team says is wrong, in their words. */
   grounds: string;
   status: BunkerStatus;
   hostCall?: HostCall;
@@ -187,9 +341,7 @@ export interface BunkerCheck {
 }
 
 export interface BunkerAllowance {
-  /** How many a team starts a season with. */
   total: number;
-  /** Raised and not upheld. An upheld request comes back. */
   spent: number;
   left: number;
 }

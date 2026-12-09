@@ -3,7 +3,9 @@ export * from "./packs";
 export * from "./types";
 export {
   TWISTS,
-  twistFor,
+  drawTwist,
+  openInstance,
+  closeInstance,
   isOpen,
   isPastDeadline,
   minutesLeft,
@@ -13,15 +15,18 @@ export {
   missedBy,
   strikeEntry,
 } from "./entries";
-export type { StampArgs, SubmitArgs } from "./entries";
+export type { OpenInstanceArgs, StampArgs, SubmitArgs } from "./entries";
 export {
-  DEFAULT_NO_COMPLETION,
-  DEFAULT_IMMUNITY_TIE,
-  scoreEntry,
+  RANKLESS_MODES,
+  ranksLowestFirst,
+  normaliseApplies,
   rankEntries,
-  awardImmunity,
-} from "./scoring";
-export type { ImmunityArgs } from "./scoring";
+  scoreEntry,
+  settleChallenge,
+} from "./score";
+export type { Marks, RankOptions, RankedLadder, SettleArgs } from "./score";
+export { DEFAULT_AGGREGATE, aggregateTribes, winningTribe } from "./tribes";
+export type { AggregateArgs, TribeStanding } from "./tribes";
 export {
   PANEL_OPENS_AT,
   DEFAULT_REQUESTS_PER_TEAM,
