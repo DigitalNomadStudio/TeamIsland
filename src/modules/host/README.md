@@ -1,7 +1,7 @@
 # Host
 
 The host is a job list with a personality painted over it. `duties.ts` holds the
-nineteen moments it speaks, `hosts.ts` holds the three voices, and `guardrails.ts`
+nineteen moments it speaks, `hosts.ts` holds the two voices, and `guardrails.ts`
 stops either of them saying something that costs us the trademark position.
 
 Neither half knows about the other, which is what makes a host swap a swap of

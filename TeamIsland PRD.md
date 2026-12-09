@@ -565,6 +565,12 @@ Settled 5 December 2026, with the 6 and 7 December rows added as they were decid
 - [x] ~~How does a tied jury vote resolve at the finale?~~ It cannot tie: the jury is
       the late exits plus the Exile champion, which is an odd number. Settled
       7 December 2026
+- [ ] **A jury of three finalists can still tie, so the row above only half closes.**
+      An odd jury cannot tie in a head to head, which is the reasoning that settled
+      it. With three finalists seven votes split 3-3-1 and two of them are level,
+      and `finalistCount` is a setup choice of 2 or 3. The code reports the tie
+      rather than inventing a winner. Found while building the voting module,
+      10 December 2026
 - [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
 - [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
 - [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an advantage in the next challenge?

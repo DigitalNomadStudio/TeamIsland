@@ -386,7 +386,10 @@ export const HOST_DUTIES: HostDuty[] = [
       "Say which way a juror leaned before they vote",
     ],
     fallback: "The jury has voted. First vote.",
-    blockedBy: "How a tied jury vote resolves at the finale. Open in the PRD",
+    blockedBy:
+      "How a tied jury vote resolves when there are three finalists. An odd jury " +
+      "cannot tie in a head to head, which is what the PRD settled, but seven votes " +
+      "split 3-3-1 ties two of them. See src/modules/voting/README.md",
   },
   {
     id: "winner-reveal",
