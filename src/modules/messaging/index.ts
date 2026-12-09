@@ -1,8 +1,8 @@
 /**
  * Messaging. See README.md for the module interface.
  *
- * Chat safety and the room model are built. Messages themselves and timed
- * drops are still a contract in the README.
+ * Four files: the room model, chat safety, the messages themselves and the
+ * timed drops. Moderation case handling lives in Admin, not here.
  */
 export * from "./types";
 export * from "./screening";
@@ -27,3 +27,33 @@ export {
   visibleRooms,
   writableRooms,
 } from "./rooms";
+export {
+  MAX_MESSAGE_LENGTH,
+  checkMessage,
+  sendMessage,
+  deliverExileMessage,
+  removeMessage,
+  visibleMessages,
+} from "./messages";
+export type {
+  Message,
+  MessageCheck,
+  MessageRefusal,
+  MessageStatus,
+  SendArgs,
+  ExileDeliveryArgs,
+} from "./messages";
+export {
+  scheduleDrop,
+  isClaimed,
+  isLive,
+  isExpired,
+  minutesLeft,
+  liveDrops,
+  heldBy,
+  checkClaim,
+  claimDrop,
+  spendDrop,
+  dropSummary,
+} from "./drops";
+export type { Drop, DropKind, DropCheck, DropRefusal, ClaimArgs, ScheduleArgs } from "./drops";

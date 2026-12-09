@@ -1,8 +1,9 @@
 # Messaging
 
-Two things are built: chat safety (`screening.ts`) and the room model
-(`types.ts`, `rooms.ts`). Messages themselves and the timed drops are still a
-contract in this README.
+Four files. `rooms.ts` holds the room model, `screening.ts` chat safety,
+`messages.ts` the messages themselves and `drops.ts` the timed idol and
+advantage drops. Moderation case handling is not here: a person decides every
+case, and that queue lives in Admin.
 
 The design is written up in
 [docs/messaging-areas.md](../../../docs/messaging-areas.md) and
@@ -20,7 +21,7 @@ two documents turn into rules that hold still.
   player's set of rooms changes at least four times and never because they
   asked
 - Keeping the out-group sealed off, bar one message a period
-- Timed idol and advantage drops that expire — **not built**
+- Timed idol and advantage drops that expire
 - Moderation and reporting
 
 ## The one rule
@@ -119,11 +120,66 @@ nobody has thought of yet.
 **Run the screening on the server.** A check inside the app is removed by
 anybody who would trip it.
 
+### Messages
+
+`messages.ts` does almost nothing on its own, on purpose. A message is allowed by
+`roomAccess` and judged by `screenMessage`, and both already existed; what this
+file adds is the one place the two meet, so there is no way to post into a room
+without passing both.
+
+```ts
+import { sendMessage, deliverExileMessage, visibleMessages } from "@/modules/messaging";
+```
+
+- `checkMessage(args)` — pure, so a screen can disable the box with the same rule
+  that will reject the send. `roomAccess` already downgrades write to read on a
+  closed room, so "this room is closed" and "you were never in it" are told apart
+  by the room's own status rather than by a second rule that could drift.
+- `sendMessage(args)` — screening runs on write, which is the 7 December decision:
+  a word list on the way in, never a model reading every message. A held message
+  comes back with its flag on it, so the case queue has everything it needs and the
+  room never sees it.
+- `deliverExileMessage(args)` — the one channel the out-group has into the main
+  game. Built here rather than through `sendMessage` because it is **not a write by
+  the player**: the host says it, in the host channel, unattributed. That is why the
+  room rules need no special case for it. Call `exileMessageCheck` first; this does
+  the delivering, not the allowing.
+- `removeMessage` / `visibleMessages` — a held or removed message is not in the room.
+
+The sender of an anonymous message is never put on it. There is a test asserting
+the player id appears nowhere in the message object, because the moment it does
+the one designed exception becomes a leak.
+
+### Drops
+
+A drop appears in a room, sits there for a window, and goes if nobody takes it.
+First in wins, which is the whole tension of it.
+
+```ts
+import { scheduleDrop, claimDrop, spendDrop, liveDrops } from "@/modules/messaging";
+```
+
+- `scheduleDrop(args)` — a window in minutes. Never zero-length.
+- `isLive` / `isExpired` / `minutesLeft` / `liveDrops` — a claimed drop is neither
+  live nor expired. It is gone.
+- `checkClaim` / `claimDrop` — first in wins, and a refused claim leaves the drop
+  exactly as it was.
+- `spendDrop` — played. An idol is worth one council and then it is gone.
+- `dropSummary` — for the host's idol-clue duty. Says what and where, never who:
+  a drop nobody has taken is worth nothing once it is narrated to one person.
+
+**A player who is out cannot claim a drop.** An idol is only worth something at a
+council they are at, and letting Exile Island take one would hand the out-group a
+lever on the main game — the one thing the room rules exist to stop. It is checked
+here as well as being true by the room rules, because this is a second door into
+the same house.
+
 ## Owns
 
 `ChatRoom, RoomMembership, RoomKind, RoomSide, RoomAccess, RoomStatus,
 MessagingSeasonState, PlayerSide, RoomLeak, SafetyTier, FlagOutcome`.
-`Chat, Message, Idol` are still a contract.
+`Message` and `Drop` are owned here too. `Chat` is still a contract: a room is a
+`ChatRoom`, and the thread of messages inside it has no document of its own yet.
 
 ## Talks to
 
@@ -224,14 +280,14 @@ The rest, roughly in the order they will bite:
   when their status does.
 - **Does the bunker thread show who voted which way?** Open question 3. The
   thread has to show deliberation without attributing the ballot, which is the
-  same split tribal council already has. A message-level matter, so it waits on
-  messages.
+  same split tribal council already has. A message-level matter, and messages are
+  built now, so nothing is in the way of it but the decision.
 - **Can anybody react in the host channel?** Open question 4. Read-only is the
   straight read and what is implemented; reactions would be cheap engagement
   with no reply expectation, and one more thing to screen.
 - **Expiring messages.** Every room needs them, because idols, immunity and
   advantages only ever drop inside chats and the drops are short-lived on
-  purpose. Not built.
+  purpose. The drops themselves expire now; the messages announcing them do not.
 - **Retention**: one rule for the season, or one per kind of room.
 - **Junior seasons have no private player-to-player chats.** Enforced here
   (`createRoomCheck`, and `seasonRooms` drops the two kinds). Game core does not
@@ -239,6 +295,12 @@ The rest, roughly in the order they will bite:
 - Who curates the real word lists, and where they load from.
 - Whether a run of notes auto-escalates to a review, and at what count.
 - What a warning looks like to the player who gets one.
+- Nothing schedules the drops yet. `scheduleDrop` builds one; what decides that a
+  Tuesday quick-fire pays an idol clue and where the idol lands is the challenge
+  engine's and the planner's business, and neither calls this yet.
+- A held message has nowhere to go. `sendMessage` returns the flag and the case
+  screen that acts on it is Admin's, which is not built. Until it is, a hold stops
+  the message and tells nobody.
 
 ## Tests
 
@@ -249,3 +311,11 @@ npm test
 `__tests__/rooms.test.ts` covers the twelve kinds, each kind's lifecycle, and the
 invariant — including the walk over every kind and every in-and-out pair, which
 is the test that fails if a future change opens a back channel.
+
+
+`__tests__/messages.test.ts` finds a writable room through the rules rather than
+naming one, so it keeps testing the right thing when the room model changes. It
+also asserts the anonymous message carries no trace of who sent it.
+
+`__tests__/drops.test.ts` covers the window, first-in-wins, and that nobody whose
+torch is out can take a drop.
