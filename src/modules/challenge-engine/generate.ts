@@ -1,0 +1,136 @@
+/**
+ * The content a play surface needs, generated from the instance's seed.
+ *
+ * This is here and not in the components because screens stay thin: a sequence
+ * a player has to tap back is a rule about the challenge, it has to be the same
+ * for everybody in the season, and it has to be replayable afterwards when
+ * somebody disputes it. None of that survives being worked out in a render.
+ *
+ * Pure and seeded throughout. No clock reads.
+ */
+
+/** Small, fast, seedable. The same one the tribe split uses. */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function seedFrom(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function shuffle<T>(items: T[], rand: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** The six island symbols a sequence is built from. */
+export const ISLAND_SYMBOLS = ["torch", "shell", "leaf", "stone", "rope", "drum"] as const;
+
+export type IslandSymbol = (typeof ISLAND_SYMBOLS)[number];
+
+/**
+ * Lights in Order. Round 1 is three symbols and each round adds one, which is
+ * why the whole run is generated at once: the sequence a player sees in round
+ * four has to start with the one they saw in round three.
+ */
+export function lightSequence(seed: string, rounds = 8): IslandSymbol[][] {
+  const rand = mulberry32(seedFrom(`lights:${seed}`));
+  const run: IslandSymbol[] = [];
+  const out: IslandSymbol[][] = [];
+  for (let round = 0; round < rounds; round++) {
+    const add = round === 0 ? 3 : 1;
+    for (let i = 0; i < add; i++) {
+      run.push(ISLAND_SYMBOLS[Math.floor(rand() * ISLAND_SYMBOLS.length)]);
+    }
+    out.push([...run]);
+  }
+  return out;
+}
+
+export interface LoreQuestion {
+  statement: string;
+  answer: boolean;
+}
+
+/**
+ * True or Not, on the island's own rules.
+ *
+ * Deliberately about how the game works, so a player who keeps getting these
+ * right is a player who has read the rules — and so the challenge teaches them
+ * to everybody else on the way past.
+ */
+const LORE: LoreQuestion[] = [
+  { statement: "A torch that goes out can come back, if it goes to Exile Island first.", answer: true },
+  { statement: "The organiser can change a vote once it has been cast.", answer: false },
+  { statement: "Winning a challenge means you cannot be voted out that night.", answer: true },
+  { statement: "You can take a photo from your gallery and send it in as an entry.", answer: false },
+  { statement: "Everybody in the season gets the same twist on a challenge.", answer: true },
+  { statement: "Two players can raise a bunker request between them.", answer: false },
+  { statement: "The host decides who goes out.", answer: false },
+  { statement: "An entry taken before the deadline still counts if it uploads late.", answer: true },
+  { statement: "The panel that rules on a dispute is made up of players who are out.", answer: true },
+  { statement: "A tie in the bunker strikes the entry.", answer: false },
+  { statement: "Before the merge, both sides go to council.", answer: true },
+  { statement: "A player who never submits can still win immunity.", answer: false },
+  { statement: "The last three standing face the jury.", answer: true },
+  { statement: "An evacuated player keeps their jury seat.", answer: false },
+];
+
+/** Shuffled per instance, so two seasons do not get the same run. */
+export function loreRun(seed: string, length = 12): LoreQuestion[] {
+  const rand = mulberry32(seedFrom(`lore:${seed}`));
+  return shuffle(LORE, rand).slice(0, Math.min(length, LORE.length));
+}
+
+/**
+ * Closest Without Going Over. The host's hidden number, which in a real season
+ * is a count from the season itself — entries submitted last period, words in
+ * the island's story — and here is drawn from the seed.
+ */
+export function hiddenNumber(seed: string, max = 100): number {
+  const rand = mulberry32(seedFrom(`hidden:${seed}`));
+  return 1 + Math.floor(rand() * max);
+}
+
+/**
+ * How far off a guess was, for `closest`. Going over is out of it entirely,
+ * which is the whole tension of the challenge, so that returns null rather
+ * than a very large number.
+ */
+export function distanceFrom(target: number, guess: number): number | null {
+  if (guess > target) return null;
+  return target - guess;
+}
+
+/**
+ * Who else is still holding, for the live counter on Hold the Rope.
+ *
+ * Watching the counter is the entertainment, so it has to be there from the
+ * first second rather than appearing when the first person drops. In a real
+ * season these are live reads; seeded here so the screen can be built and
+ * tested before there is a season behind it.
+ */
+export function holdRivals(
+  seed: string,
+  playerNames: string[],
+): { name: string; lastsMs: number }[] {
+  const rand = mulberry32(seedFrom(`hold:${seed}`));
+  return playerNames.map((name) => ({
+    name,
+    // Between twenty seconds and four minutes: long enough to watch, short
+    // enough that a demo does not outlast the person looking at it.
+    lastsMs: Math.round(20_000 + rand() * 220_000),
+  }));
+}

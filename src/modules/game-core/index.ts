@@ -15,6 +15,8 @@ export {
   VAR_FLAGS_PER_SEASON,
   PRICE_PER_PLAYER_CENTS,
   defaultSetup,
+  nowISO,
+  nowMs,
   todayISO,
   nextMondayISO,
   seasonPriceCents,

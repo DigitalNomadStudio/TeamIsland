@@ -1,0 +1,342 @@
+"use client";
+
+import { useState } from "react";
+import {
+  hiddenNumber,
+  holdRivals,
+  lightSequence,
+  loreRun,
+  openInstance,
+  rankEntries,
+  scoreEntry,
+  settleChallenge,
+  stampEntry,
+  submitEntry,
+  type Challenge,
+  type Entry,
+} from "@/modules/challenge-engine";
+import { ChallengeShell } from "./ChallengeShell";
+import { HoldOn } from "./surfaces/HoldOn";
+import { OneNumber } from "./surfaces/OneNumber";
+import { TapBack } from "./surfaces/TapBack";
+import { TrueOrNot } from "./surfaces/TrueOrNot";
+
+export interface SurfaceResult {
+  score: number;
+  secondary?: number;
+  /** Something came in but the task was not finished. */
+  partial?: boolean;
+}
+
+/** Standing in for live reads from the other phones. */
+const RIVALS = ["Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf"];
+const ME = "you";
+
+const WINDOW = {
+  opensAt: "2027-02-05T09:00:00.000Z",
+  deadlineAt: "2027-02-08T09:00:00.000Z",
+};
+
+type Stage = "drop" | "brief" | "playing" | "done";
+
+/**
+ * Moves a player through one challenge: the drop, the brief, the surface, the
+ * stamp.
+ *
+ * Every rule on the way is the module's. This component picks which surface to
+ * render for the challenge's `format` and then hands the number it gets back to
+ * `submitEntry`, `scoreEntry` and `settleChallenge` — it does not decide what a
+ * score means, which way the mode ranks, or who is safe.
+ */
+export function ChallengePlay({ challenge }: { challenge: Challenge }) {
+  const [stage, setStage] = useState<Stage>("drop");
+  const [mine, setMine] = useState<Entry | null>(null);
+
+  const instance = openInstance({
+    id: `demo-${challenge.id}`,
+    seasonId: "demo",
+    challenge,
+    periodIndex: 3,
+    kind: "immunity",
+    awardsImmunity: true,
+    opensAt: WINDOW.opensAt,
+    deadlineAt: WINDOW.deadlineAt,
+    scope: "whole-game",
+    eligiblePlayerIds: [ME, ...RIVALS],
+    seed: `demo-seed-${challenge.id}`,
+  });
+
+  const seed = instance.seed as string;
+
+  function finish(result: SurfaceResult) {
+    // The demo season sits in its own week, so the entry is stamped inside that
+    // window rather than at the real now — which would be months before the
+    // challenge opened, and `checkEntry` would rightly refuse it.
+    const takenAt = new Date(
+      (Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2,
+    ).toISOString();
+    const { entry } = submitEntry({
+      id: `demo-entry-${challenge.id}`,
+      instance,
+      playerId: ME,
+      source: "in-app-camera",
+      stamp: stampEntry({
+        seasonId: "demo",
+        instanceId: instance.id,
+        playerId: ME,
+        takenAt,
+      }),
+      submittedAt: takenAt,
+      twistMet: true,
+      partial: result.partial,
+    });
+    if (!entry) return;
+    setMine(scoreEntry(entry, result.score, result.secondary));
+    setStage("done");
+  }
+
+  if (stage === "drop") {
+    return (
+      <ChallengeShell
+        name={challenge.name}
+        twist={instance.twist}
+        deadlineAt={instance.deadlineAt}
+        step="Week 3 · Immunity"
+      >
+        <div className="rounded-2xl border border-edge bg-night-2 p-5">
+          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">From the host</p>
+          <p className="mt-2 text-xl leading-snug text-txt">{challenge.copy.drop}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setStage("brief")}
+          className="mt-6 w-full rounded-full bg-fire py-4 font-semibold text-night"
+        >
+          What do I have to do?
+        </button>
+        <p className="mt-4 text-center text-sm text-mute">
+          This lands as a notification. The twist does not exist anywhere readable until the
+          moment it drops.
+        </p>
+      </ChallengeShell>
+    );
+  }
+
+  if (stage === "brief") {
+    return (
+      <ChallengeShell
+        name={challenge.name}
+        twist={instance.twist}
+        deadlineAt={instance.deadlineAt}
+        step="Week 3 · Immunity"
+      >
+        <p className="text-lg leading-snug text-txt">{challenge.copy.brief}</p>
+
+        <dl className="mt-6 space-y-4">
+          <div>
+            <dt className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
+              What counts as proof
+            </dt>
+            <dd className="mt-1 text-txt">{challenge.copy.proof}</dd>
+          </div>
+          {challenge.safetyNote ? (
+            <div>
+              <dt className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
+                Before you start
+              </dt>
+              <dd className="mt-1 text-txt">{challenge.safetyNote}</dd>
+            </div>
+          ) : null}
+        </dl>
+
+        <button
+          type="button"
+          onClick={() => setStage("playing")}
+          className="mt-8 w-full rounded-full bg-fire py-4 font-semibold text-night"
+        >
+          Start
+        </button>
+        <p className="mt-4 text-center text-sm text-mute">
+          One go. Works with no signal once it is open.
+        </p>
+      </ChallengeShell>
+    );
+  }
+
+  if (stage === "playing") {
+    return (
+      <ChallengeShell
+        name={challenge.name}
+        twist={instance.twist}
+        deadlineAt={instance.deadlineAt}
+        step="Week 3 · Immunity"
+      >
+        <Surface challenge={challenge} seed={seed} onDone={finish} />
+      </ChallengeShell>
+    );
+  }
+
+  return (
+    <ChallengeShell
+      name={challenge.name}
+      twist={instance.twist}
+      deadlineAt={instance.deadlineAt}
+      step="Week 3 · Immunity"
+    >
+      <Submitted challenge={challenge} instance={instance} mine={mine as Entry} seed={seed} />
+    </ChallengeShell>
+  );
+}
+
+/**
+ * One component per `ChallengeFormat`. This is the bulk of the client work in
+ * the module and it is why `format` is a closed union: anything not on the list
+ * is not shippable.
+ */
+function Surface({
+  challenge,
+  seed,
+  onDone,
+}: {
+  challenge: Challenge;
+  seed: string;
+  onDone: (result: SurfaceResult) => void;
+}) {
+  switch (challenge.format) {
+    case "sequence-memory":
+      return <TapBack rounds={lightSequence(seed)} onDone={onDone} />;
+    case "hold":
+      return <HoldOn rivals={holdRivals(seed, RIVALS)} onDone={onDone} />;
+    case "quiz":
+      return <TrueOrNot questions={loreRun(seed)} onDone={onDone} />;
+    case "guess-number":
+      return <OneNumber max={100} target={hiddenNumber(seed)} onDone={onDone} />;
+    default:
+      return (
+        <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
+          The {challenge.format} surface is not built yet.
+        </p>
+      );
+  }
+}
+
+/** The stamp, and where it put you once the others came in. */
+function Submitted({
+  challenge,
+  instance,
+  mine,
+  seed,
+}: {
+  challenge: Challenge;
+  instance: ReturnType<typeof openInstance>;
+  mine: Entry;
+  seed: string;
+}) {
+  // Standing in for the other phones. Their numbers are in the same shape as
+  // yours, so the ladder below is the real one doing the ranking.
+  const rivalEntries = holdRivals(seed, RIVALS).map((r, i) =>
+    scoreEntry(
+      {
+        ...mine,
+        id: `rival-${i}`,
+        playerId: r.name,
+        submittedAt: new Date(Date.parse(instance.opensAt) + (i + 1) * 3_600_000).toISOString(),
+      },
+      rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0),
+      r.lastsMs % 50_000,
+    ),
+  );
+
+  const entries = [mine, ...rivalEntries];
+  const result = settleChallenge({
+    instance,
+    challenge,
+    entries,
+    settledAt: instance.deadlineAt,
+  });
+  const ladder = rankEntries(entries, {
+    mode: challenge.scoring,
+    normalise: challenge.normalise,
+    eligiblePlayerIds: instance.eligiblePlayerIds,
+    seed,
+    tiePolicy: "break",
+  });
+  const safe = result.immunePlayerIds.includes(ME);
+
+  return (
+    <div>
+      <div className="rounded-2xl border border-leaf/50 bg-leaf/10 p-5">
+        <p className="text-[0.7rem] tracking-[0.16em] text-leaf uppercase">Your entry is in</p>
+        <p className="mt-2 text-txt">
+          Stamped {mine.stamp.date} at {mine.stamp.time}. That stamp is what counts, not when
+          it finished uploading.
+        </p>
+      </div>
+
+      <div className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">
+        <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
+          Where that put you
+        </p>
+        <ol className="mt-3 space-y-2">
+          {ladder.standings.slice(0, 8).map((s) => (
+            <li
+              key={s.playerId}
+              className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${
+                s.playerId === ME ? "bg-gold/15 font-semibold text-sand" : "text-txt"
+              }`}
+            >
+              <span>
+                <span className="mr-3 text-mute tabular-nums">{s.rank}</span>
+                {s.playerId === ME ? "You" : s.playerId}
+              </span>
+              <span className="text-mute tabular-nums">
+                {s.state === "scored" ? describeValue(challenge.scoring, s.value) : "no entry"}
+              </span>
+            </li>
+          ))}
+        </ol>
+        {ladder.tieBreaks.length > 0 ? (
+          <p className="mt-3 text-xs text-mute">
+            A dead heat was separated on {ladder.tieBreaks[0].brokenBy.replace(/-/g, " ")}.
+          </p>
+        ) : null}
+      </div>
+
+      <div
+        className={`mt-5 rounded-2xl border p-5 ${
+          safe ? "border-gold bg-gold/10" : "border-edge bg-night-2"
+        }`}
+      >
+        <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
+          {safe ? "You cannot be voted out" : "The host's recap"}
+        </p>
+        <p className="mt-2 text-txt">{challenge.copy.recap}</p>
+        <p className="mt-2 text-sm text-mute">{result.summary}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Rival numbers in the right shape and the right ballpark for the mode. */
+function rivalScore(mode: Challenge["scoring"], noise: number, mineScore: number): number {
+  switch (mode) {
+    case "longest":
+      return noise;
+    case "fastest":
+      return 20_000 + (noise % 40_000);
+    case "closest":
+      return noise % 30;
+    default:
+      return Math.max(0, Math.round((noise % 11) - 2) + Math.max(1, mineScore - 2));
+  }
+}
+
+function describeValue(mode: Challenge["scoring"], value: number | null): string {
+  if (value === null) return "—";
+  if (mode === "longest" || mode === "fastest") {
+    const total = Math.floor(value / 1000);
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+  }
+  if (mode === "closest") return `${value} off`;
+  return String(value);
+}

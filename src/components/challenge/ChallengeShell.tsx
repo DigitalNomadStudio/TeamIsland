@@ -1,0 +1,54 @@
+import type { ReactNode } from "react";
+
+/**
+ * The frame every challenge screen sits in: the host's line at the top, the
+ * twist in bold where nobody can miss it, and the deadline.
+ *
+ * The deadline is formatted from the instance's own ISO string and never
+ * compared against now, because `cacheComponents` is on and a clock read in a
+ * component body breaks the build. What the player is allowed to do comes from
+ * the instance's status, not from working out whether the deadline has passed.
+ */
+export function ChallengeShell({
+  name,
+  twist,
+  deadlineAt,
+  step,
+  children,
+}: {
+  name: string;
+  twist?: string;
+  deadlineAt: string;
+  /** "Week 3 · Immunity" and the like. */
+  step: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="mx-auto w-full max-w-md px-4 pb-16">
+      <p className="pt-6 text-xs tracking-[0.18em] text-mute uppercase">{step}</p>
+      <h1 className="mt-1 text-4xl text-sand">{name}</h1>
+
+      {twist ? (
+        <div className="mt-4 rounded-xl border border-gold/40 bg-gold/10 p-3">
+          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">The twist</p>
+          <p className="mt-1 font-semibold text-txt">{twist}</p>
+        </div>
+      ) : null}
+
+      <p className="mt-3 text-sm text-mute">Closes {formatDeadline(deadlineAt)}</p>
+
+      <div className="mt-6">{children}</div>
+    </div>
+  );
+}
+
+/** "Sunday 8:00 pm" from an ISO string. No clock read, just formatting. */
+export function formatDeadline(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleString("en-AU", {
+    weekday: "long",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}

@@ -24,6 +24,24 @@ export function todayISO(now: Date = new Date()): string {
   ).padStart(2, "0")}`;
 }
 
+/**
+ * Milliseconds since the epoch, for timing a challenge.
+ *
+ * Here rather than inline because the React purity rule rejects a bare
+ * `Date.now()` in anything declared inside a component, event handler or not:
+ * it cannot tell that the handler never runs during a render. Reading the clock
+ * through a named helper is the same rule the dates already follow — call it
+ * from a handler, never during render.
+ */
+export function nowMs(): number {
+  return Date.now();
+}
+
+/** An ISO instant, for stamping an entry. Same rule: handlers only. */
+export function nowISO(): string {
+  return new Date().toISOString();
+}
+
 /** The Monday after today. Most pre-seasons start on a Monday. */
 export function nextMondayISO(now: Date = new Date()): string {
   const d = new Date(now);

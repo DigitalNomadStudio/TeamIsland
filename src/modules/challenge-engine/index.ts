@@ -2,6 +2,15 @@
 export * from "./packs";
 export { CATALOGUE, CORE_PACK_ID, getChallenge } from "./catalogue";
 export {
+  ISLAND_SYMBOLS,
+  distanceFrom,
+  hiddenNumber,
+  holdRivals,
+  lightSequence,
+  loreRun,
+} from "./generate";
+export type { IslandSymbol, LoreQuestion } from "./generate";
+export {
   FAMILY_COOLDOWN,
   QUICK_FIRE_MINUTES,
   pickChallenges,

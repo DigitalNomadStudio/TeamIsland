@@ -1,9 +1,9 @@
 # Challenge engine
 
-Seven files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
-challenges themselves, `pick.ts` the season draw, `entries.ts` the stamp and the
-window, `score.ts` the ladder and immunity, `tribes.ts` the roll-up before the merge,
-`bunker.ts` dispute review.
+Eight files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
+surface needs, `entries.ts` the stamp and the window, `score.ts` the ladder and
+immunity, `tribes.ts` the roll-up before the merge, `bunker.ts` dispute review.
 
 Built to the shape in [the engine proposal](../../../docs/challenges/engine-proposal.md),
 which the research sweeps settled on: three types rather than one, twelve scoring
@@ -65,6 +65,11 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   game id. Same contract as `planSeason`: the setup wizard can show the organiser the
   season it would draw, live, and it will still be that season when they confirm.
 - `CATALOGUE` / `getChallenge(id)` — the templates.
+- `lightSequence(seed)` / `loreRun(seed)` / `hiddenNumber(seed)` / `holdRivals(seed, …)`
+  — what a play surface puts on the screen. Here rather than in the components because
+  a sequence a player has to tap back has to be the same for everybody in the season
+  and replayable when somebody disputes it, and none of that survives being worked out
+  in a render.
 - `openInstance(args)` — draws the twist, freezes the field, lets entries in.
 - `drawTwist(challenge, seed)` — seeded, so every player in the season gets the same
   one and it can be replayed afterwards.
@@ -108,6 +113,25 @@ own seed set:
   challenge runs once per tribe, so a challenge wanting eight players needs eight on
   a side. The proposal checks it against the number still in, which passes a group
   challenge into a tribe half that size.
+
+## The screens
+
+`/play` lists the catalogue and `/play/[id]` plays one. Four surfaces are built —
+tap-back (`sequence-memory`), the hold, the quiz and the hidden number — which between
+them cover every way a player interacts with a challenge bar the camera and the peer
+vote. One component per `ChallengeFormat` is the bulk of the client work, and it is
+why `format` is a closed union: anything not on the list is not shippable.
+
+The screens decide nothing. A surface hands a number to `submitEntry`, `scoreEntry`
+and `settleChallenge` and renders what comes back; it does not know which way its mode
+ranks or who ends up safe.
+
+Two rules bite here and both are in the conventions. The clock is read through
+`nowMs` and `nowISO` in a handler, never in a component — the React purity rule
+rejects a bare `Date.now()` anywhere inside a component, event handler or not, because
+it cannot tell the handler will not run during a render. And nothing sets state in an
+effect: the hold's ticker starts from a finger going down, and its effects only clean
+up and listen.
 
 ## Decisions baked in
 
