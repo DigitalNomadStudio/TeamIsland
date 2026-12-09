@@ -20,9 +20,23 @@ const args = (over: Partial<PickArgs> = {}): PickArgs => ({
 const byId = (id: string) => CATALOGUE.find((c) => c.id === id) as Challenge;
 
 describe("the catalogue", () => {
-  it("seeds one challenge per scoring mode, with nothing doubled up", () => {
-    const modes = CATALOGUE.map((c) => c.scoring);
-    expect(new Set(modes).size).toBe(modes.length);
+  it("covers eight of the twelve scoring modes, and says which four it does not", () => {
+    const covered = new Set(CATALOGUE.map((c) => c.scoring));
+    expect([...covered].sort()).toEqual([
+      "checklist",
+      "closest",
+      "fastest",
+      "highest",
+      "longest",
+      "mostCorrect",
+      "peerVote",
+      "progress",
+    ]);
+    // The four left belong to the bracket shapes, the organiser's judging
+    // queue and the auction, none of which is built.
+    for (const mode of ["headToHead", "survival", "judged", "bid"]) {
+      expect(covered.has(mode as never), mode).toBe(false);
+    }
   });
 
   it("gives every challenge a distinct id and a family", () => {
@@ -217,12 +231,11 @@ describe("pickChallenges", () => {
   });
 
   /**
-   * Worth pinning because it is the seed catalogue's real limit, and it is
-   * content rather than code: the quick-fire screw rules out the peer vote and
-   * the long ones, Who Said What wants eight on a side, and Hold the Rope is
-   * immunity only. That leaves two.
+   * The gap the draw found and these six closed. Pinned so nobody narrows the
+   * quick-fire pool again without noticing: an eight-week season has seven
+   * quick-fire slots, so anything under that number means guaranteed repeats.
    */
-  it("has only two challenges in the seed set that can fill a quick-fire", () => {
+  it("has enough in the pool to fill every quick-fire in a season without repeating", () => {
     const quickFireable = CATALOGUE.filter(
       (c) =>
         c.kinds.includes("quick-fire") &&
@@ -231,7 +244,11 @@ describe("pickChallenges", () => {
         c.players.min <= 6 &&
         c.packIds.includes(CORE_PACK_ID),
     );
-    expect(quickFireable.map((c) => c.id).sort()).toEqual(["A01", "A02"]);
+    const slots = PLAN.periods.reduce(
+      (n, p) => n + p.challenges.filter((c) => c.kind === "quick-fire").length,
+      0,
+    );
+    expect(quickFireable.length).toBeGreaterThanOrEqual(slots);
   });
 
   it("falls back to a rematch rather than leaving a slot empty, and warns at setup", () => {

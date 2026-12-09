@@ -283,7 +283,226 @@ const secretAllocation: Challenge = {
   },
 };
 
-/** The seed catalogue. Seven challenges across seven scoring modes. */
+
+/**
+ * The six below close the seed set's one real gap. The draw found it: of the
+ * seven above, only Lights in Order and Pairs in the Sand can legally fill a
+ * quick-fire, against seven quick-fire slots in an eight-week season. All six
+ * are "as-is" keepers in the catalogue, all core, all scored by the app, and
+ * none needs anything but the phone.
+ */
+
+/** A08. Rewards paying attention to the game itself. */
+const watchAndAnswer: Challenge = {
+  id: "A08",
+  packIds: [CORE_PACK_ID],
+  familyId: "season-recall",
+  name: "Watch and Answer",
+  type: "brain",
+  kinds: ["quick-fire"],
+  format: "quiz",
+  scoring: "mostCorrect",
+  normalise: "raw",
+  judging: "auto",
+  result: "answers",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 4 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  seasonAware: true,
+  twists: [
+    { id: "A08-t1", kind: "rule", text: "One watch of the recap. No going back." },
+    { id: "A08-t2", kind: "rule", text: "A wrong answer costs you as much as a blank." },
+  ],
+  copy: {
+    drop: "The host has been talking. Were you listening?",
+    brief:
+      "Watch the recap of the last period, then answer questions on what was in it. You cannot scroll back.",
+    proof: "The app keeps the score.",
+    recap: "Turns out some of you watch these properly.",
+  },
+};
+
+/** A15. One wrong answer ends the run, which is what makes three minutes tense. */
+const trueOrNot: Challenge = {
+  id: "A15",
+  packIds: [CORE_PACK_ID],
+  familyId: "lore-quiz",
+  name: "True or Not",
+  type: "brain",
+  kinds: ["quick-fire"],
+  format: "quiz",
+  scoring: "progress",
+  normalise: "raw",
+  judging: "auto",
+  result: "progress",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 3 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A15-t1", kind: "rule", text: "Four seconds a question, and the clock does not stop." },
+    { id: "A15-t2", kind: "rule", text: "One wrong answer ends your run on the spot." },
+  ],
+  copy: {
+    drop: "True or not. Keep going until you are wrong.",
+    brief:
+      "Rapid true-or-false on the island's own story. Your run ends the moment you get one wrong, so the long run is the brave one.",
+    proof: "The app keeps the score.",
+    recap: "Some of you went a long way. Some of you went two questions.",
+  },
+};
+
+/** A63. Precision rather than speed, and the target narrows every round. */
+const stopOnTheMark: Challenge = {
+  id: "A63",
+  packIds: [CORE_PACK_ID],
+  familyId: "reaction",
+  name: "Stop on the Mark",
+  type: "skill",
+  kinds: ["quick-fire", "return-duel"],
+  format: "reaction",
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "score",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 3 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A63-t1", kind: "rule", text: "The bar runs the other way." },
+    { id: "A63-t2", kind: "rule", text: "The target starts narrow and gets narrower." },
+  ],
+  copy: {
+    drop: "A bar, a mark, and ten goes at it.",
+    brief:
+      "A bar sweeps across the screen. Tap to stop it on the mark. Ten rounds, and the mark narrows every time.",
+    proof: "The app keeps the score.",
+    recap: "Ten rounds, and the mark got cruel.",
+  },
+};
+
+/**
+ * A64. The slowest round is the one that counts, so there is no hiding a flub
+ * behind four good ones.
+ */
+const beatTheLight: Challenge = {
+  id: "A64",
+  packIds: [CORE_PACK_ID],
+  familyId: "reaction",
+  name: "Beat the Light",
+  type: "skill",
+  kinds: ["quick-fire"],
+  format: "reaction",
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 2 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A64-t1", kind: "rule", text: "A false start puts that round at the back of the queue." },
+    { id: "A64-t2", kind: "rule", text: "The wait before the change is longer than you think." },
+  ],
+  copy: {
+    drop: "Watch the screen. Tap the instant it changes.",
+    brief:
+      "Five rounds. Tap the moment the screen changes. Your slowest round is the one that counts, so there is nowhere to hide a bad one.",
+    proof: "The app keeps the time.",
+    recap: "Five rounds, and one of them let you down.",
+  },
+};
+
+/** A81. One number, and the host's hidden one is about the season itself. */
+const closestWithoutGoingOver: Challenge = {
+  id: "A81",
+  packIds: [CORE_PACK_ID],
+  familyId: "hidden-number",
+  name: "Closest Without Going Over",
+  type: "social",
+  kinds: ["quick-fire"],
+  format: "guess-number",
+  scoring: "closest",
+  normalise: "raw",
+  judging: "auto",
+  result: "number",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 1 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  seasonAware: true,
+  twists: [
+    { id: "A81-t1", kind: "rule", text: "Go over and you are out of it entirely." },
+    { id: "A81-t2", kind: "rule", text: "Nobody can pick a number somebody else already has." },
+  ],
+  copy: {
+    drop: "One number. Closest without going over.",
+    brief:
+      "The host has a number in mind, and it is about this season. Closest guess without going over takes it, so going high is the risk.",
+    proof: "Your number, locked in.",
+    recap: "One of you was close. One of you was not in the right postcode.",
+  },
+};
+
+/**
+ * A59's quieter cousin, and pure social reasoning: the right answer depends
+ * entirely on what everybody else picks, so there is no studying for it.
+ */
+const splitTheDifference: Challenge = {
+  id: "A82",
+  packIds: [CORE_PACK_ID],
+  familyId: "crowd-number",
+  name: "Split the Difference",
+  type: "social",
+  kinds: ["quick-fire"],
+  format: "group-guess",
+  scoring: "closest",
+  normalise: "raw",
+  judging: "auto",
+  result: "number",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 2 },
+  players: { min: 6 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A82-t1", kind: "rule", text: "Half the average this time, not two thirds." },
+    { id: "A82-t2", kind: "rule", text: "Nobody may pick a round number." },
+  ],
+  copy: {
+    drop: "Pick a number. The answer depends on everyone else.",
+    brief:
+      "Everybody picks a number from nought to a hundred. Whoever lands closest to two thirds of the average takes it. There is no right answer until everybody has answered.",
+    proof: "Your number, locked in.",
+    recap: "Everybody outsmarted everybody. Here is where it landed.",
+  },
+};
+
+/**
+ * The seed catalogue: thirteen challenges covering eight of the twelve scoring
+ * modes. `headToHead`, `survival`, `judged` and `bid` are not seeded yet — they
+ * belong to the bracket shapes, the organiser's judging queue and the auction.
+ */
 export const CATALOGUE: Challenge[] = [
   whoSaidWhat,
   lightsInOrder,
@@ -292,6 +511,12 @@ export const CATALOGUE: Challenge[] = [
   tenMinutesSomethingRed,
   bestCaption,
   secretAllocation,
+  watchAndAnswer,
+  trueOrNot,
+  stopOnTheMark,
+  beatTheLight,
+  closestWithoutGoingOver,
+  splitTheDifference,
 ];
 
 export function getChallenge(id: string): Challenge | undefined {

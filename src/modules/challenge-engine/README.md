@@ -42,7 +42,7 @@ the point: a twist readable in advance is a twist somebody has already filmed fo
 
 **Not built yet.** Rally clue chains, escape-room puzzle chains, the in-app camera,
 and the live map. Those are screens and content rather than rules, so they wait until
-there is a screen. The catalogue holds seven challenges against the 82 the sweeps
+there is a screen. The catalogue holds thirteen challenges against the 82 the sweeps
 found keepable — see below.
 
 ## Owns
@@ -160,16 +160,15 @@ place to change each when the call is made.
 
 ## Still open
 
-- **The quick-fire pool is two challenges deep.** The real limit of the seed set, and
-  it is content rather than code: the quick-fire screw rules out the peer vote and
-  the long ones, Who Said What wants eight on a side, Hold the Rope is immunity only,
-  and Ten Minutes is not in core. That leaves Lights in Order and Pairs in the Sand
-  to cover seven quick-fire slots. A08, A15, A63, A64, A81 and A82 are all in the
-  catalogue, all auto-scored and all under four minutes — four of them would close it.
-- **The seed set is seven of 82.** An eight-week season draws it with eight rematches
-  and says so in amber, which is what the proposal expected ("those six fill an
-  eight-week season with rematches, or three weeks without"). Writing out the rest is
-  content work.
+- **The immunity pool is now the thin one.** Five of the thirteen can award immunity,
+  against seven immunity slots, so an eight-week season draws two rematches. The
+  quick-fire gap the draw first found is closed — every quick-fire in a season is now
+  a different challenge. Anything that awards immunity has to be worth a week, so this
+  is a deliberate shortlist rather than an oversight, but a couple more would remove
+  the rematches: A04 Decoy Mosaic, A07 The Long Story, A16 First to the Buzzer, A43
+  Stand Your Ground and A78 Sabotage are all immunity keepers in the sweeps.
+- **The seed set is thirteen of 82.** Writing out the rest is content work, and the
+  draw warns in amber whenever the pool cannot cover a season.
 - **A02 Pairs in the Sand is an addition.** The proposal's six list A01 against
   `fastest`, but A01's own catalogue entry scores on the round reached, which is
   `progress`. Without A02 the seed set never exercises a timed challenge at all.
