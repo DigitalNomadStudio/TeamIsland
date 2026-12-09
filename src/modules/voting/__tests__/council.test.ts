@@ -351,3 +351,82 @@ describe("closeCouncil", () => {
     expect(castBallot(c, "bo", "dev", CAST).check.reason).toBe("council-closed");
   });
 });
+
+/**
+ * Found by the end-to-end season walk, which asked a merged council to send
+ * three out, got a tie on the last place, and came back from the revote holding
+ * only the one the second vote settled. A caller had to stitch the two rounds
+ * together itself, which is how a screen ends up sending one torch out instead
+ * of three.
+ */
+describe("a revote still names every torch going out", () => {
+  const sixPlayers = () =>
+    makeCouncil({ voterIds: ["ana", "bo", "cas", "dev", "eli", "fin"], eliminations: 2 });
+
+  it("carries the torch the first count settled through to the revote's outcome", () => {
+    // eli on three and clearly out; bo and fin level on one each for the last place.
+    const first = castAll(sixPlayers(), {
+      ana: "eli",
+      bo: "eli",
+      cas: "eli",
+      dev: "bo",
+      eli: "fin",
+    });
+    const firstOutcome = settleCouncil(first);
+    expect(firstOutcome.outIds).toEqual(["eli"]);
+    expect(firstOutcome.needsRevote).toBe(true);
+
+    let revote = openRevote(first, firstOutcome);
+    expect(revote.settledOutIds).toEqual(["eli"]);
+    expect(revote.revoteSlots).toBe(1);
+
+    revote = castAll(revote, { ana: "fin", cas: "fin", dev: "bo" });
+    const outcome = settleCouncil(revote);
+
+    expect(outcome.needsRevote).toBe(false);
+    expect(outcome.outIds).toEqual(["eli", "fin"]);
+    expect(outcome.outIds).toHaveLength(revote.eliminations);
+  });
+
+  it("carries it through a tie-break on the revote as well", () => {
+    const first = castAll(sixPlayers(), {
+      ana: "eli",
+      bo: "eli",
+      cas: "eli",
+      dev: "bo",
+      eli: "fin",
+    });
+    let revote = openRevote(first, settleCouncil(first));
+    revote = castAll(revote, { ana: "fin", cas: "bo" });
+
+    const outcome = settleCouncil(revote, {
+      players: players({ bo: 2, fin: 40 }),
+    });
+    expect(outcome.tieBreak).toBe("reputation");
+    expect(outcome.outIds).toEqual(["eli", "bo"]);
+  });
+
+  it("carries it through even when the revote draws no ballots at all", () => {
+    const first = castAll(sixPlayers(), {
+      ana: "eli",
+      bo: "eli",
+      cas: "eli",
+      dev: "bo",
+      eli: "fin",
+    });
+    const revote = openRevote(first, settleCouncil(first));
+    const outcome = settleCouncil(revote, { rule: "reputation", players: players({ bo: 1, fin: 9 }) });
+    expect(outcome.outIds).toEqual(["eli", "bo"]);
+  });
+
+  it("keeps the first count's outcome untouched when there is no revote", () => {
+    const clean = castAll(sixPlayers(), {
+      ana: "eli",
+      bo: "eli",
+      cas: "eli",
+      dev: "fin",
+      eli: "fin",
+    });
+    expect(settleCouncil(clean).outIds).toEqual(["eli", "fin"]);
+  });
+});

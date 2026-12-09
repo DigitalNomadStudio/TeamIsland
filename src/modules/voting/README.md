@@ -43,7 +43,9 @@ import { openCouncil, castBallot, revealSteps, settleCouncil } from "@/modules/v
 - `revealSteps(council, seed)` — the reveal, one ballot at a time with the count as
   it stands. `decisive` trips when nothing unread can change who goes. This is what
   the host duty `vote-reveal` is handed.
-- `settleCouncil(council, options)` — who goes, or that a revote is needed.
+- `settleCouncil(council, options)` — who goes, or that a revote is needed. On a
+  revote it names every torch going out tonight, the one the first count already
+  settled included, so a caller never has to stitch two rounds together.
 - `openRevote(council, outcome)` — the untied vote again on the tied. Anybody the
   first count clearly sent out stays out; the revote only fills the places the count
   could not.
@@ -86,6 +88,15 @@ setting and the default is `revote-then-reputation`:
 
 `revote-then-draw` and `reputation` are the other two rules. A Blitz season, where a
 council lasts minutes, is the case for skipping the revote.
+
+## Found by walking a season
+
+There is an end-to-end test at `src/__tests__/season-walk.test.ts` that drives a
+whole Classic season through game core, the challenge engine, this module and
+messaging. It found one real fault here: a revote came back holding only the
+player the second vote settled, dropping whoever the first count had clearly sent
+out. A merged council asked to send three out would have sent one. `Council` now
+carries `settledOutIds` and every outcome includes them.
 
 ## Still open
 

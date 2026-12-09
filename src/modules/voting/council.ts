@@ -272,6 +272,9 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
   const isRevote = round > 0;
   const pool = isRevote ? (council.revoteCandidateIds ?? []) : standingCandidates(council);
   const slots = isRevote ? (council.revoteSlots ?? 1) : council.eliminations;
+  // A revote fills the places the first count could not. Whoever it already
+  // sent out is still going out, so every outcome carries them.
+  const alreadyOut = isRevote ? (council.settledOutIds ?? []) : [];
 
   const voters = isRevote
     ? council.voterIds.filter((id) => !pool.includes(id))
@@ -282,7 +285,7 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
 
   const base: CouncilOutcome = {
     councilId: council.id,
-    outIds: [],
+    outIds: alreadyOut,
     tally: lines,
     tiedIds: [],
     needsRevote: false,
@@ -303,7 +306,8 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
       };
     }
     const { picked, tieBreak } = separateTie(pool, slots, options);
-    return { ...base, outIds: picked, tiedIds: pool, tieBreak, summary: describe(picked, lines, tieBreak) };
+    const outIds = [...alreadyOut, ...picked];
+    return { ...base, outIds, tiedIds: pool, tieBreak, summary: describe(outIds, lines, tieBreak) };
   }
 
   const above = lines.filter((l) => l.votes > (lines[slots - 1]?.votes ?? 0));
@@ -313,7 +317,7 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
 
   // Clean count: the boundary falls exactly on a gap.
   if (atBoundary.length === slotsLeft) {
-    const outIds = [...above.map((l) => l.candidateId), ...atBoundary];
+    const outIds = [...alreadyOut, ...above.map((l) => l.candidateId), ...atBoundary];
     return {
       ...base,
       outIds,
@@ -328,7 +332,7 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
   if (wantsRevote) {
     return {
       ...base,
-      outIds: settled,
+      outIds: [...alreadyOut, ...settled],
       tiedIds: atBoundary,
       tieBreak: "revote",
       needsRevote: true,
@@ -345,7 +349,7 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
       ? { picked: shuffle(atBoundary, options.seed ?? 7).slice(0, slotsLeft), tieBreak: "draw" as TieBreak }
       : separateTie(atBoundary, slotsLeft, options);
 
-  const outIds = [...settled, ...picked];
+  const outIds = [...alreadyOut, ...settled, ...picked];
   return {
     ...base,
     outIds,
@@ -357,13 +361,15 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
 
 /** Open the revote the outcome asked for: the untied vote, the tied sit still. */
 export function openRevote(council: Council, outcome: CouncilOutcome): Council {
-  const slots = council.eliminations - (outcome.outIds.length ?? 0);
+  const settledOutIds = outcome.outIds;
+  const slots = council.eliminations - settledOutIds.length;
   return {
     ...council,
     status: "revote",
     revoteRound: council.revoteRound + 1,
     revoteCandidateIds: outcome.tiedIds,
-    revoteSlots: Math.max(1, slots || council.eliminations),
+    revoteSlots: Math.max(1, slots),
+    settledOutIds,
   };
 }
 

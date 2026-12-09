@@ -82,6 +82,12 @@ export interface Council {
   revoteCandidateIds?: string[];
   /** How many of the tied go out on the revote. */
   revoteSlots?: number;
+  /**
+   * Who the earlier count already sent out. Set by `openRevote`, so a revote
+   * outcome still names every torch going out tonight rather than only the ones
+   * the second vote settled.
+   */
+  settledOutIds?: string[];
 }
 
 export interface TallyLine {
