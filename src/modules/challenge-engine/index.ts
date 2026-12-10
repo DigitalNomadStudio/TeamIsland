@@ -1,6 +1,8 @@
 /** Challenge engine. See README.md for the module interface. */
 export * from "./packs";
 export { CATALOGUE, CORE_PACK_ID, getChallenge } from "./catalogue";
+export { anyFailed, anyPending, checksSummary, runAutoChecks, twistOf } from "./checks";
+export type { AutoCheckArgs } from "./checks";
 export {
   ISLAND_SYMBOLS,
   distanceFrom,

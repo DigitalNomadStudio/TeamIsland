@@ -41,7 +41,7 @@ const RANKS_LOWEST_FIRST: ScoringMode[] = ["fastest", "closest", "headToHead"];
 const SECONDARY_DIRECTION: Partial<Record<ScoringMode, 1 | -1>> = {
   fastest: -1, // fewer wrong moves
   mostCorrect: -1, // less time taken
-  checklist: 1, // more of the list found
+  checklist: -1, // less time taken
   progress: -1, // less time
   survival: 1, // better score in the last round survived
   headToHead: 1, // better score in the losing round

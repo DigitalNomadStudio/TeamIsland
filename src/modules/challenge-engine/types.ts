@@ -135,6 +135,11 @@ export interface Challenge {
   units: PeriodUnit[];
   /** Pool. One is drawn when the instance opens, never before. */
   twists: Twist[];
+  /**
+   * What the photo or the entry has to show, for `checklist` scoring. The
+   * score is how many of these are met.
+   */
+  checklist?: string[];
   copy: {
     drop: string;
     brief: string;
@@ -239,6 +244,8 @@ export interface Entry {
   partial: boolean;
   /** Which go this was. */
   attempt?: number;
+  /** What the server decided on its own. The first thing the bunker reads. */
+  autoChecks?: AutoCheck[];
   submittedAt: string; // ISO
 }
 
@@ -251,6 +258,31 @@ export type EntryRefusal =
   | "wrong-challenge"
   | "wrong-player"
   | "not-eligible";
+
+/**
+ * What the server can decide about an entry on its own, before any person
+ * looks at it. The bunker reads these first.
+ */
+export type AutoCheckName =
+  | "stamp"
+  | "in-app-camera"
+  | "inside-deadline"
+  | "location"
+  | "twist";
+
+/**
+ * `pending` is a real answer and not a missing one: the twist check needs a
+ * vision model on the server, so an entry can be accepted and ranked with that
+ * one still outstanding.
+ */
+export type AutoCheckVerdict = "pass" | "fail" | "pending" | "not-applicable";
+
+export interface AutoCheck {
+  name: AutoCheckName;
+  verdict: AutoCheckVerdict;
+  /** Plain words. Shown to the player, and to the panel if it gets that far. */
+  note: string;
+}
 
 export interface EntryCheck {
   ok: boolean;

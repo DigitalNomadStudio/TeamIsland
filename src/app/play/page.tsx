@@ -11,7 +11,7 @@ export const metadata: Metadata = {
  * client work in the module, so the list grows a challenge at a time and this
  * page is honest about which ones you can actually play.
  */
-const PLAYABLE = new Set(["A01", "A42", "A15", "A81"]);
+const PLAYABLE = new Set(["A01", "A42", "A15", "A81", "A37"]);
 
 const MODE_WORDS: Record<string, string> = {
   fastest: "Quickest wins",

@@ -189,6 +189,11 @@ const tenMinutesSomethingRed: Challenge = {
   minutes: { typical: 10 },
   players: { min: 1 },
   units: ["week", "night"],
+  checklist: [
+    "Something that matches tonight's brief, and clearly the subject",
+    "The twist, visible in the shot",
+    "Taken where you are now, not off a screen",
+  ],
   twists: [
     { id: "A37-t1", kind: "media", text: "Your hand has to be in the shot", check: "a hand" },
     {

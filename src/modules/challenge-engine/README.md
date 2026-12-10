@@ -2,8 +2,9 @@
 
 Eight files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
-surface needs, `entries.ts` the stamp and the window, `score.ts` the ladder and
-immunity, `tribes.ts` the roll-up before the merge, `bunker.ts` dispute review.
+surface needs, `entries.ts` the stamp and the window, `checks.ts` what the
+server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
+roll-up before the merge, `bunker.ts` dispute review.
 
 Built to the shape in [the engine proposal](../../../docs/challenges/engine-proposal.md),
 which the research sweeps settled on: three types rather than one, twelve scoring
@@ -85,6 +86,19 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
 - `hostFirstCall(entry, instance, options)` — the host checks the stamp, the GPS and
   the twist and nothing else. Anything it cannot judge returns `unclear` and goes to
   the panel.
+- `runAutoChecks(args)` — what the server decides before a person looks: stamp,
+  in-app camera, inside the window, location, twist. Returns an `AutoCheck[]`,
+  which is what the bunker reads first and what the player is shown.
+  - `pending` is a real verdict, not a missing one. The twist check needs a
+    vision model, so an entry is accepted, scored and ranked with it still
+    outstanding — and the screen says it is outstanding rather than showing a
+    guessed tick.
+  - A **rule** twist is never auto-passed. Nothing in a photo proves somebody
+    counted to three out loud, so that one is `not-applicable` and the panel's
+    to judge if anybody raises it.
+  - The location verdict is `pending` until a caller supplies `insideZone`.
+    The client is not asked: a rally is a list of coordinates in a network tab.
+- `anyFailed(checks)` / `anyPending(checks)` / `checksSummary(checks)`.
 - `raiseRequest(args)` / `rulePanel(request)` — the bunker.
 
 ## The draw

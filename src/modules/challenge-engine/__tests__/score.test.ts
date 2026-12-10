@@ -78,7 +78,7 @@ describe("rankEntries", () => {
 
   it("ranks more of the checklist found above less of it", () => {
     const ladder = rankEntries(
-      [anEntry("ana", 5, { secondary: 2 }), anEntry("bo", 5, { secondary: 4 })],
+      [anEntry("ana", 3, { secondary: 2 }), anEntry("bo", 5, { secondary: 4 })],
       opts({ mode: "checklist" }),
     );
     expect(order(ladder.standings)).toEqual(["bo", "ana"]);
@@ -351,5 +351,30 @@ describe("settleChallenge", () => {
     const result = settle([anEntry("ana", 4)]);
     expect(result.standings).toHaveLength(4);
     expect(result.standings.filter((s) => s.state === "did-not-submit")).toHaveLength(3);
+  });
+});
+
+describe("the checklist secondary", () => {
+  /**
+   * The catalogue's wording is "auto on the checklist, then first past the
+   * post", and the photo surface sends elapsed time as the secondary. The
+   * table had this one as higher-wins, so two players who both found
+   * everything were separated in favour of whoever took longest — on an
+   * immunity challenge. Found by playing it, not by reading it.
+   */
+  it("gives a level checklist to whoever got there first", () => {
+    const quick = scoreEntry(anEntry("quick", 1), 3, 40_000);
+    const slow = scoreEntry(anEntry("slow", 1), 3, 300_000);
+
+    const ladder = rankEntries([slow, quick], {
+      mode: "checklist",
+      eligiblePlayerIds: ["quick", "slow"],
+      seed: "s",
+    });
+
+    expect(ladder.standings[0].playerId).toBe("quick");
+    expect(ladder.standings[1].playerId).toBe("slow");
+    // Separated on the mode's own secondary, so the cascade never ran.
+    expect(ladder.tieBreaks).toHaveLength(0);
   });
 });

@@ -2,21 +2,25 @@
 
 import { useState } from "react";
 import {
+  checksSummary,
   hiddenNumber,
   holdRivals,
   lightSequence,
   loreRun,
   openInstance,
   rankEntries,
+  runAutoChecks,
   scoreEntry,
   settleChallenge,
   stampEntry,
   submitEntry,
+  type AutoCheck,
   type Challenge,
   type Entry,
 } from "@/modules/challenge-engine";
 import { ChallengeShell } from "./ChallengeShell";
 import { HoldOn } from "./surfaces/HoldOn";
+import { PhotoBrief } from "./surfaces/PhotoBrief";
 import { OneNumber } from "./surfaces/OneNumber";
 import { TapBack } from "./surfaces/TapBack";
 import { TrueOrNot } from "./surfaces/TrueOrNot";
@@ -68,13 +72,14 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
 
   const seed = instance.seed as string;
 
+  // The demo season sits in its own week, so the entry is stamped inside that
+  // window rather than at the real now — which would be months before the
+  // challenge opened, and `checkEntry` would rightly refuse it.
+  const takenAt = new Date(
+    (Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2,
+  ).toISOString();
+
   function finish(result: SurfaceResult) {
-    // The demo season sits in its own week, so the entry is stamped inside that
-    // window rather than at the real now — which would be months before the
-    // challenge opened, and `checkEntry` would rightly refuse it.
-    const takenAt = new Date(
-      (Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2,
-    ).toISOString();
     const { entry } = submitEntry({
       id: `demo-entry-${challenge.id}`,
       instance,
@@ -91,7 +96,11 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
       partial: result.partial,
     });
     if (!entry) return;
-    setMine(scoreEntry(entry, result.score, result.secondary));
+    const scored = scoreEntry(entry, result.score, result.secondary);
+    setMine({
+      ...scored,
+      autoChecks: runAutoChecks({ entry: scored, instance, challenge }),
+    });
     setStage("done");
   }
 
@@ -171,7 +180,17 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
         deadlineAt={instance.deadlineAt}
         step="Week 3 · Immunity"
       >
-        <Surface challenge={challenge} seed={seed} onDone={finish} />
+        <Surface
+          challenge={challenge}
+          seed={seed}
+          twist={instance.twist}
+          stamp={{
+            date: takenAt.slice(0, 10),
+            time: takenAt.slice(11, 16),
+            playerName: "You",
+          }}
+          onDone={finish}
+        />
       </ChallengeShell>
     );
   }
@@ -196,10 +215,14 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
 function Surface({
   challenge,
   seed,
+  twist,
+  stamp,
   onDone,
 }: {
   challenge: Challenge;
   seed: string;
+  twist?: string;
+  stamp: { date: string; time: string; playerName: string };
   onDone: (result: SurfaceResult) => void;
 }) {
   switch (challenge.format) {
@@ -211,6 +234,15 @@ function Surface({
       return <TrueOrNot questions={loreRun(seed)} onDone={onDone} />;
     case "guess-number":
       return <OneNumber max={100} target={hiddenNumber(seed)} onDone={onDone} />;
+    case "photo-brief":
+      return (
+        <PhotoBrief
+          checklist={challenge.checklist ?? ["The brief, met"]}
+          twist={twist}
+          stamp={stamp}
+          onDone={onDone}
+        />
+      );
     default:
       return (
         <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
@@ -234,18 +266,26 @@ function Submitted({
 }) {
   // Standing in for the other phones. Their numbers are in the same shape as
   // yours, so the ladder below is the real one doing the ranking.
-  const rivalEntries = holdRivals(seed, RIVALS).map((r, i) =>
-    scoreEntry(
+  //
+  // What a rival must not inherit from you is whether they finished. Spreading
+  // `mine` carried `partial` across to all seven, so one player stopping two
+  // ticks short told the engine that nobody had finished and the no-completion
+  // ladder fired on every entry.
+  const ceiling = challenge.checklist?.length;
+  const rivalEntries = holdRivals(seed, RIVALS).map((r, i) => {
+    const score = rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0, ceiling);
+    return scoreEntry(
       {
         ...mine,
         id: `rival-${i}`,
         playerId: r.name,
+        partial: ceiling !== undefined && score < ceiling,
         submittedAt: new Date(Date.parse(instance.opensAt) + (i + 1) * 3_600_000).toISOString(),
       },
-      rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0),
+      score,
       r.lastsMs % 50_000,
-    ),
-  );
+    );
+  });
 
   const entries = [mine, ...rivalEntries];
   const result = settleChallenge({
@@ -272,6 +312,10 @@ function Submitted({
           it finished uploading.
         </p>
       </div>
+
+      {mine.autoChecks && mine.autoChecks.length > 0 ? (
+        <AutoChecks checks={mine.autoChecks} />
+      ) : null}
 
       <div className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">
         <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
@@ -317,8 +361,55 @@ function Submitted({
   );
 }
 
-/** Rival numbers in the right shape and the right ballpark for the mode. */
-function rivalScore(mode: Challenge["scoring"], noise: number, mineScore: number): number {
+/**
+ * What the app worked out on its own, before anybody looked at it.
+ *
+ * Shown to the player because this is what the bunker reads first, and a
+ * player who can see the checks knows what a dispute would be about. A twist
+ * check still running says so rather than showing a guessed tick.
+ */
+function AutoChecks({ checks }: { checks: AutoCheck[] }) {
+  const shown = checks.filter((c) => c.verdict !== "not-applicable");
+  if (shown.length === 0) return null;
+
+  const mark = { pass: "✓", fail: "✕", pending: "·", "not-applicable": "" } as const;
+  const colour = {
+    pass: "text-leaf",
+    fail: "text-fire",
+    pending: "text-mute",
+    "not-applicable": "text-mute",
+  } as const;
+
+  return (
+    <div className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">
+      <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
+        What the app checked
+      </p>
+      <ul className="mt-3 space-y-2">
+        {shown.map((c) => (
+          <li key={c.name} className="flex gap-3 text-sm">
+            <span className={`w-3 shrink-0 ${colour[c.verdict]}`}>{mark[c.verdict]}</span>
+            <span className="text-txt">{c.note}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-mute">{checksSummary(checks)}</p>
+    </div>
+  );
+}
+
+/**
+ * Rival numbers in the right shape and the right ballpark for the mode.
+ *
+ * `ceiling` is the top score the mode allows — the number of things on the
+ * checklist. Without it a three-item checklist was handing out nines.
+ */
+function rivalScore(
+  mode: Challenge["scoring"],
+  noise: number,
+  mineScore: number,
+  ceiling?: number,
+): number {
   switch (mode) {
     case "longest":
       return noise;
@@ -326,8 +417,10 @@ function rivalScore(mode: Challenge["scoring"], noise: number, mineScore: number
       return 20_000 + (noise % 40_000);
     case "closest":
       return noise % 30;
-    default:
-      return Math.max(0, Math.round((noise % 11) - 2) + Math.max(1, mineScore - 2));
+    default: {
+      const base = Math.max(0, Math.round((noise % 11) - 2) + Math.max(1, mineScore - 2));
+      return ceiling === undefined ? base : base % (ceiling + 1);
+    }
   }
 }
 
