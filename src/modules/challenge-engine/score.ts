@@ -105,12 +105,14 @@ export interface RankedLadder {
  * `personal-best` ranks on how far a player beat their own previous mark, as a
  * proportion, so a bigger or younger body is not the thing that wins.
  *
- * The proposal leaves one case open and this is the reading taken: when nobody
- * has a mark the whole field is ranked raw, which is internally fair and is the
- * one unfair outing it describes. When *some* have marks, a player without one
- * is treated as having matched their own baseline — an improvement of nothing —
- * because a raw duration and a proportion are not comparable numbers and
- * ranking them against each other would be worse than either.
+ * The proposal left one case open and this is now the rule, Les's call,
+ * 10 December 2026: when nobody has a mark the whole field is ranked raw, which is
+ * internally fair and is the one unfair outing it describes. When *some* have
+ * marks, a player without one is treated as having matched their own baseline — an
+ * improvement of nothing — because a raw duration and a proportion are not
+ * comparable numbers and ranking them against each other would be worse than
+ * either. Neither rewarded nor punished for having no mark. The upstream question,
+ * where a baseline comes from in the first place, is still open.
  */
 function comparable(entry: Entry, options: RankOptions, anyMarks: boolean): number {
   const raw = entry.score as number;
@@ -295,8 +297,9 @@ function describe(result: Omit<ChallengeResult, "summary">, howMany: number): st
 /**
  * Settle an instance: the ladder, who is immune, and what the host says.
  *
- * **When nobody completes it**, the PRD's own open question, this follows the
- * proposal's three ways rather than voiding the week:
+ * **When nobody completes it**, settled 10 December 2026: immunity goes to the best
+ * effort, however poor, and unawarded is kept for the week where nothing came in at
+ * all. Les's call, closing the PRD's open question. Three ways, not a voided week:
  *
  * 1. At least one entry finished → immunity to the best of them, however poor.
  *    The host says it was ugly. Drama, not a void.

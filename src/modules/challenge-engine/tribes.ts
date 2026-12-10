@@ -8,10 +8,10 @@
  * `best` means nineteen people's effort did not count.
  *
  * **`mean-of-best-n`, where n is the size of the smaller tribe**, is the default,
- * and it quietly answers an open question in the PRD — *a pre-merge evacuation
- * leaves tribes at 10 v 9, does the short-handed tribe get an advantage?* Both
- * are scored on their best nine, so being a player down costs depth and not the
- * challenge, and there is no advantage to hand out, explain or balance.
+ * and it is also the rule — *a pre-merge evacuation leaves tribes at 10 v 9, does
+ * the short-handed tribe get an advantage?* No. Both are scored on their best
+ * nine, so being a player down costs depth and not the challenge, and there is no
+ * advantage to hand out, explain or balance. Les's call, 10 December 2026.
  */
 import { ranksLowestFirst } from "./score";
 import type { Aggregate, ScoringMode, Standing } from "./types";

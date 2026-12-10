@@ -591,11 +591,12 @@ is being written.
 2. **When nobody completes a challenge.** The PRD's open question. Recommend: the best
    scored entry wins however poor; the best partial attempt if none scored; immunity
    unawarded only when there are no entries at all. Blocks `score.ts`.
-3. **Photo consent, one flag or two.** Consent to be filmed and consent to be ranked by
-   nineteen colleagues are not the same permission, and every peer-voted challenge needs
-   the second. Recommend a second flag, defaulting to off, with the organiser able to turn
-   the whole peer-voted category off for a season in one tap. Blocks step three, and all of
-   the Workplace and Corporate packs.
+3. ~~**Photo consent, one flag or two.**~~ Settled 10 December 2026: one flag. This
+   proposal recommended a second one, on the grounds that being filmed and being ranked
+   by nineteen colleagues are different permissions. Les's call went the other way, by
+   fixing the scope instead of splitting the flag: the tick says a photo may be used
+   inside this game and never outside it, and one permission with a stated limit is
+   easier to honour than two a player has to tell apart.
 4. **Tribe aggregation.** Recommend mean-of-best-N, which also answers the PRD's 10 v 9
    question without handing out an advantage. Testable in step one.
 5. **Personal bests.** Recommend setting the baseline on first contact with a family. The

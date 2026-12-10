@@ -178,8 +178,9 @@ export function JoinScreen({ code }: { code: string }) {
             className="mt-1 h-4 w-4 accent-[#ff7417]"
           />
           <span className="text-sm text-mute">
-            My photos from challenges can be used in the team collage at the end of the season.
-            Without this tick you can still play; you just will not appear in it.
+            My photos can be used inside this game — shown to the other players, judged by
+            them, and in the team collage at the end. Never anywhere outside it. Without this
+            tick you can still play; the game runs without photo challenges.
           </span>
         </label>
 

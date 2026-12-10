@@ -216,11 +216,13 @@ place to change each when the call is made.
 - **A02 Pairs in the Sand is an addition.** The proposal's six list A01 against
   `fastest`, but A01's own catalogue entry scores on the round reached, which is
   `progress`. Without A02 the seed set never exercises a timed challenge at all.
-- **The personal-best baseline.** Where no player has a mark the whole field is ranked
-  raw, which is internally fair. Where only some have marks, a player without one is
-  treated as having matched their own baseline, because a raw duration and a
-  proportion are not comparable numbers. The proposal leaves that case open and this
-  is a reading, not a decision.
+- **Where a baseline comes from is still open.** How a missing one is *ranked* is
+  not: where no player has a mark the whole field is ranked raw, and where only some
+  have marks a player without one is treated as having matched their own baseline,
+  neither rewarded nor punished, because a raw duration and a proportion are not
+  comparable numbers. Les's call, 10 December 2026. What is unanswered is whether a
+  mark is set at signup, set the first time a physical challenge lands, or dropped in
+  favour of peer-voted technique.
 - Nothing reads these rules off the setup screen yet. They are function arguments,
   not season settings, and they should probably become both.
 - A challenge has no result event in the plan. The immunity result decides who cannot

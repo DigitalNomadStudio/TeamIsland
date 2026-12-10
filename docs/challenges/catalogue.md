@@ -446,18 +446,19 @@ blank.
 
 ## What this leaves open for Les
 
-1. **Consent, once or twice.** Does `photoConsent` cover being shown to the group and
-   ranked by them, or do we need a second flag? If one flag, the safe reading is the
-   strict one, and that costs us all six of A70–A75.
+1. ~~**Consent, once or twice.**~~ Settled 10 December 2026: one flag, and the tick
+   says a photo may be used inside this game and never outside it. The stated scope is
+   what lets one flag cover being shown to the group, so A70–A75 stay in.
 2. **Nobody completes it.** The PRD's own open question. The catalogue makes it sharper:
    with 43 automatically-scored archetypes, "nobody completed it" mostly means "nobody
    opened the app", which is a different problem from "everybody tried and failed". The
    engine proposal recommends an answer; it needs signing off.
-3. **Rainy Day is marked for later, and it is carrying the game.** Eighteen keepers sit
-   in Rainy Day and the Core pool overlaps it heavily, while the three launch packs lean
-   on filmed and location challenges — the expensive ones. Either the Core pool ships as
-   part of the island's own pack at launch, or the launch packs are thinner than the PRD's
-   24-challenge target assumes. Recommend the former.
+3. ~~**Rainy Day is marked for later, and it is carrying the game.**~~ Settled
+   10 December 2026: Rainy Day stays for later, and the first half of this
+   recommendation is what makes that safe — Core ships, so the camera-free,
+   go-nowhere end of the game is covered by its 55 keepers rather than by Rainy Day's
+   eighteen. The launch packs come in under the 24-challenge target and that is
+   accepted.
 4. **Physical challenges and personal bests.** The PRD says physical challenges are
    scored on technique or personal improvement. Personal improvement needs a baseline,
    which means asking every player to set a mark in week one for a challenge that may

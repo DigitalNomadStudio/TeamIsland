@@ -533,7 +533,7 @@ Build starts now, December 2026. The 2027 pre-season has already gone, so the pi
 
 ## Decisions
 
-Settled 5 December 2026, with the 6 and 7 December rows added as they were decided.
+Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were decided.
 
 | Question | Decision |
 | --- | --- |
@@ -557,16 +557,18 @@ Settled 5 December 2026, with the 6 and 7 December rows added as they were decid
 | Who is on the jury | Early exits compete, late exits judge. Exile closes after the return duel; players out before it compete for the title, players out after it form the jury. The Exile champion gets a vote too, which makes the jury odd so it cannot tie. Les's call, 7 December 2026 |
 | What the out-group can reach | No player who is out shares a writable room with a player still in. Private chats close when a torch goes out, an alliance group carries on without them, and a juror cannot be lobbied in a direct message. So the out-group has exactly one channel into the main game: the single anonymous message a week, delivered by the host. Otherwise Exile leaks every day and that message is worth nothing, and a finale settled in direct messages is settled where nobody can see it. Closing a room makes it read-only, not deleted. Les's call, 7 December 2026 |
 | What the host is | A job list with a personality painted over it: nineteen duties, each with what it is handed, what it must never say, and a hand-written fallback line so a season still runs when the model does not. Personality is data, so a host swap is a swap of words. What it may never say is enforced by a filter that fails closed, not by a prompt. Les's call, 7 December 2026 |
+| What happens if nobody completes a challenge | Immunity goes to the best effort. The ladder is ranked on the partial attempts and the result says so out loud: nobody finished it, so immunity goes to the best effort. Somebody is always safe on a bad week. Unawarded is kept for the case where nothing came in at all, or no entry survived. Les's call, 10 December 2026 |
+| A pre-merge evacuation leaves tribes at 10 v 9 | No advantage. Both sides are scored on their best nine, so the comparison is on equal numbers and being a player down costs depth and not the challenge. The same rule covers the commoner case of one person going quiet, and it means there is no advantage to hand out, explain or balance. Les's call, 10 December 2026 |
+| Photo consent, one flag or two | One flag, with the promise written on it. A second flag was proposed because being photographed and being ranked by nineteen people are different permissions. Settled the other way: one tick, and what it says is that a photo may be used inside this game and never outside it. That scope is what makes one flag honest, so the peer-voted challenges stay available under it. The join screen carries the words. Les's call, 10 December 2026 |
+| Does the Rainy Day pack ship at launch | No, it stays marked for later. The worry raised against that is that Rainy Day holds the cheap, always-playable end of the game — no camera, no location, and the only keepers that still run when photo consent is withheld. What answers it is Core, which does ship: 55 keepers with the same properties, and seventeen of the eighteen seeded so far. So the camera-free end is covered and Rainy Day is extra rather than load-bearing. The launch packs come in under the 24-challenge target and that is accepted. Les's call, 10 December 2026 |
+| A physical challenge scored on personal improvement, for a player with no mark | Where nobody in the field has a mark the whole field is ranked raw, which is the same rule for everyone. Where some have marks and some do not, a player without one counts as having matched their own baseline: an improvement of nothing, neither rewarded nor punished. Ranking them on their raw number instead would put a duration and a proportion on one ladder, which is two units in one column. Where a baseline comes from — signup, or the first time a physical challenge lands — is still open. Les's call, 10 December 2026 |
 
 ## Open questions
 
 - [ ] Who is the child-safety adviser for the Junior pack? Nothing junior ships before this is answered
-- [ ] What happens if nobody completes a challenge? Immunity unawarded, or to the best partial
-      attempt? The engine is built to split it three ways and waits on a yes: immunity to the
-      best entry however poor, or to the best partial attempt if none finished, and unawarded
-      only when nothing came in at all. Of the 82 challenges in the catalogue 60 score
-      automatically, so "nobody completed it" nearly always means nobody opened the app, which
-      is a different problem from everybody trying and failing.
+- [x] ~~What happens if nobody completes a challenge?~~ Immunity goes to the best
+      effort, however poor, and unawarded is kept for the case where nothing came in
+      at all. Settled 10 December 2026
 - [x] ~~How does a tied jury vote resolve at the finale?~~ It cannot tie: the jury is
       the late exits plus the Exile champion, which is an odd number. Settled
       7 December 2026
@@ -578,11 +580,9 @@ Settled 5 December 2026, with the 6 and 7 December rows added as they were decid
       10 December 2026
 - [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
 - [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
-- [ ] A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe get an
-      advantage in the next challenge? The engine scores both sides on their best nine, so
-      there is no advantage to hand out, explain or balance — being a player down costs depth
-      and not the challenge. Needs a yes, and it also covers the commoner case of one person
-      going quiet.
+- [x] ~~A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe
+      get an advantage?~~ No. Both sides are scored on their best nine, which also
+      covers one person going quiet. Settled 10 December 2026
 - [ ] **What going to the bunker should cost.** Its own discussion, raised
       7 December 2026. Three models: a limited number of requests a season, a
       wagered stake, or both. The wager comes from the club's trivia nights, where
