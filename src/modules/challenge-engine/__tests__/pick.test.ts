@@ -20,7 +20,7 @@ const args = (over: Partial<PickArgs> = {}): PickArgs => ({
 const byId = (id: string) => CATALOGUE.find((c) => c.id === id) as Challenge;
 
 describe("the catalogue", () => {
-  it("covers eight of the twelve scoring modes, and says which four it does not", () => {
+  it("covers nine of the twelve scoring modes, and says which three it does not", () => {
     const covered = new Set(CATALOGUE.map((c) => c.scoring));
     expect([...covered].sort()).toEqual([
       "checklist",
@@ -31,11 +31,31 @@ describe("the catalogue", () => {
       "mostCorrect",
       "peerVote",
       "progress",
+      "survival",
     ]);
-    // The four left belong to the bracket shapes, the organiser's judging
+    // The three left belong to the bracket shapes, the organiser's judging
     // queue and the auction, none of which is built.
-    for (const mode of ["headToHead", "survival", "judged", "bid"]) {
+    for (const mode of ["headToHead", "judged", "bid"]) {
       expect(covered.has(mode as never), mode).toBe(false);
+    }
+  });
+
+  /**
+   * The draw's cooldown runs on the family, so what fills an immunity slot
+   * without repeating is the number of immunity-capable *families*, not the
+   * number of challenges. Five of them against seven slots is what had an
+   * eight-week season playing the same challenge twice.
+   */
+  it("has more immunity families than an eight-week season has immunity slots", () => {
+    const families = new Set(
+      CATALOGUE.filter((c) => c.kinds.includes("immunity")).map((c) => c.familyId),
+    );
+    expect(families.size).toBeGreaterThan(7);
+  });
+
+  it("keeps every immunity challenge auto-judged, so nobody has to mark seven weeks of them", () => {
+    for (const c of CATALOGUE.filter((x) => x.kinds.includes("immunity"))) {
+      expect(["auto", "peer-vote"], c.id).toContain(c.judging);
     }
   });
 
@@ -86,6 +106,20 @@ describe("the catalogue", () => {
 });
 
 describe("pickChallenges", () => {
+  /**
+   * The point of the five extra immunity challenges. Before them the pool was
+   * five families against seven slots, and a full-size season played the same
+   * immunity twice. Checked across several seeds because one seed getting
+   * lucky proves nothing.
+   */
+  it("gets through a full-size season without repeating an immunity challenge", () => {
+    for (const seed of ["game-1", "game-2", "game-3", "game-4", "game-5"]) {
+      const picks = pickChallenges(args({ seed })).picks.filter((p) => p.kind === "immunity");
+      const ids = picks.map((p) => p.challengeId);
+      expect(new Set(ids).size, `${seed}: ${ids.join(",")}`).toBe(ids.length);
+    }
+  });
+
   it("fills every slot the plan asks for", () => {
     const result = pickChallenges(args());
     const wanted = PLAN.periods.reduce((n, p) => n + p.challenges.length, 0);

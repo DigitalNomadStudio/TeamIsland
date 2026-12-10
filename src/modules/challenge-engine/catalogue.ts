@@ -504,10 +504,235 @@ const splitTheDifference: Challenge = {
 };
 
 /**
- * The seed catalogue: thirteen challenges covering eight of the twelve scoring
- * modes. `headToHead`, `survival`, `judged` and `bid` are not seeded yet — they
- * belong to the bracket shapes, the organiser's judging queue and the auction.
+ * The seed catalogue: eighteen challenges covering nine of the twelve scoring
+ * modes. `headToHead`, `judged` and `bid` are not seeded yet — they belong to
+ * the bracket shapes, the organiser's judging queue and the auction.
+ *
+ * Ten of the eighteen can take an immunity slot, against seven slots in an
+ * eight-week season.
  */
+/**
+ * The five below close the second gap the draw found. Of the thirteen above,
+ * only five can legally take an immunity slot — Who Said What, Lights in
+ * Order, Hold the Rope, Best Caption and Secret Allocation — against seven
+ * immunity slots in an eight-week season. Five families for seven weeks is
+ * what left the season repeating itself.
+ *
+ * Each one is a family and a format nobody else uses, because the draw's
+ * cooldown runs on the family: a sixth quiz would not buy a single week of
+ * spread. All five are core, camera-free, scored by the app and need nothing
+ * but the phone, so a season built from core alone still never has to stamp,
+ * store or ask consent for a photo.
+ *
+ * Between them they also seed `survival`, the first of the four scoring modes
+ * the catalogue had no challenge for.
+ *
+ * **On the numbering.** These are A83 to A87, past the end of the sweeps'
+ * eighty-two, and that is deliberate. The README had five sweep ids pencilled
+ * in for this job — A04, A07, A16, A43, A78 — but the sweeps themselves are
+ * not in this repository, so there was no way to check what those five
+ * actually are beyond a one-line name. Writing different challenges under
+ * their ids would have made a collision that only showed up on the day
+ * somebody imported the real ones. The five sweep ids stay unwritten and
+ * still want writing; these five fill the same gap under ids nothing else
+ * claims.
+ */
+
+/**
+ * A83. Visual, not knowledge — a scan-and-spot that an eight-year-old and a
+ * professor are equally good at, which is the point of having it in a pool
+ * otherwise heavy on knowing things.
+ *
+ * Scored on the round you went out in, so it ends with a handful of people
+ * still in and everybody watching. The only challenge in the catalogue where
+ * a wrong answer ends your go rather than costing you points.
+ */
+const oddOneOut: Challenge = {
+  id: "A83",
+  packIds: [CORE_PACK_ID],
+  familyId: "elimination-rounds",
+  name: "Odd One Out",
+  type: "skill",
+  kinds: ["immunity"],
+  format: "spot-the-one",
+  scoring: "survival",
+  normalise: "raw",
+  judging: "auto",
+  result: "progress",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 12, cap: 25 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A83-t1", kind: "rule", text: "No pinching to zoom in." },
+    { id: "A83-t2", kind: "rule", text: "One wrong answer and you are out, with no second go." },
+  ],
+  copy: {
+    drop: "One of them is not like the others. Keep going until you are wrong.",
+    brief:
+      "A grid of shapes, and one is different. Tap it and the next grid is harder. Get one wrong and your go is over — you are ranked on how far you got.",
+    proof: "The app keeps the round you went out in.",
+    recap: "It got silly around round nine.",
+  },
+};
+
+/**
+ * A84. The long think, and the only immunity in the pool that rewards sitting
+ * down with a pen. Deliberately twenty minutes rather than five: a season of
+ * nothing but quick reactions has no room for the player who is slow and
+ * right.
+ */
+const breakTheCode: Challenge = {
+  id: "A84",
+  packIds: [CORE_PACK_ID],
+  familyId: "cipher",
+  name: "Break the Code",
+  type: "brain",
+  kinds: ["immunity"],
+  format: "cipher",
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 20, cap: 40 },
+  players: { min: 1 },
+  units: ["week"],
+  twists: [
+    { id: "A84-t1", kind: "rule", text: "No writing anything down." },
+    { id: "A84-t2", kind: "rule", text: "The first guess you type is the one that counts." },
+  ],
+  copy: {
+    drop: "A line of nonsense, and the key is in it somewhere.",
+    brief:
+      "One sentence, one substitution. Work out the key and type the sentence back. Wrong guesses cost you time, so think before you type.",
+    proof: "The app keeps the time from the drop.",
+    recap: "Two of you had it in four minutes. The rest of us had a long night.",
+  },
+};
+
+/**
+ * A85. Scored on the best word rather than the most words, so a player with
+ * ten minutes and one good idea beats a player with ten minutes and a
+ * thesaurus. Keeps it winnable on a phone between other things.
+ */
+const theLongWord: Challenge = {
+  id: "A85",
+  packIds: [CORE_PACK_ID],
+  familyId: "word-grid",
+  name: "The Long Word",
+  type: "brain",
+  kinds: ["immunity"],
+  format: "word-grid",
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "score",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "best-of-many",
+  minutes: { typical: 12, cap: 25 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A85-t1", kind: "rule", text: "Nothing shorter than five letters counts." },
+    { id: "A85-t2", kind: "rule", text: "No proper nouns, however much you argue for them." },
+  ],
+  copy: {
+    drop: "Sixteen letters. Find the longest thing in them.",
+    brief:
+      "Build the longest word you can from the letters on the grid. You can keep trying until the deadline and only your best one counts.",
+    proof: "The app checks the word against its list.",
+    recap: "Somebody found an eleven. Nobody is quite sure it is a word.",
+  },
+};
+
+/**
+ * A86. The second physical, and like the first it carries the fairness rule —
+ * a steady hand is a steady hand, but a phone on a train is not a phone on a
+ * kitchen table, and personal-best scoring is what stops the challenge being
+ * won by whoever happened to be sitting still.
+ */
+const steadyHands: Challenge = {
+  id: "A86",
+  packIds: [CORE_PACK_ID],
+  familyId: "balance",
+  name: "Steady Hands",
+  type: "physical",
+  kinds: ["immunity"],
+  format: "tilt-balance",
+  scoring: "longest",
+  normalise: "personal-best",
+  judging: "auto",
+  result: "duration",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "best-of-many",
+  minutes: { typical: 10, cap: 20 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A86-t1", kind: "rule", text: "Standing up, with the phone on your flat palm." },
+    { id: "A86-t2", kind: "rule", text: "Your weaker hand only." },
+  ],
+  copy: {
+    drop: "Keep it level. The moment it tips, you are done.",
+    brief:
+      "Hold the phone flat and keep the marker inside the ring. It drifts, and it gets harder the longer you last. Your best go counts.",
+    proof: "The app keeps the time.",
+    recap: "Hands were shaking by the end of it.",
+  },
+  safetyNote: "Stand somewhere you would not mind dropping the phone, and not on anything.",
+};
+
+/**
+ * A87. Social, and the one that gets people talking about each other rather
+ * than at the screen. Scored against the group's real answer, so there is no
+ * right answer to look up and no advantage in being clever — only in paying
+ * attention to the people you are playing with.
+ */
+const readTheRoom: Challenge = {
+  id: "A87",
+  packIds: [CORE_PACK_ID],
+  familyId: "read-the-group",
+  name: "Read the Room",
+  type: "social",
+  kinds: ["immunity"],
+  format: "ordering",
+  scoring: "closest",
+  normalise: "raw",
+  judging: "auto",
+  result: "ranking",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 10, cap: 20 },
+  players: { min: 5 },
+  units: ["week", "night"],
+  seasonAware: true,
+  twists: [
+    { id: "A87-t1", kind: "rule", text: "You have to put yourself somewhere in the order." },
+    { id: "A87-t2", kind: "rule", text: "No talking to anybody about it first." },
+  ],
+  copy: {
+    drop: "Put everybody in order. The island already knows the answer.",
+    brief:
+      "Drag the players into the order you think they really come in. You are scored on how far off you are, not on getting it exactly right.",
+    proof: "Your order, locked in at the deadline.",
+    recap: "Some of you know this lot better than they know themselves.",
+  },
+};
+
+
 export const CATALOGUE: Challenge[] = [
   whoSaidWhat,
   lightsInOrder,
@@ -522,6 +747,11 @@ export const CATALOGUE: Challenge[] = [
   beatTheLight,
   closestWithoutGoingOver,
   splitTheDifference,
+  oddOneOut,
+  breakTheCode,
+  theLongWord,
+  steadyHands,
+  readTheRoom,
 ];
 
 export function getChallenge(id: string): Challenge | undefined {

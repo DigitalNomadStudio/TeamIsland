@@ -198,15 +198,21 @@ place to change each when the call is made.
 
 ## Still open
 
-- **The immunity pool is now the thin one.** Five of the thirteen can award immunity,
-  against seven immunity slots, so an eight-week season draws two rematches. The
-  quick-fire gap the draw first found is closed — every quick-fire in a season is now
-  a different challenge. Anything that awards immunity has to be worth a week, so this
-  is a deliberate shortlist rather than an oversight, but a couple more would remove
-  the rematches: A04 Decoy Mosaic, A07 The Long Story, A16 First to the Buzzer, A43
-  Stand Your Ground and A78 Sabotage are all immunity keepers in the sweeps.
-- **The seed set is thirteen of 82.** Writing out the rest is content work, and the
-  draw warns in amber whenever the pool cannot cover a season.
+- **The seed set is eighteen, thirteen of them from the sweeps' 82.** Writing out the
+  rest is content work, and the draw warns in amber whenever the pool cannot cover a
+  season.
+- **Five sweep ids are still owed.** A04 Decoy Mosaic, A07 The Long Story, A16 First
+  to the Buzzer, A43 Stand Your Ground and A78 Sabotage were pencilled in here as the
+  fix for the immunity gap. They have not been written, because the sweeps are not in
+  this repository and a one-line name is not enough to write a challenge from. The
+  gap was closed with A83–A87 instead, numbered past the end of the sweeps so that
+  importing the real five later collides with nothing. If the sweeps arrive, these
+  five ids are still open.
+- **Twelve players is the thin case now.** At 20 and 30 players an eight-week season
+  draws seven different immunity challenges. At 12 it still draws one rematch in
+  about half of seeds, because `players.min` takes Secret Allocation (6) and Read the
+  Room (5) off the table once the sides have shrunk. Lowering those minimums would
+  make the number look better and the challenges worse, so they stand.
 - **A02 Pairs in the Sand is an addition.** The proposal's six list A01 against
   `fastest`, but A01's own catalogue entry scores on the round reached, which is
   `progress`. Without A02 the seed set never exercises a timed challenge at all.
