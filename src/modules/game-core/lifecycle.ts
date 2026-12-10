@@ -25,6 +25,23 @@ export function todayISO(now: Date = new Date()): string {
 }
 
 /**
+ * One deadline, one clock.
+ *
+ * A challenge closes at the same moment for everybody, and it is shown in the
+ * island's own time rather than the reader's. A player in Perth and a player
+ * in Sydney should read the same "closes Monday 8pm" and neither should think
+ * they have three hours the other one hasn't.
+ *
+ * It is also load-bearing for rendering. The server runs in Singapore and the
+ * phones do not, so a date formatted in "whatever timezone this machine is in"
+ * comes out differently on each and React fails to hydrate. Pinning the locale
+ * is not enough on its own: the timezone has to be pinned too.
+ *
+ * Should become a season setting the first time a game spans two countries.
+ */
+export const ISLAND_TIME_ZONE = "Australia/Sydney";
+
+/**
  * Milliseconds since the epoch, for timing a challenge.
  *
  * Here rather than inline because the React purity rule rejects a bare

@@ -15,6 +15,7 @@ export {
   VAR_FLAGS_PER_SEASON,
   PRICE_PER_PLAYER_CENTS,
   defaultSetup,
+  ISLAND_TIME_ZONE,
   nowISO,
   nowMs,
   todayISO,

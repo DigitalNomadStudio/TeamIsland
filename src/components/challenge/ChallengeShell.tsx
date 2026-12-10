@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ISLAND_TIME_ZONE } from "@/modules/game-core";
 
 /**
  * The frame every challenge screen sits in: the host's line at the top, the
@@ -42,13 +43,19 @@ export function ChallengeShell({
   );
 }
 
-/** "Sunday 8:00 pm" from an ISO string. No clock read, just formatting. */
+/**
+ * "Sunday 8:00 pm" from an ISO string. No clock read, just formatting.
+ *
+ * Both the locale and the timezone are pinned. The locale alone is not enough:
+ * the server renders this in Singapore and the phone does not, and the two
+ * strings have to match or React cannot hydrate the page.
+ */
 export function formatDeadline(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString("en-AU", {
+  return new Date(iso).toLocaleString("en-AU", {
     weekday: "long",
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: ISLAND_TIME_ZONE,
   });
 }

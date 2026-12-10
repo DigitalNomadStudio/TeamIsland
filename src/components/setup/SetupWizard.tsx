@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   defaultSetup,
+  ISLAND_TIME_ZONE,
   planSeason,
   SEASON_FORMATS,
   seasonPriceCents,
@@ -28,12 +29,17 @@ import { SignInPanel } from "@/components/account/SignInPanel";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** "Monday 7 December". Locale is pinned so the server and the browser agree. */
+/**
+ * "Monday 7 December". Locale *and* timezone are pinned so the server and the
+ * browser agree — a date-only string is midnight UTC, and formatted in the
+ * reader's own timezone it lands on the day before for anybody west of it.
+ */
 function longDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-AU", {
     weekday: "long",
     day: "numeric",
     month: "long",
+    timeZone: ISLAND_TIME_ZONE,
   });
 }
 
