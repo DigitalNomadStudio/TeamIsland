@@ -45,7 +45,7 @@
     "about": "Hosting, sign-in and the database everything runs on.",
     "mvp": true,
     "milestone": "Notifications to phones",
-    "done": false
+    "done": true
   },
   {
     "component": "setup",
@@ -373,7 +373,7 @@
     "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
     "mvp": true,
     "milestone": "Push alerts for new messages",
-    "done": false
+    "done": true
   },
   {
     "component": "safety",
