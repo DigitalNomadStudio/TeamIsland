@@ -1,0 +1,181 @@
+/**
+ * Council on the server: the only code that reads a ballot.
+ *
+ * Thin on purpose. Every rule is the voting module's or game core's; this file
+ * fetches the documents, hands them to a pure function with the time, and
+ * writes back what it gets. Each step runs in a transaction, so two phones
+ * asking at the same moment cannot open a council twice or read past each
+ * other, and a vote cast in the last second either lands before the count or
+ * is refused.
+ *
+ * Takes the database as an argument so the emulator test can drive it too.
+ */
+import type { Firestore, Transaction } from "firebase-admin/firestore";
+import { activePlayers, voteOut, type Player, type Season } from "@/modules/game-core";
+import {
+  DEFAULT_LIVE_TIMING,
+  advanceLive,
+  ballotKey,
+  castLiveBallot,
+  councilsTonight,
+  needsAdvance,
+  openLive,
+  type Ballot,
+  type BallotCheck,
+  type LiveCouncil,
+} from "@/modules/voting";
+import { paths } from "./collections";
+
+/** A council document is the readable LiveCouncil, keyed by the council's id. */
+const councilDoc = (db: Firestore, seasonId: string, councilId: string) =>
+  db.doc(`${paths.councils(seasonId)}/${councilId}`);
+
+const votesOf = (db: Firestore, seasonId: string, councilId: string) =>
+  db.collection(paths.votes(seasonId, councilId));
+
+/** A fixed seed per council, so the reveal order can be replayed. */
+function seedFor(seasonId: string, councilId: string): number {
+  let h = 2166136261;
+  for (const ch of `${seasonId}/${councilId}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+export async function castVoteFor(
+  db: Firestore,
+  uid: string,
+  seasonId: string,
+  councilId: string,
+  candidateId: string,
+  nowMs: number,
+): Promise<BallotCheck> {
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(councilDoc(db, seasonId, councilId));
+    if (!snap.exists) return { ok: false, message: "That council is not open." };
+    const live = snap.data() as LiveCouncil;
+    const { ballot, check } = castLiveBallot(live, uid, candidateId, nowMs);
+    if (ballot) tx.set(votesOf(db, seasonId, councilId).doc(ballotKey(ballot)), ballot);
+    return check;
+  });
+}
+
+/** The caller's own vote this round, and nobody else's. */
+export async function myVoteFor(
+  db: Firestore,
+  uid: string,
+  seasonId: string,
+  councilId: string,
+): Promise<string | null> {
+  const snap = await councilDoc(db, seasonId, councilId).get();
+  if (!snap.exists) return null;
+  const live = snap.data() as LiveCouncil;
+  const vote = await votesOf(db, seasonId, councilId)
+    .doc(ballotKey({ round: live.council.revoteRound, voterId: uid }))
+    .get();
+  return vote.exists ? (vote.data() as Ballot).candidateId : null;
+}
+
+export async function isInSeason(db: Firestore, uid: string, seasonId: string): Promise<boolean> {
+  const [player, season] = await Promise.all([
+    db.doc(paths.player(seasonId, uid)).get(),
+    db.doc(paths.season(seasonId)).get(),
+  ]);
+  return player.exists || (season.exists && (season.data() as Season).organiserId === uid);
+}
+
+/**
+ * Open tonight's councils if they are due, then move every open council along.
+ *
+ * Opens only the latest period whose council time has passed. A council that
+ * nobody looked at during its whole window still opens, late, with a full
+ * voting window from now: a torch going out late beats a season that skips one.
+ */
+export async function tickSeason(db: Firestore, seasonId: string, nowMs: number): Promise<void> {
+  const timing = DEFAULT_LIVE_TIMING;
+  const seasonSnap = await db.doc(paths.season(seasonId)).get();
+  if (!seasonSnap.exists) return;
+  const season = seasonSnap.data() as Season;
+
+  const due = [...season.plan.periods]
+    .reverse()
+    .find((p) => p.council && Date.parse(p.council.at) <= nowMs);
+
+  const alreadyOpen =
+    due &&
+    !(await db.collection(paths.councils(seasonId)).where("council.period", "==", due.index).limit(1).get())
+      .empty;
+
+  if (due?.council && !alreadyOpen) {
+    const council = due.council;
+    await db.runTransaction(async (tx) => {
+      const existing = await tx.get(
+        db.collection(paths.councils(seasonId)).where("council.period", "==", due.index),
+      );
+      if (!existing.empty) return;
+      const players = (await tx.get(db.collection(paths.players(seasonId)))).docs.map(
+        (d) => d.data() as Player,
+      );
+      const at = Date.parse(council.at);
+      const openedAtMs = nowMs - at < timing.votingMs ? at : nowMs;
+      const made = councilsTonight({
+        seasonId,
+        period: due.index,
+        at: council.at,
+        eliminations: council.eliminations,
+        perTribe: council.perTribe && !season.merged,
+        players: activePlayers(players).map((p) => ({ id: p.id, tribeId: p.tribeId })),
+        // Immunity is not fed from the challenge results yet. See the voting README.
+        immuneIds: [],
+      });
+      for (const c of made) {
+        const live = openLive({ council: c, openedAtMs, seed: seedFor(seasonId, c.id), timing });
+        tx.set(councilDoc(db, seasonId, c.id), live);
+      }
+    });
+  }
+
+  const open = await db
+    .collection(paths.councils(seasonId))
+    .where("council.status", "in", ["open", "revote"])
+    .get();
+  for (const doc of open.docs) {
+    await advanceOne(db, season, doc.id, nowMs);
+  }
+}
+
+async function advanceOne(db: Firestore, season: Season, councilId: string, nowMs: number) {
+  await db.runTransaction(async (tx: Transaction) => {
+    const ref = councilDoc(db, season.id, councilId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) return;
+    const live = snap.data() as LiveCouncil;
+    // Most ticks land between beats. Those read no ballot and write nothing.
+    if (!needsAdvance(live, nowMs)) return;
+
+    const ballots = (await tx.get(votesOf(db, season.id, councilId))).docs.map(
+      (d) => d.data() as Ballot,
+    );
+    const players = (await tx.get(db.collection(paths.players(season.id)))).docs.map(
+      (d) => d.data() as Player,
+    );
+    const result = advanceLive(live, ballots, nowMs, {
+      players: players.map((p) => ({ id: p.id, reputation: p.reputation })),
+    });
+    if (!result.changed) return;
+    tx.set(ref, result.live);
+
+    if (result.settledOutIds) {
+      const period = live.council.period;
+      const exileStillOpen = season.plan.exileReturnPeriods.some((r) => r > period);
+      for (const id of result.settledOutIds) {
+        const player = players.find((p) => p.id === id);
+        if (!player) continue;
+        const out = voteOut(player, period, exileStillOpen);
+        tx.set(
+          db.doc(paths.player(season.id, id)),
+          { status: out.status, leftAtPeriod: out.leftAtPeriod },
+          { merge: true },
+        );
+      }
+    }
+  });
+}

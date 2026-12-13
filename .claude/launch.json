@@ -6,6 +6,20 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "teamisland-emulators",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "dev", "-p", "3100"],
+      "port": 3100,
+      "env": {
+        "NEXT_DIST_DIR": ".next-emu",
+        "NEXT_PUBLIC_FIREBASE_EMULATORS": "1",
+        "NEXT_PUBLIC_FIREBASE_PROJECT_ID": "demo-teamisland",
+        "FIRESTORE_EMULATOR_HOST": "127.0.0.1:8080",
+        "FIREBASE_AUTH_EMULATOR_HOST": "127.0.0.1:9099",
+        "GCLOUD_PROJECT": "demo-teamisland"
+      }
     }
   ]
 }

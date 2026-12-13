@@ -1,0 +1,642 @@
+[
+  {
+    "component": "foundations",
+    "name": "Foundations",
+    "about": "Hosting, sign-in and the database everything runs on.",
+    "mvp": true,
+    "milestone": "App live on the web",
+    "done": true
+  },
+  {
+    "component": "foundations",
+    "name": "Foundations",
+    "about": "Hosting, sign-in and the database everything runs on.",
+    "mvp": true,
+    "milestone": "Both domains registered",
+    "done": true
+  },
+  {
+    "component": "foundations",
+    "name": "Foundations",
+    "about": "Hosting, sign-in and the database everything runs on.",
+    "mvp": true,
+    "milestone": "Sign-in",
+    "done": true
+  },
+  {
+    "component": "foundations",
+    "name": "Foundations",
+    "about": "Hosting, sign-in and the database everything runs on.",
+    "mvp": true,
+    "milestone": "Seasons saved to the database",
+    "done": true
+  },
+  {
+    "component": "foundations",
+    "name": "Foundations",
+    "about": "Hosting, sign-in and the database everything runs on.",
+    "mvp": true,
+    "milestone": "Installs and opens like a phone app",
+    "done": true
+  },
+  {
+    "component": "foundations",
+    "name": "Foundations",
+    "about": "Hosting, sign-in and the database everything runs on.",
+    "mvp": true,
+    "milestone": "Notifications to phones",
+    "done": false
+  },
+  {
+    "component": "setup",
+    "name": "Season setup",
+    "about": "The organiser picks the format, island, host and who pays, and sees the whole season.",
+    "mvp": true,
+    "milestone": "Season planner rules",
+    "done": true
+  },
+  {
+    "component": "setup",
+    "name": "Season setup",
+    "about": "The organiser picks the format, island, host and who pays, and sees the whole season.",
+    "mvp": true,
+    "milestone": "Setup screen",
+    "done": true
+  },
+  {
+    "component": "setup",
+    "name": "Season setup",
+    "about": "The organiser picks the format, island, host and who pays, and sees the whole season.",
+    "mvp": true,
+    "milestone": "Season formats",
+    "done": true
+  },
+  {
+    "component": "setup",
+    "name": "Season setup",
+    "about": "The organiser picks the format, island, host and who pays, and sees the whole season.",
+    "mvp": true,
+    "milestone": "Who-pays and finale pickers",
+    "done": true
+  },
+  {
+    "component": "setup",
+    "name": "Season setup",
+    "about": "The organiser picks the format, island, host and who pays, and sees the whole season.",
+    "mvp": true,
+    "milestone": "Launch a season",
+    "done": true
+  },
+  {
+    "component": "setup",
+    "name": "Season setup",
+    "about": "The organiser picks the format, island, host and who pays, and sees the whole season.",
+    "mvp": true,
+    "milestone": "Host intros in real voices",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Invite code and join screen",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Departure lounge",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Roster screen",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Offsiders help run it",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Late joiners and replacements",
+    "done": false
+  },
+  {
+    "component": "payments",
+    "name": "Payments",
+    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "mvp": true,
+    "milestone": "Stand-in: organiser marks paid",
+    "done": true
+  },
+  {
+    "component": "payments",
+    "name": "Payments",
+    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "mvp": true,
+    "milestone": "Payment link with each invite",
+    "done": false
+  },
+  {
+    "component": "payments",
+    "name": "Payments",
+    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "mvp": true,
+    "milestone": "One payment for the game",
+    "done": false
+  },
+  {
+    "component": "payments",
+    "name": "Payments",
+    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "mvp": true,
+    "milestone": "Top-ups for late joiners",
+    "done": false
+  },
+  {
+    "component": "guide",
+    "name": "The Guide",
+    "about": "Finn explains the game in a minute or two, then hands over to the host.",
+    "mvp": true,
+    "milestone": "Character written",
+    "done": true
+  },
+  {
+    "component": "guide",
+    "name": "The Guide",
+    "about": "Finn explains the game in a minute or two, then hands over to the host.",
+    "mvp": true,
+    "milestone": "Onboarding script",
+    "done": false
+  },
+  {
+    "component": "guide",
+    "name": "The Guide",
+    "about": "Finn explains the game in a minute or two, then hands over to the host.",
+    "mvp": true,
+    "milestone": "Onboarding screens",
+    "done": false
+  },
+  {
+    "component": "guide",
+    "name": "The Guide",
+    "about": "Finn explains the game in a minute or two, then hands over to the host.",
+    "mvp": true,
+    "milestone": "Hand-over to the host",
+    "done": false
+  },
+  {
+    "component": "tribes",
+    "name": "Tribe split",
+    "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
+    "mvp": true,
+    "milestone": "Four ways to split, in the rules",
+    "done": true
+  },
+  {
+    "component": "tribes",
+    "name": "Tribe split",
+    "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
+    "mvp": true,
+    "milestone": "Tribe names and bandana colours",
+    "done": true
+  },
+  {
+    "component": "tribes",
+    "name": "Tribe split",
+    "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
+    "mvp": true,
+    "milestone": "Captains pick teams on screen",
+    "done": false
+  },
+  {
+    "component": "tribes",
+    "name": "Tribe split",
+    "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
+    "mvp": true,
+    "milestone": "Tribe reveal screen",
+    "done": false
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "Challenge rules and scoring",
+    "done": true
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "Packs and catalogue",
+    "done": true
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "Play screens",
+    "done": true
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "In-app camera with stamped proof",
+    "done": true
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "Random twists",
+    "done": true
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "Immunity decided",
+    "done": true
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "24 challenges for a full season",
+    "done": false
+  },
+  {
+    "component": "challenges",
+    "name": "Challenges",
+    "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
+    "mvp": true,
+    "milestone": "Rally clues unlocked by place",
+    "done": false
+  },
+  {
+    "component": "bunker",
+    "name": "The bunker",
+    "about": "A disputed entry goes to a panel of the players who are out.",
+    "mvp": true,
+    "milestone": "Dispute rules",
+    "done": true
+  },
+  {
+    "component": "bunker",
+    "name": "The bunker",
+    "about": "A disputed entry goes to a panel of the players who are out.",
+    "mvp": true,
+    "milestone": "Host makes the first call",
+    "done": true
+  },
+  {
+    "component": "bunker",
+    "name": "The bunker",
+    "about": "A disputed entry goes to a panel of the players who are out.",
+    "mvp": true,
+    "milestone": "Panel of players who are out",
+    "done": true
+  },
+  {
+    "component": "bunker",
+    "name": "The bunker",
+    "about": "A disputed entry goes to a panel of the players who are out.",
+    "mvp": true,
+    "milestone": "Bunker screens",
+    "done": false
+  },
+  {
+    "component": "chat",
+    "name": "Chats and drops",
+    "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
+    "mvp": true,
+    "milestone": "Twelve rooms, sealed in code",
+    "done": true
+  },
+  {
+    "component": "chat",
+    "name": "Chats and drops",
+    "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
+    "mvp": true,
+    "milestone": "Messages",
+    "done": true
+  },
+  {
+    "component": "chat",
+    "name": "Chats and drops",
+    "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
+    "mvp": true,
+    "milestone": "Timed idol and advantage drops",
+    "done": true
+  },
+  {
+    "component": "chat",
+    "name": "Chats and drops",
+    "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
+    "mvp": true,
+    "milestone": "Chat screens",
+    "done": false
+  },
+  {
+    "component": "chat",
+    "name": "Chats and drops",
+    "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
+    "mvp": true,
+    "milestone": "Live messages in the database",
+    "done": false
+  },
+  {
+    "component": "chat",
+    "name": "Chats and drops",
+    "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
+    "mvp": true,
+    "milestone": "Push alerts for new messages",
+    "done": false
+  },
+  {
+    "component": "safety",
+    "name": "Chat safety",
+    "about": "A word list on every message, a report button, and a person who acts on it.",
+    "mvp": true,
+    "milestone": "Word list checks every message",
+    "done": true
+  },
+  {
+    "component": "safety",
+    "name": "Chat safety",
+    "about": "A word list on every message, a report button, and a person who acts on it.",
+    "mvp": true,
+    "milestone": "Report button",
+    "done": false
+  },
+  {
+    "component": "safety",
+    "name": "Chat safety",
+    "about": "A word list on every message, a report button, and a person who acts on it.",
+    "mvp": true,
+    "milestone": "Case queue: warn, remove, evacuate",
+    "done": false
+  },
+  {
+    "component": "council",
+    "name": "Tribal council",
+    "about": "Secret votes on your own phone, revealed one by one.",
+    "mvp": true,
+    "milestone": "Secret votes, reveal and tie-breaks",
+    "done": true
+  },
+  {
+    "component": "council",
+    "name": "Tribal council",
+    "about": "Secret votes on your own phone, revealed one by one.",
+    "mvp": true,
+    "milestone": "Jury vote",
+    "done": true
+  },
+  {
+    "component": "council",
+    "name": "Tribal council",
+    "about": "Secret votes on your own phone, revealed one by one.",
+    "mvp": true,
+    "milestone": "Voting screen",
+    "done": true
+  },
+  {
+    "component": "council",
+    "name": "Tribal council",
+    "about": "Secret votes on your own phone, revealed one by one.",
+    "mvp": true,
+    "milestone": "Live one-by-one reveal",
+    "done": true
+  },
+  {
+    "component": "exile",
+    "name": "Exile Island",
+    "about": "Voted-out players keep playing, and the best one fights their way back.",
+    "mvp": true,
+    "milestone": "Exile rules: ladder and return",
+    "done": true
+  },
+  {
+    "component": "exile",
+    "name": "Exile Island",
+    "about": "Voted-out players keep playing, and the best one fights their way back.",
+    "mvp": true,
+    "milestone": "Exile rooms and weekly message",
+    "done": true
+  },
+  {
+    "component": "exile",
+    "name": "Exile Island",
+    "about": "Voted-out players keep playing, and the best one fights their way back.",
+    "mvp": true,
+    "milestone": "Exile screens",
+    "done": false
+  },
+  {
+    "component": "exile",
+    "name": "Exile Island",
+    "about": "Voted-out players keep playing, and the best one fights their way back.",
+    "mvp": true,
+    "milestone": "Return duel played in the app",
+    "done": false
+  },
+  {
+    "component": "finale",
+    "name": "Finale and sponsors",
+    "about": "The winner reveal, in the room or on every phone, and the sponsors' prizes.",
+    "mvp": true,
+    "milestone": "Winner reveal screen",
+    "done": false
+  },
+  {
+    "component": "finale",
+    "name": "Finale and sponsors",
+    "about": "The winner reveal, in the room or on every phone, and the sponsors' prizes.",
+    "mvp": true,
+    "milestone": "Remote finale with live jury",
+    "done": false
+  },
+  {
+    "component": "finale",
+    "name": "Finale and sponsors",
+    "about": "The winner reveal, in the room or on every phone, and the sponsors' prizes.",
+    "mvp": true,
+    "milestone": "Sponsors and weekly prizes",
+    "done": false
+  },
+  {
+    "component": "finale",
+    "name": "Finale and sponsors",
+    "about": "The winner reveal, in the room or on every phone, and the sponsors' prizes.",
+    "mvp": true,
+    "milestone": "Team collage with photo consent",
+    "done": false
+  },
+  {
+    "component": "host",
+    "name": "The host",
+    "about": "The character who drops the challenges, recaps the drama and runs council.",
+    "mvp": true,
+    "milestone": "Nineteen duties",
+    "done": true
+  },
+  {
+    "component": "host",
+    "name": "The host",
+    "about": "The character who drops the challenges, recaps the drama and runs council.",
+    "mvp": true,
+    "milestone": "Two hosts, fully written",
+    "done": true
+  },
+  {
+    "component": "host",
+    "name": "The host",
+    "about": "The character who drops the challenges, recaps the drama and runs council.",
+    "mvp": true,
+    "milestone": "Guardrails on every line",
+    "done": true
+  },
+  {
+    "component": "host",
+    "name": "The host",
+    "about": "The character who drops the challenges, recaps the drama and runs council.",
+    "mvp": true,
+    "milestone": "Faces and voices",
+    "done": true
+  },
+  {
+    "component": "host",
+    "name": "The host",
+    "about": "The character who drops the challenges, recaps the drama and runs council.",
+    "mvp": true,
+    "milestone": "AI lines connected",
+    "done": false
+  },
+  {
+    "component": "host",
+    "name": "The host",
+    "about": "The character who drops the challenges, recaps the drama and runs council.",
+    "mvp": true,
+    "milestone": "Host runs a week by itself",
+    "done": false
+  },
+  {
+    "component": "island",
+    "name": "Island look and sound",
+    "about": "The look and sound of the island, in every screen.",
+    "mvp": true,
+    "milestone": "Five islands planned",
+    "done": true
+  },
+  {
+    "component": "island",
+    "name": "Island look and sound",
+    "about": "The look and sound of the island, in every screen.",
+    "mvp": true,
+    "milestone": "Tropical colours and type throughout",
+    "done": true
+  },
+  {
+    "component": "island",
+    "name": "Island look and sound",
+    "about": "The look and sound of the island, in every screen.",
+    "mvp": true,
+    "milestone": "Island artwork",
+    "done": false
+  },
+  {
+    "component": "island",
+    "name": "Island look and sound",
+    "about": "The look and sound of the island, in every screen.",
+    "mvp": true,
+    "milestone": "Original music",
+    "done": false
+  },
+  {
+    "component": "gamification",
+    "name": "Avatars and reputation",
+    "about": "Avatars, bandanas, reputation and mission passed moments.",
+    "mvp": true,
+    "milestone": "Avatars and bandanas",
+    "done": false
+  },
+  {
+    "component": "gamification",
+    "name": "Avatars and reputation",
+    "about": "Avatars, bandanas, reputation and mission passed moments.",
+    "mvp": true,
+    "milestone": "Reputation score",
+    "done": false
+  },
+  {
+    "component": "gamification",
+    "name": "Avatars and reputation",
+    "about": "Avatars, bandanas, reputation and mission passed moments.",
+    "mvp": true,
+    "milestone": "Mission passed moments",
+    "done": false
+  },
+  {
+    "component": "admin",
+    "name": "Back office",
+    "about": "Our back office: users, seasons and the content behind them.",
+    "mvp": true,
+    "milestone": "Users and seasons view",
+    "done": false
+  },
+  {
+    "component": "admin",
+    "name": "Back office",
+    "about": "Our back office: users, seasons and the content behind them.",
+    "mvp": true,
+    "milestone": "Test-account flag",
+    "done": false
+  },
+  {
+    "component": "admin",
+    "name": "Back office",
+    "about": "Our back office: users, seasons and the content behind them.",
+    "mvp": true,
+    "milestone": "Content for islands, hosts and packs",
+    "done": false
+  },
+  {
+    "component": "bigscreen",
+    "name": "Big screen",
+    "about": "A TV view for the room, and video calls. After the first season.",
+    "mvp": false,
+    "milestone": "Paired TV view",
+    "done": false
+  },
+  {
+    "component": "bigscreen",
+    "name": "Big screen",
+    "about": "A TV view for the room, and video calls. After the first season.",
+    "mvp": false,
+    "milestone": "Video rooms",
+    "done": false
+  }
+]

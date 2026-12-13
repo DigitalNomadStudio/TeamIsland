@@ -6,8 +6,13 @@
  * false the setup screen still works, it just keeps the season in memory.
  */
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
+import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  initializeFirestore,
+  type Firestore,
+} from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 
 const config = {
@@ -18,6 +23,12 @@ const config = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
+
+/**
+ * Talk to the local emulators instead of the real project. Only for trying a
+ * flow end to end on one machine; set with NEXT_PUBLIC_FIREBASE_EMULATORS=1.
+ */
+const useEmulators = process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === "1";
 
 export function firebaseConfigured(): boolean {
   return Boolean(config.apiKey && config.projectId && config.appId);
@@ -44,6 +55,7 @@ export function getDb(): Firestore | null {
   if (!firestore) {
     try {
       firestore = initializeFirestore(app, { ignoreUndefinedProperties: true });
+      if (useEmulators) connectFirestoreEmulator(firestore, "127.0.0.1", 8080);
     } catch {
       // Already initialised somewhere else this session.
       firestore = getFirestore(app);
@@ -52,9 +64,16 @@ export function getDb(): Firestore | null {
   return firestore;
 }
 
+let auth: Auth | null = null;
+
 export function getAuthClient(): Auth | null {
   const app = getFirebaseApp();
-  return app ? getAuth(app) : null;
+  if (!app) return null;
+  if (!auth) {
+    auth = getAuth(app);
+    if (useEmulators) connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  }
+  return auth;
 }
 
 export function getStorageClient(): FirebaseStorage | null {

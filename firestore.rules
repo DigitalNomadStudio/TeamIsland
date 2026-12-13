@@ -164,15 +164,17 @@ service cloud.firestore {
       // like everybody else and cannot touch it: no moving a council, no
       // changing how many torches go out, no reaching into a vote.
       match /councils/{councilId} {
+        // The council document holds what has been read out and nothing more:
+        // never a ballot, never a vote that is still to come.
         allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
-        allow write: if false; // Cloud Functions only
+        allow write: if false; // The server only, which moves it on the clock.
 
-        // Votes are write-only from a phone. Nobody reads them until the server
-        // publishes the reveal, which is what keeps the drama intact.
+        // Votes never leave the server. A phone casts one through the server,
+        // which checks it against the council's rules, and nobody reads them
+        // back: the reveal on the council document is the only way out, which
+        // is what keeps the drama intact.
         match /votes/{voteId} {
-          allow read: if false;
-          allow create: if isPlayer(seasonId) && request.resource.data.voterId == request.auth.uid;
-          allow update, delete: if false;
+          allow read, write: if false;
         }
       }
 

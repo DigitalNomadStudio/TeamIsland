@@ -47,6 +47,15 @@ Three rules the UI keeps breaking if nobody writes them down:
   what the two sides are, the ban is on the catchphrase and not the noun, and no
   replacement read better. Settled, so do not raise it again.
 
+## The build dashboard
+
+[docs/build-progress.json](./docs/build-progress.json) is the checklist behind Les's
+"Building the island" dashboard (artifact `3100cd2d-0ae9-4109-8ac3-3133ee6df622`).
+One row per piece a part of the game needs, in season order, with `done` true or false.
+When a piece lands, tick it in the same commit, then upload the file to the dashboard
+again and point its `datasets/milestones` at the new upload with a fresh `updated.at`.
+Tick a piece only when it works, not when it is started.
+
 ## Before you call something done
 
 ```bash

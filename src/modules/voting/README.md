@@ -57,6 +57,38 @@ round, so there is no way to peek at the count early by accident — which matte
 because the `vote-reveal` duty is forbidden from running ahead of the reveal and
 the guardrail should not be the only thing holding that line.
 
+## Live council
+
+`live.ts` runs a council across everybody's phones. It is still pure: the
+caller passes the time in and gets the next state back.
+
+- `councilsTonight(args)` turns a period's planned council into the councils
+  that open: one for the season, or one per tribe when `perTribe`.
+- `openLive` gives a `LiveCouncil`, the document every player can read. It never
+  holds a ballot, never says who voted for whom, and never holds a vote before
+  it has been read out. Who did not vote is a count, not a list.
+- `castLiveBallot` is `castBallot` with the clock in front of it: nothing goes
+  in after `closesAt`. `ballotKey` keys a ballot by round and voter, so a
+  changed vote overwrites the old one.
+- `advanceLive(live, ballots, nowMs)` moves it on: voting closes at `closesAt`,
+  one vote is read every `revealEveryMs` from the close, and a beat after the
+  last one the count settles, or a revote opens with its own window. Calling it
+  twice at the same moment changes nothing, so any phone can nudge it and
+  nobody has to be in charge of the clock.
+- `needsAdvance` says whether a nudge would change anything, without reading a
+  ballot, so most nudges cost one read.
+
+Who drives it: `src/lib/firebase/councils-server.ts` is the only code that reads
+a ballot. The phone casts through a server action, which checks the sign-in and
+the council's rules, and watches the council document. The database rules let
+no phone read or write a vote at all.
+
+Tried end to end against the local emulators with
+`src/lib/firebase/__tests__/councils.emulator.test.ts` (skipped unless the
+emulators are running) and `scripts/seed-council-emulator.mjs`, which seeds a
+season whose council closes in a minute so the screen at
+`/season/<id>/council` can be watched from vote to torch.
+
 ## Decisions baked in
 
 - The remote council is the base system. An in-person council is the same flow driven
@@ -110,3 +142,18 @@ carries `settledOutIds` and every outcome includes them.
   here as `eliminations` until it is settled.
 - Whether the tie-break rule should be an organiser choice at setup or fixed for
   everybody. It is a parameter today and nothing reads it from the setup screen yet.
+- **How long council stays open.** Voting runs 15 minutes from the council time,
+  a revote 5, and a vote is read every 6 seconds (`DEFAULT_LIVE_TIMING`). Nothing
+  in the PRD sets these; they are a guess at what reads well. Les's call.
+- **Which tribe loses the odd torch, live.** Until the PRD settles it,
+  `councilsTonight` gives the extra elimination to the larger tribe. A stand-in,
+  not a decision.
+- **Immunity is not fed in yet.** The live council opens with nobody immune,
+  because challenge results are not saved anywhere the server can read. The
+  council takes `immuneIds` already; it needs the challenge side to supply them.
+- **A council nobody voted at** goes to a revote in which everybody is tied, so
+  nobody can vote, and then to the ladder. It settles, but the revote is five
+  wasted minutes. Worth skipping straight to the tie-break.
+- **Nobody is nudged to the screen.** Council moves along while a phone has it
+  open. If nobody opens it, it opens and settles the next time somebody does.
+  A notification at council time is what fixes that.
