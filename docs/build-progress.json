@@ -133,7 +133,7 @@
     "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
     "mvp": true,
     "milestone": "Late joiners and replacements",
-    "done": false
+    "done": true
   },
   {
     "component": "payments",

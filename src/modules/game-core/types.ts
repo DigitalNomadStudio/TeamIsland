@@ -162,6 +162,12 @@ export interface Player {
   flagsLeft: number;
   /** Set when they were voted out or evacuated, so the host can recap it. */
   leftAtPeriod?: number;
+  /** The tribe an evacuated player left, so a replacement can take their place. */
+  formerTribeId?: string;
+  /** On an evacuated player: who took their place. */
+  replacedBy?: string;
+  /** On a replacement: whose place they took. */
+  replaces?: string;
   photoConsent: boolean;
   paid: boolean;
   isTestAccount: boolean;

@@ -118,6 +118,10 @@ const VELA: Host = {
     ],
     "exile-return": ["Somebody is back from Exile Island. Do try to look pleased."],
     evacuation: ["A player has left the island. The season carries on, as it always does."],
+    newcomer: [
+      "Somebody new has arrived on the island. Late, but the island has seen worse.",
+      "A new arrival. Find out what they are good at before they find out about you.",
+    ],
     "jury-vote": ["The jury has voted. First vote."],
     "winner-reveal": [
       "You are the last voted off the island. The season is yours. I will not pretend to be surprised.",
@@ -204,6 +208,10 @@ const HOLLIS: Host = {
     ],
     "exile-return": ["Somebody is back from Exile Island. They earned it."],
     evacuation: ["A player has left the island. The season carries on."],
+    newcomer: [
+      "Somebody new has arrived on the island. Make them welcome.",
+      "A new player has joined the island. They start level with everybody else.",
+    ],
     "jury-vote": ["The jury has voted. First vote."],
     "winner-reveal": ["You are the last voted off the island. The season is yours."],
   },

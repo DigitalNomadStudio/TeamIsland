@@ -506,31 +506,19 @@ export async function decideCase(
     if (player && player.status !== "evacuated") {
       const out = evacuate(player, got.state.period);
       await db.doc(paths.player(seasonId, player.id)).set(
-        { status: out.status, leftAtPeriod: out.leftAtPeriod, tribeId: FieldValue.delete() },
+        {
+          status: out.status,
+          leftAtPeriod: out.leftAtPeriod,
+          tribeId: FieldValue.delete(),
+          ...(out.formerTribeId ? { formerTribeId: out.formerTribeId } : {}),
+        },
         { merge: true },
       );
       for (const t of got.state.tribes.filter((t) => t.memberIds.includes(player.id))) {
         await db.doc(`${paths.tribes(seasonId)}/${t.id}`).update({ memberIds: FieldValue.arrayRemove(player.id) });
       }
       // The host announces it through the evacuation duty: flat, and never why.
-      const host = getHost(got.season.setup?.hostId ?? "");
-      const hostRoom = roomIdFor(seasonId, "host-channel");
-      const lineId = db.collection(chatPaths.lines(seasonId, hostRoom)).doc().id;
-      const announcement: LineDoc = {
-        id: lineId,
-        seasonId,
-        roomId: hostRoom,
-        authorId: "host",
-        authorName: host.name,
-        body: hostLines(host, "evacuation")[0],
-        sentAt: at,
-        status: "sent",
-        attributed: true,
-        subject: player.displayName,
-      };
-      await db.doc(`${chatPaths.lines(seasonId, hostRoom)}/${lineId}`).set(announcement);
-      await db.doc(chatPaths.room(seasonId, hostRoom)).set({ lastMessageAt: at }, { merge: true });
-      await alertRoom(db, sender, got.season, { id: hostRoom, kind: "host-channel" }, "host", nowMs);
+      await hostAnnounce(db, sender, got.season, "evacuation", player.displayName, nowMs);
     }
   }
 
@@ -559,4 +547,40 @@ export async function decideCase(
     await alertRoom(db, sender, fresh.season, { id: toRoom, kind: fx.tellAuthor.roomKind }, reviewer.uid, nowMs);
   }
   return { ok: true, message: decision.message ?? "Done." };
+}
+
+/**
+ * The host says one of its lines in the host channel, which everybody still in
+ * the season reads, and the channel buzzes their phones. `subject` is who the
+ * line is about, shown beside it, so the line itself never has to name anybody.
+ */
+export async function hostAnnounce(
+  db: Firestore,
+  sender: PushSender | null,
+  season: Season,
+  duty: "evacuation" | "newcomer",
+  subject: string,
+  nowMs: number,
+): Promise<void> {
+  const at = iso(nowMs);
+  const host = getHost(season.setup?.hostId ?? "");
+  const hostRoom = roomIdFor(season.id, "host-channel");
+  const lineId = db.collection(chatPaths.lines(season.id, hostRoom)).doc().id;
+  const lines = hostLines(host, duty);
+  const announcement: LineDoc = {
+    id: lineId,
+    seasonId: season.id,
+    roomId: hostRoom,
+    authorId: "host",
+    authorName: host.name,
+    // Picked by the subject, so the same arrival always reads the same way.
+    body: lines[[...subject].reduce((n, ch) => n + ch.charCodeAt(0), 0) % lines.length],
+    sentAt: at,
+    status: "sent",
+    attributed: true,
+    subject,
+  };
+  await db.doc(`${chatPaths.lines(season.id, hostRoom)}/${lineId}`).set(announcement);
+  await db.doc(chatPaths.room(season.id, hostRoom)).set({ lastMessageAt: at }, { merge: true });
+  await alertRoom(db, sender, season, { id: hostRoom, kind: "host-channel" }, "host", nowMs);
 }

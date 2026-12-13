@@ -46,6 +46,7 @@ export type HostDutyId =
   | "exile-message"
   | "exile-return"
   | "evacuation"
+  | "newcomer"
   | "jury-vote"
   | "winner-reveal";
 
@@ -371,6 +372,21 @@ export const HOST_DUTIES: HostDuty[] = [
       "Take a swipe at them. They may be back next season",
     ],
     fallback: "A player has left the island. The season carries on.",
+  },
+  {
+    id: "newcomer",
+    name: "Newcomer",
+    moment: "The organiser brings a late joiner or a replacement onto the island, before the first council",
+    audience: "everyone",
+    handed: ["Who has arrived", "Which tribe they are in", "Whose place they take, if anybody's"],
+    produces: "A short welcome that tells the island somebody new is here",
+    needs: "narration",
+    bigScreen: false,
+    mustNever: [
+      "Say why the newcomer is late, or why the person they replace left",
+      "Make them sound like a lesser player for arriving late. They start level",
+    ],
+    fallback: "Somebody new has arrived on the island.",
   },
   {
     id: "jury-vote",

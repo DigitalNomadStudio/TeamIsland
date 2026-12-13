@@ -62,6 +62,11 @@ wrong starts to cost money.
   councils and warns when a format cannot absorb the player count.
 - **Two VAR flags a season**, spent whether upheld or not (`VAR_FLAGS_PER_SEASON`).
 - **Evacuation is not elimination.** Separate status, no Exile, no jury seat.
+- **Late joiners and replacements come in up until the first council** (13 December
+  2026). A late joiner goes into the smaller tribe; a replacement takes an evacuated
+  dropout's tribe and starts fresh. The organiser brings them in from the roster, and
+  the invite link stops taking joins at the first council (`invite.joinBy`). See
+  `latecomers.ts`.
 - **$5 a player a season** (`PRICE_PER_PLAYER_CENTS`), each season charged separately.
 
 ## Still open

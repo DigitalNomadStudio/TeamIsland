@@ -21,6 +21,8 @@ import {
   rosterFromPlayers,
   summarisePlan,
   takenSeats,
+  waitingToComeIn,
+  openPlace,
   type Season,
   type SeasonRole,
   type Invite,
@@ -38,6 +40,7 @@ import {
   watchPlayers,
 } from "@/lib/firebase/seasons";
 import { SignInPanel } from "@/components/account/SignInPanel";
+import { bringIn } from "@/app/season/[id]/roster/actions";
 import { FillBar } from "./FillBar";
 
 /** The browser's origin, without a hydration mismatch and without an effect. */
@@ -97,6 +100,22 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [refused, setRefused] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [arrived, setArrived] = useState<string | null>(null);
+  const [bringing, setBringing] = useState<string | null>(null);
+
+  async function admitNow(p: Player, replacing?: Player) {
+    if (!user) return;
+    setProblem(null);
+    setArrived(null);
+    setBringing(p.id);
+    try {
+      const answer = await bringIn(await user.getIdToken(), seasonId, p.id, replacing?.id);
+      if (answer.ok) setArrived(answer.message);
+      else setProblem(answer.message);
+    } finally {
+      setBringing(null);
+    }
+  }
   // Which row is being renamed, and what has been typed into it. Seeded on the
   // tap rather than in an effect, so the live watcher cannot overwrite it.
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -320,6 +339,7 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
             {problem}
           </p>
         )}
+        {arrived && <p className="mt-2 text-sm text-leaf">{arrived}</p>}
 
         {players.length === 0 ? (
           <p className="mt-2 max-w-prose text-mute">
@@ -394,6 +414,31 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
                     >
                       Mark paid
                     </button>
+                  )}
+                  {isOrganiser && season.status === "running" && p.paid && waitingToComeIn(p) && (
+                    // A late joiner or a replacement, up to the first council.
+                    // The server holds the cut-off: no clock is read here.
+                    <>
+                      <button
+                        type="button"
+                        disabled={bringing !== null}
+                        onClick={() => void admitNow(p)}
+                        className="rounded-md border border-gold px-3 py-1 text-xs text-sand transition hover:bg-gold hover:text-night disabled:opacity-40"
+                      >
+                        Bring onto the island
+                      </button>
+                      {players.filter(openPlace).map((gone) => (
+                        <button
+                          key={gone.id}
+                          type="button"
+                          disabled={bringing !== null}
+                          onClick={() => void admitNow(p, gone)}
+                          className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand disabled:opacity-40"
+                        >
+                          Take {gone.displayName}&rsquo;s place
+                        </button>
+                      ))}
+                    </>
                   )}
                   {isOrganiser && p.id !== season.organiserId && (
                     <button

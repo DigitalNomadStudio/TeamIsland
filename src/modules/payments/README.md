@@ -32,4 +32,10 @@ Game core
 
 ## Still open
 
+- **The top-up for a late joiner or a replacement.** They come in from the roster once
+  paid (game core's `latecomers.ts`). In a one-payment season the extra seat needs a
+  top-up, and the invite's `capacity` does not free a seat when a dropout leaves, so the
+  organiser may need to raise it to let a replacement join. "Mark paid" covers both
+  until this module lands.
+
 - A single payment needs a headcount at setup. Charge for 20 seats up front, or per seat as players accept?

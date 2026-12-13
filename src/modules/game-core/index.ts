@@ -10,6 +10,8 @@ export {
   distributeEliminations,
 } from "./season";
 export { TRIBE_SEEDS, MERGED_TRIBE, splitTribes } from "./tribes";
+export { firstCouncilAt, lateEntryOpen, waitingToComeIn, openPlace, smallerTribe, admit } from "./latecomers";
+export type { AdmitResult } from "./latecomers";
 export type { SplitCandidate, SplitResult, TribeSeed } from "./tribes";
 export {
   VAR_FLAGS_PER_SEASON,

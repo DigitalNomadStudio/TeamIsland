@@ -150,7 +150,14 @@ export function voteOut(player: Player, period: number, exileStillOpen: boolean)
  */
 export function evacuate(player: Player, period: number): Player {
   if (player.status === "evacuated") return player;
-  return { ...player, status: "evacuated", tribeId: undefined, leftAtPeriod: period };
+  return {
+    ...player,
+    status: "evacuated",
+    tribeId: undefined,
+    leftAtPeriod: period,
+    // Kept so a replacement can take their place. See latecomers.ts.
+    ...(player.tribeId ? { formerTribeId: player.tribeId } : {}),
+  };
 }
 
 /** Missed two challenges in a row with no chat activity: flag it to the organiser. */

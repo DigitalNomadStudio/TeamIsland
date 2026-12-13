@@ -21,6 +21,7 @@ import {
 import {
   createSeason,
   createInvite,
+  firstCouncilAt,
   joinCheck,
   newPlayer,
   normaliseCode,
@@ -63,12 +64,13 @@ export async function launchSeason(
 ): Promise<{ season: Season; invite: Invite }> {
   const d = db();
   const seasonRef = doc(collection(d, COLLECTIONS.seasons));
-  const invite = createInvite(seasonRef.id, setup, organiserId);
   const season: Season = {
     ...createSeason(setup, organiserId, { id: seasonRef.id }),
     status: "inviting",
-    inviteCode: invite.code,
   };
+  const joinBy = firstCouncilAt(season.plan);
+  const invite: Invite = { ...createInvite(seasonRef.id, setup, organiserId), ...(joinBy ? { joinBy } : {}) };
+  season.inviteCode = invite.code;
 
   // The organiser gets a membership so the season shows up in their list, but no
   // player document: running a season and playing in one are different things,

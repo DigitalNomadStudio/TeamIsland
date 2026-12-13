@@ -53,6 +53,11 @@ export interface Invite {
   /** The organiser can shut the door early, before the season starts. */
   closed: boolean;
   /**
+   * When the door shuts for good: the first council. Nobody joins after votes
+   * have been cast. Set at launch; older invites have none. See latecomers.ts.
+   */
+  joinBy?: string;
+  /**
    * Seats gone and names used, carried on the invite itself.
    *
    * Somebody opening the link is not a player yet, so the rules will not let
@@ -74,6 +79,7 @@ export interface Roster {
 }
 
 export type JoinRefusalReason =
+  | "under-way"
   | "unknown-code"
   | "closed"
   | "expired"
@@ -211,6 +217,14 @@ export function joinCheck(
       ok: false,
       reason: "expired",
       message: "This invite has run out. Ask the organiser for a new link.",
+    };
+  }
+
+  if (invite.joinBy && Date.parse(invite.joinBy) <= now.getTime()) {
+    return {
+      ok: false,
+      reason: "under-way",
+      message: "This season has held its first council, so it is too late to join. Catch the next one.",
     };
   }
 
