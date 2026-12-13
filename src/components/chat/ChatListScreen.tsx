@@ -28,6 +28,7 @@ import { watchMyRooms, watchRoom, watchTribes } from "@/lib/firebase/chats";
 import type { MemberDoc, RoomDoc } from "@/lib/firebase/chat-docs";
 import { openChats, startChat } from "@/app/season/[id]/chats/actions";
 import { ChatShell } from "./parts";
+import { NotifyButton } from "@/components/account/NotifyButton";
 
 export function ChatListScreen({ seasonId }: { seasonId: string }) {
   const { user, loading, configured } = useUser();
@@ -111,6 +112,10 @@ export function ChatListScreen({ seasonId }: { seasonId: string }) {
 
   return (
     <ChatShell step={season.setup.name || "The chats"} title="The chats">
+      {/* Once the season runs, this is where a phone is asked, not the lounge. */}
+      <div className="mb-4">
+        <NotifyButton uid={uid} />
+      </div>
       {rooms === null ? (
         <p className="text-mute">Opening the chats&hellip;</p>
       ) : rooms.length === 0 ? (
