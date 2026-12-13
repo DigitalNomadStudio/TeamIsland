@@ -20,6 +20,7 @@ import {
 import { ISLANDS } from "@/modules/island";
 import { HOSTS } from "@/modules/host";
 import { HostAvatar } from "./HostAvatar";
+import { HostIntroButton } from "./HostIntroButton";
 import { CHALLENGE_PACKS } from "@/modules/challenge-engine";
 import { SeasonBreakdown } from "./SeasonBreakdown";
 import { SeasonDrawer } from "./SeasonDrawer";
@@ -415,19 +416,24 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={6} title="Host" blurb="Announces the challenges, scores what it can, and runs tribal council. Two to pick from; they run the same game very differently.">
+        <Section step={6} title="Host" blurb="Announces the challenges, scores what it can, and runs tribal council. Two to pick from; they run the same game very differently. Tap listen to hear each one introduce themselves.">
           <div className="grid gap-2 sm:grid-cols-2">
             {HOSTS.map((host) => (
-              <Card
-                key={host.id}
-                selected={setup.hostId === host.id}
-                disabled={!host.available}
-                onClick={() => set({ hostId: host.id })}
-                title={host.name}
-                blurb={`"${host.catchphrase}"`}
-                meta={host.available ? undefined : "soon"}
-                avatar={<HostAvatar hostId={host.id} name={host.name} />}
-              />
+              // The listen button sits over the card, not in it: a button cannot hold a button.
+              <div key={host.id} className="relative grid">
+                <Card
+                  selected={setup.hostId === host.id}
+                  disabled={!host.available}
+                  onClick={() => set({ hostId: host.id })}
+                  title={host.name}
+                  blurb={`"${host.catchphrase}"`}
+                  meta={host.available ? undefined : "soon"}
+                  avatar={<HostAvatar hostId={host.id} name={host.name} />}
+                />
+                <div className="absolute top-3 right-3">
+                  <HostIntroButton name={host.name} src={host.introAudio} />
+                </div>
+              </div>
             ))}
           </div>
         </Section>

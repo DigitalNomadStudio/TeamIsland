@@ -50,3 +50,6 @@ ui-debug.log
 # local test accounts and scratch notes, never committed
 *.local.md
 *.local.txt
+
+# voice auditions, never committed
+/audition/

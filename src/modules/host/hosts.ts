@@ -23,9 +23,16 @@ export interface Host {
   personality: string;
   /** Direction for whoever cuts the voice. Not shown to players. */
   voice: string;
-  /** Voice id, filled in when the voices are cut. */
+  /** The voice service's id for this host's voice. `scripts/voice-host-intros.mjs` records with it. */
   voiceId?: string;
   catchphrase: string;
+  /**
+   * What the host says when an organiser taps listen at setup: who it is, how
+   * it runs the game, and what it will do. One take, played the same every time.
+   */
+  intro: string;
+  /** The recorded intro, served from `public/`. */
+  introAudio: string;
   available: boolean;
   lines: HostLines;
 }
@@ -41,7 +48,15 @@ const VELA: Host = {
   personality:
     "Dry, unhurried, faintly amused. Says the quiet part flatly. Never picks on one player: the joke is the situation.",
   voice: "Female. Measured, low, unhurried. Lands the dry lines without winking at them.",
+  voiceId: "pFZP5JQG7iQjIQuC4Bku",
   catchphrase: "The island is keeping score.",
+  intro:
+    "I am Vela. I am the island, more or less. I know this is a game, and I find that faintly amusing. " +
+    "I will drop the challenges, tally the scores, and open council when somebody's torch is due to go out. " +
+    "I will be dry about it. I needle everybody equally, so nobody needs to take it personally. " +
+    "The joke is always the situation, never you. Pick me if your lot can take a little ribbing. " +
+    "The island is keeping score.",
+  introAudio: "/audio/hosts/vela-intro.mp3",
   available: true,
   lines: {
     welcome: [
@@ -121,7 +136,15 @@ const HOLLIS: Host = {
   personality:
     "Deadpan, patient, precise. States the rule and stops. Refuses to be drawn into the drama, which is its own kind of funny.",
   voice: "Male. Even, unhurried, warm underneath. Never raises it, never rushes a reveal.",
+  voiceId: "onwK4e9ZLuTAKqWW03F9",
   catchphrase: "I only tell you the rules. The rest is your business.",
+  intro:
+    "I am Hollis. I have run this game more times than I can count, and I run it the same way every time. " +
+    "I will drop the challenges, keep the scores, and run council night when it is time to vote. " +
+    "I will not take sides and I will not stir the pot. You will do plenty of that yourselves. " +
+    "If this is your first season, I am the steady pair of hands. " +
+    "I only tell you the rules. The rest is your business.",
+  introAudio: "/audio/hosts/hollis-intro.mp3",
   available: true,
   lines: {
     welcome: [

@@ -58,6 +58,11 @@ reasoning.
   fallback ships. A filter that only logs is not a filter.
 - **Every duty has a fallback**, because "nobody has to host" only holds if the
   season still runs when the model does not.
+- **Each host has a setup intro.** `intro` is the script and `introAudio` the
+  recording under `public/audio/hosts/`. The organiser taps listen on the picker
+  and hears the same take every time. Chosen by ear 13 December 2026: Hollis is
+  Daniel, Vela is Lily, from the voice service's own voices. Change the words or
+  the `voiceId`, then run `node scripts/voice-host-intros.mjs make`.
 - **The host makes the bunker first call and never the verdict.** Two duties, not
   one, because collapsing them is how the host ends up overruling the panel.
 - **An evacuation is not an elimination.** Flat, short, no reason given.

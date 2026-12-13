@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { HOSTS, DEFAULT_HOST, GUIDE, getHost, hostLines } from "../hosts";
 import { HOST_DUTIES } from "../duties";
@@ -42,6 +44,15 @@ describe("the written lines obey the guardrails", () => {
       expect(checkHostLine(host.catchphrase).hits, host.name).toEqual([]);
     }
     expect(checkHostLine(GUIDE.catchphrase).hits).toEqual([]);
+  });
+
+  it("holds the setup intros to the same bar, and each has its recording", () => {
+    for (const host of HOSTS) {
+      expect(checkHostLine(host.intro).hits, host.name).toEqual([]);
+      expect(host.intro, host.name).toContain(host.name);
+      const file = join(process.cwd(), "public", host.introAudio);
+      expect(existsSync(file), `${host.name}: ${host.introAudio}`).toBe(true);
+    }
   });
 });
 
