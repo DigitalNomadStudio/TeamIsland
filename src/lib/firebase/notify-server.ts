@@ -143,7 +143,7 @@ export async function notifySeason(
   for (const notice of notices) {
     if (!(await claim(db, seasonId, notice, nowMs))) continue;
     result.notices.push(notice.key);
-    const sent = await deliver(db, sender, notice);
+    const sent = await sendToPlayers(db, sender, notice.toIds, notice);
     result.phones += sent.delivered;
     for (const e of sent.errors) if (!result.errors.includes(e)) result.errors.push(e);
   }
@@ -164,27 +164,32 @@ async function claim(db: Firestore, seasonId: string, notice: Notice, nowMs: num
   });
 }
 
-async function deliver(
+/**
+ * Send one message to every phone these players have turned notifications on
+ * for. Shared by the season's notices and the chat alerts.
+ */
+export async function sendToPlayers(
   db: Firestore,
   sender: PushSender,
-  notice: Notice,
+  uids: string[],
+  message: PushMessage,
 ): Promise<{ delivered: number; errors: string[] }> {
   const owners = new Map<string, string>();
-  const snaps = await Promise.all(notice.toIds.map((uid) => devicesOf(db, uid).get()));
+  const snaps = await Promise.all(uids.map((uid) => devicesOf(db, uid).get()));
   snaps.forEach((snap, i) =>
     snap.docs.forEach((d) => {
       const token = (d.data() as { token?: string }).token;
-      if (token) owners.set(token, `users/${notice.toIds[i]}/devices/${d.id}`);
+      if (token) owners.set(token, `users/${uids[i]}/devices/${d.id}`);
     }),
   );
   const tokens = [...owners.keys()];
   if (tokens.length === 0) return { delivered: 0, errors: [] };
 
   const { delivered, deadTokens, errors } = await sender.send(tokens, {
-    key: notice.key,
-    title: notice.title,
-    body: notice.body,
-    url: notice.url,
+    key: message.key,
+    title: message.title,
+    body: message.body,
+    url: message.url,
   });
   // A phone that has uninstalled the app or switched notifications off stays
   // dead. Forget it, so the next notice does not try it again.

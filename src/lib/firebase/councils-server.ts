@@ -89,11 +89,16 @@ export async function isInSeason(db: Firestore, uid: string, seasonId: string): 
  * nobody looked at during its whole window still opens, late, with a full
  * voting window from now: a torch going out late beats a season that skips one.
  */
-export async function tickSeason(db: Firestore, seasonId: string, nowMs: number): Promise<void> {
+export async function tickSeason(
+  db: Firestore,
+  seasonId: string,
+  nowMs: number,
+): Promise<{ torchesOut: string[] }> {
   const timing = DEFAULT_LIVE_TIMING;
   const seasonSnap = await db.doc(paths.season(seasonId)).get();
-  if (!seasonSnap.exists) return;
+  if (!seasonSnap.exists) return { torchesOut: [] };
   const season = seasonSnap.data() as Season;
+  const torchesOut: string[] = [];
 
   const due = [...season.plan.periods]
     .reverse()
@@ -138,18 +143,20 @@ export async function tickSeason(db: Firestore, seasonId: string, nowMs: number)
     .where("council.status", "in", ["open", "revote"])
     .get();
   for (const doc of open.docs) {
-    await advanceOne(db, season, doc.id, nowMs);
+    torchesOut.push(...(await advanceOne(db, season, doc.id, nowMs)));
   }
+  return { torchesOut };
 }
 
-async function advanceOne(db: Firestore, season: Season, councilId: string, nowMs: number) {
-  await db.runTransaction(async (tx: Transaction) => {
+/** Move one council along. Says whose torches went out on this step, if any. */
+async function advanceOne(db: Firestore, season: Season, councilId: string, nowMs: number): Promise<string[]> {
+  return db.runTransaction(async (tx: Transaction) => {
     const ref = councilDoc(db, season.id, councilId);
     const snap = await tx.get(ref);
-    if (!snap.exists) return;
+    if (!snap.exists) return [];
     const live = snap.data() as LiveCouncil;
     // Most ticks land between beats. Those read no ballot and write nothing.
-    if (!needsAdvance(live, nowMs)) return;
+    if (!needsAdvance(live, nowMs)) return [];
 
     const ballots = (await tx.get(votesOf(db, season.id, councilId))).docs.map(
       (d) => d.data() as Ballot,
@@ -160,7 +167,7 @@ async function advanceOne(db: Firestore, season: Season, councilId: string, nowM
     const result = advanceLive(live, ballots, nowMs, {
       players: players.map((p) => ({ id: p.id, reputation: p.reputation })),
     });
-    if (!result.changed) return;
+    if (!result.changed) return [];
     tx.set(ref, result.live);
 
     if (result.settledOutIds) {
@@ -177,5 +184,6 @@ async function advanceOne(db: Firestore, season: Season, councilId: string, nowM
         );
       }
     }
+    return result.settledOutIds ?? [];
   });
 }

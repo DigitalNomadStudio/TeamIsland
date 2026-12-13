@@ -87,12 +87,17 @@ is already promised.
 
 ## Where it runs
 
-**In a Cloud Function on message write.** The screening functions are pure so a
-function can call them, and nothing about this may live in the app: a check inside
-the phone is removed by anybody who would trip it.
+**On the server, before the message is written.** The screening functions are
+pure, and the only way into a room is a server action that runs them
+(`postMessage` in `src/lib/firebase/chats-server.ts`). The database rules let a
+phone read the rooms it belongs to and write nothing at all, so nothing about
+this lives in the app: a check inside the phone is removed by anybody who would
+trip it.
 
-There is no `functions/` directory yet and no chat rules in `firestore.rules`, so
-this lands before the write path exists rather than after.
+The first sketch put this in a Cloud Function on message write. That would run
+after the message had already landed in the room, so a hold would be seen
+before it was held. Screening before the write is the only way "withheld before
+it ever sends" is true.
 
 ## What the host does
 
@@ -110,9 +115,18 @@ curated slur list does not belong in a repository. `SEED_LISTS` carries a small
 note tier, the personal-attack patterns, and two threat patterns, and takes a
 replacement list as an argument.
 
+## The case queue
+
+Built: `/season/{id}/cases`, Admin's `cases.ts`. A case per message, holds
+first, four buttons (warn, remove, evacuate, nothing wrong), each a single tap,
+evacuate with one confirmation because it cannot be undone. See the Admin README
+for what each button does and who sees which case.
+
 ## Still open
 
 - Who curates the real lists, and where they load from
-- What a warning actually looks like to the player who gets one
-- Whether a run of notes should auto-escalate to a review, and at what count
-- The case screen itself: it belongs in Admin's back office and is not designed
+- Whether a run of notes should auto-escalate to a review, and at what count.
+  The case screen shows the count beside the name; nothing acts on it yet
+- Who is on call for the queue on a council night
+- The chat-oversight and junior settings are not on the setup screen yet, so
+  every season reads as "nobody reads the chats" and its cases come to us

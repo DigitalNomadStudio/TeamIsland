@@ -42,6 +42,45 @@ import { dueNotices } from "@/modules/notifications";
 | A revote | The voters who are not tied | When it opens |
 | The votes are about to be read | Everybody still following: still in, Exile Island, the jury | Five minutes before voting closes. On a revote, everybody who is not voting in it |
 
+## Chat alerts
+
+`chat-alerts.ts`, sent by `alertRoom` in `src/lib/firebase/chats-server.ts`.
+
+```ts
+import { chatAlertDue, chatAlert } from "@/modules/notifications";
+```
+
+A tribe chat on a scramble night runs to hundreds of messages. A phone that
+buzzes for each one gets notifications switched off, and the council and
+challenge notices go with them. So the rule is:
+
+- **One buzz per room until you look.** Once a room has buzzed you, it stays
+  quiet until you have opened it again.
+- **Never more than one per room every half hour**, even if you keep dipping in
+  and out (`CHAT_ALERT_GAP_MS`).
+- **Not while you are in it.** Had the room open in the last two minutes
+  (`CHAT_WATCHING_MS`)? The screen is already showing you.
+- **Never for your own message.**
+- **Only rooms that are for you**: rooms you can write in, plus the host channel
+  and the host's messages to you. Not a room you only read for oversight, and not
+  one that has closed.
+
+A scramble night of two hundred messages, opened once in the middle, is two
+buzzes. There is a test that walks exactly that.
+
+**It says which room, never what was said or who said it.** A lock screen is
+read over shoulders, and "Ben, in your alliance" tells the person beside you
+who your alliance is. The key is one per room, so a second buzz replaces the
+first rather than stacking.
+
+The open room tells the server it is being read (at most every 20 seconds), and
+the server stamps `alertedAt` in the same transaction that decides, so two
+messages landing together buzz a phone once. Every buzz is recorded at
+`seasons/{s}/chatAlerts`: which room, whose phones, never the words.
+
+Against the emulators nothing is sent, because the notification service has no
+local stand-in; the decision and the record still happen.
+
 ## Decisions baked in
 
 - **The words are the host's.** Wherever the season's host has a line for the

@@ -11,9 +11,9 @@
  * and not the moderator. Reading every message with a model was the only
  * unbounded cost in the product, and this is what removes it.
  *
- * **Run this on the server.** These functions are pure so a Cloud Function can
- * call them on message write. A check inside the app is removed by anybody who
- * would trip it.
+ * **Run this on the server.** These functions are pure so the server can call
+ * them before a message is written (`postMessage` in chats-server). A check
+ * inside the app is removed by anybody who would trip it.
  *
  * ## The thing a filter here must not get wrong
  *

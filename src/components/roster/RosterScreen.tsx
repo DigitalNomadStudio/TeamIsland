@@ -182,6 +182,14 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
     <Shell title={season.setup.name || "Your season"}>
       <p className="max-w-prose text-mute">{summarisePlan(season.plan)}</p>
       <MySeasonsLink />
+      <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <Link href={`/season/${seasonId}/chats`} className="text-gold underline">
+          The chats
+        </Link>
+        <Link href={`/season/${seasonId}/cases`} className="text-gold underline">
+          Chat safety cases
+        </Link>
+      </p>
 
       <section className="mt-8 rounded-md border border-edge bg-night-2 p-4">
         <h2 className="text-2xl text-gold">The invite</h2>

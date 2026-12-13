@@ -1,9 +1,10 @@
 # Messaging
 
-Four files. `rooms.ts` holds the room model, `screening.ts` chat safety,
-`messages.ts` the messages themselves and `drops.ts` the timed idol and
-advantage drops. Moderation case handling is not here: a person decides every
-case, and that queue lives in Admin.
+Five files. `rooms.ts` holds the room model, `screening.ts` chat safety,
+`messages.ts` the messages themselves, `drops.ts` the timed idol and advantage
+drops, and `state.ts` builds the room rules' input from what the database
+holds. Moderation case handling is not here: a person decides every case, and
+that queue lives in Admin.
 
 The design is written up in
 [docs/messaging-areas.md](../../../docs/messaging-areas.md) and
@@ -150,6 +151,31 @@ The sender of an anonymous message is never put on it. There is a test asserting
 the player id appears nowhere in the message object, because the moment it does
 the one designed exception becomes a leak.
 
+### From the database to the rules
+
+```ts
+import { chatStateFrom, roomTitle, whoCanRead, safetyLine } from "@/modules/messaging";
+```
+
+- `chatStateFrom(input)` — the season, its players and tribes, the rooms players
+  made and the support rooms Admin has opened, turned into a
+  `MessagingSeasonState`. The server and the tests build it the same way.
+  Whoever runs the season usually has no player record, so they are added as
+  one with the organiser role: the back room, the organiser-and-player rooms and,
+  in a chaperoned season, the tribe chats all need them.
+- `periodAt(plan, nowMs)` / `exileClosedAt(plan, period)` — the period by the
+  clock, and Exile closing on the same line council draws.
+- `chatSettings(season)` — the oversight and junior settings. Neither is on the
+  setup screen yet, so a season without them reads as nobody reading and not
+  junior: the stricter answer, which sends safety cases to us rather than
+  putting private messages in front of an organiser who was never asked.
+- `playerMadeRoomId` — a private chat between the same two people is always the
+  same room; an alliance group is new every time.
+- `roomTitle` / `whoCanRead` / `safetyLine` / `ROOM_ORDER` — what the chat screens
+  show. `whoCanRead` adds "and whoever runs the season" to a tribe chat in a
+  chaperoned season; `safetyLine` is the one exception to "nobody reads the
+  chats", named on every chat screen as the 7 December decision requires.
+
 ### Drops
 
 A drop appears in a room, sits there for a window, and goes if nobody takes it.
@@ -178,8 +204,8 @@ the same house.
 
 `ChatRoom, RoomMembership, RoomKind, RoomSide, RoomAccess, RoomStatus,
 MessagingSeasonState, PlayerSide, RoomLeak, SafetyTier, FlagOutcome`.
-`Message` and `Drop` are owned here too. `Chat` is still a contract: a room is a
-`ChatRoom`, and the thread of messages inside it has no document of its own yet.
+`Message` and `Drop` are owned here too. A chat is a `ChatRoom`, and its messages
+live under it in the database.
 
 ## Talks to
 
@@ -187,9 +213,36 @@ Game core (reads `Player` and `Tribe`, never writes them), Host, Admin.
 
 Nothing here reads the clock, does I/O or rolls dice. The period comes in as a
 number and the season state comes in as a value, the same way `planSeason`
-works. There is no Firestore wiring beyond the types: the membership documents
-are shaped for the single lookup the fixed participant id allows, and the rules
-that enforce it are not written yet.
+works.
+
+## In the database
+
+The wiring is in `src/lib/firebase/chats-server.ts` (the server) and
+`src/lib/firebase/chats.ts` (the phone), with the layout in `chat-docs.ts`:
+
+```
+seasons/{s}/chats/{roomId}                  one room, as seasonRooms derives it
+seasons/{s}/chats/{roomId}/messages/{id}    what was said in it
+seasons/{s}/chatMembers/{roomId}_{uid}      one membership per person per room
+seasons/{s}/cases/{caseId}                  chat-safety cases (Admin's)
+```
+
+- **Rooms and memberships are written by the server from season state**
+  (`syncRooms`), never patched. It runs when somebody opens the chat list, when
+  a room is made, when a torch goes out on the clock and after a case is closed.
+  The whole picture is fingerprinted, so an unchanged season costs one read.
+- **A membership that the season no longer gives is deleted.** That is how a room
+  is taken off somebody: the database rules check for the membership on every
+  read, so a torch going out loses the live tribe chat at once.
+- **No phone writes anything here.** A message goes through a server action that
+  runs `sendMessage`, so the room rules and the word list both run where nobody
+  can remove them. This is the "run the screening on the server" rule; it is a
+  server action rather than a Cloud Function on write, because a function on
+  write would run after the message had already landed in the room.
+- **A held message never touches the room.** It goes straight onto a case.
+  A removed one keeps its place with the words blanked; the case keeps them.
+- **Flags never go on the room copy.** Other players would see that a message
+  tripped the list; the case holds that instead.
 
 ## Decisions baked in
 
@@ -298,9 +351,14 @@ The rest, roughly in the order they will bite:
 - Nothing schedules the drops yet. `scheduleDrop` builds one; what decides that a
   Tuesday quick-fire pays an idol clue and where the idol lands is the challenge
   engine's and the planner's business, and neither calls this yet.
-- A held message has nowhere to go. `sendMessage` returns the flag and the case
-  screen that acts on it is Admin's, which is not built. Until it is, a hold stops
-  the message and tells nobody.
+- **The out-group's one anonymous message a period** has its rules
+  (`exileMessageCheck`, `deliverExileMessage`) and no screen yet.
+- **Nothing files a dispute**, so there are no bunker threads in the database.
+  `chatStateFrom` passes none.
+- **Nothing records a return-duel win**, so `returnedPlayerIds` is always empty
+  and open question 2 decides nothing yet.
+- **Exile Island's two tribes** are read from tribe documents marked `exile`.
+  Nothing writes those yet.
 
 ## Tests
 
@@ -319,3 +377,14 @@ also asserts the anonymous message carries no trace of who sent it.
 
 `__tests__/drops.test.ts` covers the window, first-in-wins, and that nobody whose
 torch is out can take a drop.
+
+`__tests__/state.test.ts` covers building the state from stored documents: the
+period by the clock, Exile closing, the organiser with no player record, and that
+the result is still sealed.
+
+`src/lib/firebase/__tests__/chats.emulator.test.ts` runs the real server code
+against the emulators under the real database rules: rooms derived and synced,
+nobody reading a room they are not in or anybody else's memberships, every phone
+write refused, a message arriving live, holds, notes, reports, all four case
+outcomes, a private chat started from either side, and a tribe chat taken off a
+player whose torch goes out.

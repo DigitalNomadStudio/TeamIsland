@@ -1,6 +1,7 @@
 /**
  * The island's clock. A scheduler calls this every minute; it moves every
- * running season's council along and sends whatever notifications are due.
+ * running season's council along, moves the chat rooms with any torch that
+ * went out, and sends whatever notifications are due.
  *
  * Without it a council only moves while somebody has it open, and nothing ever
  * reaches a phone that is in a pocket.
@@ -13,6 +14,7 @@ import { nowMs } from "@/modules/game-core";
 import { getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
 import { tickSeason } from "@/lib/firebase/councils-server";
 import { notifySeason, serviceSender } from "@/lib/firebase/notify-server";
+import { syncRooms } from "@/lib/firebase/chats-server";
 import { timingSafeEqual } from "node:crypto";
 
 /** Seasons the clock looks after. A finished or abandoned one has nothing due. */
@@ -48,7 +50,9 @@ async function tick(request: Request) {
   // One season's trouble must not stop the rest of the island's clock.
   for (const doc of seasons.docs) {
     try {
-      await tickSeason(db, doc.id, now);
+      const { torchesOut } = await tickSeason(db, doc.id, now);
+      // A torch going out changes who is in which room, at once.
+      if (torchesOut.length > 0) await syncRooms(db, doc.id, now);
       const sent = await notifySeason(db, sender, doc.id, now);
       report.push({ season: doc.id, ...sent });
     } catch (error) {

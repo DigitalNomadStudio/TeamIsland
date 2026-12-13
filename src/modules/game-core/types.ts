@@ -100,6 +100,14 @@ export interface SeasonSetup {
   prize: string;
   /** Business backing the season. Shown on the winner screen and the team collage. */
   sponsor: string;
+  /**
+   * Who reads the chats: nobody, or whoever runs the season. One setting,
+   * locked at launch (Les's call, 6 December 2026). Not on the setup screen
+   * yet, so a season without it reads as "nobody", the stricter answer.
+   */
+  chatOversight?: "nobody" | "organiser";
+  /** A junior season: no private player-to-player chats, and safety holds before sending. */
+  junior?: boolean;
 }
 
 /**

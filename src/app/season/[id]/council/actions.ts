@@ -12,6 +12,7 @@ import { nowMs } from "@/modules/game-core";
 import type { BallotCheck } from "@/modules/voting";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { castVoteFor, isInSeason, myVoteFor, tickSeason } from "@/lib/firebase/councils-server";
+import { syncRooms } from "@/lib/firebase/chats-server";
 
 const NOT_RUNNING = "Council is not running on this build yet.";
 
@@ -59,6 +60,9 @@ export async function tickCouncils(
 ): Promise<{ ok: boolean; message?: string }> {
   const who = await whoIsAsking(idToken, seasonId);
   if ("error" in who) return { ok: false, message: who.error };
-  await tickSeason(who.db, seasonId, nowMs());
+  const now = nowMs();
+  const { torchesOut } = await tickSeason(who.db, seasonId, now);
+  // The phones nudge council along too, so they move the rooms on the same step.
+  if (torchesOut.length > 0) await syncRooms(who.db, seasonId, now);
   return { ok: true };
 }

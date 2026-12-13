@@ -357,7 +357,7 @@
     "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
     "mvp": true,
     "milestone": "Chat screens",
-    "done": false
+    "done": true
   },
   {
     "component": "chat",
@@ -365,7 +365,7 @@
     "about": "Tribe, private, alliance and Exile chats, with timed idol drops.",
     "mvp": true,
     "milestone": "Live messages in the database",
-    "done": false
+    "done": true
   },
   {
     "component": "chat",
@@ -389,7 +389,7 @@
     "about": "A word list on every message, a report button, and a person who acts on it.",
     "mvp": true,
     "milestone": "Report button",
-    "done": false
+    "done": true
   },
   {
     "component": "safety",
@@ -397,7 +397,7 @@
     "about": "A word list on every message, a report button, and a person who acts on it.",
     "mvp": true,
     "milestone": "Case queue: warn, remove, evacuate",
-    "done": false
+    "done": true
   },
   {
     "component": "council",
