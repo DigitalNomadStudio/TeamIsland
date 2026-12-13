@@ -13,6 +13,7 @@
 import { getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import { getMessaging, type Messaging } from "firebase-admin/messaging";
 
 function hasCredentials(): boolean {
   const env = process.env;
@@ -66,3 +67,8 @@ export function getAdminAuth(): Auth | null {
   return a ? getAuth(a) : null;
 }
 
+/** The notification service. There is no emulator for it, so locally this is real or nothing. */
+export function getAdminMessaging(): Messaging | null {
+  const a = adminApp();
+  return a ? getMessaging(a) : null;
+}

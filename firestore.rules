@@ -58,6 +58,12 @@ service cloud.firestore {
           (signedIn() &&
            get(/databases/$(database)/documents/seasons/$(seasonId)).data.organiserId == request.auth.uid);
       }
+
+      // The phones you have turned notifications on for. Yours alone: the
+      // server reads them to send, and nobody else needs to know they exist.
+      match /devices/{deviceId} {
+        allow read, write: if signedIn() && request.auth.uid == userId;
+      }
     }
 
     // Invites sit at the root on purpose. Somebody opening the link is not a

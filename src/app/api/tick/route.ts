@@ -1,0 +1,62 @@
+/**
+ * The island's clock. A scheduler calls this every minute; it moves every
+ * running season's council along and sends whatever notifications are due.
+ *
+ * Without it a council only moves while somebody has it open, and nothing ever
+ * reaches a phone that is in a pocket.
+ *
+ * Guarded by a shared secret in the Authorization header, set as TICK_SECRET
+ * on the hosting. No secret configured means the clock is off and this says so.
+ */
+import { connection, NextResponse } from "next/server";
+import { nowMs } from "@/modules/game-core";
+import { getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
+import { tickSeason } from "@/lib/firebase/councils-server";
+import { notifySeason, serviceSender } from "@/lib/firebase/notify-server";
+import { timingSafeEqual } from "node:crypto";
+
+/** Seasons the clock looks after. A finished or abandoned one has nothing due. */
+const TICKING = ["running", "final"];
+
+function allowed(request: Request): boolean {
+  const secret = process.env.TICK_SECRET;
+  if (!secret) return false;
+  const given = request.headers.get("authorization") ?? "";
+  const want = `Bearer ${secret}`;
+  return given.length === want.length && timingSafeEqual(Buffer.from(given), Buffer.from(want));
+}
+
+async function tick(request: Request) {
+  // Always at request time, never worked out once at build.
+  await connection();
+  if (!process.env.TICK_SECRET) {
+    return NextResponse.json({ ok: false, error: "The clock is not switched on for this build." }, { status: 503 });
+  }
+  if (!allowed(request)) return NextResponse.json({ ok: false }, { status: 401 });
+
+  const db = getAdminDb();
+  const messaging = getAdminMessaging();
+  if (!db || !messaging) {
+    return NextResponse.json({ ok: false, error: "No database behind this build." }, { status: 503 });
+  }
+
+  const now = nowMs();
+  const sender = serviceSender(messaging);
+  const seasons = await db.collection("seasons").where("status", "in", TICKING).get();
+  const report: { season: string; notices: string[]; phones: number; errors: string[]; error?: string }[] = [];
+
+  // One season's trouble must not stop the rest of the island's clock.
+  for (const doc of seasons.docs) {
+    try {
+      await tickSeason(db, doc.id, now);
+      const sent = await notifySeason(db, sender, doc.id, now);
+      report.push({ season: doc.id, ...sent });
+    } catch (error) {
+      report.push({ season: doc.id, notices: [], phones: 0, errors: [], error: String(error) });
+    }
+  }
+  return NextResponse.json({ ok: true, at: new Date(now).toISOString(), seasons: report });
+}
+
+export const POST = tick;
+export const GET = tick;

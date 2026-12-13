@@ -18,7 +18,8 @@
         "NEXT_PUBLIC_FIREBASE_PROJECT_ID": "demo-teamisland",
         "FIRESTORE_EMULATOR_HOST": "127.0.0.1:8080",
         "FIREBASE_AUTH_EMULATOR_HOST": "127.0.0.1:9099",
-        "GCLOUD_PROJECT": "demo-teamisland"
+        "GCLOUD_PROJECT": "demo-teamisland",
+        "TICK_SECRET": "local-emulator-only"
       }
     }
   ]

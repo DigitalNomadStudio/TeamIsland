@@ -37,3 +37,12 @@ env:
     availability:
       - BUILD
       - RUNTIME
+  # The public half of the web push key pair, from Project settings, Cloud
+  # Messaging. Public by design: every phone needs it to sign up.
+  - variable: NEXT_PUBLIC_FIREBASE_VAPID_KEY
+    value: BKsXE45_9K5DTrLkU3UdHDmhnDgPHGDuHoMeXWRZXtCW_yuv8-U56xGUiMLxdKT35ar6Obr-FIMJo7_KZzuZIoM
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: TICK_SECRET
+    secret: teamisland-tick-secret

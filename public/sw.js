@@ -41,3 +41,41 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));
 });
+
+/**
+ * Notifications. The server sends data only, so this worker decides how it
+ * looks rather than leaving it to a library: the title, the words, and where a
+ * tap goes.
+ */
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { data: { body: event.data ? event.data.text() : "" } };
+  }
+  const data = payload.data || payload.notification || payload;
+  const title = data.title || "TeamIsland";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      // Same key twice replaces rather than stacks.
+      tag: data.key || undefined,
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (open) return open.focus().then(() => open.navigate(url));
+      return self.clients.openWindow(url);
+    }),
+  );
+});

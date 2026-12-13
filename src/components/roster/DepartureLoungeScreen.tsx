@@ -29,6 +29,7 @@ import {
   watchPlayers,
   renamePlayer,
 } from "@/lib/firebase/seasons";
+import { NotifyButton } from "@/components/account/NotifyButton";
 import { FillBar } from "./FillBar";
 
 export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
@@ -251,9 +252,12 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
       </section>
 
       <p className="mt-8 text-sm text-mute">
-        Nobody leaves the lounge until the organiser calls it. We will push a notification the
-        moment the island opens.
+        Nobody leaves the lounge until the organiser calls it. Turn on notifications now and your
+        phone will tell you when a challenge drops and when council opens.
       </p>
+      <div className="mt-3">
+        <NotifyButton uid={user.uid} />
+      </div>
     </Shell>
   );
 }

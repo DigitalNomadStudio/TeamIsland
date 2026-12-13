@@ -19,6 +19,8 @@ export const userPaths = {
   user: (uid: string) => `${COLLECTIONS.users}/${uid}`,
   memberships: (uid: string) => `${COLLECTIONS.users}/${uid}/${MEMBERSHIPS}`,
   membership: (uid: string, seasonId: string) => `${userPaths.memberships(uid)}/${seasonId}`,
+  devices: (uid: string) => `${COLLECTIONS.users}/${uid}/devices`,
+  device: (uid: string, deviceId: string) => `${COLLECTIONS.users}/${uid}/devices/${deviceId}`,
 };
 
 /**
