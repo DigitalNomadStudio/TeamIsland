@@ -208,6 +208,12 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
         <Link href={`/season/${seasonId}/cases`} className="text-gold underline">
           Chat safety cases
         </Link>
+        <Link href={`/season/${seasonId}/challenges`} className="text-gold underline">
+          Challenges
+        </Link>
+        <Link href={`/season/${seasonId}/bunker`} className="text-gold underline">
+          The bunker
+        </Link>
       </p>
 
       <section className="mt-8 rounded-md border border-edge bg-night-2 p-4">

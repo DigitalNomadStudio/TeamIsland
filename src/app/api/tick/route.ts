@@ -1,8 +1,9 @@
 /**
  * The island's clock. A scheduler calls this every minute; it moves every
  * running season's council along, moves the chat rooms with any torch that
- * went out, sends whatever notifications are due, and has the host say
- * whatever beat of the week has come round.
+ * went out, sends whatever notifications are due, has the host say
+ * whatever beat of the week has come round, opens the challenges that are
+ * due, and rules any bunker case whose panel day is up.
  *
  * Without it a council only moves while somebody has it open, and nothing ever
  * reaches a phone that is in a pocket.
@@ -17,6 +18,8 @@ import { tickSeason } from "@/lib/firebase/councils-server";
 import { notifySeason, serviceSender } from "@/lib/firebase/notify-server";
 import { syncRooms } from "@/lib/firebase/chats-server";
 import { hostSeason } from "@/lib/firebase/host-server";
+import { openDueChallenges } from "@/lib/firebase/challenges-server";
+import { settleDueCases } from "@/lib/firebase/bunker-server";
 import { getLineWriter } from "@/lib/host/writer-server";
 import { timingSafeEqual } from "node:crypto";
 
@@ -56,6 +59,8 @@ async function tick(request: Request) {
     phones: number;
     errors: string[];
     host?: string[];
+    opened?: string[];
+    ruled?: string[];
     error?: string;
   }[] = [];
 
@@ -67,7 +72,9 @@ async function tick(request: Request) {
       if (torchesOut.length > 0) await syncRooms(db, doc.id, now);
       const sent = await notifySeason(db, sender, doc.id, now);
       const host = await hostSeason(db, sender, doc.id, now, writer);
-      report.push({ season: doc.id, ...sent, host: host.spoken });
+      const opened = await openDueChallenges(db, doc.id, now);
+      const ruled = await settleDueCases(db, sender, doc.id, now, writer);
+      report.push({ season: doc.id, ...sent, host: host.spoken, opened, ruled });
     } catch (error) {
       report.push({ season: doc.id, notices: [], phones: 0, errors: [], error: String(error) });
     }

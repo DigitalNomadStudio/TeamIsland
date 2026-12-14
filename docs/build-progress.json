@@ -325,7 +325,7 @@
     "about": "A disputed entry goes to a panel of the players who are out.",
     "mvp": true,
     "milestone": "Bunker screens",
-    "done": false
+    "done": true
   },
   {
     "component": "chat",

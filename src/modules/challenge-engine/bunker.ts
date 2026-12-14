@@ -14,6 +14,7 @@
 import type {
   BunkerAllowance,
   BunkerCheck,
+  BunkerGround,
   BunkerRefusal,
   BunkerRequest,
   BunkerVerdict,
@@ -36,6 +37,40 @@ export const PANEL_OPENS_AT = 3;
  */
 export const DEFAULT_REQUESTS_PER_TEAM = 3;
 
+/**
+ * The panel's day. "If an entry is disputed, the bunker panel has a full day to
+ * rule on it" (PRD, the week). Council comes first if it is sooner, because a
+ * dispute is settled before the vote.
+ */
+export const PANEL_HOURS = 24;
+
+/**
+ * The rules an entry can be said to break, as both sides read them. The first
+ * four are what the host checks; the brief is the panel's alone.
+ */
+export const BUNKER_GROUNDS: Record<BunkerGround, { label: string; rule: string }> = {
+  stamp: {
+    label: "The stamp is wrong",
+    rule: "An entry is taken in the app, by the player whose entry it is, for this challenge.",
+  },
+  window: {
+    label: "It was taken outside the window",
+    rule: "An entry is taken after the challenge opens and before its deadline.",
+  },
+  location: {
+    label: "It was taken in the wrong place",
+    rule: "Where a challenge names a place, the entry is taken there.",
+  },
+  twist: {
+    label: "The twist is not in it",
+    rule: "An entry shows the twist that dropped with the challenge.",
+  },
+  brief: {
+    label: "It does not do what the brief asks",
+    rule: "An entry does what the challenge's brief asks, as written.",
+  },
+};
+
 const REFUSAL_MESSAGES: Record<BunkerRefusal, string> = {
   "no-seconder": "Somebody else has to back this before it goes up. It is the team's call, not one player's.",
   "seconder-is-raiser": "You cannot second your own request.",
@@ -45,8 +80,10 @@ const REFUSAL_MESSAGES: Record<BunkerRefusal, string> = {
   "own-entry": "You cannot send your own entry to the bunker.",
   "own-tribe-entry": "That entry is your own tribe's. The bunker is for the other team's.",
   "none-left": "Your team has no bunker requests left this season.",
-  "already-raised": "That entry is already in the bunker.",
+  "already-raised": "That entry has already gone to the bunker. It is not heard twice.",
   "entry-not-scorable": "That entry is not standing, so there is nothing to rule on.",
+  "too-late": "Council has started. Anything about this challenge had to go to the bunker before it.",
+  "not-waiting": "This one has already been backed.",
 };
 
 /** Everybody out of the season: Exile Island and jury alike. */
@@ -67,7 +104,10 @@ export function bunkerAllowance(
   requests: BunkerRequest[],
   total = DEFAULT_REQUESTS_PER_TEAM,
 ): BunkerAllowance {
-  const spent = requests.filter((r) => r.status !== "closed" && r.upheld !== true).length;
+  // An ask nobody has backed yet is not the team's call, so it costs nothing.
+  const spent = requests.filter(
+    (r) => r.status !== "closed" && r.status !== "awaiting-backer" && r.upheld !== true,
+  ).length;
   return { total, spent, left: Math.max(0, total - spent) };
 }
 
@@ -78,6 +118,8 @@ export interface RaiseArgs {
   period: number;
   raisedById: string;
   secondedById?: string;
+  /** The rule the entry is said to break. */
+  ground?: BunkerGround;
   grounds: string;
   raisedAt: string;
   /** Who is still in the season, with their tribe. */
@@ -87,27 +129,36 @@ export interface RaiseArgs {
   /** Requests this team has already raised this season. */
   existing?: BunkerRequest[];
   total?: number;
+  /** When requests about this challenge stop: its period's council. See `bunkerClosesAt`. */
+  closesAt?: string;
 }
 
-export function checkRequest(args: RaiseArgs): BunkerCheck {
-  const refuse = (reason: BunkerRefusal): BunkerCheck => ({
-    ok: false,
-    reason,
-    message: REFUSAL_MESSAGES[reason],
-  });
+/** The ask, before anybody has backed it. */
+export type AskArgs = Omit<RaiseArgs, "secondedById"> & { ground: BunkerGround };
 
-  if (!args.secondedById) return refuse("no-seconder");
-  if (args.secondedById === args.raisedById) return refuse("seconder-is-raiser");
+const refuse = (reason: BunkerRefusal): BunkerCheck => ({
+  ok: false,
+  reason,
+  message: REFUSAL_MESSAGES[reason],
+});
+
+/** Everything bar the seconder, which is checked when there is one. */
+function checkAll(args: RaiseArgs, needSeconder: boolean): BunkerCheck {
+  if (needSeconder) {
+    if (!args.secondedById) return refuse("no-seconder");
+    if (args.secondedById === args.raisedById) return refuse("seconder-is-raiser");
+  }
 
   const raiser = args.inPlay.find((p) => p.id === args.raisedById);
-  const seconder = args.inPlay.find((p) => p.id === args.secondedById);
   if (!raiser) return refuse("raiser-not-in-play");
-  if (!seconder) return refuse("seconder-not-in-play");
-
-  // Pre-merge the request belongs to a tribe. After it, any two of the
-  // remaining players are the team: same spirit, which is that it is never one
-  // person's whinge.
-  if (!args.merged && raiser.tribeId !== seconder.tribeId) return refuse("not-the-same-team");
+  if (needSeconder) {
+    const seconder = args.inPlay.find((p) => p.id === args.secondedById);
+    if (!seconder) return refuse("seconder-not-in-play");
+    // Pre-merge the request belongs to a tribe. After it, any two of the
+    // remaining players are the team: same spirit, which is that it is never one
+    // person's whinge.
+    if (!args.merged && raiser.tribeId !== seconder.tribeId) return refuse("not-the-same-team");
+  }
 
   if (args.entry.playerId === args.raisedById || args.entry.playerId === args.secondedById) {
     return refuse("own-entry");
@@ -119,12 +170,25 @@ export function checkRequest(args: RaiseArgs): BunkerCheck {
   if (args.entry.status === "struck" || args.entry.status === "missed") {
     return refuse("entry-not-scorable");
   }
-  if ((args.existing ?? []).some((r) => r.entryId === args.entry.id && r.status !== "closed")) {
+  if (args.closesAt && Date.parse(args.raisedAt) >= Date.parse(args.closesAt)) {
+    return refuse("too-late");
+  }
+  const others = (args.existing ?? []).filter((r) => r.id !== args.id);
+  if (others.some((r) => r.entryId === args.entry.id && r.status !== "closed")) {
     return refuse("already-raised");
   }
-  if (bunkerAllowance(args.existing ?? [], args.total).left <= 0) return refuse("none-left");
+  if (bunkerAllowance(others, args.total).left <= 0) return refuse("none-left");
 
   return { ok: true };
+}
+
+export function checkRequest(args: RaiseArgs): BunkerCheck {
+  return checkAll(args, true);
+}
+
+/** Can this player ask? The same rules, bar the second player, who comes next. */
+export function checkAsk(args: AskArgs): BunkerCheck {
+  return checkAll(args, false);
 }
 
 export function raiseRequest(args: RaiseArgs): { request?: BunkerRequest; check: BunkerCheck } {
@@ -141,12 +205,102 @@ export function raiseRequest(args: RaiseArgs): { request?: BunkerRequest; check:
       raisedById: args.raisedById,
       secondedById: args.secondedById as string,
       tribeId: args.merged ? undefined : raiser?.tribeId,
+      ground: args.ground,
       grounds: args.grounds,
       status: "open",
       votes: [],
       raisedAt: args.raisedAt,
+      backedAt: args.raisedAt,
     },
   };
+}
+
+/**
+ * One player asks. Nothing goes to the host until somebody else backs it, and
+ * nothing is spent until then either.
+ */
+export function askBunker(args: AskArgs): { request?: BunkerRequest; check: BunkerCheck } {
+  const check = checkAsk(args);
+  if (!check.ok) return { check };
+  const raiser = args.inPlay.find((p) => p.id === args.raisedById);
+  return {
+    check,
+    request: {
+      id: args.id,
+      seasonId: args.seasonId,
+      entryId: args.entry.id,
+      period: args.period,
+      raisedById: args.raisedById,
+      tribeId: args.merged ? undefined : raiser?.tribeId,
+      ground: args.ground,
+      grounds: args.grounds,
+      status: "awaiting-backer",
+      votes: [],
+      raisedAt: args.raisedAt,
+    },
+  };
+}
+
+export interface BackArgs {
+  backerId: string;
+  entry: Entry;
+  inPlay: { id: string; tribeId?: string }[];
+  merged: boolean;
+  /** The team's requests this season, this one included or not. */
+  existing: BunkerRequest[];
+  total?: number;
+  backedAt: string;
+  closesAt?: string;
+}
+
+/**
+ * A second player backs the ask, and it goes up. Every rule is checked again
+ * with the backer in it and at the time of backing, because a day may have
+ * passed and the team may have spent its last request in the meantime.
+ */
+export function backRequest(
+  request: BunkerRequest,
+  args: BackArgs,
+): { request?: BunkerRequest; check: BunkerCheck } {
+  if (request.status !== "awaiting-backer") return { check: refuse("not-waiting") };
+  const check = checkRequest({
+    id: request.id,
+    seasonId: request.seasonId,
+    entry: args.entry,
+    period: request.period,
+    raisedById: request.raisedById,
+    secondedById: args.backerId,
+    ground: request.ground,
+    grounds: request.grounds,
+    raisedAt: args.backedAt,
+    inPlay: args.inPlay,
+    merged: args.merged,
+    existing: args.existing,
+    total: args.total,
+    closesAt: args.closesAt,
+  });
+  if (!check.ok) return { check };
+  return {
+    check,
+    request: { ...request, secondedById: args.backerId, backedAt: args.backedAt, status: "open" },
+  };
+}
+
+/** Whoever asked can take it back while it waits. Once it is backed it is the team's. */
+export function withdrawRequest(
+  request: BunkerRequest,
+  byId: string,
+): { request: BunkerRequest; ok: boolean } {
+  if (request.status !== "awaiting-backer" || request.raisedById !== byId) return { request, ok: false };
+  return { request: { ...request, status: "closed" }, ok: true };
+}
+
+/** Requests about a challenge stop when its period's council starts. */
+export function bunkerClosesAt(
+  periods: { index: number; council?: { at: string } }[],
+  periodIndex: number,
+): string | undefined {
+  return periods.find((p) => p.index === periodIndex)?.council?.at;
 }
 
 /**
@@ -176,16 +330,74 @@ export function hostFirstCall(
   return "stands";
 }
 
+/**
+ * The host's first call on a request, as the server makes it. The stamp check
+ * above, with the twist read from the entry's own checks, and one more rule: a
+ * complaint about the brief itself is something no stamp can show, so a sound
+ * stamp sends it to the panel rather than settling it.
+ */
+export function hostCallFor(
+  request: Pick<BunkerRequest, "ground">,
+  entry: Entry,
+  instance: ChallengeInstance,
+  options: { gpsExpected?: boolean } = {},
+): HostCall {
+  const twist = entry.autoChecks?.find((c) => c.name === "twist")?.verdict;
+  const twistMet = twist === "pass" ? true : twist === "fail" ? false : undefined;
+  const call = hostFirstCall(entry, instance, { gpsExpected: options.gpsExpected, twistMet });
+  if (call === "stands" && request.ground === "brief") return "unclear";
+  return call;
+}
+
 /** Record the host's call. A clear call settles it; anything else goes to the panel. */
-export function applyHostCall(request: BunkerRequest, call: HostCall): BunkerRequest {
-  if (call === "unclear") return { ...request, hostCall: call, status: "with-panel" };
+export function applyHostCall(request: BunkerRequest, call: HostCall, at?: string): BunkerRequest {
+  if (call === "unclear") {
+    return { ...request, hostCall: call, status: "with-panel", sentToPanelAt: at };
+  }
   return {
     ...request,
     hostCall: call,
     status: "settled",
     verdict: call,
     upheld: call === "struck",
+    settledAt: at,
   };
+}
+
+/**
+ * The stamp could not settle it and fewer than three are out, so there is no
+ * panel to send it to. The entry stands: the burden is on the team that raised
+ * it, the same as a tie, and a dispute is settled before council rather than
+ * held over until a panel exists. The request is spent, as any that is not
+ * upheld is.
+ */
+export function settleWithoutPanel(request: BunkerRequest, at: string): BunkerRequest {
+  return {
+    ...request,
+    status: "settled",
+    verdict: "stands",
+    upheld: false,
+    noPanel: true,
+    settledAt: at,
+  };
+}
+
+/**
+ * Is it time for the panel to rule? Once everybody on it has voted, after its
+ * full day, or when council starts, whichever comes first.
+ */
+export function panelShouldRule(
+  request: BunkerRequest,
+  panel: string[],
+  nowMs: number,
+  closesAt?: string,
+): boolean {
+  if (request.status !== "with-panel") return false;
+  const voted = new Set(request.votes.map((v) => v.voterId));
+  if (panel.length > 0 && panel.every((id) => voted.has(id))) return true;
+  const from = Date.parse(request.sentToPanelAt ?? request.backedAt ?? request.raisedAt);
+  if (nowMs >= from + PANEL_HOURS * 3_600_000) return true;
+  return closesAt !== undefined && nowMs >= Date.parse(closesAt);
 }
 
 /** One vote per panel member. Changing it before the ruling is fine. */
@@ -208,11 +420,11 @@ export function castPanelVote(
  * The panel rules. Majority wins; a tie leaves the entry standing, because the
  * burden is on the team that raised it. A panel that cast nothing is a tie.
  */
-export function rulePanel(request: BunkerRequest): BunkerRequest {
+export function rulePanel(request: BunkerRequest, at?: string): BunkerRequest {
   const struck = request.votes.filter((v) => v.verdict === "struck").length;
   const stands = request.votes.filter((v) => v.verdict === "stands").length;
   const verdict: BunkerVerdict = struck > stands ? "struck" : "stands";
-  return { ...request, status: "settled", verdict, upheld: verdict === "struck" };
+  return { ...request, status: "settled", verdict, upheld: verdict === "struck", settledAt: at };
 }
 
 /** Plain English for the host to present. The host announces it and never decides it. */
@@ -220,6 +432,9 @@ export function verdictSummary(request: BunkerRequest): string {
   if (request.status !== "settled" || !request.verdict) return "The bunker has not ruled yet.";
   const outcome = request.verdict === "struck" ? "The entry does not count." : "The entry stands.";
 
+  if (request.noPanel) {
+    return "The stamp could not settle it and there is no panel yet, so the entry stands.";
+  }
   if (request.hostCall && request.hostCall !== "unclear") return `The stamp settled it. ${outcome}`;
   if (request.votes.length === 0) return "The panel did not rule, so the entry stands.";
 
@@ -227,4 +442,50 @@ export function verdictSummary(request: BunkerRequest): string {
   const against = request.votes.length - forIt;
   if (forIt === against) return `The panel split ${forIt} apiece, so the entry stands.`;
   return `The panel ruled ${forIt} to ${against}. ${outcome}`;
+}
+
+/**
+ * Where a case is up to, in words both sides can read. While the panel sits it
+ * says how many have ruled and never which way: nobody gets to lobby the
+ * stragglers.
+ */
+export function bunkerStage(request: BunkerRequest, panelSize: number): string {
+  switch (request.status) {
+    case "awaiting-backer":
+      return request.tribeId
+        ? "Waiting for somebody else on the team to back it."
+        : "Waiting for a second player to back it.";
+    case "open":
+      return "With the host. The stamp is being checked.";
+    case "with-panel":
+      return `With the panel. ${request.votes.length} of ${panelSize} have ruled.`;
+    case "settled":
+      return verdictSummary(request);
+    case "closed":
+      return "Withdrawn before anybody backed it.";
+  }
+}
+
+export type CaseRole = "raising" | "answering" | "panel" | "onlooker";
+
+/**
+ * Which side of a case somebody is on. Before the merge it is tribe against
+ * tribe. After it, the two who raised it against the player whose entry it is.
+ * Anybody out of the season is on the panel, whatever tribe they used to be in.
+ */
+export function caseRole(
+  request: BunkerRequest,
+  entry: Entry,
+  viewer: { id: string; tribeId?: string },
+  panel: string[],
+): CaseRole {
+  if (panel.includes(viewer.id)) return "panel";
+  if (request.tribeId) {
+    if (viewer.tribeId === request.tribeId) return "raising";
+    if (entry.tribeId && viewer.tribeId === entry.tribeId) return "answering";
+    return "onlooker";
+  }
+  if (viewer.id === request.raisedById || viewer.id === request.secondedById) return "raising";
+  if (viewer.id === entry.playerId) return "answering";
+  return "onlooker";
 }

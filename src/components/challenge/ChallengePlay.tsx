@@ -16,6 +16,7 @@ import {
   submitEntry,
   type AutoCheck,
   type Challenge,
+  type ChallengeInstance,
   type Entry,
 } from "@/modules/challenge-engine";
 import { ChallengeShell } from "./ChallengeShell";
@@ -30,6 +31,22 @@ export interface SurfaceResult {
   secondary?: number;
   /** Something came in but the task was not finished. */
   partial?: boolean;
+  /** The stamped picture, small, for a challenge that needs the camera. */
+  photo?: string;
+}
+
+/**
+ * A real season's challenge rather than the demo. The instance comes from the
+ * server and so does the stamp: the screen hands the surface's number over and
+ * the server says whether it was accepted.
+ */
+export interface LivePlay {
+  instance: ChallengeInstance;
+  /** "Week 3 · Immunity". */
+  step: string;
+  playerName: string;
+  /** Resolves to a refusal in plain words, or null once the entry is in. */
+  onSubmit: (result: SurfaceResult & { twistMet: boolean }) => Promise<string | null>;
 }
 
 /** Standing in for live reads from the other phones. */
@@ -52,11 +69,15 @@ type Stage = "drop" | "brief" | "playing" | "done";
  * `submitEntry`, `scoreEntry` and `settleChallenge` — it does not decide what a
  * score means, which way the mode ranks, or who is safe.
  */
-export function ChallengePlay({ challenge }: { challenge: Challenge }) {
+export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?: LivePlay }) {
   const [stage, setStage] = useState<Stage>("drop");
   const [mine, setMine] = useState<Entry | null>(null);
+  /** When Start was pressed, for the stamp preview in a live season. Read in the handler, never in render. */
+  const [startedAt, setStartedAt] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
 
-  const instance = openInstance({
+  const instance = live?.instance ?? openInstance({
     id: `demo-${challenge.id}`,
     seasonId: "demo",
     challenge,
@@ -75,11 +96,31 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
   // The demo season sits in its own week, so the entry is stamped inside that
   // window rather than at the real now — which would be months before the
   // challenge opened, and `checkEntry` would rightly refuse it.
-  const takenAt = new Date(
-    (Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2,
-  ).toISOString();
+  const takenAt = live
+    ? (startedAt ?? instance.opensAt)
+    : new Date((Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2).toISOString();
+  const step = live?.step ?? "Week 3 · Immunity";
 
-  function finish(result: SurfaceResult) {
+  function begin() {
+    if (live) setStartedAt(new Date().toISOString());
+    setStage("playing");
+  }
+
+  async function finish(result: SurfaceResult) {
+    if (live) {
+      if (sending) return;
+      setSending(true);
+      setRefused(null);
+      try {
+        // The parent swaps this screen for the results once the server has it.
+        setRefused(await live.onSubmit({ ...result, twistMet: true }));
+      } catch {
+        setRefused("No signal. Your go has not been sent. Try again in a moment.");
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
     const { entry } = submitEntry({
       id: `demo-entry-${challenge.id}`,
       instance,
@@ -110,7 +151,7 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
         name={challenge.name}
         twist={instance.twist}
         deadlineAt={instance.deadlineAt}
-        step="Week 3 · Immunity"
+        step={step}
       >
         <div className="rounded-2xl border border-edge bg-night-2 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">From the host</p>
@@ -137,7 +178,7 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
         name={challenge.name}
         twist={instance.twist}
         deadlineAt={instance.deadlineAt}
-        step="Week 3 · Immunity"
+        step={step}
       >
         <p className="text-lg leading-snug text-txt">{challenge.copy.brief}</p>
 
@@ -160,7 +201,7 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
 
         <button
           type="button"
-          onClick={() => setStage("playing")}
+          onClick={begin}
           className="mt-8 w-full rounded-full bg-fire py-4 font-semibold text-night"
         >
           Start
@@ -178,7 +219,7 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
         name={challenge.name}
         twist={instance.twist}
         deadlineAt={instance.deadlineAt}
-        step="Week 3 · Immunity"
+        step={step}
       >
         <Surface
           challenge={challenge}
@@ -187,10 +228,12 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
           stamp={{
             date: takenAt.slice(0, 10),
             time: takenAt.slice(11, 16),
-            playerName: "You",
+            playerName: live?.playerName ?? "You",
           }}
-          onDone={finish}
+          onDone={(r) => void finish(r)}
         />
+        {sending ? <p className="mt-4 text-center text-sm text-mute">Sending it in…</p> : null}
+        {refused ? <p className="mt-4 rounded-xl border border-fire p-3 text-sm text-fire">{refused}</p> : null}
       </ChallengeShell>
     );
   }
@@ -200,7 +243,7 @@ export function ChallengePlay({ challenge }: { challenge: Challenge }) {
       name={challenge.name}
       twist={instance.twist}
       deadlineAt={instance.deadlineAt}
-      step="Week 3 · Immunity"
+      step={step}
     >
       <Submitted challenge={challenge} instance={instance} mine={mine as Entry} seed={seed} />
     </ChallengeShell>
@@ -424,7 +467,7 @@ function rivalScore(
   }
 }
 
-function describeValue(mode: Challenge["scoring"], value: number | null): string {
+export function describeValue(mode: Challenge["scoring"], value: number | null): string {
   if (value === null) return "—";
   if (mode === "longest" || mode === "fastest") {
     const total = Math.floor(value / 1000);

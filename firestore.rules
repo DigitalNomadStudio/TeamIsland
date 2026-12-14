@@ -142,15 +142,25 @@ service cloud.firestore {
       }
 
       match /entries/{entryId} {
-        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
-        // Entries are written by the server after stamping, never straight from a phone.
-        allow create, update, delete: if false;
+        // Entries are written by the server after stamping, never straight from a
+        // phone, and read through it too: a stamp can carry where somebody was
+        // standing, which is the bunker's business and not every player's.
+        allow read, write: if false;
       }
 
+      // The stamped photo behind an entry, kept apart from it. Shown on a bunker
+      // case by the server, to people in the season.
+      match /entryProofs/{entryId} {
+        allow read, write: if false;
+      }
+
+      // Bunker cases. A case holds the panel's votes, which stay secret until the
+      // ruling, so the server reads it and sends each phone the parts it may see.
+      // Nobody writes one from a phone: the rules about who may raise, back and
+      // rule are checked on the server. Not the organiser's to touch either; the
+      // bunker exists so that judgement calls do not go to them.
       match /disputes/{disputeId} {
-        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
-        allow create: if isPlayer(seasonId) && request.resource.data.flaggedBy == request.auth.uid;
-        allow update, delete: if isOrganiser(seasonId);
+        allow read, write: if false;
       }
 
       // The chats. Who may read a room is decided by the room rules in the
