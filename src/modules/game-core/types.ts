@@ -134,6 +134,37 @@ export interface Membership {
   joinedAt: string;
 }
 
+/**
+ * Where the tribe split is up to, once the season has started.
+ * - captains: by challenge, waiting on the first challenge to name the two captains
+ * - picking: by challenge, the captains taking turns
+ * - convener: the organiser putting the teams together
+ * - revealed: everybody has a tribe and can see it
+ */
+export type SplitStage = "captains" | "picking" | "convener" | "revealed";
+
+/** One pick by a captain, in the order it was made. */
+export interface TribePick {
+  playerId: string;
+  tribeId: string;
+  /** Who tapped it: the captain, or whoever runs the season picking for them. */
+  by: string;
+}
+
+/** The tribe split as it happens. Lives on the season, so every phone sees it move. */
+export interface SeasonSplit {
+  mode: TribeSplitMode;
+  stage: SplitStage;
+  startedAt: string;
+  /** By challenge: the two captains, in the order they pick. Captain i leads tribe i. */
+  captainIds?: string[];
+  /** Every pick a captain made, in order. Captains themselves are not picks. */
+  picks: TribePick[];
+  revealedAt?: string;
+  /** The host's line at the reveal, said once on the server. */
+  hostLine?: string;
+}
+
 export interface Season {
   id: string;
   setup: SeasonSetup;
@@ -142,6 +173,8 @@ export interface Season {
   /** Generated from the setup. Regenerated if the organiser changes the format before launch. */
   plan: SeasonPlan;
   merged: boolean;
+  /** Set when the organiser starts the season. */
+  split?: SeasonSplit;
   /** The code on the invite link. Lives on the season so the roster can find it. */
   inviteCode?: string;
   createdAt: string;

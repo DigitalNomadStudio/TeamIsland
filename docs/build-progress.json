@@ -221,7 +221,7 @@
     "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
     "mvp": true,
     "milestone": "Captains pick teams on screen",
-    "done": false
+    "done": true
   },
   {
     "component": "tribes",
@@ -229,7 +229,7 @@
     "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
     "mvp": true,
     "milestone": "Tribe reveal screen",
-    "done": false
+    "done": true
   },
   {
     "component": "challenges",

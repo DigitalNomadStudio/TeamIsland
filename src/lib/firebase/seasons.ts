@@ -34,6 +34,7 @@ import {
   type JoinCheck,
   type Membership,
   type Player,
+  type Tribe,
 } from "@/modules/game-core";
 import { getDb } from "./client";
 import { COLLECTIONS, paths } from "./collections";
@@ -193,6 +194,22 @@ export function watchSeason(
   return onSnapshot(
     doc(d, paths.season(seasonId)),
     (snap) => onChange(snap.exists() ? (snap.data() as Season) : null),
+    onError,
+  );
+}
+
+/** The season's tribes, live: the pick fills them one player at a time. */
+export function watchSeasonTribes(
+  seasonId: string,
+  onChange: Watch<Tribe[]>,
+  onError?: WatchError,
+): () => void {
+  const d = getDb();
+  if (!d) return () => {};
+  return onSnapshot(
+    collection(d, paths.tribes(seasonId)),
+    (snap) =>
+      onChange(snap.docs.map((docSnap) => docSnap.data() as Tribe).sort((a, b) => a.id.localeCompare(b.id))),
     onError,
   );
 }

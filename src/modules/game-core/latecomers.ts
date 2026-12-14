@@ -65,7 +65,7 @@ export type AdmitResult =
  * `replacingId`, in a dropout's place. Pure: the caller writes the result.
  */
 export function admit(input: {
-  season: Pick<Season, "status" | "merged" | "plan">;
+  season: Pick<Season, "status" | "merged" | "plan" | "split">;
   players: Player[];
   tribes: Tribe[];
   playerId: string;
@@ -77,6 +77,9 @@ export function admit(input: {
 
   if (season.status !== "running") {
     return { ok: false, message: "Newcomers are brought in once the season is under way. Until then they wait in the lounge." };
+  }
+  if (season.split && season.split.stage !== "revealed") {
+    return { ok: false, message: "The tribes are still being picked. Anybody who has paid is in the pick." };
   }
   if (!lateEntryOpen(season, nowMs)) {
     return { ok: false, message: "The first council has been held, so it is too late to bring anybody new onto the island." };

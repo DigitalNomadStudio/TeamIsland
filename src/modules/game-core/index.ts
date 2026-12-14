@@ -9,7 +9,25 @@ export {
   FALLBACK_START_DATE,
   distributeEliminations,
 } from "./season";
-export { TRIBE_SEEDS, MERGED_TRIBE, splitTribes } from "./tribes";
+export { TRIBE_SEEDS, MERGED_TRIBE, splitTribes, bandanaName } from "./tribes";
+export {
+  TRIBE_COUNT,
+  MIN_PLAYERS_TO_START,
+  splitPool,
+  unpaidPlayers,
+  tribesSet,
+  splitSeed,
+  startCheck,
+  startSeason,
+  chooseCaptains,
+  whoseTurn,
+  makePick,
+  placementProblem,
+  convene,
+  tribeOf,
+  revealFacts,
+} from "./split";
+export type { StartCheck, SplitWorld, SplitChange, SplitAnswer } from "./split";
 export { firstCouncilAt, lateEntryOpen, waitingToComeIn, openPlace, smallerTribe, admit } from "./latecomers";
 export type { AdmitResult } from "./latecomers";
 export type { SplitCandidate, SplitResult, TribeSeed } from "./tribes";

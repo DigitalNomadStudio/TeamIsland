@@ -19,17 +19,25 @@ export interface SplitCandidate {
 export interface TribeSeed {
   name: string;
   colour: string;
+  /** The bandana colour in words, for the host and for anybody who cannot see the swatch. */
+  colourName: string;
 }
 
 /** Generic island tribe names. Nothing borrowed from the TV show. */
 export const TRIBE_SEEDS: TribeSeed[] = [
-  { name: "Ember", colour: "#ff7417" },
-  { name: "Tide", colour: "#2f7fa8" },
-  { name: "Stone", colour: "#8a8577" },
-  { name: "Frond", colour: "#5d8a3a" },
+  { name: "Ember", colour: "#ff7417", colourName: "orange" },
+  { name: "Tide", colour: "#2f7fa8", colourName: "blue" },
+  { name: "Stone", colour: "#8a8577", colourName: "grey" },
+  { name: "Frond", colour: "#5d8a3a", colourName: "green" },
 ];
 
-export const MERGED_TRIBE: TribeSeed = { name: "One Island", colour: "#ffc142" };
+export const MERGED_TRIBE: TribeSeed = { name: "One Island", colour: "#ffc142", colourName: "gold" };
+
+/** A bandana colour in words. Empty when the colour is not one of ours. */
+export function bandanaName(colour: string): string {
+  const c = colour.toLowerCase();
+  return [...TRIBE_SEEDS, MERGED_TRIBE].find((s) => s.colour === c)?.colourName ?? "";
+}
 
 /** Deterministic RNG so a split can be replayed and audited. */
 function mulberry32(seed: number) {

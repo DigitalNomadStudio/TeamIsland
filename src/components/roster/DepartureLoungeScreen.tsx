@@ -21,6 +21,7 @@ import {
   MAX_NAME_LENGTH,
   type Season,
   type Player,
+  type SplitStage,
 } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
 import {
@@ -30,6 +31,7 @@ import {
   renamePlayer,
 } from "@/lib/firebase/seasons";
 import { NotifyButton } from "@/components/account/NotifyButton";
+import { StartSeasonPanel } from "@/components/tribes/StartSeasonPanel";
 import { FillBar } from "./FillBar";
 
 export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
@@ -81,6 +83,8 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
   const waitingOn = Math.max(0, capacity - taken);
   const paidCount = players.filter((p) => p.paid).length;
   const owesMoney = me && !me.paid && season.setup.paymentMode === "pay-as-you-play";
+  const runs = season.organiserId === user.uid || me?.role === "offsider";
+  const started = season.status !== "inviting" && season.status !== "draft";
 
   const saveName = async () => {
     if (!me || savingName) return;
@@ -108,6 +112,17 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
         You have your spot. This is where everybody waits while the rest of the group takes
         theirs, and the island opens the moment the organiser starts the season.
       </p>
+
+      {started && <IslandOpen seasonId={seasonId} stage={season.split?.stage} me={me} />}
+
+      {!started && runs && (
+        <section className="mt-8 rounded-md border border-gold bg-night-2 p-4">
+          <h2 className="text-2xl text-gold">Start the season</h2>
+          <div className="mt-2">
+            <StartSeasonPanel season={season} players={players} user={user} />
+          </div>
+        </section>
+      )}
 
       {owesMoney && (
         <section className="mt-8 rounded-md border border-fire bg-night-2 p-4">
@@ -264,6 +279,41 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
         <NotifyButton uid={user.uid} />
       </div>
     </Shell>
+  );
+}
+
+/** The lounge's handover once the season is under way: where the tribes are up to. */
+function IslandOpen({
+  seasonId,
+  stage,
+  me,
+}: {
+  seasonId: string;
+  stage: SplitStage | undefined;
+  me: Player | null;
+}) {
+  const waiting = me && !me.tribeId && me.role !== "offsider";
+  const words =
+    stage === "captains"
+      ? { title: "The season has started", body: "The first challenge decides the two tribe captains. Then they pick their teams, live.", link: "Go to the tribes" }
+      : stage === "picking"
+        ? { title: "The captains are picking", body: "Every pick lands on every phone as it happens.", link: "Watch the pick" }
+        : stage === "convener"
+          ? { title: "The season has started", body: "The organiser is putting the tribes together. Everybody sees them at the same moment.", link: "Go to the tribes" }
+          : waiting
+            ? { title: "The tribes are set", body: "You are not in one yet. Once you have paid, the organiser can bring you onto the island, up to the first council.", link: "See the tribes" }
+            : { title: "The tribes are set", body: "The island is open.", link: me?.tribeId ? "See your tribe" : "See the tribes" };
+  return (
+    <section className="mt-8 rounded-md border border-gold bg-night-2 p-4">
+      <h2 className="text-2xl text-gold">{words.title}</h2>
+      <p className="mt-1 max-w-prose text-sm text-mute">{words.body}</p>
+      <Link
+        href={`/season/${seasonId}/tribes`}
+        className="mt-4 inline-block rounded-md bg-fire px-5 py-3 font-display text-xl text-night transition hover:bg-gold"
+      >
+        {words.link}
+      </Link>
+    </section>
   );
 }
 

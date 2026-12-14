@@ -1,0 +1,78 @@
+"use server";
+
+/**
+ * The tribe split's questions to the server: start the season, name the
+ * captains, make a pick, place the teams. Who is asking comes from the
+ * sign-in token, never from the phone.
+ */
+import {
+  chooseCaptains,
+  convene,
+  makePick,
+  nowISO,
+  nowMs,
+  startSeason,
+  type SplitAnswer,
+  type SplitWorld,
+} from "@/modules/game-core";
+import { getAdminAuth, getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
+import { runsSeason } from "@/lib/firebase/roster-server";
+import { runSplit, type SplitResult } from "@/lib/firebase/split-server";
+import { serviceSender } from "@/lib/firebase/notify-server";
+
+const NOT_RUNNING: SplitResult = { ok: false, message: "Picking tribes is not running on this build yet." };
+
+/** Who is asking, and whether they run the season. */
+async function asker(idToken: string, seasonId: string) {
+  const db = getAdminDb();
+  const auth = getAdminAuth();
+  if (!db || !auth) return null;
+  let uid: string;
+  try {
+    uid = (await auth.verifyIdToken(idToken)).uid;
+  } catch {
+    return { db, uid: null, runs: false };
+  }
+  return { db, uid, runs: await runsSeason(db, uid, seasonId) };
+}
+
+async function run(
+  idToken: string,
+  seasonId: string,
+  needsToRun: boolean,
+  rule: (world: SplitWorld, uid: string, runs: boolean) => SplitAnswer,
+): Promise<SplitResult> {
+  const who = await asker(idToken, seasonId);
+  if (!who) return NOT_RUNNING;
+  if (!who.uid) return { ok: false, message: "Your sign-in has run out. Sign in again." };
+  if (needsToRun && !who.runs) return { ok: false, message: "Only the people running the season can do that." };
+  const messaging = getAdminMessaging();
+  const uid = who.uid;
+  return runSplit(
+    who.db,
+    messaging ? serviceSender(messaging) : null,
+    seasonId,
+    (world) => rule(world, uid, who.runs),
+    nowMs(),
+  );
+}
+
+export async function startTheSeason(idToken: string, seasonId: string): Promise<SplitResult> {
+  return run(idToken, seasonId, true, (world) => startSeason(world, nowISO()));
+}
+
+export async function nameCaptains(idToken: string, seasonId: string, captainIds: string[]): Promise<SplitResult> {
+  return run(idToken, seasonId, true, (world) => chooseCaptains(world, captainIds, nowISO()));
+}
+
+export async function pickPlayer(idToken: string, seasonId: string, playerId: string): Promise<SplitResult> {
+  return run(idToken, seasonId, false, (world, uid, runs) => makePick(world, { by: uid, playerId, runsSeason: runs }, nowISO()));
+}
+
+export async function placeTeams(
+  idToken: string,
+  seasonId: string,
+  placements: Record<string, string>,
+): Promise<SplitResult> {
+  return run(idToken, seasonId, true, (world) => convene(world, placements, nowISO()));
+}

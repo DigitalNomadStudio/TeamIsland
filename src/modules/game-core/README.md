@@ -27,6 +27,13 @@ import { defaultSetup, planSeason, createSeason, splitTribes, evacuate } from "@
 - `splitTribes(candidates, mode)` — random or AI-balanced split by snake draft.
   By-challenge and convener splits return `pending: true`, because something has to
   happen before the tribes exist: the first challenge, or the organiser.
+- `startSeason`, `chooseCaptains`, `makePick`, `convene` (`split.ts`) — the split as it
+  happens in a season, each pure: the season as it stands in, what changes out. Starting
+  shares out the paid players (`splitPool`); random and balanced land at once, by
+  challenge waits on the two captains and then takes picks turn about, the challenge
+  winner first; the organiser's teams are placed and revealed in one go. Whoever runs the
+  season can pick for a captain who has gone quiet. The split lives on `season.split`, so
+  every phone sees it move, and late entry waits until it is revealed.
 - `createSeason(setup, organiserId)` — a draft season with its plan attached.
 - `voteOut(player, period, exileStillOpen)` — to Exile Island, or to the jury.
 - `evacuate(player, period)` — a dropout, removed with no Exile place and no jury seat.
@@ -70,6 +77,11 @@ wrong starts to cost money.
 - **$5 a player a season** (`PRICE_PER_PLAYER_CENTS`), each season charged separately.
 
 ## Still open
+
+- The captains come from the first challenge, but challenge results are not saved on
+  the server yet, so whoever runs the season names the top two by hand.
+- The PRD says main-game tribes name themselves. For now they take the seed names
+  (`TRIBE_SEEDS`).
 
 - A single payment needs a headcount at setup. Charge for the seats up front, or per
   seat as players accept? The invite carries `capacity` either way, so this is a

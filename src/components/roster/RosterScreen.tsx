@@ -23,6 +23,7 @@ import {
   takenSeats,
   waitingToComeIn,
   openPlace,
+  tribesSet,
   type Season,
   type SeasonRole,
   type Invite,
@@ -41,6 +42,7 @@ import {
 } from "@/lib/firebase/seasons";
 import { SignInPanel } from "@/components/account/SignInPanel";
 import { bringIn } from "@/app/season/[id]/roster/actions";
+import { StartSeasonPanel } from "@/components/tribes/StartSeasonPanel";
 import { FillBar } from "./FillBar";
 
 /** The browser's origin, without a hydration mismatch and without an effect. */
@@ -415,7 +417,7 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
                       Mark paid
                     </button>
                   )}
-                  {isOrganiser && season.status === "running" && p.paid && waitingToComeIn(p) && (
+                  {isOrganiser && season.status === "running" && tribesSet(season) && p.paid && waitingToComeIn(p) && (
                     // A late joiner or a replacement, up to the first council.
                     // The server holds the cut-off: no clock is read here.
                     <>
@@ -459,11 +461,16 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
       </section>
 
       <section className="mt-8 rounded-md border border-edge bg-night-2 p-4">
-        <h2 className="text-xl text-gold">What happens next</h2>
-        <p className="mt-1 max-w-prose text-sm text-mute">
-          Once everyone is in and paid, the tribes form and the first challenge drops. That part is
-          still being built.
-        </p>
+        <h2 className="text-xl text-gold">
+          {season.status === "inviting" || season.status === "draft" ? "Start the season" : "The tribes"}
+        </h2>
+        <div className="mt-2">
+          {isOrganiser || players.some((p) => p.id === user.uid && p.role === "offsider") || season.status !== "inviting" ? (
+            <StartSeasonPanel season={season} players={players} user={user} />
+          ) : (
+            <p className="max-w-prose text-sm text-mute">The organiser starts the season when everybody is in.</p>
+          )}
+        </div>
       </section>
     </Shell>
   );
