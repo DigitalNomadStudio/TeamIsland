@@ -112,6 +112,10 @@ challenges, 7 quick-fires, 7 councils, 18 torches out.
 | Recaps | 8 | One a period, and only a chaperoned season hands it a chat window |
 | Bunker first calls | Under 1 | The PRD targets under one request per twenty challenges |
 
+The host's own lines are the recaps, the immunity results and the bunker first
+calls: about 15 calls a season, 20 to 65 cents on the default model. The figures
+by model are in the host README, along with the switch (a key, and nothing else).
+
 **Every row is bounded.** That is the whole point of taking chat safety off the
 host: the old version of this table had a row reading "every message in every
 chat", unbounded, growing the better the season went. A word list on write costs

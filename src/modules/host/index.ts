@@ -2,3 +2,5 @@
 export * from "./hosts";
 export * from "./duties";
 export * from "./guardrails";
+export * from "./speak";
+export * from "./week";

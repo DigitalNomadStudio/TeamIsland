@@ -66,6 +66,8 @@ const VENDORS = [
   "elevenlabs",
   "eleven labs",
   "suno",
+  // Whoever writes the host's lines. A model asked who it is will say.
+  "anthropic",
 ];
 
 interface Discouraged {

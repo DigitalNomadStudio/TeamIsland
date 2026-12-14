@@ -91,6 +91,14 @@ export interface LiveCouncil {
   rounds: { round: number; revealed: ReadVote[]; outcome: ReadOutcome }[];
   /** Set once the count is settled. */
   outcome?: ReadOutcome;
+  /**
+   * When voting opened, the first reading began, and the count settled. The
+   * host speaks on these, so they are the council's own clock, not whenever a
+   * phone asked. Optional because older documents were written without them.
+   */
+  openedAt?: string;
+  readingAt?: string;
+  settledAt?: string;
 }
 
 export interface OpenLiveArgs {
@@ -109,6 +117,7 @@ export function openLive({ council, openedAtMs, seed, timing = DEFAULT_LIVE_TIMI
     timing,
     seed,
     rounds: [],
+    openedAt: new Date(openedAtMs).toISOString(),
   };
 }
 
@@ -240,7 +249,11 @@ export function advanceLive(
     const total = revealSteps(council, seed, round).length;
     // Reading starts from the close, not from whenever somebody asked, so a
     // phone that wakes up late still sees the council where it should be.
-    next = { ...next, reveal: { round, startedAt: live.closesAt, total, revealed: [] } };
+    next = {
+      ...next,
+      reveal: { round, startedAt: live.closesAt, total, revealed: [] },
+      readingAt: next.readingAt ?? live.closesAt,
+    };
   }
 
   const reveal = next.reveal as LiveReveal;
@@ -284,6 +297,7 @@ export function advanceLive(
       reveal: undefined,
       rounds,
       outcome: read,
+      settledAt: new Date(settleAt).toISOString(),
     },
     changed: true,
     settledOutIds: outcome.outIds,

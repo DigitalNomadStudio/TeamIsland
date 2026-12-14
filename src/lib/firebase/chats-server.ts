@@ -562,25 +562,41 @@ export async function hostAnnounce(
   subject: string,
   nowMs: number,
 ): Promise<void> {
+  const lines = hostLines(getHost(season.setup?.hostId ?? ""), duty);
+  // Picked by the subject, so the same arrival always reads the same way.
+  const body = lines[[...subject].reduce((n, ch) => n + ch.charCodeAt(0), 0) % lines.length];
+  await postHostLine(db, sender, season, { body, subject, buzz: true }, nowMs);
+}
+
+/**
+ * Put a line the host has already said into the host channel. The words are
+ * decided elsewhere and have been through the guardrails; this only writes.
+ * `buzz` is false when a notification has already told the phones.
+ */
+export async function postHostLine(
+  db: Firestore,
+  sender: PushSender | null,
+  season: Season,
+  line: { body: string; subject?: string; buzz: boolean },
+  nowMs: number,
+): Promise<void> {
   const at = iso(nowMs);
   const host = getHost(season.setup?.hostId ?? "");
   const hostRoom = roomIdFor(season.id, "host-channel");
   const lineId = db.collection(chatPaths.lines(season.id, hostRoom)).doc().id;
-  const lines = hostLines(host, duty);
   const announcement: LineDoc = {
     id: lineId,
     seasonId: season.id,
     roomId: hostRoom,
     authorId: "host",
     authorName: host.name,
-    // Picked by the subject, so the same arrival always reads the same way.
-    body: lines[[...subject].reduce((n, ch) => n + ch.charCodeAt(0), 0) % lines.length],
+    body: line.body,
     sentAt: at,
     status: "sent",
     attributed: true,
-    subject,
+    ...(line.subject ? { subject: line.subject } : {}),
   };
   await db.doc(`${chatPaths.lines(season.id, hostRoom)}/${lineId}`).set(announcement);
   await db.doc(chatPaths.room(season.id, hostRoom)).set({ lastMessageAt: at }, { merge: true });
-  await alertRoom(db, sender, season, { id: hostRoom, kind: "host-channel" }, "host", nowMs);
+  if (line.buzz) await alertRoom(db, sender, season, { id: hostRoom, kind: "host-channel" }, "host", nowMs);
 }

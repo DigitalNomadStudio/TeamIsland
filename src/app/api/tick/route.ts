@@ -1,7 +1,8 @@
 /**
  * The island's clock. A scheduler calls this every minute; it moves every
  * running season's council along, moves the chat rooms with any torch that
- * went out, and sends whatever notifications are due.
+ * went out, sends whatever notifications are due, and has the host say
+ * whatever beat of the week has come round.
  *
  * Without it a council only moves while somebody has it open, and nothing ever
  * reaches a phone that is in a pocket.
@@ -15,6 +16,8 @@ import { getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
 import { tickSeason } from "@/lib/firebase/councils-server";
 import { notifySeason, serviceSender } from "@/lib/firebase/notify-server";
 import { syncRooms } from "@/lib/firebase/chats-server";
+import { hostSeason } from "@/lib/firebase/host-server";
+import { getLineWriter } from "@/lib/host/writer-server";
 import { timingSafeEqual } from "node:crypto";
 
 /** Seasons the clock looks after. A finished or abandoned one has nothing due. */
@@ -44,8 +47,17 @@ async function tick(request: Request) {
 
   const now = nowMs();
   const sender = serviceSender(messaging);
+  // Null with no model configured: the host says its written lines.
+  const writer = getLineWriter();
   const seasons = await db.collection("seasons").where("status", "in", TICKING).get();
-  const report: { season: string; notices: string[]; phones: number; errors: string[]; error?: string }[] = [];
+  const report: {
+    season: string;
+    notices: string[];
+    phones: number;
+    errors: string[];
+    host?: string[];
+    error?: string;
+  }[] = [];
 
   // One season's trouble must not stop the rest of the island's clock.
   for (const doc of seasons.docs) {
@@ -54,7 +66,8 @@ async function tick(request: Request) {
       // A torch going out changes who is in which room, at once.
       if (torchesOut.length > 0) await syncRooms(db, doc.id, now);
       const sent = await notifySeason(db, sender, doc.id, now);
-      report.push({ season: doc.id, ...sent });
+      const host = await hostSeason(db, sender, doc.id, now, writer);
+      report.push({ season: doc.id, ...sent, host: host.spoken });
     } catch (error) {
       report.push({ season: doc.id, notices: [], phones: 0, errors: [], error: String(error) });
     }

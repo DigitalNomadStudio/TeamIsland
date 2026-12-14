@@ -541,7 +541,7 @@
     "about": "The character who drops the challenges, recaps the drama and runs council.",
     "mvp": true,
     "milestone": "Host runs a week by itself",
-    "done": false
+    "done": true
   },
   {
     "component": "island",

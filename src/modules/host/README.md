@@ -34,6 +34,8 @@ Import from `@/modules/host` only.
 import { HOSTS, getHost, GUIDE } from "@/modules/host";
 import { HOST_DUTIES, getDuty, judgementDuties, bigScreenDuties } from "@/modules/host";
 import { checkHostLine, safeHostLine } from "@/modules/host";
+import { speak, writtenLine, buildHostPrompt, type LineWriter } from "@/modules/host";
+import { hostBeats, dueHostBeats, hostCouncilFrom } from "@/modules/host";
 ```
 
 - `getDuty(id)` — one of the nineteen duties: what it is handed, what it produces,
@@ -46,6 +48,55 @@ import { checkHostLine, safeHostLine } from "@/modules/host";
 - `safeHostLine(generated, fallback)` — **the only way a host line should reach a
   player.** Returns the model's line if it passes, the fallback if it does not.
 - `checkHostLine(line)` — the check on its own, for tests and tooling.
+- `speak({ host, duty, key, facts, writer })` — say one line. A judgement duty
+  with a writer and something to go on asks the model; everything else is the
+  host's written line. Either way it goes through `safeHostLine`, and a model
+  that is down, slow, refuses or trips the guardrails gets the written line.
+- `dueHostBeats(input, nowMs)` — which beats of the week are due: challenge
+  drop, deadline nudge, immunity result, recap, council opening, the reading
+  and the torch. Pure, like the notices: the caller records each beat's `key`
+  so nothing is said twice.
+
+## The model
+
+`LineWriter` is passed in, so this module never touches the network. The
+server's is `getLineWriter()` in `src/lib/host/writer-server.ts`, and it is null
+unless `ANTHROPIC_API_KEY` is set. No key, no calls, no charge: the season runs
+on written lines, the same way the app runs with no database.
+
+On the server, `/api/tick` calls `hostSeason` (`src/lib/firebase/host-server.ts`)
+every minute. It claims each due beat in `seasons/{id}/hostBeats` and posts the
+line to the host channel. The nudge stays a notification and the reading stays
+on the council screen, so each beat has one home.
+
+**What a season costs.** Only the judgement duties reach the model. A Classic
+season of 20 has 7 immunity results, 7 recaps and under one bunker first call:
+about 15 calls. Each is roughly 1,000 tokens in (who the host is, the duty, the
+facts) and up to 500 out at low effort.
+
+| Model | Per call | Per season |
+| --- | --- | --- |
+| Opus 5.5 (the default) | about 1.5 cents | 20 to 65 cents |
+| Sonnet 5.5 | under 1 cent | 10 to 30 cents |
+| Haiku 5.5 | a twentieth of a cent | under 2 cents |
+
+US dollars, at list prices on 14 December 2026. Against $100 a season from 20
+players, even the dearest is under 1%. Change it with `HOST_MODEL`, no build.
+
+Scoring photo entries by model is not wired here. If it is, it is the big line:
+roughly 200 to 280 calls a season, about $4 to $6 on Opus 5.5.
+
+## The week
+
+`week.test.ts` walks a planned week a minute at a time with nobody voting and
+nobody typing, the council running on its own tie-break, and checks every duty
+speaks once for each thing it is about, in order, on the minute its moment
+comes, with a line that passes the guardrails. `host.emulator.test.ts` does the
+same through the real tick code against the database emulator.
+
+On the real site, the nudge and the immunity result wait on entries and scores
+being saved where the server can read them. Until then the tick passes neither,
+and the host says neither, rather than claim a score it does not have.
 
 See [docs/host-duties.md](../../../docs/host-duties.md) for the spec and the
 reasoning.
@@ -78,8 +129,9 @@ reasoning.
 - **Can the host name a slow player in the host channel?** Taken as no.
 - **Is a filter list the one place the show's name may appear in the code?** It is
   ROT13 there now to honour CLAUDE.md literally.
-- Which model does the scoring. Every duty's call count is known and bounded; the
-  per-token figure is not.
+- **Which model.** Opus 5.5 is wired as the default and costed above. Nothing is
+  called until Les sets the key. Which model scores photo entries is a separate
+  question for the challenge engine.
 
 ## Tests
 
