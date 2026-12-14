@@ -1,10 +1,11 @@
 # Challenge engine
 
-Eight files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Nine files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
-roll-up before the merge, `bunker.ts` dispute review.
+roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
+challenges opened on their day and entered on the server.
 
 Built to the shape in [the engine proposal](../../../docs/challenges/engine-proposal.md),
 which the research sweeps settled on: three types rather than one, twelve scoring
@@ -100,6 +101,22 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
     The client is not asked: a rally is a list of coordinates in a network tab.
 - `anyFailed(checks)` / `anyPending(checks)` / `checksSummary(checks)`.
 - `raiseRequest(args)` / `rulePanel(request)` — the bunker.
+- `askBunker(args)` / `backRequest(request, args)` / `withdrawRequest(request, by)` —
+  the bunker as a season runs it. One player asks and nothing is spent; a second
+  player backs it and it goes up, every rule checked again at that moment.
+- `hostCallFor(request, entry, instance)` — the host's first call as the server
+  makes it: `hostFirstCall`, with the twist read from the entry's own checks, and a
+  complaint about the brief sent to the panel, because no stamp can show it.
+- `BUNKER_GROUNDS` — the five rules an entry can be said to break, as both sides
+  read them. `bunkerStage(request, panelSize)` says where a case is up to without
+  saying which way any vote went. `caseRole` says whose side somebody is on.
+- `panelShouldRule(request, panel, nowMs, closesAt)` — once everybody on the panel
+  has voted, after `PANEL_HOURS` (a full day), or at council, whichever is first.
+- `settleWithoutPanel(request, at)` — see the open questions below.
+- `duePicks` / `instanceFromPick` / `takeEntry` / `entryIdFor` — a live season's
+  challenges. An instance is named by its slot (`p3-0`) and an entry by its
+  instance and player, so two clocks open one instance and nobody enters twice.
+  `takeEntry` stamps with the server's clock and the phone's own date and time.
 
 ## The draw
 
@@ -229,6 +246,21 @@ place to change each when the call is made.
   be voted out and the planner has no slot for it — open in the PRD, and the reason
   `settleChallenge` is called by a caller that knows the time rather than scheduling
   itself.
+- **A case the stamp cannot settle, with no panel yet, stands.** Fewer than three are
+  out in the first week or two, so there is nobody to rule. The entry stands and the
+  request is spent, the same as a tie: the burden is on the team that raised it, and
+  a dispute is settled before council rather than held until a panel exists. This
+  follows from the 6 December rules rather than being one of them, so it is Les's
+  to confirm.
+- **An entry goes to the bunker once.** A second request about an entry that has
+  already been ruled on is refused. `checkRequest` has always worked this way; it is
+  written down here because the screens now make it visible.
+- **The score is the phone's.** The play surfaces run on the phone and the server
+  takes the number they produce. The bunker is the check on it, which is why every
+  entry carries its own checks and the stamp is the server's clock.
+- **Results are read out at the deadline.** Nobody sees the ladder until then, and
+  that is also when an entry can go to the bunker. Requests stop when the period's
+  council starts.
 - Scoring a judged type by player vote reuses none of the voting module yet. It
   probably should: a creative challenge judged by a vote is a council with a
   different question.
@@ -238,7 +270,13 @@ place to change each when the call is made.
 `npm test` covers the window and the stamp, the twist draw, every mode's direction,
 the fairness rule, the tie-break cascade, the three ways immunity can land, the tribe
 roll-up against 10 v 9, the draw (determinism, the filters, the fallbacks and the
-amber warnings), and the bunker.
+amber warnings), the bunker (the rules, and the ask–back–panel flow in
+`bunker-flow.test.ts`), and a live season's instances and entries.
+
+`src/lib/firebase/__tests__/bunker.emulator.test.ts` runs it against the database
+emulator: a challenge opens on its day, four players enter, an entry goes to the
+bunker, a teammate backs it, the host calls it, the panel rules, and the host's
+lines land in the host channel.
 
 `src/__tests__/season-walk.test.ts` runs a whole eight-week season through the real
 draw and the real catalogue: plan, draw, open, submit, score, immunity, council,

@@ -12,7 +12,7 @@
  *   already buzz phones as notifications, so those two go in quietly; the
  *   immunity result, the recap and the torch going out buzz the channel.
  * - The deadline nudge is private and goes as a notification, which already
- *   uses the host's line. It waits on entries being readable on the server.
+ *   uses the host's line. It waits on the saved entries being read in here.
  * - The votes are read on the council screen, from the same council clock.
  *
  * Server only. Takes the database and the model writer as arguments, so the
@@ -78,8 +78,8 @@ export async function hostSeason(
       {
         period,
         players,
-        // Entries and scores are not saved anywhere the server can read yet, so
-        // no nudge and no immunity result. The same gap the notices have.
+        // Entries are saved now (challenges-server), but nothing reads them
+        // into the host's week yet, so no nudge and no immunity result.
         submitted: undefined,
         results: undefined,
         councils: lives

@@ -325,7 +325,14 @@ export interface ChallengeResult {
  * A bunker request. Never one player's: somebody raises it and somebody else
  * backs it. Decision, 6 December 2026.
  */
-export type BunkerStatus = "open" | "with-panel" | "settled" | "closed";
+export type BunkerStatus = "awaiting-backer" | "open" | "with-panel" | "settled" | "closed";
+
+/**
+ * Which rule the entry is said to break. A short list rather than free text, so
+ * the host knows what to check and both sides can read the rule as written.
+ * The team's own words go in `grounds` beside it.
+ */
+export type BunkerGround = "stamp" | "window" | "location" | "twist" | "brief";
 
 /** The host checks the stamp, the GPS and the twist, and nothing else. */
 export type HostCall = "stands" | "struck" | "unclear";
@@ -347,9 +354,12 @@ export interface BunkerRequest {
   entryId: string;
   period: number;
   raisedById: string;
-  secondedById: string;
+  /** Absent while it waits for somebody to back it. */
+  secondedById?: string;
   /** The tribe raising it, or undefined after the merge. */
   tribeId?: string;
+  /** The rule it is said to break. Absent on requests from before the list existed. */
+  ground?: BunkerGround;
   grounds: string;
   status: BunkerStatus;
   hostCall?: HostCall;
@@ -358,6 +368,13 @@ export interface BunkerRequest {
   /** True when the request was upheld, which returns it to the team. */
   upheld?: boolean;
   raisedAt: string;
+  /** When somebody backed it, which is when the host looked at it. */
+  backedAt?: string;
+  /** When the host's call sent it to the panel. The panel's day runs from here. */
+  sentToPanelAt?: string;
+  /** True when it needed the panel and there was no panel yet. */
+  noPanel?: boolean;
+  settledAt?: string;
 }
 
 export type BunkerRefusal =
@@ -370,7 +387,9 @@ export type BunkerRefusal =
   | "none-left"
   | "already-raised"
   | "entry-not-scorable"
-  | "own-tribe-entry";
+  | "own-tribe-entry"
+  | "too-late"
+  | "not-waiting";
 
 export interface BunkerCheck {
   ok: boolean;

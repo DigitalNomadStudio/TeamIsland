@@ -34,6 +34,8 @@ export function PhotoBrief({
   const [shot, setShot] = useState<string | null>(null);
   const [ticked, setTicked] = useState<boolean[]>(() => checklist.map(() => false));
   const [error, setError] = useState<string | null>(null);
+  /** A smaller copy of the stamped picture, which is what is sent in and what the bunker shows. */
+  const [proof, setProof] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -107,6 +109,7 @@ export function PhotoBrief({
     }
 
     setShot(canvas.toDataURL("image/jpeg", 0.85));
+    setProof(smallCopy(canvas));
     stopStream();
     setLive(false);
   }
@@ -163,6 +166,7 @@ export function PhotoBrief({
               score: met,
               secondary: startedAt.current === null ? 0 : nowMs() - startedAt.current,
               partial: met < checklist.length,
+              photo: proof ?? undefined,
             })
           }
         >
@@ -227,4 +231,17 @@ export function PhotoBrief({
 
 function trim(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
+}
+
+/** The stamped picture scaled down to send: small enough to keep beside the entry, big enough to judge. */
+function smallCopy(source: HTMLCanvasElement): string | null {
+  const width = Math.min(640, source.width);
+  const height = Math.round((source.height * width) / source.width);
+  const small = document.createElement("canvas");
+  small.width = width;
+  small.height = height;
+  const ctx = small.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(source, 0, 0, width, height);
+  return small.toDataURL("image/jpeg", 0.7);
 }

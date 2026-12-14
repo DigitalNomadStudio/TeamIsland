@@ -47,16 +47,30 @@ export { DEFAULT_AGGREGATE, aggregateTribes, winningTribe } from "./tribes";
 export type { AggregateArgs, TribeStanding } from "./tribes";
 export {
   PANEL_OPENS_AT,
+  PANEL_HOURS,
+  BUNKER_GROUNDS,
   DEFAULT_REQUESTS_PER_TEAM,
+  askBunker,
+  backRequest,
+  withdrawRequest,
+  checkAsk,
+  bunkerClosesAt,
+  settleWithoutPanel,
+  panelShouldRule,
+  bunkerStage,
+  caseRole,
   panelMembers,
   panelIsOpen,
   bunkerAllowance,
   checkRequest,
   raiseRequest,
   hostFirstCall,
+  hostCallFor,
   applyHostCall,
   castPanelVote,
   rulePanel,
   verdictSummary,
 } from "./bunker";
-export type { RaiseArgs } from "./bunker";
+export type { AskArgs, BackArgs, CaseRole, RaiseArgs } from "./bunker";
+export { duePicks, entryIdFor, instanceFromPick, instanceIdFor, takeEntry } from "./season";
+export type { InstanceFromPickArgs, TakeEntryArgs } from "./season";
