@@ -249,6 +249,11 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
           <li>Secret votes, revealed one at a time. A torch goes out.</li>
           <li>Voted off is not over: Exile Island keeps you playing, and one of you fights back in.</li>
         </ul>
+        <p className="mt-3 text-sm">
+          <Link href={`/season/${seasonId}/guide`} className="text-gold underline hover:text-sand">
+            Hear Finn explain it again
+          </Link>
+        </p>
       </section>
 
       <p className="mt-8 text-sm text-mute">

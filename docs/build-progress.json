@@ -181,7 +181,7 @@
     "about": "Finn explains the game in a minute or two, then hands over to the host.",
     "mvp": true,
     "milestone": "Onboarding script",
-    "done": false
+    "done": true
   },
   {
     "component": "guide",
@@ -189,7 +189,7 @@
     "about": "Finn explains the game in a minute or two, then hands over to the host.",
     "mvp": true,
     "milestone": "Onboarding screens",
-    "done": false
+    "done": true
   },
   {
     "component": "guide",
@@ -197,7 +197,7 @@
     "about": "Finn explains the game in a minute or two, then hands over to the host.",
     "mvp": true,
     "milestone": "Hand-over to the host",
-    "done": false
+    "done": true
   },
   {
     "component": "tribes",

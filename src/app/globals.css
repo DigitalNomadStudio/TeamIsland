@@ -91,3 +91,40 @@ h3 {
     transform: none;
   }
 }
+
+/* Finn's catchphrase: the line stutters like a looped recording, then settles. */
+@keyframes finn-glitch {
+  0%,
+  100% {
+    transform: none;
+    text-shadow: none;
+  }
+  10% {
+    transform: translateX(-2px) skewX(-6deg);
+    text-shadow: 2px 0 var(--color-fire), -2px 0 #7fd0a0;
+  }
+  20% {
+    transform: translateX(2px);
+    text-shadow: -2px 0 var(--color-fire), 2px 0 #7fd0a0;
+    opacity: 0.6;
+  }
+  30% {
+    transform: none;
+    text-shadow: none;
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(1px) skewX(4deg);
+    text-shadow: 1px 0 var(--color-fire), -1px 0 #7fd0a0;
+  }
+  62% {
+    transform: none;
+    text-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .finn-glitch {
+    animation: finn-glitch 0.9s steps(1, end) 0.2s 2;
+  }
+}

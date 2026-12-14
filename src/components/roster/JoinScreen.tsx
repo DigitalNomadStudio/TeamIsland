@@ -76,7 +76,9 @@ export function JoinScreen({ code }: { code: string }) {
     try {
       const result = await joinSeason(tidyCode, user.uid, nameToUse, photoConsent);
       if (result.ok) {
-        router.push(`/season/${invite.seasonId}/departure-lounge`);
+        // Finn first: a new player hears the rules before the lounge, and the
+        // guide hands them on to the lounge when it is done.
+        router.push(`/season/${invite.seasonId}/guide`);
       } else {
         setProblem(result.message);
         setJoining(false);
