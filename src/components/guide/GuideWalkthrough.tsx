@@ -8,6 +8,9 @@
  * Every beat shows what Finn says and the rule in one plain line under it, so a
  * player who skims still leaves knowing the game. Skip is always there: a
  * player who has done this before should never be made to sit through it.
+ *
+ * Finn talks only once asked. "Hear Finn" reads the beat on screen; from then
+ * on every beat a player moves to is read as it opens, until they turn him off.
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,6 +19,7 @@ import { hostLines, type Host } from "@/modules/host";
 import { HostAvatar } from "@/components/setup/HostAvatar";
 import { HostIntroButton } from "@/components/setup/HostIntroButton";
 import { FinnAvatar } from "./FinnAvatar";
+import { useFinnVoice } from "./useFinnVoice";
 
 export function GuideWalkthrough({
   beats,
@@ -29,20 +33,41 @@ export function GuideWalkthrough({
   done: { href: string; label: string };
 }) {
   const [step, setStep] = useState(0);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const { speaking, say, stop } = useFinnVoice();
   const beat = beats[step];
   const last = step === beats.length - 1;
 
+  /** Move to a beat, and read it if Finn's voice is on. Only ever from a tap or a key. */
+  const go = (to: number) => {
+    const next = Math.max(0, Math.min(to, beats.length - 1));
+    if (next === step) return;
+    setStep(next);
+    if (voiceOn) say(beats[next].lines);
+    else stop();
+  };
+
+  const toggleVoice = () => {
+    if (voiceOn) {
+      setVoiceOn(false);
+      stop();
+    } else {
+      setVoiceOn(true);
+      say(beat.lines);
+    }
+  };
+
   // Arrow keys page through, for anyone on a keyboard. The listener only ever
-  // sets state from a key press, never on its own.
+  // moves from a key press, never on its own.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key === "ArrowRight") setStep((s) => Math.min(s + 1, beats.length - 1));
-      if (e.key === "ArrowLeft") setStep((s) => Math.max(s - 1, 0));
+      if (e.key === "ArrowRight") go(step + 1);
+      if (e.key === "ArrowLeft") go(step - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [beats.length]);
+  });
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-8">
@@ -50,11 +75,27 @@ export function GuideWalkthrough({
         <p className="text-xs font-semibold uppercase tracking-wide text-mute">
           How the island works · {step + 1} of {beats.length}
         </p>
-        {!last && (
-          <Link href={done.href} className="text-sm text-mute underline transition hover:text-sand">
-            Skip
-          </Link>
-        )}
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={toggleVoice}
+            aria-pressed={voiceOn}
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide transition ${
+              voiceOn ? "border-gold text-gold" : "border-edge text-mute hover:border-mute hover:text-sand"
+            }`}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
+              {voiceOn ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 5 6m0-6-5 6" />}
+            </svg>
+            {voiceOn ? "Finn on" : "Hear Finn"}
+          </button>
+          {!last && (
+            <Link href={done.href} onClick={stop} className="text-sm text-mute underline transition hover:text-sand">
+              Skip
+            </Link>
+          )}
+        </div>
       </div>
 
       <ol className="mt-3 flex gap-1.5" aria-label="Progress">
@@ -62,7 +103,7 @@ export function GuideWalkthrough({
           <li key={b.id} className="flex-1">
             <button
               type="button"
-              onClick={() => setStep(i)}
+              onClick={() => go(i)}
               aria-label={`${i + 1}. ${b.title}`}
               aria-current={i === step ? "step" : undefined}
               className={`block h-1.5 w-full rounded-full transition ${
@@ -90,15 +131,20 @@ export function GuideWalkthrough({
             className="absolute -top-2 left-8 size-4 rotate-45 border-t border-l border-edge bg-night-2"
           />
           <div className="space-y-3 text-lg leading-snug text-txt">
-            {beat.lines.map((line, i) =>
-              line === beat.glitch ? (
-                <p key={i} className="finn-glitch font-semibold text-gold">
+            {beat.lines.map((line, i) => {
+              // While Finn talks, the line he is on stays bright and the rest dim.
+              const quiet = speaking !== null && speaking !== i;
+              return (
+                <p
+                  key={i}
+                  className={`transition-opacity ${quiet ? "opacity-45" : ""} ${
+                    line === beat.glitch ? "finn-glitch font-semibold text-gold" : ""
+                  }`}
+                >
                   {line}
                 </p>
-              ) : (
-                <p key={i}>{line}</p>
-              ),
-            )}
+              );
+            })}
           </div>
         </div>
 
@@ -115,7 +161,7 @@ export function GuideWalkthrough({
       <div className="mt-8 flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => setStep((s) => Math.max(s - 1, 0))}
+          onClick={() => go(step - 1)}
           disabled={step === 0}
           className="rounded-md border border-edge px-4 py-2 text-sm text-mute transition hover:border-gold hover:text-sand disabled:invisible"
         >
@@ -124,6 +170,7 @@ export function GuideWalkthrough({
         {last ? (
           <Link
             href={done.href}
+            onClick={stop}
             className="rounded-md bg-fire px-5 py-3 font-display text-xl text-night transition hover:bg-gold"
           >
             {done.label}
@@ -131,7 +178,7 @@ export function GuideWalkthrough({
         ) : (
           <button
             type="button"
-            onClick={() => setStep((s) => Math.min(s + 1, beats.length - 1))}
+            onClick={() => go(step + 1)}
             className="rounded-md bg-fire px-5 py-3 font-display text-xl text-night transition hover:bg-gold"
           >
             Next

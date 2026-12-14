@@ -33,6 +33,8 @@ import { onboardingScript, guideSeasonFrom, scriptSeconds, recordingScript } fro
 - `onboardingBeats(season)` / `handOverBeat(host)` — the two halves on their own.
 - `scriptSeconds(beats)` — how long it takes to say aloud, at `WORDS_PER_MINUTE`.
 - `recordingScript(beats)` — the whole thing as text, for whoever records it.
+- `everyGuideLine(hosts)` / `lineAudioSrc(line)` — every line any season can
+  make Finn say, and where its recording lives.
 
 The screens are `src/components/guide/`. A new player lands on
 `/season/[id]/guide` straight after taking a spot, and Finn hands them on to the
@@ -43,6 +45,11 @@ at the hand-over.
 
 - **Our own character**, designed from scratch. Never a copy of any film or game
   character. `GUIDE` in the host module holds the name and catchphrase.
+- **Finn, not Neil.** Les's call, 14 December 2026. The guide in the film the
+  internal pitch mentions is called Nigel; with the same job and the same
+  looping gag, "Neil" would read as a copy. The register is free, the
+  character is not, so Finn keeps his own name and a voice that sounds nothing
+  like that one: Australian, young, bright, a little quick.
 - **One to two minutes, tested.** The timing test fails if any season's script
   runs under 60 or over 120 seconds spoken.
 - **Finn fits the season.** Nightly seasons say "every night" and drop the
@@ -54,13 +61,21 @@ at the hand-over.
 - **Finn's words pass the host guardrails** with no hits at all, the same bar
   the written host lines meet.
 - **Skip is always there.** Nobody who has played before sits through it twice.
-- **No voice yet.** The lines are written to be read aloud as they stand, and
-  `FINN_VOICE` is the direction for whoever records them. A recording slots in
-  the way the host intros do, under `public/audio/`.
+- **Finn's voice is Peter**, a young, upbeat Australian from the voice
+  service's library (`FINN_VOICE_ID`). Les's call by ear, 14 December 2026,
+  over five others including his own clone.
+- **One recording per line**, because the words change with the season. Each
+  file is named from its words (`lineAudioSrc`), so a changed line has no
+  recording until it is made again, and the test that every line has one
+  fails until it is. Record with `node scripts/voice-guide.mjs make`.
+- **Finn talks only when asked.** "Hear Finn" reads the beat on screen, then
+  every beat after it, until it is turned off. One voice at a time: a host's
+  intro stops Finn, and Finn stops a host.
+- **"Official island NPC"** is in the introduction for the gamers. Everyone
+  else hears a guide who has been here a while.
 
 ## Still open
 
-- Finn's voice: recorded, or not at all.
 - Help, empty, error and loading screens, which the PRD puts after the pilot.
 
 ## Tests

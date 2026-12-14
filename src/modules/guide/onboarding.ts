@@ -9,19 +9,32 @@
  *
  * Pure: the same season gives the same words every time. A screen picks a beat
  * by index; a recording script is these lines in order.
+ *
+ * No value imports, only types: `scripts/voice-guide.mjs` loads this file
+ * straight into Node to record every line, and Node cannot follow the `@/`
+ * alias. Reading a season's setup lives in `season.ts` for that reason.
  */
-import { resolveFormat, type SeasonSetup } from "@/modules/game-core";
 import type { GuideBeat, GuideHost, GuideSeason } from "./types";
 
 /** The line Finn glitches on: the opening of `GUIDE.catchphrase` in the host module. */
 export const FINN_LOOP = "Welcome to the island! Welcome to the island!";
 
-/** Plain speaking pace for a recorded voice. The timing test leans on it. */
+/**
+ * A slow reading pace, for estimating a script before it is recorded. Finn's
+ * own voice runs much quicker; the timing test measures the recordings.
+ */
 export const WORDS_PER_MINUTE = 150;
+
+/**
+ * Finn's voice on the voice service: Peter, a young, upbeat Australian
+ * storyteller from its library. Chosen by ear 14 December 2026 over five
+ * others, Les's own clone among them.
+ */
+export const FINN_VOICE_ID = "zJ502xRuKnRAhUBvw0cE";
 
 /** Direction for whoever cuts Finn's voice. Not shown to players. */
 export const FINN_VOICE =
-  "Bright, a touch too eager, slightly rushed. Snaps back into the catchphrase like a looped recording, then stops short. Warm, never manic.";
+  "Australian, young adult. Bright, a touch too eager, slightly rushed. Snaps back into the catchphrase like a looped recording, then stops short. Warm, never manic.";
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six"];
 
@@ -38,18 +51,6 @@ const STANDARD: Required<GuideSeason> = {
   finalistCount: 3,
 };
 
-/** What Finn needs to know about a season, read from its setup. */
-export function guideSeasonFrom(setup: SeasonSetup): GuideSeason {
-  const format = resolveFormat(setup);
-  return {
-    unit: format.unit,
-    quickFires: format.quickFires,
-    junior: setup.junior ?? false,
-    exileReturns: setup.exileReturns,
-    finalistCount: setup.finalistCount,
-  };
-}
-
 /**
  * Everything Finn says before the hand-over, in order. The hand-over is its
  * own function because it needs to know who is taking over.
@@ -65,7 +66,8 @@ export function onboardingBeats(season: GuideSeason = {}): GuideBeat[] {
     lines: [
       FINN_LOOP,
       "...Sorry. That happens.",
-      "I'm Finn, the guide. I've been the guide for ages.",
+      // NPC for the gamers. Everyone else hears a guide who has been here a while.
+      "I'm Finn, the guide. Official island NPC. Been here for ages. Could be a hundred years, I'm not sure.",
       "You've been pulled into the island. The only way back to real life is to be the last one standing.",
     ],
     takeaway: "You're on the island. Last one standing wins and goes home.",
@@ -173,7 +175,7 @@ export function handOverBeat(host: GuideHost | null): GuideBeat {
     lines: [
       "That's the whole thing.",
       who,
-      "Me? I stay here.",
+      "Me? I stay here for another hundred years.",
       FINN_LOOP,
       "...Sorry. Off you go.",
     ],
@@ -207,4 +209,39 @@ export function recordingScript(beats: GuideBeat[]): string {
 
 function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Where Finn's recordings are served from, under `public/`. */
+export const GUIDE_AUDIO_DIR = "/audio/guide";
+
+/**
+ * The recording for one line, named by the words themselves. Change a word and
+ * the name changes, so a stale take can never play under new words: the test
+ * that checks every line has its recording fails instead.
+ */
+export function lineAudioSrc(line: string): string {
+  // FNV-1a, 32 bit: short, stable, and needs nothing from Node or the browser.
+  let h = 0x811c9dc5;
+  for (let i = 0; i < line.length; i++) {
+    h ^= line.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `${GUIDE_AUDIO_DIR}/finn-${h.toString(16).padStart(8, "0")}.mp3`;
+}
+
+/**
+ * Every line Finn can say, across every season a setup can make and every
+ * host he can hand over to, each once. This is the recording list.
+ */
+export function everyGuideLine(hosts: GuideHost[]): string[] {
+  const lines = new Set<string>();
+  for (const unit of ["week", "night"] as const)
+    for (const quickFires of [true, false])
+      for (const junior of [true, false])
+        for (const exileReturns of [0, 1, 2, 3])
+          for (const finalistCount of [2, 3])
+            for (const beat of onboardingBeats({ unit, quickFires, junior, exileReturns, finalistCount }))
+              beat.lines.forEach((l) => lines.add(l));
+  for (const host of [null, ...hosts]) handOverBeat(host).lines.forEach((l) => lines.add(l));
+  return [...lines];
 }

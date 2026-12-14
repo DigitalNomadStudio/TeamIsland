@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { claimVoice } from "@/components/audio/oneVoice";
 
 /**
  * Plays a host's recorded intro at setup, so an organiser can hear who they are
@@ -10,9 +11,6 @@ import { useEffect, useState } from "react";
 
 /** One player per recording, made on the first tap and kept for the next. */
 const players = new Map<string, HTMLAudioElement>();
-
-/** The intro playing right now, whichever host it belongs to. */
-let current: HTMLAudioElement | null = null;
 
 export function HostIntroButton({ name, src }: { name: string; src: string }) {
   const [playing, setPlaying] = useState(false);
@@ -29,8 +27,7 @@ export function HostIntroButton({ name, src }: { name: string; src: string }) {
     audio.onplay = () => setPlaying(true);
     audio.onpause = () => setPlaying(false);
     audio.onended = () => setPlaying(false);
-    if (current && current !== audio) current.pause();
-    current = audio;
+    claimVoice(audio);
     audio.currentTime = 0;
     audio.play().catch(() => setPlaying(false));
   }

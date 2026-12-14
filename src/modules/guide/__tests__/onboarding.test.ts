@@ -1,9 +1,13 @@
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { defaultSetup } from "@/modules/game-core";
 import { GUIDE, HOSTS, checkHostLine } from "@/modules/host";
 import {
   FINN_LOOP,
+  everyGuideLine,
   guideSeasonFrom,
+  lineAudioSrc,
   handOverBeat,
   onboardingBeats,
   onboardingScript,
@@ -56,11 +60,26 @@ describe("Finn covers what the PRD asks for", () => {
     }
   });
 
-  it("takes a minute or two to say, whatever the season", () => {
+  it("takes a minute or two to say, timed from Finn's own recordings", () => {
+    // The recordings are constant 128 kbit/s MP3, so size gives length. Each
+    // line also gets the short gap the player leaves before the next one.
+    const GAP = 0.3;
+    const seconds = (line: string) => {
+      const file = join(process.cwd(), "public", lineAudioSrc(line));
+      return existsSync(file) ? (statSync(file).size * 8) / 128_000 + GAP : NaN;
+    };
     for (const { label, beats } of everyScript()) {
-      const seconds = scriptSeconds(beats);
-      expect(seconds, label).toBeGreaterThanOrEqual(60);
-      expect(seconds, label).toBeLessThanOrEqual(120);
+      const total = beats.flatMap((b) => b.lines).reduce((sum, l) => sum + seconds(l), 0);
+      expect(total, label).toBeGreaterThanOrEqual(60);
+      expect(total, label).toBeLessThanOrEqual(120);
+    }
+  });
+
+  it("would still fit in two minutes read slowly from the screen", () => {
+    // A guard while a line is not yet recorded: at a slow reading pace the
+    // written words stay near the two-minute mark.
+    for (const { label, beats } of everyScript()) {
+      expect(scriptSeconds(beats), label).toBeLessThanOrEqual(130);
     }
   });
 
@@ -159,5 +178,30 @@ describe("the hand-over", () => {
   it("names nobody when there is no season yet", () => {
     const beat = handOverBeat(null);
     for (const host of HOSTS) expect(allText(beat).join(" ")).not.toContain(host.name);
+  });
+});
+
+describe("Finn's voice", () => {
+  const lines = everyGuideLine(HOSTS.map((h) => ({ id: h.id, name: h.name })));
+
+  it("lists every line any season can make him say", () => {
+    for (const { label, beats } of everyScript()) {
+      for (const beat of beats) {
+        for (const line of beat.lines) expect(lines, `${label}: ${line}`).toContain(line);
+      }
+    }
+  });
+
+  it("gives each line its own file, named by its words", () => {
+    const files = lines.map(lineAudioSrc);
+    expect(new Set(files).size).toBe(lines.length);
+    expect(lineAudioSrc(FINN_LOOP)).toBe(lineAudioSrc(FINN_LOOP));
+  });
+
+  it("has a recording for every line, so a changed word cannot play the old take", () => {
+    for (const line of lines) {
+      const file = join(process.cwd(), "public", lineAudioSrc(line));
+      expect(existsSync(file), `${lineAudioSrc(line)}: ${line}`).toBe(true);
+    }
   });
 });
