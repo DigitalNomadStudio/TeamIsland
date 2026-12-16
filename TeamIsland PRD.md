@@ -57,7 +57,7 @@ Success for the pilot is a full Newcastle Olympic season finished with most play
 
 A standard season is 20 players over about eight weeks of pre-season, but season length and challenge frequency are organiser choices made at setup, so the same game runs as an eight-week pre-season campaign or an eight-night blitz. See Game setup options below.
 
-1. **Set up.** The organiser creates a game, picks the season format, island, host and challenge packs, sets the council nights, the prize, the payment mode and how the finale runs, then invites players by link.
+1. **Set up.** The organiser creates a game, picks the season format, island, host and challenge packs, sets the council nights, the prize, the payment mode and how the finale runs, then invites players: the people they want first, then everybody else by group link. See Inviting players below.
 2. **Tribe split.** The 20 players become two tribes of 10. The organiser chooses how:
    - By challenge: a quick first challenge decides the two tribe captains, and they pick their teams one by one (most drama)
    - Convener picks: the organiser puts the teams together themselves
@@ -103,6 +103,7 @@ Setup is the most important screen in the app. Everything the organiser chooses 
 | Tribe split | By challenge, convener picks, random, or AI-balanced | Answers one question: how do we split the players into their initial teams? By challenge gives the most drama |
 | Council nights | Day and time, each week or each night | Drives the schedule, deadlines and push notifications |
 | Payment mode | Pay as you play, or one payment for the game | Pay as you play: every invite carries a payment link and each player pays their own $5. One payment: the organiser gets a single link and pays for everyone. Never worded as "the club pays", since half the market is businesses |
+| Invite time | 2 hours, 24 hours, 48 hours, a week, or until full | How long an invite lasts before the spot goes back in the pool. The organiser can add time with one tap |
 | Prize | Free text, plus any sponsor prizes | Shown on the winner screen |
 | Sponsor | Optional business name | Shown in the season panel at setup, then on the winner screen and the team collage |
 | Finale | In person or fully remote | Remote is the base system; in person is the same flow run from one device on the big screen |
@@ -110,6 +111,52 @@ Setup is the most important screen in the app. Everything the organiser chooses 
 **Presets.** Nobody should have to design a season from scratch. The three named formats fill in frequency, council nights and challenge counts, with full custom underneath for organisers who want it.
 
 **Season density.** The densest format we allow sets the floor for how deep the challenge library has to be: a Blitz season gets through as many challenges in eight nights as Classic does in eight weeks.
+
+## Inviting players
+
+Twenty is more people than many organisers have in one group. They might have ten
+people they really want, spread across ten different group chats, and need the rest
+from wherever they can get them. So there are two ways in, and a season can use
+either or both.
+
+**Hand-picked invites.** The organiser types in the names of the people they want
+first: three or four to talk it up a few days early, or half the season.
+
+- Each person gets their own invite, with their name on it and a spot held for them.
+  It works once, so it can't be passed around.
+- They tap "I'm in" or "Can't make it". A no frees the spot straight away.
+- The organiser sees who is in, who is out and who hasn't answered.
+- Invites go from the organiser's own phone, one at a time. They tap a name, the
+  phone opens with the message written, and they pick the person from their own
+  contacts by text, WhatsApp or email. People trust a message from a mate over one
+  from a number they don't know, it costs nothing to send, and we never hold the
+  phone number or email of somebody who hasn't said yes.
+
+**The group link.** One link for as many groups as the organiser likes. First in,
+best dressed across all of them.
+
+- It stays shut while the hand-picked invites are out, until the organiser opens it
+  or a date they set. Held spots nobody has claimed by then go back in the pool.
+- An organiser who doesn't need hand-picked invites skips them and sends the group
+  link straight away.
+
+**48 hours to pay.** Under pay as you play, taking a spot holds it for 48 hours. If the
+$5 hasn't been paid by then, the spot is offered to the next in line. The player sees
+the time they have left.
+
+**How long an invite lasts** is the organiser's choice: 2 hours, 24 hours, 48 hours,
+a week, or until the season is full. They can add time with one tap. The first
+council shuts the door for good, whatever was picked.
+
+**The live counter.** The invite screen shows how many spots are left, big and at the
+top, and it moves while people are looking at it. An invite with a time limit shows
+the time running down too.
+
+**Standby.** Nobody who wants to play hits a dead end. If the season is full, or their
+invite has run out, they tap "Put me on standby" and join the queue in order. When a
+spot comes up before the first council, the next person in line gets a notification
+offering it to them. The organiser sees how many are waiting, which is a good reason
+to run a bigger season or a second one.
 
 ## Islands and hosts
 
@@ -366,6 +413,10 @@ MVP is what the Newcastle Olympic pilot needs. Everything else waits until the p
 | Area | Feature | Done when | Priority |
 | --- | --- | --- | --- |
 | Setup | Create game, invite by link, set council night and prize | An organiser can launch a 20-player game in under 10 minutes | MVP |
+| Setup | Hand-picked invites: one each, name on it, spot held, sent from the organiser's own phone | Organiser sees who is in, out and yet to answer, and a no frees the spot at once | MVP |
+| Setup | Group link that opens when the organiser says, with an invite time they choose | Unclaimed held spots go back in the pool when the link opens | MVP |
+| Setup | Live count of spots left on the invite screen | The number moves on every open phone as spots go | MVP |
+| Setup | Standby list for a full season or a lapsed invite | The next in line is offered a spot that comes up before the first council | MVP |
 | Setup | Season format picker: Classic, Blitz, Mini or custom, with a live breakdown of challenges and council nights | Organiser sees how many challenges land and when before confirming | MVP |
 | Setup | Payment mode picker: pay as you play, or one payment for the game | Organiser chooses who pays before invites go out | MVP |
 | Setup | Finale mode picker: in person or fully remote | Choice recorded at setup and drives the finale | MVP |
@@ -541,6 +592,11 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 | Who pays the $5 | A setup option with two modes: pay as you play (a payment link with each invite), or one payment for the game (a single link the organiser pays). Both are MVP |
 | Players who drop out or don't pay | Payment gates entry, so the unpaid never join. No refunds once a game starts. The organiser evacuates a dropout: removed at once, no Exile place, no jury seat |
 | Late joiners and replacements | Somebody new can come onto the island up until the first council, and not after: once votes have been cast a newcomer walks into a game they had no part in. The organiser brings them in from the roster. A late joiner goes into the smaller tribe. A replacement takes an evacuated dropout's tribe and nothing else: no idols, no advantages, no reputation carried over. The host welcomes them either way. Les's call, 13 December 2026 |
+| How players are invited | Two ways, used together or alone. Hand-picked invites first, each with a spot held, then a group link that is first in, best dressed. An organiser may want ten particular people from ten different groups before opening it up. Les's call, 16 December 2026 |
+| Who sends the hand-picked invites | The organiser, from their own phone, one at a time. Costs nothing, comes from somebody the player knows, and means we never hold the contact details of somebody who hasn't said yes. Les's call, 16 December 2026 |
+| How long an invite lasts | The organiser picks, from 2 hours up to "until full". Replaces a fixed 30 days. Les's call, 16 December 2026 |
+| A spot taken but not paid for | Held for 48 hours under pay as you play, then offered to the next in line, so nobody keeps a spot from somebody keen by never paying. Les's call, 16 December 2026 |
+| People who miss out | A standby list, in order. The next in line is offered any spot that comes up before the first council. Les's call, 16 December 2026 |
 | VAR flags | Superseded 6 December 2026. See the bunker rows below |
 | The bunker (was VAR) | Requests are made at team level, never by an individual: one player raises it, another backs it. Reverses the old "two per player". Les's call, 6 December 2026 |
 | Who rules in the bunker | A panel of everybody who is out, Exile Island and jury alike, opening once three are out. Majority wins, a tie leaves the entry standing. Not the season organiser and not the host, who only presents it. Jury-only was considered and rejected: it would not reach three until about week 6 of 8. Les's call, 6 December 2026 |
@@ -566,6 +622,10 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 
 ## Open questions
 
+- [x] ~~How long is a spot held for somebody who hasn't paid?~~ 48 hours, then it is
+      offered to the next in line. Settled 16 December 2026
+- [ ] **How long does a standby player have to say yes?** When a spot is offered to the
+      next in line, it can't wait on them forever. Raised 16 December 2026
 - [ ] Who is the child-safety adviser for the Junior pack? Nothing junior ships before this is answered
 - [x] ~~What happens if nobody completes a challenge?~~ Immunity goes to the best
       effort, however poor, and unawarded is kept for the case where nothing came in
