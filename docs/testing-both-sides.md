@@ -22,15 +22,21 @@ up on the left without a refresh.
 
 ## Before you start
 
+Taking a spot happens on the server, so a plain `npm run dev` cannot do it: it has no
+key to the live database. Run the whole thing against a local copy instead. Nothing you
+do there touches the live one.
+
 ```
-npm run dev
+firebase emulators:start --only firestore,auth --project demo-teamisland
 ```
 
-Then open http://localhost:3000 in both windows.
+Then start the app with the settings under `teamisland-emulators` in
+`.claude/launch.json`, and open http://localhost:3100 in both windows. Notifications
+do not work on the local copy.
 
 ## Side one: the season organiser
 
-1. **http://localhost:3000/setup** — fill the whole thing in. The panel on the
+1. **http://localhost:3100/setup** — fill the whole thing in. The panel on the
    right updates as you go, so you can see the season being built: how many
    weeks, how many challenges, how many torches go out and when. It is all
    working out loud; nothing is saved yet.
@@ -39,9 +45,12 @@ Then open http://localhost:3000 in both windows.
    Continue with Google is the quickest, though nobody has run a real Google
    account through it yet; if the popup misbehaves, **Make an account** with an
    email and password works and is well tested.
-3. **Launch and get the invite link.** This is the moment the season becomes
+3. **Launch and start inviting.** This is the moment the season becomes
    real, and you land on the roster.
-4. The roster is your control room. The six-character code and the full link
+4. The roster is your control room. Type a name or two under **Hand-pick people**,
+   press **Hold their spots**, then **Copy** one of them. That is their own invite.
+5. Under **The group link**, press **Open it now**. It warns you that anybody who has
+   not answered loses their held spot. The six-character code and the full link
    are both there with a copy button. **The link gives access as** decides what
    the next person through the door becomes — leave it on Player.
 
@@ -49,7 +58,9 @@ Keep this window open while the other side joins.
 
 ## Side two: the invitee
 
-1. Paste the invite link into the **private** window.
+1. Paste the invite link into the **private** window. Somebody's own invite greets
+   them by name; the group link shows how many spots are left, and the number drops
+   while you watch.
 2. You get the pitch and nothing else. That is deliberate: until you are signed
    in, you are a stranger, and strangers do not get to read the roster.
 3. **Make an account.** Any email will do; nothing is sent and there is no
@@ -67,6 +78,9 @@ With both windows up:
 
 - The moment the invitee takes their spot, the season organiser's roster gains a row
   and the seat count moves.
+- Fill the season, then open the group link as somebody new. They are told the spots
+  are gone and offered **Put me on standby**. Cancel a held spot on the roster and
+  their screen turns into an offer.
 - **Mark paid** on the roster flips the lounge over to **You're checked in**.
 - **Make offsider** hands that person the people controls. Reload the invitee's
   **My seasons**: the line under the season name goes from "You play in this one"
@@ -89,7 +103,4 @@ With both windows up:
 
 ## Clearing up
 
-Test seasons sit in the live database like any other. The throwaway accounts
-are listed in `test-accounts.local.md`; the seasons made with them have been
-cleared out, so you are starting from nothing. Delete the accounts from
-Authentication in the console when you no longer need them.
+Stop the emulators and everything you made is gone, accounts and all.

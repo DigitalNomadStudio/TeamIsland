@@ -47,6 +47,7 @@ import {
 import { chatAlert, chatAlertDue } from "@/modules/notifications";
 import { chatPaths, type LineDoc, type MemberDoc, type RoomDoc } from "./chat-docs";
 import { paths } from "./collections";
+import { changeDoor } from "./door-server";
 import { sendToPlayers, type PushSender } from "./notify-server";
 
 export interface Loaded {
@@ -517,6 +518,8 @@ export async function decideCase(
       for (const t of got.state.tribes.filter((t) => t.memberIds.includes(player.id))) {
         await db.doc(`${paths.tribes(seasonId)}/${t.id}`).update({ memberIds: FieldValue.arrayRemove(player.id) });
       }
+      // Their spot is free, so before the first council it goes to the next in line.
+      await changeDoor(db, sender, seasonId, nowMs);
       // The host announces it through the evacuation duty: flat, and never why.
       await hostAnnounce(db, sender, got.season, "evacuation", player.displayName, nowMs);
     }

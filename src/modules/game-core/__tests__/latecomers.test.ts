@@ -44,7 +44,7 @@ describe("the first council shuts the door", () => {
     const invite: Invite = {
       code: "ABCDEF", seasonId: "s", seasonName: "Island", organiserId: "org", role: "player", capacity: 20,
       paymentMode: "pay-as-you-play", createdAt: "2027-02-01T00:00:00.000Z", expiresAt: "2027-12-01T00:00:00.000Z",
-      closed: false, joinBy: COUNCIL, seatsTaken: 5, takenNames: [],
+      closed: false, joinBy: COUNCIL, seatsTaken: 5,
     } as Invite;
     const roster = { taken: 5, names: [] };
     expect(joinCheck(invite, roster, "Fay", { now: new Date(BEFORE) }).ok).toBe(true);

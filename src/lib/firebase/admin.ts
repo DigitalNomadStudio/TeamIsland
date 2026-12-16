@@ -39,27 +39,28 @@ export function adminConfigured(): boolean {
 }
 
 let app: App | null = null;
-let db: Firestore | null = null;
 
 function adminApp(): App | null {
   if (!adminConfigured()) return null;
   if (!app) {
     const existing = getApps().find((a) => a.name === "teamisland-server");
     const id = projectId();
-    app = existing ?? initializeApp(id ? { projectId: id } : {}, "teamisland-server");
+    if (existing) {
+      app = existing;
+    } else {
+      app = initializeApp(id ? { projectId: id } : {}, "teamisland-server");
+      // Same reason as the client: optional fields are undefined half the time.
+      // Set here, where the app is made, because it may only be set once per app
+      // and different routes can each load their own copy of this file.
+      getFirestore(app).settings({ ignoreUndefinedProperties: true });
+    }
   }
   return app;
 }
 
-/** Same reason as the client: optional fields are undefined half the time. */
 export function getAdminDb(): Firestore | null {
   const a = adminApp();
-  if (!a) return null;
-  if (!db) {
-    db = getFirestore(a);
-    db.settings({ ignoreUndefinedProperties: true });
-  }
-  return db;
+  return a ? getFirestore(a) : null;
 }
 
 export function getAdminAuth(): Auth | null {

@@ -6,6 +6,7 @@ import {
   canChangeRole,
   offsiders,
   createInvite,
+  doorState,
   inviteLink,
   isValidCodeShape,
   joinCheck,
@@ -14,7 +15,6 @@ import {
   remainingSeats,
   renameCheck,
   MAX_NAME_LENGTH,
-  rosterFromInvite,
   rosterFromPlayers,
   takenSeats,
   type Invite,
@@ -29,6 +29,8 @@ const invite = (over: Partial<Invite> = {}): Invite => ({
     code: "ABC234",
     now: NOW,
   }),
+  closed: false,
+  opensAt: NOW.toISOString(),
   ...over,
 });
 
@@ -68,8 +70,8 @@ describe("invite codes", () => {
 });
 
 describe("createInvite", () => {
-  it("copies the season name, seats and payment mode, and expires 30 days out", () => {
-    const i = createInvite("g1", defaultSetup({ name: " Olympic ", playerCount: 20 }), "org1", {
+  it("copies the season name, seats and payment mode, and starts shut", () => {
+    const i = createInvite("g1", defaultSetup({ name: " Olympic ", playerCount: 20, inviteTime: "2h" }), "org1", {
       code: "ABC234",
       now: NOW,
     });
@@ -77,10 +79,40 @@ describe("createInvite", () => {
     expect(i.capacity).toBe(20);
     expect(i.paymentMode).toBe("pay-as-you-play");
     expect(i.role).toBe("player");
-    expect(i.closed).toBe(false);
     expect(i.seatsTaken).toBe(0);
-    expect(i.takenNames).toEqual([]);
-    expect(i.expiresAt).toBe(new Date("2027-01-05T09:00:00Z").toISOString());
+    expect(i.inviteTime).toBe("2h");
+    expect(i.expiresAt).toBeUndefined();
+    expect(doorState(i, NOW.getTime())).toBe("not-open");
+  });
+
+  it("never carries the names of who is in", () => {
+    expect(Object.keys(invite())).not.toContain("takenNames");
+  });
+});
+
+describe("doorState", () => {
+  const at = NOW.getTime();
+  const later = "2026-12-07T09:00:00Z";
+
+  it("tells not open yet from shut again", () => {
+    expect(doorState(invite({ closed: true, opensAt: undefined }), at)).toBe("not-open");
+    expect(doorState(invite({ closed: true }), at)).toBe("closed");
+  });
+
+  it("opens by itself at the time the organiser set", () => {
+    expect(doorState(invite({ opensAt: later }), at)).toBe("opens-later");
+    expect(doorState(invite({ opensAt: later }), Date.parse(later))).toBe("open");
+  });
+
+  it("runs out, and shuts for good at the first council whatever else it says", () => {
+    expect(doorState(invite({ expiresAt: later }), Date.parse(later))).toBe("expired");
+    expect(doorState(invite({ joinBy: later }), Date.parse(later))).toBe("under-way");
+  });
+
+  it("still reads a link from before there was an opening", () => {
+    const old = invite({ opensAt: undefined, inviteTime: undefined, expiresAt: later });
+    expect(doorState(old, at)).toBe("open");
+    expect(doorState({ ...old, closed: true }, at)).toBe("closed");
   });
 });
 
@@ -102,15 +134,6 @@ describe("seats", () => {
     expect(remainingSeats(invite(), roster(players))).toBe(0);
   });
 
-  it("reads the same off the invite's own counters as off the roster", () => {
-    const players = [player("Ada", "in"), player("Bo", "paid")];
-    const fromRoster = rosterFromPlayers(players);
-    const fromInvite = rosterFromInvite(
-      invite({ seatsTaken: fromRoster.taken, takenNames: fromRoster.names }),
-    );
-    expect(fromInvite.taken).toBe(fromRoster.taken);
-    expect(fromInvite.names).toEqual(fromRoster.names);
-  });
 });
 
 describe("joinCheck", () => {
@@ -135,7 +158,7 @@ describe("joinCheck", () => {
   });
 
   it("refuses an expired invite", () => {
-    const result = joinCheck(invite(), empty, "Ada", { now: new Date("2027-02-01T09:00:00Z") });
+    const result = joinCheck(invite({ expiresAt: "2027-01-05T09:00:00Z" }), empty, "Ada", { now: new Date("2027-02-01T09:00:00Z") });
     expect(result).toMatchObject({ ok: false, reason: "expired" });
   });
 

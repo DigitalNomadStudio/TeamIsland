@@ -1,12 +1,13 @@
 /**
  * Invites: how a season gets its players.
  *
- * The organiser launches a season and gets one link. The link carries a short
- * code, the code resolves to a season, and whoever opens it can take a spot until
- * the spots run out. Everything here is pure so the rules can be tested without
- * a database: persistence lives in lib/firebase.
+ * A link carries a short code and the code resolves to a season. There are two
+ * kinds: the group link, one a season, first in, best dressed; and hand-picked
+ * invites, one a person, each with a spot held. This file is the codes, the links
+ * and who runs the season. Who gets which spot, and when, is door.ts. Everything
+ * here is pure: persistence lives in lib/firebase.
  */
-import type { SeasonRole, SeasonSetup, PaymentMode, Player, PlayerStatus } from "./types";
+import type { InviteTime, SeasonRole, SeasonSetup, PaymentMode, Player, PlayerStatus } from "./types";
 
 /**
  * No I, L, O, 0 or 1. Codes get read off a screen and typed into a phone by
@@ -16,8 +17,8 @@ const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 export const INVITE_CODE_LENGTH = 6;
 
-/** How long an invite stays open before the organiser has to reissue it. */
-export const INVITE_DAYS_TO_LIVE = 30;
+/** For a season whose setup did not say. The choices are in door.ts. */
+export const DEFAULT_INVITE_TIME: InviteTime = "48h";
 
 /**
  * How many offsiders a season can have.
@@ -31,11 +32,14 @@ export const MAX_OFFSIDERS = 2;
 export const MAX_NAME_LENGTH = 40;
 
 /**
- * One invite, one season. Stored at the root so somebody who is not yet a player
- * can resolve the code before they have any claim on the season itself.
+ * Stored at the root so somebody who is not yet a player can resolve the code
+ * before they have any claim on the season itself. Anybody holding the code can
+ * read it, so it carries counts and never the names of who is in.
  */
 export interface Invite {
   code: string;
+  /** Missing on a season launched before hand-picked invites, which means group. */
+  kind?: "group" | "hand-picked";
   seasonId: string;
   /** Copied from the season so the join screen can name it without reading the season. */
   seasonName: string;
@@ -49,26 +53,37 @@ export interface Invite {
   capacity: number;
   paymentMode: PaymentMode;
   createdAt: string;
-  expiresAt: string;
-  /** The organiser can shut the door early, before the season starts. */
+  /** When the invite runs out. None means it lasts until the season is full. */
+  expiresAt?: string;
+  /** The organiser has the door shut. A new season starts this way. */
   closed: boolean;
   /**
    * When the door shuts for good: the first council. Nobody joins after votes
    * have been cast. Set at launch; older invites have none. See latecomers.ts.
    */
   joinBy?: string;
-  /**
-   * Seats gone and names used, carried on the invite itself.
-   *
-   * Somebody opening the link is not a player yet, so the rules will not let
-   * them read the roster. These two are the only thing they can see, and the
-   * only thing they are allowed to write. The roster stays the truth: the
-   * organiser sees that, and a Cloud Function takes the check over for good
-   * once payment is wired up, which is when getting it wrong starts to matter.
-   */
+
+  // On the group link. The counts are the server's: no phone writes them.
+
+  /** How long invites last. The organiser's pick. */
+  inviteTime?: InviteTime;
+  /** When the group link opened, or will. None means it never has. */
+  opensAt?: string;
+  /** Spots gone for good, plus holds with no clock on them. */
   seatsTaken: number;
-  /** Lower-cased, so the join screen can refuse a second Dave. */
-  takenNames: string[];
+  /** When each held or offered spot comes free, so a phone can count without asking. */
+  heldUntil?: string[];
+  /** How many people are on standby. They get any spot before the group link does. */
+  standbyWaiting?: number;
+  /** The next moment a clock runs out and the server has to do something about it. */
+  nextDue?: string;
+
+  // On a hand-picked invite.
+
+  forName?: string;
+  holdStatus?: "waiting" | "in" | "declined" | "lapsed" | "cancelled";
+  /** Where to go once this one has run out. */
+  groupCode?: string;
 }
 
 /** What joinCheck needs to know about who is already in. */
@@ -79,6 +94,7 @@ export interface Roster {
 }
 
 export type JoinRefusalReason =
+  | "not-open"
   | "under-way"
   | "unknown-code"
   | "closed"
@@ -120,29 +136,43 @@ export function inviteLink(origin: string, code: string): string {
   return `${origin.replace(/\/$/, "")}/join/${normaliseCode(code)}`;
 }
 
+/**
+ * The season's group link. It starts shut, so the organiser can hand-pick people
+ * first, and its clock starts when they open it rather than when they launched.
+ */
 export function createInvite(
   seasonId: string,
   setup: SeasonSetup,
   organiserId: string,
   options: { code?: string; now?: Date; random?: () => number; role?: SeasonRole } = {},
 ): Invite {
-  const now = options.now ?? new Date();
-  const expires = new Date(now);
-  expires.setDate(expires.getDate() + INVITE_DAYS_TO_LIVE);
   return {
     code: options.code ?? makeInviteCode(options.random),
+    kind: "group",
     seasonId,
     seasonName: setup.name.trim(),
     organiserId,
     role: options.role ?? "player",
     capacity: setup.playerCount,
     paymentMode: setup.paymentMode,
-    createdAt: now.toISOString(),
-    expiresAt: expires.toISOString(),
-    closed: false,
+    createdAt: (options.now ?? new Date()).toISOString(),
+    closed: true,
+    inviteTime: setup.inviteTime ?? DEFAULT_INVITE_TIME,
     seatsTaken: 0,
-    takenNames: [],
   };
+}
+
+export type DoorState = "open" | "not-open" | "opens-later" | "closed" | "expired" | "under-way";
+
+/** Where the group link is up to at this moment. */
+export function doorState(door: Invite, nowMs: number): DoorState {
+  const gone = (at?: string) => at !== undefined && Date.parse(at) <= nowMs;
+  if (gone(door.joinBy)) return "under-way";
+  // A link from before there was an opening only ever had a close.
+  if (door.closed) return door.inviteTime && !door.opensAt ? "not-open" : "closed";
+  if (door.opensAt && !gone(door.opensAt)) return "opens-later";
+  if (gone(door.expiresAt)) return "expired";
+  return "open";
 }
 
 /** Anybody who has taken a spot, whether or not they have paid for it yet. */
@@ -161,7 +191,7 @@ export function takenSeats(players: Player[]): number {
   return players.filter((p) => HOLDS_A_SPOT.includes(p.status)).length;
 }
 
-/** The truth, from the roster itself. What the organiser's screen uses. */
+/** Who is in and what they are called, from the roster itself. */
 export function rosterFromPlayers(players: Player[]): Roster {
   const holding = players.filter((p) => HOLDS_A_SPOT.includes(p.status));
   return {
@@ -171,14 +201,22 @@ export function rosterFromPlayers(players: Player[]): Roster {
   };
 }
 
-/** The copy a joiner can actually see. What the join screen uses. */
-export function rosterFromInvite(invite: Invite): Roster {
-  return { taken: invite.seatsTaken, names: invite.takenNames };
-}
-
 export function remainingSeats(invite: Invite, roster: Roster): number {
   return Math.max(0, invite.capacity - roster.taken);
 }
+
+const NOT_OPEN = { reason: "not-open", message: "This link is not open yet." } as const;
+
+const SHUT: Record<Exclude<DoorState, "open">, { reason: JoinRefusalReason; message: string }> = {
+  "not-open": NOT_OPEN,
+  "opens-later": NOT_OPEN,
+  closed: { reason: "closed", message: "This season has closed its invites." },
+  expired: { reason: "expired", message: "This invite has run out." },
+  "under-way": {
+    reason: "under-way",
+    message: "This season has held its first council, so it is too late to join. Catch the next one.",
+  },
+};
 
 /**
  * Can this person take a spot?
@@ -208,25 +246,8 @@ export function joinCheck(
     return { ok: false, reason: "already-in", message: "You are already in this season." };
   }
 
-  if (invite.closed) {
-    return { ok: false, reason: "closed", message: "This season has closed its invites." };
-  }
-
-  if (new Date(invite.expiresAt).getTime() <= now.getTime()) {
-    return {
-      ok: false,
-      reason: "expired",
-      message: "This invite has run out. Ask the organiser for a new link.",
-    };
-  }
-
-  if (invite.joinBy && Date.parse(invite.joinBy) <= now.getTime()) {
-    return {
-      ok: false,
-      reason: "under-way",
-      message: "This season has held its first council, so it is too late to join. Catch the next one.",
-    };
-  }
+  const state = doorState(invite, now.getTime());
+  if (state !== "open") return { ok: false, ...SHUT[state] };
 
   const name = displayName.trim();
   if (name.length < 2) {

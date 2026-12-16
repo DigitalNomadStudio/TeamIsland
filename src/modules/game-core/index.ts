@@ -53,7 +53,8 @@ export {
 } from "./lifecycle";
 export {
   INVITE_CODE_LENGTH,
-  INVITE_DAYS_TO_LIVE,
+  DEFAULT_INVITE_TIME,
+  doorState,
   makeInviteCode,
   normaliseCode,
   isValidCodeShape,
@@ -61,7 +62,6 @@ export {
   createInvite,
   takenSeats,
   rosterFromPlayers,
-  rosterFromInvite,
   remainingSeats,
   joinCheck,
   renameCheck,
@@ -71,4 +71,35 @@ export {
   canAddOffsider,
   canChangeRole,
 } from "./invites";
-export type { Invite, JoinCheck, JoinRefusalReason, Roster, RoleChange } from "./invites";
+export type { DoorState, Invite, JoinCheck, JoinRefusalReason, Roster, RoleChange } from "./invites";
+export {
+  HOURS_TO_PAY,
+  HOURS_TO_TAKE_OFFER,
+  INVITE_TIMES,
+  inviteTimeName,
+  standbyLine,
+  freeSpots,
+  overdue,
+  settle,
+  personalInvite,
+  parseNames,
+  handPick,
+  markSent,
+  moreTimeFor,
+  cancelPick,
+  openDoor,
+  closeDoor,
+  moreTimeOnDoor,
+  setInviteTime,
+  markPaid,
+  moreTimeToPay,
+  takeSpot,
+  declineInvite,
+  goOnStandby,
+  leaveStandby,
+  joinView,
+  spotsGone,
+  timeLeft,
+  inviteMessage,
+} from "./door";
+export type { Comer, DoorAnswer, DoorWorld, HandPicked, JoinView, Settled, Standby } from "./door";

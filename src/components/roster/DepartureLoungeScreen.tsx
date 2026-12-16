@@ -17,6 +17,7 @@ import Link from "next/link";
 import {
   summarisePlan,
   takenSeats,
+  timeLeft,
   renameCheck,
   MAX_NAME_LENGTH,
   type Season,
@@ -33,12 +34,14 @@ import {
 import { NotifyButton } from "@/components/account/NotifyButton";
 import { StartSeasonPanel } from "@/components/tribes/StartSeasonPanel";
 import { FillBar } from "./FillBar";
+import { useNow } from "./useNow";
 
 export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
   const { user, loading, configured } = useUser();
   const [season, setSeason] = useState<Season | null>(null);
   const [me, setMe] = useState<Player | null>(null);
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [everybody, setPlayers] = useState<Player[]>([]);
+  const now = useNow();
   const [refused, setRefused] = useState(false);
   // Name editing is opened by a tap and seeded from the player at that moment,
   // never from an effect: the live watcher would otherwise overwrite what is
@@ -74,6 +77,28 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
             My seasons
           </Link>
         </p>
+      </Shell>
+    );
+  }
+
+  // Somebody whose unpaid spot went to the next in line is not in the lounge.
+  const players = everybody.filter((p) => p.status !== "withdrawn");
+  if (me?.status === "withdrawn") {
+    return (
+      <Shell title="Your spot has gone">
+        <p className="max-w-prose text-mute">
+          The time to pay ran out and somebody was waiting, so your spot in{" "}
+          {season.setup.name || "this season"} went to the next in line. You can still go on standby
+          for another one.
+        </p>
+        {season.inviteCode && (
+          <Link
+            href={`/join/${season.inviteCode}`}
+            className="mt-6 inline-block rounded-md bg-fire px-5 py-3 font-display text-xl text-night transition hover:bg-gold"
+          >
+            See if there is a spot
+          </Link>
+        )}
       </Shell>
     );
   }
@@ -132,6 +157,19 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
             the last thing we are wiring up; for now the organiser can tick you off once you have
             squared up with them.
           </p>
+          {me.payBy && now > 0 && (
+            <p className="mt-3 text-sand">
+              {Date.parse(me.payBy) > now ? (
+                <>
+                  Your spot is safe for another{" "}
+                  <strong className="tabular-nums text-gold">{timeLeft(me.payBy, now)}</strong>. After that
+                  it can go to the next person in line.
+                </>
+              ) : (
+                "Your time to pay is up. Your spot goes to the next person who wants one, so pay now to keep it."
+              )}
+            </p>
+          )}
           <button
             type="button"
             disabled

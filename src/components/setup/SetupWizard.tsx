@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  DEFAULT_INVITE_TIME,
   defaultSetup,
+  INVITE_TIMES,
   ISLAND_TIME_ZONE,
   planSeason,
   SEASON_FORMATS,
@@ -11,6 +13,7 @@ import {
   todayISO,
   nextMondayISO,
   summarisePlan,
+  type InviteTime,
   type SeasonSetup,
   type PaymentMode,
   type FinaleMode,
@@ -326,6 +329,23 @@ export function SetupWizard() {
               </select>
             </label>
           </div>
+          <label className="mt-4 block sm:max-w-xs">
+            <Label>How long an invite lasts</Label>
+            <select
+              className={inputClass}
+              value={setup.inviteTime ?? DEFAULT_INVITE_TIME}
+              onChange={(e) => set({ inviteTime: e.target.value as InviteTime })}
+            >
+              {INVITE_TIMES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-[13px] text-mute">
+              After that the spot goes back in the pool. You can add time, or change this, once you launch.
+            </span>
+          </label>
         </Section>
 
         <Section
@@ -572,7 +592,7 @@ export function SetupWizard() {
                 : "cursor-pointer hover:bg-gold"
             }`}
           >
-            {launching ? "Launching…" : "Launch and get the invite link"}
+            {launching ? "Launching…" : "Launch and start inviting"}
           </button>
           {blockers.length > 0 ? (
             <p className="mt-2 text-sm text-sand-2">
@@ -580,8 +600,8 @@ export function SetupWizard() {
             </p>
           ) : (
             <p className="mt-2 text-sm text-mute">
-              This creates the season and gives you one link to send to your group. Nobody is charged
-              until they take a spot.
+              This creates the season. Next you ask the people you want first, then open it up to
+              everybody else. Nobody is charged until they take a spot.
             </p>
           )}
           {launchError && (

@@ -136,6 +136,38 @@
     "done": true
   },
   {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Hand-picked invites",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Organiser picks how long an invite lasts",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Live count of spots left",
+    "done": true
+  },
+  {
+    "component": "invites",
+    "name": "Invites and roster",
+    "about": "Players join with a code, wait in the departure lounge, and the organiser runs the roster.",
+    "mvp": true,
+    "milestone": "Standby list",
+    "done": true
+  },
+  {
     "component": "payments",
     "name": "Payments",
     "about": "Five dollars a player by payment link, or one payment for the game.",
