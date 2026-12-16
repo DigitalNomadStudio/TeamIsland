@@ -6,6 +6,8 @@ import {
   checksSummary,
   hiddenNumber,
   holdRivals,
+  huntColour,
+  huntExample,
   lightSequence,
   lightWaits,
   loreRun,
@@ -17,6 +19,7 @@ import {
   scoreEntry,
   settleChallenge,
   stampEntry,
+  strikeEntry,
   submitEntry,
   type AutoCheck,
   type Challenge,
@@ -24,6 +27,7 @@ import {
   type Entry,
 } from "@/modules/challenge-engine";
 import { ChallengeShell } from "./ChallengeShell";
+import { DemoWall, type WallResult } from "./DemoWall";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { HoldOn } from "./surfaces/HoldOn";
 import { Pairs } from "./surfaces/Pairs";
@@ -92,6 +96,9 @@ export function ChallengePlay({
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  /** The demo's photo, and what the wall made of everybody's. */
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [wall, setWall] = useState<WallResult | null>(null);
 
   const instance = live?.instance ?? openInstance({
     id: `demo-${challenge.id}`,
@@ -137,6 +144,7 @@ export function ChallengePlay({
       }
       return;
     }
+    setPhoto(result.photo ?? null);
     const { entry } = submitEntry({
       id: `demo-entry-${challenge.id}`,
       instance,
@@ -254,14 +262,41 @@ export function ChallengePlay({
     );
   }
 
+  if (photo && !wall) {
+    const twistId = challenge.twists.find((t) => t.text === instance.twist)?.id;
+    return (
+      <ChallengeShell name={challenge.name} twist={instance.twist} step={step}>
+        <DemoWall
+          photo={photo}
+          colour={huntColour(seed, twistId)}
+          twist={instance.twist}
+          twistId={twistId}
+          names={RIVALS.slice(0, 4)}
+          onDone={(result) => {
+            if (result.mine === "struck" && mine) setMine(strikeEntry(mine));
+            setWall(result);
+            window.scrollTo(0, 0);
+          }}
+        />
+      </ChallengeShell>
+    );
+  }
+
   return (
     <ChallengeShell
       name={challenge.name}
       twist={instance.twist}
-      deadlineAt={instance.deadlineAt}
+      deadlineAt={wall ? undefined : instance.deadlineAt}
       step={step}
     >
-      <Submitted challenge={challenge} instance={instance} mine={mine as Entry} seed={seed} />
+      <Submitted
+        challenge={challenge}
+        instance={instance}
+        mine={mine as Entry}
+        seed={seed}
+        struck={wall?.struck ?? []}
+        judged={wall !== null}
+      />
     </ChallengeShell>
   );
 }
@@ -286,6 +321,7 @@ function Surface({
 }) {
   // The twist reaches the screen as its words. A rule behind one is found by its id.
   const twistIs = (id: string) => twist !== undefined && challenge.twists.find((t) => t.id === id)?.text === twist;
+  const twistId = challenge.twists.find((t) => t.text === twist)?.id;
 
   switch (challenge.format) {
     case "pairs":
@@ -314,6 +350,8 @@ function Surface({
       return (
         <PhotoBrief
           checklist={challenge.checklist ?? ["The brief, met"]}
+          colour={huntColour(seed, twistId)}
+          example={huntExample(twistId)}
           twist={twist}
           stamp={stamp}
           onDone={onDone}
@@ -334,11 +372,17 @@ function Submitted({
   instance,
   mine,
   seed,
+  struck,
+  judged,
 }: {
   challenge: Challenge;
   instance: ReturnType<typeof openInstance>;
   mine: Entry;
   seed: string;
+  /** Pretend players whose photos the wall turned down. */
+  struck: string[];
+  /** The wall has been over it, so what the app couldn't check is settled. */
+  judged: boolean;
 }) {
   // Standing in for the other phones. Their numbers are in the same shape as
   // yours, so the ladder below is the real one doing the ranking.
@@ -350,9 +394,10 @@ function Submitted({
   const ceiling = challenge.checklist?.length;
   const rivalEntries = holdRivals(seed, RIVALS).map((r, i) => {
     const score = rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0, ceiling);
-    return scoreEntry(
+    const entry = scoreEntry(
       {
         ...mine,
+        status: "submitted",
         id: `rival-${i}`,
         playerId: r.name,
         partial: ceiling !== undefined && score < ceiling,
@@ -361,6 +406,7 @@ function Submitted({
       score,
       r.lastsMs % 50_000,
     );
+    return struck.includes(r.name) ? strikeEntry(entry) : entry;
   });
 
   const entries = [mine, ...rivalEntries];
@@ -386,10 +432,11 @@ function Submitted({
         <p className="mt-2 text-txt">
           Stamped {mine.stamp.date} at {mine.stamp.time}. That stamp is what counts, not when
           it finished uploading.
+          {mine.status === "struck" ? " The group turned it down, so it doesn't count." : ""}
         </p>
       </div>
 
-      {mine.autoChecks && mine.autoChecks.length > 0 ? (
+      {!judged && mine.autoChecks && mine.autoChecks.length > 0 ? (
         <AutoChecks checks={mine.autoChecks} />
       ) : null}
 
@@ -410,7 +457,7 @@ function Submitted({
                 {s.playerId === ME ? "You" : s.playerId}
               </span>
               <span className="text-mute tabular-nums">
-                {s.state === "scored" ? describeValue(challenge.scoring, s.value) : "no entry"}
+                {s.state === "scored" ? describeValue(challenge.scoring, s.value) : s.state === "voided" ? "turned down" : "no entry"}
               </span>
             </li>
           ))}

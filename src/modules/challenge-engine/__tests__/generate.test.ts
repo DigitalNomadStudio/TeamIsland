@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  HUNT_COLOURS,
   ISLAND_SYMBOLS,
   PAIRS_MISS_MS,
   barAt,
   distanceFrom,
   hiddenNumber,
   holdRivals,
+  huntColour,
+  huntExample,
   lightSequence,
   lightWaits,
   loreRun,
@@ -14,6 +17,7 @@ import {
   pairsBoard,
   pairsScore,
 } from "../generate";
+import { CATALOGUE } from "../catalogue";
 
 describe("lightSequence", () => {
   it("gives the whole season the same sequence", () => {
@@ -142,5 +146,31 @@ describe("the duel's play screens", () => {
   it("waits longer when the twist says so", () => {
     expect(Math.min(...lightWaits("s", true))).toBeGreaterThanOrEqual(3_000);
     expect(Math.max(...lightWaits("s"))).toBeLessThanOrEqual(4_000);
+  });
+});
+
+describe("the photo hunt's colour", () => {
+  it("is the same for everybody in a season and changes from one to the next", () => {
+    expect(huntColour("s1")).toEqual(huntColour("s1"));
+    const dealt = new Set(Array.from({ length: 200 }, (_, i) => huntColour(`s${i}`).name));
+    expect(dealt.size).toBe(HUNT_COLOURS.length);
+  });
+
+  it("never asks for food in a colour food doesn't come in", () => {
+    const dealt = new Set(Array.from({ length: 200 }, (_, i) => huntColour(`s${i}`, "A37-t2").name));
+    expect([...dealt].sort()).toEqual(["green", "orange", "red", "yellow"]);
+  });
+
+  it("is never given away before the clock starts", () => {
+    const hunt = CATALOGUE.find((c) => c.id === "A37")!;
+    for (const t of hunt.twists) {
+      // Every clue has an example of its own, in a colour that is never dealt.
+      for (const { name } of HUNT_COLOURS) expect(huntExample(t.id).toLowerCase(), t.id).not.toContain(name);
+      expect(t.text).toMatch(/^Something /);
+    }
+    for (const { name } of HUNT_COLOURS) {
+      expect(hunt.name.toLowerCase()).not.toContain(name);
+      expect(hunt.copy.drop.toLowerCase()).not.toContain(name);
+    }
   });
 });

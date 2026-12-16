@@ -154,6 +154,51 @@ export function pairsScore(elapsedMs: number, misses: number, missMs: number): n
   return elapsedMs + misses * missMs;
 }
 
+/** The colours the photo hunt can deal. */
+export const HUNT_COLOURS = [
+  { name: "red", swatch: "#e5322d" },
+  { name: "blue", swatch: "#2f6fe0" },
+  { name: "green", swatch: "#2f9e4f" },
+  { name: "yellow", swatch: "#ffd21f" },
+  { name: "orange", swatch: "#ff7a1a" },
+  { name: "pink", swatch: "#f27ab5" },
+] as const;
+
+export type HuntColour = (typeof HUNT_COLOURS)[number];
+
+/**
+ * What each clue goes with. The clue is the twist, so it is keyed by twist id.
+ *
+ * `colours` leaves out the pairs nobody could find: there is hardly any blue food. The
+ * examples are all white or brown, which are never dealt, so an example can't hand
+ * anybody the answer.
+ */
+const CLUES: Record<string, { colours: HuntColour["name"][]; example: string }> = {
+  "A37-t1": { colours: ["red", "blue", "green", "yellow", "pink"], example: "Say it was white. A white shirt would do." },
+  "A37-t2": { colours: ["red", "green", "yellow", "orange"], example: "Say it was brown. A slice of toast would do." },
+  "A37-t3": { colours: ["red", "blue", "green", "yellow"], example: "Say it was white. A white mug would do." },
+  "A37-t4": { colours: ["red", "blue", "green", "yellow", "orange"], example: "Say it was white. An envelope would do." },
+  "A37-t5": { colours: ["red", "blue", "green", "yellow", "orange", "pink"], example: "Say it was white. A button would do." },
+};
+
+export function huntExample(twistId?: string): string {
+  return CLUES[twistId ?? ""]?.example ?? "Say it was white. A white mug would do.";
+}
+
+/** Ten minutes from the moment the colour is shown to the moment the photo is taken. */
+export const HUNT_MS = 10 * 60_000;
+
+/**
+ * The colour everybody is dealt in Ten Minutes, One Colour. It is never in the name or the
+ * brief, because a player who knew it would have the thing in hand before the clock started.
+ */
+export function huntColour(seed: string, twistId?: string): HuntColour {
+  const rand = mulberry32(seedFrom(`colour:${seed}`));
+  const fits = CLUES[twistId ?? ""]?.colours;
+  const colours = HUNT_COLOURS.filter((c) => !fits || fits.includes(c.name));
+  return colours[Math.floor(rand() * colours.length)];
+}
+
 /** One round of Stop on the Mark. Positions are out of a hundred, left to right. */
 export interface Mark {
   at: number;

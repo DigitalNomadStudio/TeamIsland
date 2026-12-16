@@ -19,7 +19,8 @@ export function ChallengeShell({
 }: {
   name: string;
   twist?: string;
-  deadlineAt: string;
+  /** Left out once it has closed. */
+  deadlineAt?: string;
   /** "Week 3 · Immunity" and the like. */
   step: string;
   children: ReactNode;
@@ -36,7 +37,7 @@ export function ChallengeShell({
         </div>
       ) : null}
 
-      <p className="mt-3 text-sm text-mute">Closes {formatDeadline(deadlineAt)}</p>
+      {deadlineAt ? <p className="mt-3 text-sm text-mute">Closes {formatDeadline(deadlineAt)}</p> : null}
 
       <div className="mt-6">{children}</div>
     </div>
