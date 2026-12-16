@@ -76,7 +76,16 @@ type Stage = "drop" | "brief" | "playing" | "done";
  * `submitEntry`, `scoreEntry` and `settleChallenge` — it does not decide what a
  * score means, which way the mode ranks, or who is safe.
  */
-export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?: LivePlay }) {
+export function ChallengePlay({
+  challenge,
+  live,
+  go = 0,
+}: {
+  challenge: Challenge;
+  live?: LivePlay;
+  /** Which try this is when somebody plays the demo over, so each one is dealt fresh. */
+  go?: number;
+}) {
   const [stage, setStage] = useState<Stage>("drop");
   const [mine, setMine] = useState<Entry | null>(null);
   /** When Start was pressed, for the stamp preview in a live season. Read in the handler, never in render. */
@@ -95,7 +104,7 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
     deadlineAt: WINDOW.deadlineAt,
     scope: "whole-game",
     eligiblePlayerIds: [ME, ...RIVALS],
-    seed: `demo-seed-${challenge.id}`,
+    seed: `demo-seed-${challenge.id}${go > 0 ? `-${go}` : ""}`,
   });
 
   const seed = instance.seed as string;
