@@ -3,10 +3,9 @@
 /**
  * The season organiser's screen between launching a season and starting it.
  *
- * One link, who has taken a spot, who has paid, and who helps run it. The link
- * carries the authority: the organiser picks what it grants, copies it once
- * and sends it to the group. It is the screen they will leave open on a
- * Tuesday night while people trickle in, so everything on it is live.
+ * Who they want, who has taken a spot, who has paid, and who helps run it. It is
+ * the screen they will leave open on a Tuesday night while people trickle in, so
+ * everything on it is live. The invites themselves are in InvitePanels.
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -14,36 +13,37 @@ import {
   MAX_NAME_LENGTH,
   MAX_OFFSIDERS,
   canChangeRole,
+  doorState,
   renameCheck,
   offsiders,
-  inviteLink,
-  remainingSeats,
-  rosterFromPlayers,
   summarisePlan,
   takenSeats,
   waitingToComeIn,
   openPlace,
   tribesSet,
+  timeLeft,
   type Season,
   type SeasonRole,
+  type HandPicked,
   type Invite,
   type Player,
+  type Standby,
 } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
 import {
   changePlayerRole,
-  markPlayerPaid,
   renamePlayer,
-  setInviteClosed,
-  setInviteRole,
+  watchHandPicked,
+  watchInvite,
   watchSeason,
-  watchInviteForSeason,
+  watchStandby,
   watchPlayers,
 } from "@/lib/firebase/seasons";
 import { SignInPanel } from "@/components/account/SignInPanel";
-import { bringIn } from "@/app/season/[id]/roster/actions";
+import { bringIn, runTheDoor } from "@/app/season/[id]/roster/actions";
 import { StartSeasonPanel } from "@/components/tribes/StartSeasonPanel";
-import { FillBar } from "./FillBar";
+import { GroupLinkPanel, HandPickedPanel, SpotsPanel, StandbyPanel, type Move } from "./InvitePanels";
+import { useNow } from "./useNow";
 
 /** The browser's origin, without a hydration mismatch and without an effect. */
 function useOrigin(): string {
@@ -58,7 +58,7 @@ const STATUS_WORDS: Partial<Record<Player["status"], string>> = {
   invited: "Not paid",
   paid: "Paid",
   in: "Still in",
-  withdrawn: "Withdrew",
+  withdrawn: "Ran out of time to pay",
   evacuated: "Evacuated",
 };
 
@@ -68,38 +68,16 @@ const ROLE_WORDS: Record<SeasonRole, string> = {
   player: "Player",
 };
 
-const LINK_ROLES: { id: SeasonRole; name: string; blurb: string }[] = [
-  { id: "player", name: "Player", blurb: "Plays the season. What almost everybody gets." },
-  {
-    id: "offsider",
-    name: "Offsider",
-    blurb: "Helps you with the people: who is in, who is out, who does what. Two, no more.",
-  },
-];
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        await navigator.clipboard.writeText(value);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
-      }}
-      className="shrink-0 rounded-md bg-fire px-4 py-2 font-semibold text-night transition hover:bg-gold"
-    >
-      {copied ? "Copied" : label}
-    </button>
-  );
-}
-
 export function RosterScreen({ seasonId }: { seasonId: string }) {
   const { user, loading, configured } = useUser();
   const origin = useOrigin();
   const [season, setSeason] = useState<Season | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [invite, setInvite] = useState<Invite | null>(null);
+  const [handPicked, setHandPicked] = useState<HandPicked[]>([]);
+  const [standby, setStandby] = useState<Standby[]>([]);
+  const now = useNow();
+  const [moving, setMoving] = useState(false);
   const [refused, setRefused] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [arrived, setArrived] = useState<string | null>(null);
@@ -118,6 +96,25 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
       setBringing(null);
     }
   }
+
+  const move: Move = async (m) => {
+    if (!user || moving) return false;
+    setProblem(null);
+    setArrived(null);
+    setMoving(true);
+    try {
+      const answer = await runTheDoor(await user.getIdToken(), seasonId, m);
+      if (answer.ok) setArrived(answer.message);
+      else setProblem(answer.message);
+      return answer.ok;
+    } catch {
+      setProblem("That did not go through. Have another go.");
+      return false;
+    } finally {
+      setMoving(false);
+    }
+  };
+
   // Which row is being renamed, and what has been typed into it. Seeded on the
   // tap rather than in an effect, so the live watcher cannot overwrite it.
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -127,8 +124,22 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
   useEffect(() => watchPlayers(seasonId, setPlayers, () => setRefused(true)), [seasonId]);
   useEffect(() => {
     if (!season?.inviteCode) return;
-    return watchInviteForSeason(season.inviteCode, setInvite, () => setRefused(true));
+    return watchInvite(season.inviteCode, setInvite, () => setRefused(true));
   }, [season?.inviteCode]);
+
+  const runs =
+    user !== null &&
+    (season?.organiserId === user.uid || players.some((p) => p.id === user.uid && p.role === "offsider"));
+  // Only whoever runs the season may read these, so do not ask until we know.
+  // A refusal here empties the panel and leaves the rest of the screen alone.
+  useEffect(() => {
+    if (!runs) return;
+    return watchHandPicked(seasonId, setHandPicked, () => setHandPicked([]));
+  }, [runs, seasonId]);
+  useEffect(() => {
+    if (!runs) return;
+    return watchStandby(seasonId, setStandby, () => setStandby([]));
+  }, [runs, seasonId]);
 
   if (!configured) {
     return (
@@ -171,12 +182,9 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
   if (!season) return <Shell title="Finding your season">{null}</Shell>;
 
   const isOrganiser = user.uid === season.organiserId;
-  const roster = rosterFromPlayers(players);
-  const seatsLeft = invite ? remainingSeats(invite, roster) : season.setup.playerCount - roster.taken;
-  const link = invite && origin ? inviteLink(origin, invite.code) : "";
   const paidCount = players.filter((p) => p.paid).length;
   const helpersLeft = MAX_OFFSIDERS - offsiders(players).length;
-  const iAmPlaying = players.some((p) => p.id === user.uid);
+  const iAmPlaying = players.some((p) => p.id === user.uid && p.status !== "withdrawn");
 
   const changeRole = async (target: Player, next: SeasonRole) => {
     const allowed = canChangeRole(user.uid, season, target, next, players);
@@ -218,120 +226,56 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
         </Link>
       </p>
 
-      <section className="mt-8 rounded-md border border-edge bg-night-2 p-4">
-        <h2 className="text-2xl text-gold">The invite</h2>
-        <p className="mt-1 max-w-prose text-sm text-mute">
-          Send this to your group. Whoever opens it signs in as themselves and takes a spot.
-          {season.setup.paymentMode === "pay-as-you-play"
-            ? " Each player pays their own $5 as they join."
-            : " You have covered the season in one payment, so nobody is asked for money."}
+      {/* Stuck to the top, because the button that caused it can be a long way down. */}
+      {(problem || arrived) && (
+        <p
+          role={problem ? "alert" : "status"}
+          className={`sticky top-2 z-10 mt-4 rounded-md border bg-night px-4 py-3 text-sm text-sand ${
+            problem ? "border-fire" : "border-leaf"
+          }`}
+        >
+          {problem ?? arrived}
+          <button
+            type="button"
+            onClick={() => {
+              setProblem(null);
+              setArrived(null);
+            }}
+            className="ml-3 text-gold underline"
+          >
+            OK
+          </button>
         </p>
+      )}
 
-        {invite ? (
-          <>
-            {isOrganiser && (
-              <div className="mt-4">
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-mute">
-                  The link gives access as
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {LINK_ROLES.map((r) => {
-                    const blockedHelper = r.id === "offsider" && helpersLeft <= 0;
-                    return (
-                      <button
-                        key={r.id}
-                        type="button"
-                        disabled={blockedHelper}
-                        onClick={() => setInviteRole(invite.code, r.id)}
-                        aria-pressed={invite.role === r.id}
-                        className={`max-w-xs rounded-md border p-3 text-left transition ${
-                          invite.role === r.id
-                            ? "border-gold bg-night"
-                            : "border-edge bg-night hover:border-mute"
-                        } ${blockedHelper ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
-                      >
-                        <span className="font-semibold text-sand">{r.name}</span>
-                        <p className="mt-1 text-[13px] leading-snug text-mute">{r.blurb}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-                {invite.role === "offsider" && (
-                  <p className="mt-2 text-sm text-sand-2">
-                    Careful: anybody who opens this link now arrives as an offsider and can move
-                    people in and out. Switch it back to Player once yours is in.
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              {/* Mono, not the display font. This is the one string in the app
-                  somebody has to read off a screen and type into a phone, and
-                  Rubik Dirt knocks chunks out of its glyphs: 8 reads as B and 5
-                  reads as S, and all four are in the code alphabet. */}
-              <span className="font-mono text-4xl font-bold tracking-[0.25em] text-sand">
-                {invite.code}
-              </span>
-              <CopyButton value={invite.code} label="Copy code" />
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-md border border-edge bg-night px-3 py-2 text-sm text-mute">
-                {link || `${"…"}/join/${invite.code}`}
-              </code>
-              {link && <CopyButton value={link} label="Copy link" />}
-            </div>
-
-            <p className="mt-3 text-sm text-mute">
-              <strong className="text-gold">{takenSeats(players)}</strong> of {invite.capacity}{" "}
-              spots gone
-              {seatsLeft > 0 ? (
-                <>
-                  {" · "}
-                  <strong className="text-gold">{seatsLeft}</strong> left
-                </>
-              ) : (
-                " · the season is full"
-              )}
-              {" · "}
-              <strong className="text-gold">{paidCount}</strong> paid
-            </p>
-            <FillBar
-              taken={takenSeats(players)}
-              paid={paidCount}
-              capacity={invite.capacity}
-            />
-
-            {isOrganiser && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setInviteClosed(invite.code, !invite.closed)}
-                  className="rounded-md border border-edge px-4 py-2 text-sm text-sand transition hover:border-gold"
-                >
-                  {invite.closed ? "Open the invite back up" : "Close the invite"}
-                </button>
-                {!iAmPlaying && (
-                  <Link
-                    href={`/join/${invite.code}`}
-                    className="rounded-md border border-edge px-4 py-2 text-sm text-mute transition hover:border-gold hover:text-sand"
-                  >
-                    Take a spot and play too
-                  </Link>
-                )}
-              </div>
-            )}
-            {invite.closed && (
-              <p className="mt-2 text-sm text-sand-2">
-                Closed. Nobody new can join until you open it again.
-              </p>
-            )}
-          </>
-        ) : (
-          <p className="mt-3 text-sand-2">This season has no invite link yet.</p>
-        )}
-      </section>
+      {runs && invite && now > 0 && (
+        <>
+          <SpotsPanel
+            door={invite}
+            taken={takenSeats(players)}
+            paid={paidCount}
+            now={now}
+            busy={moving}
+            move={move}
+          />
+          {doorState(invite, now) !== "under-way" && (
+            <HandPickedPanel door={invite} picked={handPicked} origin={origin} now={now} busy={moving} move={move} />
+          )}
+          <GroupLinkPanel
+            door={invite}
+            waitingOn={handPicked.filter((h) => h.status === "waiting").length}
+            origin={origin}
+            now={now}
+            isOrganiser={isOrganiser}
+            iAmPlaying={iAmPlaying}
+            helpersLeft={helpersLeft}
+            busy={moving}
+            move={move}
+          />
+          <StandbyPanel standby={standby} now={now} />
+        </>
+      )}
+      {runs && !season.inviteCode && <p className="mt-6 text-sand-2">This season has no invite link yet.</p>}
 
       <section className="mt-8">
         <h2 className="text-2xl text-gold">Who&rsquo;s in</h2>
@@ -342,16 +286,9 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
               : `You have ${MAX_OFFSIDERS} offsiders, which is the limit.`}
           </p>
         )}
-        {problem && (
-          <p role="alert" className="mt-2 text-sm text-fire">
-            {problem}
-          </p>
-        )}
-        {arrived && <p className="mt-2 text-sm text-leaf">{arrived}</p>}
-
         {players.length === 0 ? (
           <p className="mt-2 max-w-prose text-mute">
-            Nobody yet. Send the link and they will appear here as they take a spot.
+            Nobody yet. They appear here as they take a spot.
           </p>
         ) : (
           <ul className="mt-4 divide-y divide-edge rounded-md border border-edge">
@@ -372,7 +309,7 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
                       }}
                     />
                   ) : (
-                    <span className="min-w-0 flex-1 truncate text-sand">
+                    <span className="min-w-0 basis-full truncate sm:flex-1 sm:basis-0 text-sand">
                       {p.displayName}
                       {p.id === user.uid && <span className="text-mute"> (you)</span>}
                     </span>
@@ -382,6 +319,12 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
                   </span>
                   <span className={`text-sm ${p.paid ? "text-leaf" : "text-sand-2"}`}>
                     {STATUS_WORDS[p.status] ?? p.status}
+                    {p.status === "invited" && p.payBy && now > 0 && (
+                      <span className="tabular-nums text-mute">
+                        {" · "}
+                        {Date.parse(p.payBy) > now ? `${timeLeft(p.payBy, now)} to pay` : "time is up"}
+                      </span>
+                    )}
                   </span>
                   {(isOrganiser || p.id === user.uid) &&
                     (renaming === p.id ? (
@@ -414,14 +357,27 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
                         Rename
                       </button>
                     ))}
-                  {isOrganiser && !p.paid && (
-                    <button
-                      type="button"
-                      onClick={() => markPlayerPaid(seasonId, p.id)}
-                      className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand"
-                    >
-                      Mark paid
-                    </button>
+                  {isOrganiser && !p.paid && p.status === "invited" && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={moving}
+                        onClick={() => void move({ do: "paid", playerId: p.id })}
+                        className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand disabled:opacity-40"
+                      >
+                        Mark paid
+                      </button>
+                      {p.payBy && (
+                        <button
+                          type="button"
+                          disabled={moving}
+                          onClick={() => void move({ do: "more-time-to-pay", playerId: p.id })}
+                          className="rounded-md border border-edge px-3 py-1 text-xs text-mute transition hover:border-gold hover:text-sand disabled:opacity-40"
+                        >
+                          More time
+                        </button>
+                      )}
+                    </>
                   )}
                   {isOrganiser && season.status === "running" && tribesSet(season) && p.paid && waitingToComeIn(p) && (
                     // A late joiner or a replacement, up to the first council.
@@ -448,7 +404,7 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
                       ))}
                     </>
                   )}
-                  {isOrganiser && p.id !== season.organiserId && (
+                  {isOrganiser && p.id !== season.organiserId && p.status !== "withdrawn" && (
                     <button
                       type="button"
                       onClick={() =>

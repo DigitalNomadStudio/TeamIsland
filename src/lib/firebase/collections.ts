@@ -21,6 +21,8 @@ export const COLLECTIONS = {
   prizes: "prizes",
   collages: "collages",
   payments: "payments",
+  handPicked: "handPicked", // invites the organiser sent to one person each
+  standby: "standby",
   // Root collections
   // Invites live at the root so a code can be resolved by somebody who is not
   // a player of that season yet. See firestore.rules.
@@ -36,6 +38,8 @@ export const paths = {
   invite: (code: string) => `${COLLECTIONS.invites}/${code}`,
   players: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.players}`,
   player: (seasonId: string, playerId: string) => `${paths.players(seasonId)}/${playerId}`,
+  handPicked: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.handPicked}`,
+  standby: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.standby}`,
   tribes: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.tribes}`,
   challenges: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.challenges}`,
   entries: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.entries}`,

@@ -10,7 +10,9 @@ other module hangs off this one.
 | `Season` | Setup choices, status, and the generated `SeasonPlan` |
 | `Player` | Status, tribe, reputation, VAR flags left, payment and photo consent |
 | `Tribe` | Name, bandana colour, members, merged flag |
-| `Invite` | The code on the link, its season, seats and who has taken them |
+| `Invite` | The code on a link, its season, how many spots are gone and when it runs out |
+| `HandPicked` | One person's own invite: their name, whether they have answered, how long is left |
+| `Standby` | Somebody who missed out and wants in, in order |
 
 ## Public interface
 
@@ -38,27 +40,45 @@ import { defaultSetup, planSeason, createSeason, splitTribes, evacuate } from "@
 - `voteOut(player, period, exileStillOpen)` — to Exile Island, or to the jury.
 - `evacuate(player, period)` — a dropout, removed with no Exile place and no jury seat.
 
-### Invites (`invites.ts`)
+### Invites (`invites.ts`, `door.ts`)
 
 ```ts
-import { createInvite, joinCheck, inviteLink, rosterFromInvite } from "@/modules/game-core";
+import { createInvite, joinView, takeSpot, handPick, settle } from "@/modules/game-core";
 ```
 
-- `createInvite(seasonId, setup, organiserId)` — one invite per season. Six characters
-  from an alphabet with no I, L, O, 0 or 1, because codes get read off a screen and
-  typed into a phone. Lasts 30 days.
-- `joinCheck(invite, roster, displayName)` — pure. Can this person take a spot?
-  Checks the door first (closed, expired), then the person (name, seat, already in).
-- `rosterFromPlayers` / `rosterFromInvite` — the same shape from two sources. The
-  organiser's screen has the real roster; a joiner is not a player yet, so the rules
-  will not let them read it and they get the counters carried on the invite instead.
+The plan is "Inviting players" in the PRD. `invites.ts` is what an invite is and
+whether its door is open; `door.ts` is everything that happens at the door.
 
-**Where this is loose, on purpose.** The seat count and the used names live on the
-invite document, and a joiner is allowed to increment them. Somebody holding a valid
-code could corrupt those counters. They cannot touch the capacity, the season it points
-at or the closed flag, the organiser's roster stays the truth, and the whole check
-moves to a Cloud Function when payments land, which is the point at which getting it
-wrong starts to cost money.
+- `createInvite(seasonId, setup, organiserId)` is the group link, one per season. Six
+  characters from an alphabet with no I, L, O, 0 or 1, because codes get read off a
+  screen and typed into a phone. It starts shut, and its time starts when it opens.
+- `doorState(invite, nowMs)` says whether it is open, not open yet, opening later,
+  closed, out of time, or shut for good because the first council has been held.
+- Every move in `door.ts` is pure and takes the same thing, a `DoorWorld` (the group
+  link, the players, the hand-picked invites and the standby list), and gives back the
+  world after it or the reason it can't happen: `handPick`, `markSent`, `moreTimeFor`,
+  `cancelPick`, `openDoor`, `closeDoor`, `takeSpot`, `declineInvite`, `goOnStandby`,
+  `markPaid` and the rest.
+- `settle(world, nowMs)` is what time does by itself: held spots run out, the link opens
+  when it was set to, an unpaid spot moves on, and the next in line gets an offer. It
+  runs after every move and on the island's clock, so it must be safe to run twice.
+- `joinView(...)` is what somebody looking at a link should be shown. It never decides
+  anything: the server runs `takeSpot` again.
+
+Things that are easy to get wrong:
+
+- A hand-picked invite's time starts when it is **sent**, not when it is made. Sending
+  it again is a nudge and does not start the time over.
+- Opening the group link the first time puts unanswered held spots back in the pool.
+  Opening it again after closing it does not.
+- An unpaid spot is only taken off somebody when there is a person on standby to have
+  it. Until then they can still pay late.
+- Standby offers stop while the group link is closed or not open yet.
+- `HOURS_TO_TAKE_OFFER` (24) is a stand-in. The PRD still has the question open.
+
+The server does all of this, in `src/lib/firebase/door-server.ts`, one transaction per
+move, so two people pressing the button for the last spot cannot both get it. A phone
+can read its own invite and nothing it could write would change who is in.
 
 ## Decisions baked in (5 December 2026)
 

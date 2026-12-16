@@ -3,7 +3,8 @@
  * running season's council along, moves the chat rooms with any torch that
  * went out, sends whatever notifications are due, has the host say
  * whatever beat of the week has come round, opens the challenges that are
- * due, and rules any bunker case whose panel day is up.
+ * due, rules any bunker case whose panel day is up, and moves on any spot
+ * whose time has run out.
  *
  * Without it a council only moves while somebody has it open, and nothing ever
  * reaches a phone that is in a pocket.
@@ -20,6 +21,7 @@ import { syncRooms } from "@/lib/firebase/chats-server";
 import { hostSeason } from "@/lib/firebase/host-server";
 import { openDueChallenges } from "@/lib/firebase/challenges-server";
 import { settleDueCases } from "@/lib/firebase/bunker-server";
+import { settleDueDoors } from "@/lib/firebase/door-server";
 import { getLineWriter } from "@/lib/host/writer-server";
 import { timingSafeEqual } from "node:crypto";
 
@@ -79,7 +81,16 @@ async function tick(request: Request) {
       report.push({ season: doc.id, notices: [], phones: 0, errors: [], error: String(error) });
     }
   }
-  return NextResponse.json({ ok: true, at: new Date(now).toISOString(), seasons: report });
+
+  // Held spots, standby offers and unpaid spots, in seasons still filling up as
+  // well as ones under way. Apart from the rest, so neither can stop the other.
+  let doors: { season: string; error?: string }[] = [];
+  try {
+    doors = await settleDueDoors(db, sender, now);
+  } catch (error) {
+    doors = [{ season: "all", error: String(error) }];
+  }
+  return NextResponse.json({ ok: true, at: new Date(now).toISOString(), seasons: report, doors });
 }
 
 export const POST = tick;

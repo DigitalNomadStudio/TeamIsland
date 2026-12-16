@@ -1,7 +1,11 @@
 "use client";
 
 /**
- * Everything that writes a season, its invite and its players to Firestore.
+ * Launching a season, watching one, and the small things a phone may write.
+ *
+ * Nothing here moves a spot. Joining, standby, hand-picked invites and marking
+ * somebody paid all go through the server (door-server.ts), because spots are
+ * counted across all of them at once.
  *
  * The rules live in @/modules/game-core and are pure. This file is the only
  * place that knows about documents. Every function returns null or throws a
@@ -11,7 +15,6 @@
 import {
   collection,
   doc,
-  getDoc,
   onSnapshot,
   runTransaction,
   serverTimestamp,
@@ -22,18 +25,15 @@ import {
   createSeason,
   createInvite,
   firstCouncilAt,
-  joinCheck,
-  newPlayer,
   normaliseCode,
-  rosterFromInvite,
-  VAR_FLAGS_PER_SEASON,
   type Season,
   type SeasonRole,
   type SeasonSetup,
   type Invite,
-  type JoinCheck,
+  type HandPicked,
   type Membership,
   type Player,
+  type Standby,
   type Tribe,
 } from "@/modules/game-core";
 import { getDb } from "./client";
@@ -93,72 +93,6 @@ export async function launchSeason(
   return { season, invite };
 }
 
-export async function getInvite(code: string): Promise<Invite | null> {
-  const snap = await getDoc(doc(db(), COLLECTIONS.invites, normaliseCode(code)));
-  return snap.exists() ? (snap.data() as Invite) : null;
-}
-
-/**
- * Take a spot.
- *
- * Runs as a transaction so two people pressing Join at the same moment cannot
- * both take the last seat. The checks themselves are joinCheck's, against the
- * counters on the invite: a joiner is not a player yet, so the rules will not
- * let them read the roster.
- */
-export async function joinSeason(
-  code: string,
-  userId: string,
-  displayName: string,
-  photoConsent: boolean,
-): Promise<JoinCheck> {
-  const d = db();
-  const inviteRef = doc(d, COLLECTIONS.invites, normaliseCode(code));
-
-  return runTransaction(d, async (tx) => {
-    const snap = await tx.get(inviteRef);
-    const invite = snap.exists() ? (snap.data() as Invite) : null;
-
-    // Every read before any write, and the roster from the invite's own
-    // counters, because a joiner cannot read the players collection.
-    const roster = invite ? rosterFromInvite(invite) : { taken: 0, names: [] };
-    if (invite) {
-      const mine = await tx.get(doc(d, paths.player(invite.seasonId, userId)));
-      if (mine.exists()) roster.userIds = [userId];
-    }
-
-    const check = joinCheck(invite, roster, displayName, { userId });
-    if (!check.ok || !invite) return check;
-
-    const name = displayName.trim();
-    const player: Player = {
-      ...newPlayer(invite.seasonId, name, {
-        id: userId,
-        role: check.role,
-        status: check.status,
-        paid: check.paid,
-        photoConsent,
-      }),
-      flagsLeft: VAR_FLAGS_PER_SEASON,
-    };
-
-    const membership: Membership = {
-      seasonId: invite.seasonId,
-      seasonName: invite.seasonName,
-      role: check.role,
-      joinedAt: new Date().toISOString(),
-    };
-
-    tx.set(doc(d, paths.player(invite.seasonId, userId)), player);
-    tx.set(doc(d, userPaths.membership(userId, invite.seasonId)), membership);
-    tx.update(inviteRef, {
-      seatsTaken: invite.seatsTaken + 1,
-      takenNames: [...invite.takenNames, name.toLowerCase()],
-    });
-    return check;
-  });
-}
-
 /**
  * Every watcher takes an onError.
  *
@@ -214,7 +148,8 @@ export function watchSeasonTribes(
   );
 }
 
-export function watchInviteForSeason(
+/** One link, live: the spots left move on every phone that has it open. */
+export function watchInvite(
   code: string,
   onChange: Watch<Invite | null>,
   onError?: WatchError,
@@ -240,6 +175,52 @@ export function watchMyPlayer(
   return onSnapshot(
     doc(d, paths.player(seasonId, uid)),
     (snap) => onChange(snap.exists() ? (snap.data() as Player) : null),
+    onError,
+  );
+}
+
+/** Who the organiser asked for by name, and what each of them said. Only for whoever runs the season. */
+export function watchHandPicked(
+  seasonId: string,
+  onChange: Watch<HandPicked[]>,
+  onError?: WatchError,
+): () => void {
+  const d = getDb();
+  if (!d) return () => {};
+  return onSnapshot(
+    collection(d, paths.handPicked(seasonId)),
+    (snap) => onChange(snap.docs.map((docSnap) => docSnap.data() as HandPicked)),
+    onError,
+  );
+}
+
+/** Everybody on standby. Only for whoever runs the season. */
+export function watchStandby(
+  seasonId: string,
+  onChange: Watch<Standby[]>,
+  onError?: WatchError,
+): () => void {
+  const d = getDb();
+  if (!d) return () => {};
+  return onSnapshot(
+    collection(d, paths.standby(seasonId)),
+    (snap) => onChange(snap.docs.map((docSnap) => docSnap.data() as Standby)),
+    onError,
+  );
+}
+
+/** Your own place in the line. */
+export function watchMyStandby(
+  seasonId: string,
+  uid: string,
+  onChange: Watch<Standby | null>,
+  onError?: WatchError,
+): () => void {
+  const d = getDb();
+  if (!d) return () => {};
+  return onSnapshot(
+    doc(d, `${paths.standby(seasonId)}/${uid}`),
+    (snap) => onChange(snap.exists() ? (snap.data() as Standby) : null),
     onError,
   );
 }
@@ -270,11 +251,6 @@ export async function setInviteRole(code: string, role: SeasonRole): Promise<voi
  * the lounge has to let them fix it. The rules let a player write their own
  * row as long as status, role and paid are untouched, and let the organiser
  * write anybody's.
- *
- * The invite's takenNames is deliberately left alone: only the organiser may
- * write it, and it is a snapshot of the names used at join time so that two
- * people do not land on the same one. A name freed up by a rename stays spoken
- * for until the season starts, which is the harmless way to be wrong.
  */
 export async function renamePlayer(
   seasonId: string,
@@ -282,24 +258,4 @@ export async function renamePlayer(
   displayName: string,
 ): Promise<void> {
   await setDoc(doc(db(), paths.player(seasonId, playerId)), { displayName }, { merge: true });
-}
-
-/** Shut the door. The organiser's call, any time before the season starts. */
-export async function setInviteClosed(code: string, closed: boolean): Promise<void> {
-  await updateDoc(doc(db(), COLLECTIONS.invites, normaliseCode(code)), { closed });
-}
-
-/**
- * Mark a player paid.
- *
- * A stand-in until the payments module lands. Decision (5 Dec 2026): payment
- * gates entry, so this is the step that turns an invited player into one who
- * is actually in the season.
- */
-export async function markPlayerPaid(seasonId: string, playerId: string): Promise<void> {
-  await setDoc(
-    doc(db(), paths.player(seasonId, playerId)),
-    { paid: true, status: "paid" },
-    { merge: true },
-  );
 }

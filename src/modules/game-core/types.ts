@@ -15,6 +15,9 @@ export type PeriodUnit = "week" | "night";
  */
 export type PaymentMode = "pay-as-you-play" | "one-payment";
 
+/** How long an invite lasts. The organiser picks. Les's call, 16 December 2026. */
+export type InviteTime = "2h" | "24h" | "48h" | "week" | "until-full";
+
 /** Where the finale happens: the last tribal council and the winner reveal. */
 export type FinaleMode = "in-person" | "remote";
 
@@ -96,6 +99,8 @@ export interface SeasonSetup {
   packIds: string[];
   tribeSplit: TribeSplitMode;
   paymentMode: PaymentMode;
+  /** Missing on a season set up before there was a choice. */
+  inviteTime?: InviteTime;
   finaleMode: FinaleMode;
   prize: string;
   /** Business backing the season. Shown on the winner screen and the team collage. */
@@ -203,6 +208,8 @@ export interface Player {
   replaces?: string;
   photoConsent: boolean;
   paid: boolean;
+  /** Under pay as you play: after this an unpaid spot can go to the next in line. See door.ts. */
+  payBy?: string;
   isTestAccount: boolean;
 }
 

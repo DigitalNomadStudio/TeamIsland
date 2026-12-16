@@ -20,14 +20,10 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/seasons/$(seasonId)/players/$(request.auth.uid));
     }
 
-    // What the season's current invite link grants. The link carries the
-    // authority, so this is the only thing that decides what role somebody
-    // arrives with: a player cannot hand themselves the controls by posting a
-    // document that says they are a offsider.
-    function roleOnTheLink(seasonId) {
-      return get(/databases/$(database)/documents/invites/$(
-        get(/databases/$(database)/documents/seasons/$(seasonId)).data.inviteCode
-      )).data.role;
+    function runsSeason(seasonId) {
+      return isOrganiser(seasonId) ||
+        (isPlayer(seasonId) &&
+         get(/databases/$(database)/documents/seasons/$(seasonId)/players/$(request.auth.uid)).data.role == 'offsider');
     }
 
     // Reference content: readable by anyone signed in, written from the back office only.
@@ -75,8 +71,8 @@ service cloud.firestore {
 
     // Invites sit at the root on purpose. Somebody opening the link is not a
     // player yet, so they have no claim on the season document and cannot read
-    // the roster. The invite carries its own copy of the season name, the seat
-    // count and the names already used, which is all the join screen needs.
+    // the roster. The invite carries its own copy of the season name and the
+    // count of spots, which is all the join screen needs, and no names.
     match /invites/{code} {
       // One at a time, by code, and never as a list. "read" would cover both, and
       // a list hands any signed-in stranger every season's code and the names of
@@ -86,15 +82,10 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.organiserId == request.auth.uid;
       allow delete: if signedIn() && resource.data.organiserId == request.auth.uid;
 
-      // The organiser can change anything. A joiner can only move the two
-      // counters, never the capacity, the season it points at or the closed flag.
-      allow update: if (signedIn() && resource.data.organiserId == request.auth.uid) ||
-        (signedIn() &&
-         request.resource.data.diff(resource.data).affectedKeys()
-           .hasOnly(['seatsTaken', 'takenNames']) &&
-         request.resource.data.seatsTaken == resource.data.seatsTaken + 1 &&
-         request.resource.data.seatsTaken <= resource.data.capacity &&
-         resource.data.closed == false);
+      // The organiser picks what the link grants. Everything else on it, the
+      // count of spots above all, is the server's: see door-server.ts.
+      allow update: if signedIn() && resource.data.organiserId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']);
     }
 
     match /seasons/{seasonId} {
@@ -108,28 +99,29 @@ service cloud.firestore {
         // in this season, and at that moment you are not a player yet.
         allow read: if isPlayer(seasonId) || isOrganiser(seasonId) ||
           (signedIn() && request.auth.uid == playerId);
-        // A player edits their own profile; only the organiser changes status,
-        // so nobody can evacuate or un-eliminate themselves.
-        // Only the organiser moves somebody's status or role. A player can
-        // change their own name and their photo consent, nothing else that
-        // matters: nobody evacuates themselves or promotes themselves.
+        // A player can change their own name and their photo consent, and nothing
+        // else: nobody evacuates, pays for or promotes themselves, or gives
+        // themselves longer to pay. The organiser hands out the roles.
         allow update: if isOrganiser(seasonId) ||
           (signedIn() && request.auth.uid == playerId &&
-           request.resource.data.status == resource.data.status &&
-           request.resource.data.role == resource.data.role &&
-           request.resource.data.paid == resource.data.paid);
-        // The organiser adds players, and a player takes their own spot from an
-        // invite link. Their document id is their uid, which is what isPlayer()
-        // checks, so nobody can write a seat for anybody else. They may only
-        // arrive invited or paid: being "in" is the game's call, not theirs.
-        allow create: if isOrganiser(seasonId) ||
-          (signedIn() && request.auth.uid == playerId &&
-           request.resource.data.status in ['invited', 'paid'] &&
-           request.resource.data.reputation == 0 &&
-           request.resource.data.isTestAccount == false &&
-           request.resource.data.seasonId == seasonId &&
-           request.resource.data.role == roleOnTheLink(seasonId));
+           request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['displayName', 'photoConsent']));
+        // Nobody writes a player in from a phone, themselves included. Taking a
+        // spot goes through the server, which counts them.
+        allow create: if false;
         allow delete: if isOrganiser(seasonId);
+      }
+
+      // Who the organiser asked for by name and what they said, and who is on
+      // standby. For whoever runs the season, plus your own place in the line.
+      match /handPicked/{code} {
+        allow read: if runsSeason(seasonId);
+        allow write: if false;
+      }
+
+      match /standby/{userId} {
+        allow read: if (signedIn() && request.auth.uid == userId) || runsSeason(seasonId);
+        allow write: if false;
       }
 
       match /tribes/{tribeId} {
