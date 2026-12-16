@@ -54,8 +54,8 @@ export const MAX_LINE_CHARS = 320;
 const READ_IN_ORDER: HostDutyId[] = ["vote-reveal", "jury-vote"];
 
 /** A stable pick among a host's lines, so a replay says the same thing. */
-export function writtenLine(host: Host, duty: HostDutyId, key: string): string {
-  const lines = hostLines(host, duty);
+export function writtenLine(host: Host, duty: HostDutyId, key: string, exileClosed = false): string {
+  const lines = hostLines(host, duty, exileClosed);
   if (lines.length === 0) return getDuty(duty)?.fallback ?? "";
   if (READ_IN_ORDER.includes(duty)) return lines[0];
   let h = 0;
@@ -131,6 +131,8 @@ export interface SpeakArgs {
   facts: HostFacts;
   /** Leave off to speak written lines only. */
   writer?: LineWriter | null;
+  /** The last duel has been fought, so a torch that goes out goes to the jury. */
+  exileClosed?: boolean;
 }
 
 /**
@@ -138,12 +140,15 @@ export interface SpeakArgs {
  * asks the model; everything else, and anything the model cannot do or the
  * guardrails drop, is the written line. Never throws for the model's sake.
  */
-export async function speak({ host, duty: dutyId, key, facts, writer }: SpeakArgs): Promise<SpokenLine> {
+export async function speak(args: SpeakArgs): Promise<SpokenLine> {
+  const { host, duty: dutyId, key, writer, exileClosed = false } = args;
   const duty = getDuty(dutyId);
-  const written = writtenLine(host, dutyId, key);
-  const fallback = duty?.fallback ?? written;
+  const written = writtenLine(host, dutyId, key, exileClosed);
+  // The duty's own fallback may promise Exile Island, so once that has closed the written line stands.
+  const fallback = exileClosed ? written : (duty?.fallback ?? written);
+  const facts = exileClosed ? { ...args.facts, "Exile Island": "Closed to new arrivals. A torch that goes out now goes to the jury" } : args.facts;
 
-  if (writer && duty?.needs === "judgement" && Object.keys(facts).length > 0) {
+  if (writer && duty?.needs === "judgement" && Object.keys(args.facts).length > 0) {
     let generated: string | null = null;
     try {
       generated = tidyLine(await writer(buildHostPrompt(host, dutyId, facts)));

@@ -134,3 +134,68 @@ export function holdRivals(
     lastsMs: Math.round(20_000 + rand() * 220_000),
   }));
 }
+
+/** Ten things to find two of. */
+const PAIR_SYMBOLS = [...ISLAND_SYMBOLS, "fish", "moon", "crab", "palm"] as const;
+
+export type PairSymbol = (typeof PAIR_SYMBOLS)[number];
+
+/** Pairs in the Sand. Sixteen tiles, or twenty when the twist makes the board bigger. */
+export function pairsBoard(seed: string, bigger = false): PairSymbol[] {
+  const rand = mulberry32(seedFrom(`pairs:${seed}`));
+  const pick = shuffle([...PAIR_SYMBOLS], rand).slice(0, bigger ? 10 : 8);
+  return shuffle([...pick, ...pick], rand);
+}
+
+/** What a pair that does not match costs. More, when the twist is that every flip counts. */
+export const PAIRS_MISS_MS = { usual: 2_000, dear: 4_000 };
+
+export function pairsScore(elapsedMs: number, misses: number, missMs: number): number {
+  return elapsedMs + misses * missMs;
+}
+
+/** One round of Stop on the Mark. Positions are out of a hundred, left to right. */
+export interface Mark {
+  at: number;
+  /** Half the width of the mark. */
+  half: number;
+  /** How long the bar takes to cross once. */
+  sweepMs: number;
+}
+
+/** Ten rounds, and the mark narrows every time. */
+export function markRun(seed: string, narrow = false, rounds = 10): Mark[] {
+  const rand = mulberry32(seedFrom(`marks:${seed}`));
+  const [widest, tightest] = narrow ? [7, 2] : [11, 3];
+  return Array.from({ length: rounds }, (_, i) => {
+    const along = rounds === 1 ? 0 : i / (rounds - 1);
+    return {
+      at: Math.round(20 + rand() * 60),
+      half: widest - (widest - tightest) * along,
+      sweepMs: Math.round(1_500 - 600 * along),
+    };
+  });
+}
+
+/** Where the bar is: across and back, at the same speed, until it is stopped. */
+export function barAt(elapsedMs: number, sweepMs: number, reversed = false): number {
+  const along = (Math.max(0, elapsedMs) / sweepMs) % 2;
+  const at = (along <= 1 ? along : 2 - along) * 100;
+  return reversed ? 100 - at : at;
+}
+
+/** Nothing off the mark, five for the edge of it, ten for the middle. */
+export function markPoints(at: number, mark: Mark): number {
+  const off = Math.abs(at - mark.at);
+  return off > mark.half ? 0 : 5 + Math.round(5 * (1 - off / mark.half));
+}
+
+/** What a false start costs in Beat the Light, where the slowest round is the score. */
+export const FALSE_START_MS = 2_000;
+
+/** How long the light makes everybody wait, round by round. The same for all of them. */
+export function lightWaits(seed: string, longer = false, rounds = 5): number[] {
+  const rand = mulberry32(seedFrom(`waits:${seed}`));
+  const [least, spread] = longer ? [3_000, 5_000] : [1_200, 2_800];
+  return Array.from({ length: rounds }, () => Math.round(least + rand() * spread));
+}

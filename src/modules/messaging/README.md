@@ -351,14 +351,10 @@ The rest, roughly in the order they will bite:
 - Nothing schedules the drops yet. `scheduleDrop` builds one; what decides that a
   Tuesday quick-fire pays an idol clue and where the idol lands is the challenge
   engine's and the planner's business, and neither calls this yet.
-- **The out-group's one anonymous message a period** has its rules
-  (`exileMessageCheck`, `deliverExileMessage`) and no screen yet.
 - **Nothing files a dispute**, so there are no bunker threads in the database.
   `chatStateFrom` passes none.
-- **Nothing records a return-duel win**, so `returnedPlayerIds` is always empty
-  and open question 2 decides nothing yet.
-- **Exile Island's two tribes** are read from tribe documents marked `exile`.
-  Nothing writes those yet.
+- **A player back from Exile Island** comes from `returnedAtPeriod`. Their old private
+  chats stay readable and closed until open question 2 is answered the other way.
 
 ## Tests
 

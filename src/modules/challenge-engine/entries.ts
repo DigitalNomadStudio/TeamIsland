@@ -79,6 +79,8 @@ export interface OpenInstanceArgs {
   tribeIds?: string[];
   /** Who could have entered. Frozen here, so a mid-period departure cannot shift it. */
   eligiblePlayerIds: string[];
+  /** Exile Island, on its own ladder. */
+  exilePlayerIds?: string[];
   /** Stable per instance. The season id plus the slot is the usual choice. */
   seed: string;
 }
@@ -102,7 +104,18 @@ export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
     tribeIds: args.tribeIds,
     status: "open",
     eligiblePlayerIds: [...new Set(args.eligiblePlayerIds)],
+    ...(args.exilePlayerIds?.length ? { exilePlayerIds: [...new Set(args.exilePlayerIds)] } : {}),
   };
+}
+
+/** Which ladder of a challenge somebody is on, or null when they are on neither. */
+export function ladderFor(
+  instance: Pick<ChallengeInstance, "kind" | "eligiblePlayerIds" | "exilePlayerIds">,
+  playerId: string,
+): "main" | "exile" | null {
+  if (instance.exilePlayerIds?.includes(playerId)) return "exile";
+  if (!instance.eligiblePlayerIds.includes(playerId)) return null;
+  return instance.kind === "return-duel" ? "exile" : "main";
 }
 
 const at = (iso: string) => Date.parse(iso);
@@ -184,7 +197,7 @@ export function checkEntry(args: SubmitArgs): EntryCheck {
   if (!stamp || !stamp.takenAt) return refuse("no-stamp");
   if (stamp.instanceId !== instance.id) return refuse("wrong-challenge");
   if (stamp.playerId !== args.playerId) return refuse("wrong-player");
-  if (!instance.eligiblePlayerIds.includes(args.playerId)) return refuse("not-eligible");
+  if (ladderFor(instance, args.playerId) === null) return refuse("not-eligible");
 
   if (PROOF_RULES.inAppCameraOnly && args.source !== "in-app-camera") {
     return refuse("not-in-app-camera");

@@ -44,11 +44,15 @@ export interface InstanceFromPickArgs {
   /** Who is in the season when it opens, with their tribe. */
   inPlay: { id: string; tribeId?: string }[];
   merged: boolean;
+  /** Who is on Exile Island when it opens. They do the same one, on their own ladder. */
+  exileIds?: string[];
 }
 
 /** Open a pick: the field frozen as it stands, the twist drawn from a seed of its own. */
 export function instanceFromPick(args: InstanceFromPickArgs): ChallengeInstance {
   const { pick } = args;
+  const duel = pick.kind === "return-duel";
+  const exileIds = args.exileIds ?? [];
   const tribeIds = [...new Set(args.inPlay.map((p) => p.tribeId).filter((t): t is string => !!t))].sort();
   return openInstance({
     id: instanceIdFor(pick),
@@ -59,9 +63,12 @@ export function instanceFromPick(args: InstanceFromPickArgs): ChallengeInstance 
     awardsImmunity: pick.awardsImmunity,
     opensAt: pick.opensAt,
     deadlineAt: pick.deadlineAt,
-    scope: args.merged ? "whole-game" : "per-tribe",
-    tribeIds: args.merged ? undefined : tribeIds,
-    eligiblePlayerIds: args.inPlay.map((p) => p.id),
+    scope: args.merged || duel ? "whole-game" : "per-tribe",
+    tribeIds: args.merged || duel ? undefined : tribeIds,
+    // The duel is Exile Island's alone. Everything else is the main game's, with
+    // Exile Island alongside.
+    eligiblePlayerIds: duel ? exileIds : args.inPlay.map((p) => p.id),
+    exilePlayerIds: duel ? undefined : exileIds,
     seed: `${args.seasonId}/${pick.periodIndex}/${pick.slot}`,
   });
 }

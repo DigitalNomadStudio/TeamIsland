@@ -4,14 +4,22 @@ export { CATALOGUE, CORE_PACK_ID, getChallenge } from "./catalogue";
 export { anyFailed, anyPending, checksSummary, runAutoChecks, twistOf } from "./checks";
 export type { AutoCheckArgs } from "./checks";
 export {
+  FALSE_START_MS,
   ISLAND_SYMBOLS,
+  PAIRS_MISS_MS,
+  barAt,
   distanceFrom,
   hiddenNumber,
   holdRivals,
   lightSequence,
+  lightWaits,
   loreRun,
+  markPoints,
+  markRun,
+  pairsBoard,
+  pairsScore,
 } from "./generate";
-export type { IslandSymbol, LoreQuestion } from "./generate";
+export type { IslandSymbol, LoreQuestion, Mark, PairSymbol } from "./generate";
 export {
   FAMILY_COOLDOWN,
   QUICK_FIRE_MINUTES,
@@ -23,6 +31,7 @@ export {
   TWISTS,
   drawTwist,
   openInstance,
+  ladderFor,
   closeInstance,
   isOpen,
   isPastDeadline,

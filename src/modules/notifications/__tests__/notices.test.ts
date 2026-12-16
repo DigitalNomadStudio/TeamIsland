@@ -41,11 +41,11 @@ function input(nowMs: number, extra: Partial<NoticeInput> = {}): NoticeInput {
 }
 
 describe("challenge drops", () => {
-  it("goes to the players still in for an immunity challenge, and Exile Island for an exile one", () => {
+  it("goes to everybody playing, Exile Island included, and keeps an Exile-only one to Exile Island", () => {
     const notices = dueNotices(input(ms(OPENS) + 60_000));
     const immunity = notices.find((n) => n.key === "drop-p3-c0");
     const exile = notices.find((n) => n.key === "drop-p3-c1");
-    expect(immunity?.toIds).toEqual(["ana", "ben"]);
+    expect(immunity?.toIds).toEqual(["ana", "ben", "cat"]);
     expect(exile?.toIds).toEqual(["cat"]);
     expect(immunity?.title).toBe("Friday Island");
   });
@@ -70,12 +70,12 @@ describe("deadline warnings", () => {
 
   it("goes only to those without an entry when entries are known", () => {
     const n = dueNotices(input(warnAt, { submitted: { "p3-c0": ["ana"], "p3-c1": [] } }));
-    expect(n.find((x) => x.key === "deadline-p3-c0")?.toIds).toEqual(["ben"]);
+    expect(n.find((x) => x.key === "deadline-p3-c0")?.toIds).toEqual(["ben", "cat"]);
     expect(n.find((x) => x.key === "deadline-p3-c1")?.toIds).toEqual(["cat"]);
   });
 
   it("skips anybody who already has an entry in, and sends nothing when they all do", () => {
-    const n = dueNotices(input(warnAt, { submitted: { "p3-c0": ["ana", "ben"] } }));
+    const n = dueNotices(input(warnAt, { submitted: { "p3-c0": ["ana", "ben", "cat"] } }));
     expect(n.some((x) => x.key === "deadline-p3-c0")).toBe(false);
   });
 });

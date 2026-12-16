@@ -217,7 +217,8 @@ export function pickChallenges(args: PickArgs): PickResult {
       const base: Omit<FilterContext, "cooldown" | "rematchGap"> = {
         kind: planned.kind,
         unit: args.unit,
-        inPlay: sideSize,
+        // A duel is between the players who are out, so it is sized on them.
+        inPlay: planned.kind === "return-duel" ? Math.max(1, args.playerCount - inPlay) : sideSize,
         pairsPossible: args.pairsPossible,
         photoConsentComplete: args.photoConsentComplete,
         inScope,
@@ -273,7 +274,7 @@ export function pickChallenges(args: PickArgs): PickResult {
       if (!chosen) {
         unfilled += 1;
         warnings.push(
-          `Nothing in your packs fits the ${planned.kind === "quick-fire" ? "quick-fire" : planned.kind} in ${period.label}.`,
+          `Nothing in your packs fits the ${planned.kind === "return-duel" ? "return duel" : planned.kind} in ${period.label}.`,
         );
         return;
       }

@@ -65,15 +65,15 @@ describe.skipIf(!RUN)("notifications on the server", () => {
     await db.doc("users/cat/devices/c1").set({ token: "tok-cat" });
   });
 
-  it("sends a challenge drop to the players still in, once, however many times the clock asks", async () => {
+  it("sends a challenge drop to everybody playing, Exile Island included, once, however many times the clock asks", async () => {
     const { sender, sent } = fakeSender(["tok-ana-old"]);
     const first = await notifySeason(db, sender, SEASON, OPENS + 60_000);
     const again = await notifySeason(db, sender, SEASON, OPENS + 120_000);
     expect(first.notices).toEqual(["drop-p1-c0"]);
-    expect(first.phones).toBe(2);
+    expect(first.phones).toBe(3);
     expect(again.notices).toEqual([]);
     expect(sent).toHaveLength(1);
-    expect(sent[0].tokens.sort()).toEqual(["tok-ana-old", "tok-ana-phone", "tok-ben"]);
+    expect(sent[0].tokens.sort()).toEqual(["tok-ana-old", "tok-ana-phone", "tok-ben", "tok-cat"]);
     expect(sent[0].message.title).toBe("Test Island");
   });
 

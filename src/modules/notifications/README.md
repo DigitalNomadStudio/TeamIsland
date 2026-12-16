@@ -36,7 +36,7 @@ import { dueNotices } from "@/modules/notifications";
 
 | Moment | Who hears it | When |
 | --- | --- | --- |
-| A challenge drops | Players still in; Exile Island for an exile challenge or the return duel | When it opens |
+| A challenge drops | Players still in and Exile Island, who do the same one; Exile Island alone for the return duel | When it opens |
 | An hour left on a challenge | Only those whose proof is not in | An hour before the deadline. **Not sent yet**, see below |
 | Council opens | That council's voters | When voting opens |
 | A revote | The voters who are not tied | When it opens |

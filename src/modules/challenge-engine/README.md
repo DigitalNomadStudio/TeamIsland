@@ -147,10 +147,14 @@ own seed set:
 
 ## The screens
 
-`/play` lists the catalogue and `/play/[id]` plays one. Four surfaces are built —
-tap-back (`sequence-memory`), the hold, the quiz and the hidden number — which between
-them cover every way a player interacts with a challenge bar the camera and the peer
-vote. One component per `ChallengeFormat` is the bulk of the client work, and it is
+`/play` lists the catalogue and `/play/[id]` plays one. Seven formats have
+a surface: tap-back (`sequence-memory`), `pairs`, `reaction` (the bar and the light), the
+hold, the quiz, the hidden number and the photo brief. That is nine of the eighteen
+challenges, and every one the return duel can draw.
+
+**The other nine have none:** `peer-quiz`, `caption`, `allocation`, `group-guess`,
+`spot-the-one`, `cipher`, `word-grid`, `tilt-balance` and `ordering`. The draw does not
+know that, so a live season can still be dealt a challenge nobody can play. One component per `ChallengeFormat` is the bulk of the client work, and it is
 why `format` is a closed union: anything not on the list is not shippable.
 
 The screens decide nothing. A surface hands a number to `submitEntry`, `scoreEntry`

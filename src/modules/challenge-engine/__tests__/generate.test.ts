@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  ISLAND_SYMBOLS,
+  PAIRS_MISS_MS,
+  barAt,
   distanceFrom,
   hiddenNumber,
   holdRivals,
-  ISLAND_SYMBOLS,
   lightSequence,
+  lightWaits,
   loreRun,
+  markPoints,
+  markRun,
+  pairsBoard,
+  pairsScore,
 } from "../generate";
 
 describe("lightSequence", () => {
@@ -91,5 +98,49 @@ describe("holdRivals", () => {
       expect(rival.lastsMs).toBeGreaterThanOrEqual(20_000);
       expect(rival.lastsMs).toBeLessThanOrEqual(240_000);
     }
+  });
+});
+
+describe("the duel's play screens", () => {
+  it("deals the same board to everybody, two of each", () => {
+    const board = pairsBoard("s");
+    expect(board).toHaveLength(16);
+    expect(pairsBoard("s")).toEqual(board);
+    expect(pairsBoard("t")).not.toEqual(board);
+    for (const symbol of board) expect(board.filter((b) => b === symbol)).toHaveLength(2);
+    expect(pairsBoard("s", true)).toHaveLength(20);
+  });
+
+  it("makes a wasted pair dearer than the time it takes to look", () => {
+    expect(pairsScore(30_000, 3, PAIRS_MISS_MS.usual)).toBe(36_000);
+    expect(pairsScore(30_000, 3, PAIRS_MISS_MS.dear)).toBe(42_000);
+  });
+
+  it("narrows the mark every round and keeps it on the bar", () => {
+    for (const narrow of [false, true]) {
+      const run = markRun("s", narrow);
+      expect(run).toHaveLength(10);
+      for (const [i, m] of run.entries()) {
+        expect(m.at - m.half).toBeGreaterThan(0);
+        expect(m.at + m.half).toBeLessThan(100);
+        if (i > 0) expect(m.half).toBeLessThan(run[i - 1].half);
+      }
+    }
+    expect(markRun("s", true)[0].half).toBeLessThan(markRun("s")[0].half);
+  });
+
+  it("sweeps the bar across and back, from either end", () => {
+    expect([0, 500, 1_000, 1_500, 2_000].map((ms) => barAt(ms, 1_000))).toEqual([0, 50, 100, 50, 0]);
+    expect(barAt(0, 1_000, true)).toBe(100);
+  });
+
+  it("pays ten for the middle, five for the edge and nothing past it", () => {
+    const mark = { at: 50, half: 10, sweepMs: 1_000 };
+    expect([50, 60, 40, 61].map((at) => markPoints(at, mark))).toEqual([10, 5, 5, 0]);
+  });
+
+  it("waits longer when the twist says so", () => {
+    expect(Math.min(...lightWaits("s", true))).toBeGreaterThanOrEqual(3_000);
+    expect(Math.max(...lightWaits("s"))).toBeLessThanOrEqual(4_000);
   });
 });

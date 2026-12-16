@@ -32,6 +32,12 @@ export function TribeCard({
   highlight?: boolean;
 }) {
   const name = (id: string) => players.find((p) => p.id === id)?.displayName ?? "Somebody";
+  // A tribe keeps the names of players whose torches have gone out, and says so.
+  // An Exile tribe is nothing but them, so there it would only be noise.
+  const isOut = (id: string) => {
+    const status = players.find((p) => p.id === id)?.status;
+    return !tribe.exile && (status === "exile" || status === "jury" || status === "evacuated");
+  };
   return (
     <section
       className={`rounded-md border bg-night-2 p-4 ${highlight ? "border-gold" : "border-edge"}`}
@@ -40,17 +46,18 @@ export function TribeCard({
       <div className="flex items-center gap-3">
         <Bandana colour={tribe.colour} />
         <h2 className="text-2xl text-sand">{tribe.name}</h2>
-        <span className="ml-auto text-sm text-mute">{tribe.memberIds.length}</span>
+        <span className="ml-auto text-sm text-mute">{tribe.memberIds.filter((id) => !isOut(id)).length}</span>
       </div>
       {tribe.memberIds.length === 0 ? (
         <p className="mt-2 text-sm text-mute">Nobody yet.</p>
       ) : (
         <ol className="mt-3 space-y-1">
           {tribe.memberIds.map((id) => (
-            <li key={id} className={id === meId ? "text-gold" : "text-sand"}>
+            <li key={id} className={id === meId ? "text-gold" : isOut(id) ? "text-mute" : "text-sand"}>
               {name(id)}
               {id === captainId && <span className="text-mute"> · captain</span>}
               {id === meId && <span className="text-mute"> (you)</span>}
+              {isOut(id) && <span className="text-mute"> · torch out</span>}
             </li>
           ))}
         </ol>

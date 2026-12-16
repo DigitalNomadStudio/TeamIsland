@@ -31,9 +31,13 @@ const ON_EXILE: PlayerStatus[] = ["exile"];
 /** Everybody who still follows the season, wherever they are in it. */
 const FOLLOWING: PlayerStatus[] = ["in", "finalist", "exile", "jury"];
 
-/** Who a challenge is for. Exile Island challenges go to Exile Island. */
+/**
+ * Who a challenge is for. Exile Island does the same ones as the main game, on a
+ * ladder of its own, so those go to both. The return duel is Exile Island's alone,
+ * and the main game must not hear it is on.
+ */
 function challengeAudience(kind: ChallengeKind): PlayerStatus[] {
-  return kind === "exile" || kind === "return-duel" ? ON_EXILE : STILL_IN;
+  return kind === "exile" || kind === "return-duel" ? ON_EXILE : [...STILL_IN, ...ON_EXILE];
 }
 
 /** A stable pick among a host's lines, so a replay says the same thing. */

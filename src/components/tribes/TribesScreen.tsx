@@ -419,14 +419,15 @@ function TribeReveal({
   const host = getHost(season.setup.hostId ?? "");
   // The server says the line once at the reveal and keeps it on the season.
   // Until it lands, the host's own written line, through the same guardrails.
+  // After the merge there is one tribe to talk about, and it is not that one.
+  const duty = season.merged ? "merge" : "tribes-revealed";
   const line =
-    season.split?.hostLine ??
-    safeHostLine(
-      writtenLine(host, "tribes-revealed", `${season.id}:tribes-revealed`),
-      getDuty("tribes-revealed")?.fallback ?? "",
-    ).line;
+    (season.merged ? undefined : season.split?.hostLine) ??
+    safeHostLine(writtenLine(host, duty, `${season.id}:${duty}`), getDuty(duty)?.fallback ?? "").line;
   const mine = tribeOf(tribes, meId);
-  const others = tribes.filter((t) => t.id !== mine?.id && !t.merged);
+  // The two starting tribes are history once they have merged.
+  const others = tribes.filter((t) => t.id !== mine?.id && !t.exile && (season.merged ? t.merged : true));
+  const exile = tribes.filter((t) => t.exile && t.id !== mine?.id);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 lg:px-8">
@@ -459,6 +460,17 @@ function TribeReveal({
           <TribeCard key={t.id} tribe={t} players={players} meId={meId} />
         ))}
       </div>
+
+      {exile.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-2xl text-gold">On Exile Island</h2>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {exile.map((t) => (
+              <TribeCard key={t.id} tribe={t} players={players} meId={meId} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <p className="mt-8 text-sm">
         <Link href={`/season/${season.id}/chats`} className="text-gold underline hover:text-sand">

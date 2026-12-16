@@ -160,7 +160,7 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
         ) : null}
         {lines.map((line) => {
           const mine = line.authorId === uid;
-          const reportable = !mine && line.status === "sent" && line.attributed && !NOT_A_PLAYER.includes(line.authorId);
+          const reportable = !mine && line.status === "sent" && (line.exile || (line.attributed && !NOT_A_PLAYER.includes(line.authorId)));
           return (
             <li key={line.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
               <p className="text-[0.7rem] tracking-[0.08em] text-mute">
@@ -183,7 +183,8 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
                     ? "This message is being looked at."
                     : (
                       <>
-                        {line.subject ? <strong className="block text-gold">{line.subject} has left the island.</strong> : null}
+                        {line.subject ? <strong className="block text-gold">{line.subject} {/ and /.test(line.subject) ? "have" : "has"} left the island.</strong> : null}
+                        {line.headline ? <strong className="block text-gold">{line.headline}</strong> : null}
                         {line.body}
                       </>
                     )}

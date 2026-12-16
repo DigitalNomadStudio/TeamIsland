@@ -2,12 +2,16 @@
 
 import { useState } from "react";
 import {
+  PAIRS_MISS_MS,
   checksSummary,
   hiddenNumber,
   holdRivals,
   lightSequence,
+  lightWaits,
   loreRun,
+  markRun,
   openInstance,
+  pairsBoard,
   rankEntries,
   runAutoChecks,
   scoreEntry,
@@ -20,9 +24,12 @@ import {
   type Entry,
 } from "@/modules/challenge-engine";
 import { ChallengeShell } from "./ChallengeShell";
+import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { HoldOn } from "./surfaces/HoldOn";
+import { Pairs } from "./surfaces/Pairs";
 import { PhotoBrief } from "./surfaces/PhotoBrief";
 import { OneNumber } from "./surfaces/OneNumber";
+import { StopOnMark } from "./surfaces/StopOnMark";
 import { TapBack } from "./surfaces/TapBack";
 import { TrueOrNot } from "./surfaces/TrueOrNot";
 
@@ -268,7 +275,24 @@ function Surface({
   stamp: { date: string; time: string; playerName: string };
   onDone: (result: SurfaceResult) => void;
 }) {
+  // The twist reaches the screen as its words. A rule behind one is found by its id.
+  const twistIs = (id: string) => twist !== undefined && challenge.twists.find((t) => t.id === id)?.text === twist;
+
   switch (challenge.format) {
+    case "pairs":
+      return (
+        <Pairs
+          board={pairsBoard(seed, twistIs("A02-t1"))}
+          missMs={twistIs("A02-t2") ? PAIRS_MISS_MS.dear : PAIRS_MISS_MS.usual}
+          onDone={onDone}
+        />
+      );
+    case "reaction":
+      return challenge.scoring === "fastest" ? (
+        <BeatTheLight waits={lightWaits(seed, twistIs("A64-t2"))} requeue={twistIs("A64-t1")} onDone={onDone} />
+      ) : (
+        <StopOnMark marks={markRun(seed, twistIs("A63-t2"))} reversed={twistIs("A63-t1")} onDone={onDone} />
+      );
     case "sequence-memory":
       return <TapBack rounds={lightSequence(seed)} onDone={onDone} />;
     case "hold":
@@ -469,6 +493,8 @@ function rivalScore(
 
 export function describeValue(mode: Challenge["scoring"], value: number | null): string {
   if (value === null) return "—";
+  // A reaction time is over before the first second is.
+  if (mode === "fastest" && value < 10_000) return `${(value / 1000).toFixed(2)}s`;
   if (mode === "longest" || mode === "fastest") {
     const total = Math.floor(value / 1000);
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;

@@ -182,9 +182,31 @@ A note against the existing types: `ChallengeKind` already carries `"exile"` and
 `"exile"` may not be needed at all — but `"return-duel"` has to be scheduled in the
 return week, and currently is not.
 
-## What the code would need
+## What is built
 
-Nothing here is built. In rough order:
+Built 16 December 2026, with the merge it depends on, which had never been built. The
+rules are in `src/modules/exile`, and the screen is `/season/[id]/exile`. A whole Classic
+season of twenty runs through it in a test.
+
+Everything on the list below is done but the last: the champion is worked out and kept on
+the season, and Voting already takes one, but the jury vote waits for the finale.
+
+The stand-ins chosen while the questions under "Still open" wait for Les:
+
+- **Ladder points** are for where you finish in each challenge: 10, 8, 6, 5, 4, 3, 2,
+  then 1 for having a go. Nothing for chat.
+- **The duel** is open to everybody on Exile Island. It counts double, and average
+  points over the last two weeks are added on. It opens the night before council and
+  closes an hour before it. The host says who is back once that night's torches are out.
+- **The twist** is chosen by the winning tribe's best player of the week. On the
+  Tropical island: Storm (the next immunity challenge closes a third early), Sea fog (the
+  main game's own chats shut for an hour, three hours before council) or Calm.
+- **The message** is one a week between everybody, first in, up to 280 characters. The
+  host reads it out unsigned. It can be reported, and only the safety team learns who
+  wrote it. One the word list stops still uses up the week.
+- **The bunker** is for the main game's ladder only.
+
+The list this started from, in rough order:
 
 1. **An Exile ladder** — points per player per week, and the season total. Pure and
    testable, like the planner.

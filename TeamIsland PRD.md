@@ -501,6 +501,7 @@ The app is built as separate modules, each owning its own data and talking to th
 | Game core | Season setup, players, tribes, schedule, merge, season state, roster controls | Season, Player, Tribe | All modules |
 | Challenge engine | Challenge packs, challenge types, rally clue chains (GPS/QR unlock), escape-room puzzles, deadlines, in-app camera, photo stamping, random twists, scoring, immunity, bunker disputes | Challenge, Pack, Entry, Dispute | Game core, Host, Messaging (drops), Finale and sponsors |
 | Messaging | Tribe, private, alliance, Exile and host chats; timed idol and advantage drops; Exile anonymous messages; chat-safety screening, reporting and routing | Chat, Message, Idol, Flag | Game core, Host, Admin |
+| Exile | The Exile Island ladder and title, its two tribes and their week, the return duel, the weekly twist | Exile ladder | Game core, Challenge engine, Island, Messaging, Voting |
 | Island | Island theme packages: artwork, music, island challenge pack, twists; island picker | Island | Game core, Challenge engine |
 | Host | Host avatars, voices, personalities; AI that announces, recaps, scores and runs tribal council; host picker | Host | Every module (as the narrator) |
 | Guide | The NPC guide character: onboarding, help, empty and error states | Guide content | Host (hand-over), Game core |

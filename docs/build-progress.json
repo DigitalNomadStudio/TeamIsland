@@ -285,7 +285,7 @@
     "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
     "mvp": true,
     "milestone": "Play screens",
-    "done": true
+    "done": false
   },
   {
     "component": "challenges",
@@ -485,7 +485,7 @@
     "about": "Voted-out players keep playing, and the best one fights their way back.",
     "mvp": true,
     "milestone": "Exile screens",
-    "done": false
+    "done": true
   },
   {
     "component": "exile",
@@ -493,7 +493,7 @@
     "about": "Voted-out players keep playing, and the best one fights their way back.",
     "mvp": true,
     "milestone": "Return duel played in the app",
-    "done": false
+    "done": true
   },
   {
     "component": "finale",

@@ -137,7 +137,9 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
 
   const playerCount = Math.max(3, Math.round(setup.playerCount));
   const finalists = setup.finalistCount;
-  const returns = Math.max(0, Math.min(setup.exileReturns, 3));
+  // A way back needs a council to send somebody to Exile Island, then another to
+  // come back after. Two periods have one council, so nobody can return.
+  const returns = totalPeriods < 3 ? 0 : Math.max(0, Math.min(setup.exileReturns, 3));
 
   // Every player bar the finalists has to be voted off, and a returning player
   // has to be voted off twice.
@@ -167,6 +169,7 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
   let remaining = playerCount;
   let immunityChallenges = 0;
   let quickFires = 0;
+  let returnDuels = 0;
   let councils = 0;
   let eliminations = 0;
 
@@ -211,6 +214,23 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
           awardsImmunity: false,
         });
         quickFires++;
+      }
+
+      // The return duel, for Exile Island alone. It fills the day the main game
+      // spends on scoring and the bunker and closes an hour before council, so
+      // the way back can be read out once that night's torches are out. Always
+      // last in the period: a challenge's slot number is part of its id.
+      if (exileReturnPeriods.includes(index)) {
+        const dOpens = notBeforeStart(unit === "week" ? addDays(councilAt, -1) : atTime(councilAt, "09:00"));
+        const dDeadline = new Date(councilAt);
+        dDeadline.setHours(councilAt.getHours() - 1);
+        challenges.push({
+          kind: "return-duel",
+          opensAt: dOpens.toISOString(),
+          deadlineAt: atLeastAfter(dDeadline, dOpens).toISOString(),
+          awardsImmunity: false,
+        });
+        returnDuels++;
       }
     }
 
@@ -278,7 +298,7 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
       );
     }
   }
-  const totalChallenges = immunityChallenges + quickFires;
+  const totalChallenges = immunityChallenges + quickFires + returnDuels;
   if (totalChallenges > LAUNCH_LIBRARY_SIZE) {
     warnings.push(
       `Needs ${totalChallenges} challenges. The launch library has ${LAUNCH_LIBRARY_SIZE}, so some would repeat.`,
@@ -299,6 +319,7 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
       periods: totalPeriods,
       immunityChallenges,
       quickFires,
+      returnDuels,
       challenges: totalChallenges,
       councils,
       eliminations,

@@ -16,6 +16,9 @@ import type { ChatRoom, MessagingSeasonState } from "./types";
 /** Long enough for a real scramble, short enough that nobody writes an essay. */
 export const MAX_MESSAGE_LENGTH = 2000;
 
+/** The one message from Exile Island is read out, so it has to be something a host could say. */
+export const MAX_EXILE_MESSAGE_LENGTH = 280;
+
 export type MessageStatus =
   /** In the room. */
   | "sent"
@@ -153,14 +156,20 @@ export interface ExileDeliveryArgs {
  * by the player — the host says it, in the host channel, unattributed. That is
  * why the room rules need no special case for it. Call `exileMessageCheck`
  * first; this does the delivering, not the allowing.
+ *
+ * Held more readily than a chat message. In a chat a flagged line lands and a
+ * person looks at it after; this one the host reads to the whole season, so
+ * anything past a note waits for a person first.
  */
 export function deliverExileMessage(args: ExileDeliveryArgs): {
   message: Message;
   flag?: FlagOutcome;
 } {
   const body = args.body.trim();
-  const flag =
-    screenMessage(body, { oversight: args.oversight, junior: args.junior }) ?? undefined;
+  const screened = screenMessage(body, { oversight: args.oversight, junior: args.junior });
+  const flag = screened
+    ? { ...screened, holdMessage: screened.holdMessage || screened.tier !== "note" }
+    : undefined;
   return {
     flag,
     message: {

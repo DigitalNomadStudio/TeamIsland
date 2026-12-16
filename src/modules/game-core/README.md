@@ -38,6 +38,10 @@ import { defaultSetup, planSeason, createSeason, splitTribes, evacuate } from "@
   every phone sees it move, and late entry waits until it is revealed.
 - `createSeason(setup, organiserId)` — a draft season with its plan attached.
 - `voteOut(player, period, exileStillOpen)` — to Exile Island, or to the jury.
+- `mergeTribes(season, players)` and `comeBack(player, period, tribes, players)`
+  (`merge.ts`) — two tribes become one, and the duel's winner walks back in. Both wait on
+  `nightOver(plan, period, councils, nowMs)`, so nothing happens while a torch is still
+  going out. `mergePeriod(plan)` is the night itself.
 - `evacuate(player, period)` — a dropout, removed with no Exile place and no jury seat.
 
 ### Invites (`invites.ts`, `door.ts`)

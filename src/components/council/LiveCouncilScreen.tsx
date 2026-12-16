@@ -204,6 +204,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
     const outIds = live.outcome.outIds;
     const meOut = outIds.includes(uid);
     const names = outIds.map(nameOf).join(" and ");
+    const exileClosed = !season.plan.exileReturnPeriods.some((r) => r > c.period);
     return (
       <Shell step={step} title={meOut ? "Your torch is out" : `${names}'s torch is out`}>
         <div className="mt-2 flex justify-center gap-10 py-6" aria-hidden>
@@ -211,9 +212,20 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
             <OutTorch key={id} />
           ))}
         </div>
-        <HostLine name={meOut ? host.name : `${host.name}, to ${names}`}>{hostLines(host, "torch-out")[0]}</HostLine>
+        <HostLine name={meOut ? host.name : `${host.name}, to ${names}`}>{hostLines(host, "torch-out", exileClosed)[0]}</HostLine>
         <p className="mt-4 text-mute">{live.outcome.summary}</p>
         <CountList tally={live.outcome.tally} outIds={outIds} tiedIds={[]} nameOf={nameOf} />
+        {meOut && players.find((p) => p.id === uid)?.status === "exile" ? (
+          <p className="mt-6">
+            <Link
+              href={`/season/${seasonId}/exile`}
+              className="block rounded-xl bg-fire px-4 py-3 text-center font-display text-xl text-night"
+            >
+              Go to Exile Island
+            </Link>
+            <span className="mt-2 block text-center text-sm text-mute">You are still playing.</span>
+          </p>
+        ) : null}
       </Shell>
     );
   }

@@ -191,6 +191,12 @@ export interface ChallengeInstance {
   status: InstanceStatus;
   /** Who could have entered. Frozen at open, so a mid-period departure cannot shift it. */
   eligiblePlayerIds: string[];
+  /**
+   * Exile Island, doing the same challenge on a ladder of its own. Frozen at
+   * open like the main field, and never ranked against it. A return duel has
+   * Exile Island in `eligiblePlayerIds` instead: it is their challenge alone.
+   */
+  exilePlayerIds?: string[];
   /** The twist as the players were shown it, kept for the bunker. */
   twist?: string;
   result?: ChallengeResult;

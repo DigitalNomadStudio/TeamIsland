@@ -12,7 +12,7 @@ import type { ChatRoom, MessagingSeasonState, PlayerMadeRoom, RoomKind } from ".
 import { roomId } from "./rooms";
 
 /** A tribe as stored. Exile Island's two tribes, from the merge, carry `exile`. */
-export type StoredTribe = Tribe & { exile?: boolean };
+export type StoredTribe = Tribe;
 
 /**
  * Which period the season is in at this moment: the first one with anything
@@ -97,9 +97,9 @@ export function chatStateFrom(input: ChatStateInput): MessagingSeasonState {
     settledDisputeIds: [],
     playerMadeRooms: input.playerMadeRooms,
     supportPlayerIds: input.supportPlayerIds,
-    // Nothing records a return-duel win yet. With nobody returned, neither
-    // answer to the open question about their old rooms is in play.
-    returnedPlayerIds: [],
+    // Back from Exile Island. Their old private chats stay readable and closed
+    // until the open question about them is answered the other way.
+    returnedPlayerIds: players.filter((p) => p.returnedAtPeriod !== undefined).map((p) => p.id),
     returnedPlayerHistory: "start-again",
   };
 }

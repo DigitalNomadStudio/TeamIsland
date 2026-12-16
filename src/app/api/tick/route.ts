@@ -2,8 +2,8 @@
  * The island's clock. A scheduler calls this every minute; it moves every
  * running season's council along, moves the chat rooms with any torch that
  * went out, sends whatever notifications are due, has the host say
- * whatever beat of the week has come round, opens the challenges that are
- * due, rules any bunker case whose panel day is up, and moves on any spot
+ * whatever beat of the week has come round, runs the merge and Exile Island,
+ * opens the challenges that are due, rules any bunker case whose panel day is up, and moves on any spot
  * whose time has run out.
  *
  * Without it a council only moves while somebody has it open, and nothing ever
@@ -22,6 +22,7 @@ import { hostSeason } from "@/lib/firebase/host-server";
 import { openDueChallenges } from "@/lib/firebase/challenges-server";
 import { settleDueCases } from "@/lib/firebase/bunker-server";
 import { settleDueDoors } from "@/lib/firebase/door-server";
+import { settleExile } from "@/lib/firebase/exile-server";
 import { getLineWriter } from "@/lib/host/writer-server";
 import { timingSafeEqual } from "node:crypto";
 
@@ -63,6 +64,7 @@ async function tick(request: Request) {
     host?: string[];
     opened?: string[];
     ruled?: string[];
+    exile?: string[];
     error?: string;
   }[] = [];
 
@@ -74,9 +76,11 @@ async function tick(request: Request) {
       if (torchesOut.length > 0) await syncRooms(db, doc.id, now);
       const sent = await notifySeason(db, sender, doc.id, now);
       const host = await hostSeason(db, sender, doc.id, now, writer);
+      // After the host, so a torch going out is heard before the merge or a return.
+      const exile = await settleExile(db, sender, doc.id, now);
       const opened = await openDueChallenges(db, doc.id, now);
       const ruled = await settleDueCases(db, sender, doc.id, now, writer);
-      report.push({ season: doc.id, ...sent, host: host.spoken, opened, ruled });
+      report.push({ season: doc.id, ...sent, host: host.spoken, exile, opened, ruled });
     } catch (error) {
       report.push({ season: doc.id, notices: [], phones: 0, errors: [], error: String(error) });
     }

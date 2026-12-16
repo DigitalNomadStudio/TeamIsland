@@ -35,6 +35,12 @@ export interface Host {
   introAudio: string;
   available: boolean;
   lines: HostLines;
+  /**
+   * The same moments once the last duel has been fought and Exile Island takes
+   * nobody new. A torch that goes out then goes to the jury, and a host who still
+   * promised a way back would be lying.
+   */
+  juryLines: Partial<Record<HostDutyId, string[]>>;
 }
 
 /**
@@ -127,6 +133,16 @@ const VELA: Host = {
       "You are the last voted off the island. The season is yours. I will not pretend to be surprised.",
     ],
   },
+  juryLines: {
+    recap: [
+      "That is the period done. Council is next, and somebody is about to join the jury.",
+      "That is the week. Somebody is about to have a worse one.",
+    ],
+    "torch-out": [
+      "Your torch is out. You are on the jury now. The last ones standing will be very polite to you.",
+      "That is your torch. From here you do not play. You decide.",
+    ],
+  },
 };
 
 /**
@@ -215,6 +231,16 @@ const HOLLIS: Host = {
     "jury-vote": ["The jury has voted. First vote."],
     "winner-reveal": ["You are the last voted off the island. The season is yours."],
   },
+  juryLines: {
+    recap: [
+      "That is the period done. Council is next, and somebody is joining the jury.",
+      "The period is over. One council night, one torch.",
+    ],
+    "torch-out": [
+      "Your torch is out. You are on the jury now, and the jury picks the winner.",
+      "That is your torch. You have stopped playing and started judging.",
+    ],
+  },
 };
 
 export const HOSTS: Host[] = [HOLLIS, VELA];
@@ -227,8 +253,8 @@ export function getHost(id: string): Host {
 }
 
 /** Every line a host has, for the duties it covers. */
-export function hostLines(host: Host, duty: HostDutyId): string[] {
-  return host.lines[duty] ?? [];
+export function hostLines(host: Host, duty: HostDutyId, exileClosed = false): string[] {
+  return (exileClosed ? host.juryLines[duty] : undefined) ?? host.lines[duty] ?? [];
 }
 
 /**
