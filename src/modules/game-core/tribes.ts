@@ -33,10 +33,20 @@ export const TRIBE_SEEDS: TribeSeed[] = [
 
 export const MERGED_TRIBE: TribeSeed = { name: "One Island", colour: "#ffc142", colourName: "gold" };
 
+/**
+ * Exile Island's two bandanas. They read as a pair, and neither can be mistaken
+ * for the merged tribe or a starting tribe on the big screen. The names come
+ * from the island's own pool, so they are not here.
+ */
+export const EXILE_COLOURS: Omit<TribeSeed, "name">[] = [
+  { colour: "#e0607e", colourName: "pink" },
+  { colour: "#8f6fd1", colourName: "violet" },
+];
+
 /** A bandana colour in words. Empty when the colour is not one of ours. */
 export function bandanaName(colour: string): string {
   const c = colour.toLowerCase();
-  return [...TRIBE_SEEDS, MERGED_TRIBE].find((s) => s.colour === c)?.colourName ?? "";
+  return [...TRIBE_SEEDS, MERGED_TRIBE, ...EXILE_COLOURS].find((s) => s.colour === c)?.colourName ?? "";
 }
 
 /** Deterministic RNG so a split can be replayed and audited. */

@@ -93,7 +93,14 @@ export async function hostSeason(
     for (const beat of beats) {
       if (beat.surface !== "host-channel") continue;
       if (!(await claim(db, seasonId, beat, nowMs))) continue;
-      const said = await speak({ host, duty: beat.duty, key: beat.key, facts: beat.facts, writer });
+      const said = await speak({
+        host,
+        duty: beat.duty,
+        key: beat.key,
+        facts: beat.facts,
+        writer,
+        exileClosed: !exileStillOpen,
+      });
       await postHostLine(
         db,
         sender,

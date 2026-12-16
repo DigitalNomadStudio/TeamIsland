@@ -27,6 +27,7 @@ import {
   checkAsk,
   getChallenge,
   hostCallFor,
+  ladderFor,
   panelIsOpen,
   panelMembers,
   panelShouldRule,
@@ -127,6 +128,9 @@ export async function askFor(
     if (!snap.exists) return { ok: false, message: "That entry is not there." };
     const entry = snap.data() as Entry;
     const instance = (await tx.get(instanceDoc(db, seasonId, entry.instanceId))).data() as ChallengeInstance;
+    if (ladderFor(instance, entry.playerId) === "exile") {
+      return { ok: false, message: "Exile Island keeps its own ladder. The bunker is for the main game." };
+    }
     const { request, check } = askBunker({
       id: ref.id,
       seasonId,

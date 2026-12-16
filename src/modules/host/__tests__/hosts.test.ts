@@ -111,3 +111,20 @@ describe("the two of them", () => {
     expect(HOSTS.some((h) => h.id === GUIDE.id)).toBe(false);
   });
 });
+
+describe("once Exile Island takes nobody new", () => {
+  it("stops promising a way back to somebody on their way to the jury", () => {
+    for (const host of HOSTS) {
+      for (const duty of ["torch-out", "recap"] as const) {
+        const lines = hostLines(host, duty, true);
+        expect(lines, `${host.name} ${duty}`).not.toEqual(hostLines(host, duty));
+        for (const line of lines) {
+          expect(line).not.toContain("Exile");
+          expect(checkHostLine(line).hits, line).toEqual([]);
+        }
+      }
+      // Everything else is said the same way all season.
+      expect(hostLines(host, "council-open", true)).toEqual(hostLines(host, "council-open"));
+    }
+  });
+});

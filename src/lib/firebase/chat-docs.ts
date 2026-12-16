@@ -56,6 +56,10 @@ export interface LineDoc {
   attributed: boolean;
   /** Who a host announcement is about, such as who has left the island. */
   subject?: string;
+  /** The news itself, above what the host says about it. */
+  headline?: string;
+  /** The one anonymous message from Exile Island. It can be reported, and nobody is told whose it was. */
+  exile?: boolean;
 }
 
 export const chatPaths = {

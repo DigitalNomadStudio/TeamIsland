@@ -205,6 +205,11 @@ describe("deliverExileMessage", () => {
     expect(message.status).toBe("held");
   });
 
+  it("waits for a person where a chat message would have landed, because the whole season hears it", () => {
+    expect(delivery("Nobody likes you, Ana").message.status).toBe("held");
+    expect(delivery("Bloody hell, it is cold out here").message.status).toBe("sent");
+  });
+
   it("does not put the sender on the message", () => {
     const { message } = delivery("Watch the one who never posts");
     expect(JSON.stringify(message)).not.toContain("e1");

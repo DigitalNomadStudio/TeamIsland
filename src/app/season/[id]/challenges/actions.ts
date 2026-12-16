@@ -8,6 +8,7 @@ import { nowMs, type Player, type Season } from "@/modules/game-core";
 import {
   getChallenge,
   isPastDeadline,
+  ladderFor,
   rankEntries,
   type BunkerCheck,
   type ChallengeInstance,
@@ -51,6 +52,8 @@ export interface ChallengeListItem {
   entered: boolean;
   /** Whether you were in the field when it opened. */
   yours: boolean;
+  /** You did it on Exile Island, so you are ranked on Exile Island's ladder. */
+  exile: boolean;
 }
 
 export async function listSeasonChallenges(
@@ -71,6 +74,8 @@ export async function listSeasonChallenges(
   return {
     ok: true,
     items: instances
+      // The main game is not told there is a duel on. The return is a surprise.
+      .filter((i) => i.kind !== "return-duel" || ladderFor(i, who.uid) !== null)
       .map((i) => ({
         id: i.id,
         name: getChallenge(i.challengeId)?.name ?? "A challenge",
@@ -79,7 +84,8 @@ export async function listSeasonChallenges(
         deadlineAt: i.deadlineAt,
         open: !isPastDeadline(i, new Date(now).toISOString()),
         entered: entered.has(i.id),
-        yours: i.eligiblePlayerIds.includes(who.uid),
+        yours: ladderFor(i, who.uid) !== null,
+        exile: ladderFor(i, who.uid) === "exile",
       }))
       .reverse(),
   };
@@ -106,6 +112,10 @@ export interface ChallengeBoard {
   pastDeadline?: boolean;
   /** Only once the deadline has passed: until then every number is kept back. */
   ladder?: LadderLine[];
+  /** Your ladder is Exile Island's. */
+  exile?: boolean;
+  /** Who did best on the other ladder of the same challenge. */
+  otherBest?: { playerName: string; value: number | null };
   allowance?: { total: number; spent: number; left: number };
 }
 
@@ -128,28 +138,45 @@ export async function loadChallengeBoard(
   if (!challenge) return { ok: false, message: "That challenge has not opened." };
   const players = playerSnap.docs.map((d) => d.data() as Player);
   const nameOf = (id: string) => players.find((p) => p.id === id)?.displayName ?? "A player";
+  const duel = instance.kind === "return-duel";
+  const side = ladderFor(instance, who.uid);
+  if (duel && side === null) return { ok: false, message: "That challenge has not opened." };
+  // Two ladders off one challenge. Anybody on neither is shown the main game's.
+  const exile = side === "exile";
+  const mainIds = duel ? [] : instance.eligiblePlayerIds;
+  const exileIds = duel ? instance.eligiblePlayerIds : (instance.exilePlayerIds ?? []);
   const week = (seasonSnap.data() as Season).plan.periods.find((p) => p.index === instance.periodIndex)?.label;
 
   const entries = await instanceEntries(who.db, seasonId, instanceId);
   const mine = entries.find((e) => e.playerId === who.uid);
   const pastDeadline = isPastDeadline(instance, new Date(now).toISOString());
-  const base = { ok: true, instance, week, playerName: nameOf(who.uid), mine, pastDeadline };
+  const base = { ok: true, instance, week, playerName: nameOf(who.uid), mine, pastDeadline, exile };
   // Nobody sees anybody's number until the deadline, and then all at once. That
   // is also when an entry can go to the bunker: the week's politics start there.
   if (!pastDeadline) return base;
 
-  const ladder = rankEntries(entries, {
-    mode: challenge.scoring,
-    normalise: challenge.normalise,
-    eligiblePlayerIds: instance.eligiblePlayerIds,
-    seed: instance.seed,
-    tiePolicy: "break",
-  });
-  const { checks, allowance } = await askChecksFor(who.db, who.uid, seasonId, entries, instance, now);
+  const rank = (ids: string[], share: boolean) =>
+    rankEntries(
+      entries.filter((e) => ids.includes(e.playerId)),
+      {
+        mode: challenge.scoring,
+        normalise: challenge.normalise,
+        eligiblePlayerIds: ids,
+        seed: instance.seed,
+        tiePolicy: share ? "share" : "break",
+      },
+    ).standings;
+  // Level players share the points on Exile Island, so they share the place too.
+  const standings = exile ? rank(exileIds, !duel) : rank(mainIds, false);
+  const best = (exile ? rank(mainIds, false) : rank(exileIds, true)).find((s) => s.state === "scored");
+  // The bunker is for the main game's ladder. Exile Island keeps its own.
+  const mainEntries = exile ? [] : entries.filter((e) => mainIds.includes(e.playerId));
+  const { checks, allowance } = await askChecksFor(who.db, who.uid, seasonId, mainEntries, instance, now);
   return {
     ...base,
     allowance,
-    ladder: ladder.standings.map((s) => {
+    otherBest: best && { playerName: nameOf(best.playerId), value: best.value },
+    ladder: standings.map((s) => {
       const entry = entries.find((e) => e.playerId === s.playerId);
       return {
         entryId: entry?.id,

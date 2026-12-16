@@ -116,6 +116,20 @@ export function ChatListScreen({ seasonId }: { seasonId: string }) {
       <div className="mb-4">
         <NotifyButton uid={uid} />
       </div>
+      {/* Nobody is out there until the first torch goes out. */}
+      {players.some((p) => p.status === "exile") ? (
+        <Link
+          href={`/season/${seasonId}/exile`}
+          className={`mb-4 block rounded-xl border px-4 py-3 transition hover:border-gold ${
+            me?.status === "exile" ? "border-gold" : "border-edge"
+          }`}
+        >
+          <span className="block font-display text-xl text-gold">Exile Island</span>
+          <span className="block text-sm text-mute">
+            {me?.status === "exile" ? "Your ladder, your tribe and the way back." : "Who is out there, and how they are going."}
+          </span>
+        </Link>
+      ) : null}
       {rooms === null ? (
         <p className="text-mute">Opening the chats&hellip;</p>
       ) : rooms.length === 0 ? (

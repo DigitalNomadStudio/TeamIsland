@@ -259,8 +259,14 @@ export function convene(world: SplitWorld, placements: Record<string, string>, a
 }
 
 /** The tribe somebody is in, if any. */
+/**
+ * The tribe somebody is in now. An old tribe keeps its list after the merge, so a
+ * player can be on three: the Exile tribe wins, then the merged one, then the
+ * tribe they started in.
+ */
 export function tribeOf(tribes: Tribe[], playerId: string): Tribe | undefined {
-  return tribes.find((t) => t.memberIds.includes(playerId));
+  const theirs = tribes.filter((t) => t.memberIds.includes(playerId));
+  return theirs.find((t) => t.exile) ?? theirs.find((t) => t.merged) ?? theirs[0];
 }
 
 /**

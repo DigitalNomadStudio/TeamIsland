@@ -9,7 +9,9 @@ export {
   FALLBACK_START_DATE,
   distributeEliminations,
 } from "./season";
-export { TRIBE_SEEDS, MERGED_TRIBE, splitTribes, bandanaName } from "./tribes";
+export { TRIBE_SEEDS, MERGED_TRIBE, EXILE_COLOURS, splitTribes, bandanaName } from "./tribes";
+export { MERGED_TRIBE_ID, NIGHT_SETTLE_MS, NIGHT_LOST_MS, mergePeriod, nightOver, mergeTribes, comeBack } from "./merge";
+export type { CouncilNight, MergeChange } from "./merge";
 export {
   TRIBE_COUNT,
   MIN_PLAYERS_TO_START,

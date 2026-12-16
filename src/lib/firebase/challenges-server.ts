@@ -10,7 +10,7 @@
  * Takes the database as an argument so an emulator test can drive it.
  */
 import type { Firestore } from "firebase-admin/firestore";
-import { activePlayers, type Player, type Season } from "@/modules/game-core";
+import { activePlayers, exilePlayers, type Player, type Season } from "@/modules/game-core";
 import {
   duePicks,
   entryIdFor,
@@ -68,12 +68,15 @@ export async function openDueChallenges(db: Firestore, seasonId: string, nowMs: 
   const opened = (await db.collection(paths.challenges(seasonId)).select().get()).docs.map((d) => d.id);
   const { players, inPlay } = await inPlayWithTribes(db, seasonId);
   const active = activePlayers(players);
+  const onExile = exilePlayers(players);
+  const exileIds = onExile.map((p) => p.id);
   const { picks } = pickChallenges({
     plan: season.plan,
     packIds: season.setup?.packIds ?? [],
     playerCount: season.setup?.playerCount ?? active.length,
     unit: season.plan.unit,
-    photoConsentComplete: active.every((p) => p.photoConsent),
+    // Exile Island does the same challenge, so their consent counts too.
+    photoConsentComplete: [...active, ...onExile].every((p) => p.photoConsent),
     pairsPossible: true,
     seed: seasonId,
   });
@@ -82,7 +85,9 @@ export async function openDueChallenges(db: Firestore, seasonId: string, nowMs: 
   for (const pick of duePicks(picks, nowMs, opened)) {
     const challenge = getChallenge(pick.challengeId);
     if (!challenge) continue;
-    const instance = instanceFromPick({ pick, seasonId, challenge, inPlay, merged: season.merged });
+    // Nobody out yet means nobody to fight for the way back.
+    if (pick.kind === "return-duel" && exileIds.length === 0) continue;
+    const instance = instanceFromPick({ pick, seasonId, challenge, inPlay, merged: season.merged, exileIds });
     const ref = instanceDoc(db, seasonId, instance.id);
     const created = await db.runTransaction(async (tx) => {
       if ((await tx.get(ref)).exists) return false;

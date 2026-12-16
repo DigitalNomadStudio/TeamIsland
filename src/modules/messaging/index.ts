@@ -29,6 +29,7 @@ export {
 } from "./rooms";
 export {
   MAX_MESSAGE_LENGTH,
+  MAX_EXILE_MESSAGE_LENGTH,
   checkMessage,
   sendMessage,
   deliverExileMessage,

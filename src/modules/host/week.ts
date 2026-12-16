@@ -132,6 +132,8 @@ export function hostBeats(input: HostWeekInput): HostBeat[] {
   const { period } = input;
   const name = (id: string) => input.players.find((p) => p.id === id)?.name ?? "A player";
   const names = (ids: string[]) => (ids.length > 0 ? ids.map(name).join(", ") : "Nobody");
+  /** "Mia and Ned", for a name that is read as part of a sentence. */
+  const spoken = (ids: string[]) => ids.map(name).join(", ").replace(/, ([^,]*)$/, " and $1");
   const stillIn = input.players.filter((p) => STILL_IN.includes(p.status)).map((p) => p.id);
   const everyone = input.players.filter((p) => p.status !== "evacuated").map((p) => p.id);
   const beats: HostBeat[] = [];
@@ -257,7 +259,7 @@ export function hostBeats(input: HostWeekInput): HostBeat[] {
           "Headed to": [...new Set(c.out.map((o) => o.to))].join(" and "),
           Period: period.label,
         },
-        subject: names(c.out.map((o) => o.id)),
+        subject: spoken(c.out.map((o) => o.id)),
       });
     }
   }

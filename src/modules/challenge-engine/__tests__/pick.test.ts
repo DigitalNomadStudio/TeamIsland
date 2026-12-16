@@ -286,7 +286,7 @@ describe("pickChallenges", () => {
   });
 
   it("falls back to a rematch rather than leaving a slot empty, and warns at setup", () => {
-    const result = pickChallenges(args({ catalogue: [byId("A01"), byId("A42"), byId("A71")] }));
+    const result = pickChallenges(args({ catalogue: [byId("A01"), byId("A02"), byId("A42"), byId("A71")] }));
     expect(result.unfilled).toBe(0);
     expect(result.rematches).toBeGreaterThan(0);
     expect(result.warnings.join(" ")).toMatch(/cover \d+ of the \d+ challenges/);
@@ -304,9 +304,22 @@ describe("pickChallenges", () => {
       ...byId("A01"),
       id: `D${i}`,
       familyId: `family-${i}`,
-      kinds: ["immunity", "quick-fire"] as Challenge["kinds"],
+      kinds: ["immunity", "quick-fire", "return-duel"] as Challenge["kinds"],
       players: { min: 1 },
     }));
     expect(pickChallenges(args({ catalogue: deep })).warnings).toEqual([]);
+  });
+
+  it("always has a challenge ready for the return duel, in every format", () => {
+    for (const formatId of ["classic", "blitz", "mini"] as const) {
+      const plan = planSeason(defaultSetup({ formatId, playerCount: 20, startDate: "2027-02-01" }));
+      for (const seed of ["a", "b", "c", "d", "e", "f"]) {
+        const { picks } = pickChallenges(args({ plan, unit: plan.unit, seed }));
+        const duels = picks.filter((p) => p.kind === "return-duel");
+        expect(duels.map((p) => p.periodIndex), `${formatId} ${seed}`).toEqual(plan.exileReturnPeriods);
+        // One go each and no camera, so nobody waits on a person to mark it.
+        for (const d of duels) expect(byId(d.challengeId).judging).toBe("auto");
+      }
+    }
   });
 });

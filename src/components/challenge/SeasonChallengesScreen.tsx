@@ -74,9 +74,12 @@ export function SeasonChallengesScreen({ seasonId }: { seasonId: string }) {
   return (
     <ChatShell step="Challenges" title={list.some((i) => i.open && !i.entered && i.yours) ? "One is open" : "The challenges"}>
       {problem ? <p className="mb-4 text-sm text-fire">{problem}</p> : null}
-      <p className="mb-5 text-sm">
+      <p className="mb-5 flex gap-5 text-sm">
         <Link href={`/season/${seasonId}/bunker`} className="text-gold underline">
           The bunker
+        </Link>
+        <Link href={`/season/${seasonId}/exile`} className="text-gold underline">
+          Exile Island
         </Link>
       </p>
       {list.length === 0 ? (
@@ -95,6 +98,7 @@ export function SeasonChallengesScreen({ seasonId }: { seasonId: string }) {
               >
                 <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
                   {i.week} · {KIND_WORDS[i.kind]}
+                  {i.exile && i.kind !== "return-duel" ? " · on Exile Island" : ""}
                 </p>
                 <h2 className="mt-1 text-2xl text-sand">{i.name}</h2>
                 <p className="mt-2 text-sm text-mute">
@@ -104,7 +108,7 @@ export function SeasonChallengesScreen({ seasonId }: { seasonId: string }) {
                       ? "Closed. The results are in."
                       : i.yours
                         ? `Open until ${closes(i.deadlineAt)}.`
-                        : "Open, for the players who were in when it dropped."}
+                        : "Open, for the players who were here when it dropped."}
                 </p>
               </Link>
             </li>

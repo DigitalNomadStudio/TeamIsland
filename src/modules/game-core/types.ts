@@ -178,6 +178,8 @@ export interface Season {
   /** Generated from the setup. Regenerated if the organiser changes the format before launch. */
   plan: SeasonPlan;
   merged: boolean;
+  /** Who won Exile Island. Set after the last council; the title and the jury vote land at the finale. */
+  exileChampionId?: string;
   /** Set when the organiser starts the season. */
   split?: SeasonSplit;
   /** The code on the invite link. Lives on the season so the roster can find it. */
@@ -200,6 +202,8 @@ export interface Player {
   flagsLeft: number;
   /** Set when they were voted out or evacuated, so the host can recap it. */
   leftAtPeriod?: number;
+  /** Set when they won the return duel and came back into the main game. */
+  returnedAtPeriod?: number;
   /** The tribe an evacuated player left, so a replacement can take their place. */
   formerTribeId?: string;
   /** On an evacuated player: who took their place. */
@@ -221,6 +225,8 @@ export interface Tribe {
   colour: string;
   memberIds: string[];
   merged: boolean;
+  /** One of Exile Island's two tribes, formed the night the main game merges. */
+  exile?: boolean;
 }
 
 export interface PlannedChallenge {
@@ -263,6 +269,7 @@ export interface SeasonPlan {
     periods: number;
     immunityChallenges: number;
     quickFires: number;
+    returnDuels: number;
     challenges: number;
     councils: number;
     eliminations: number;

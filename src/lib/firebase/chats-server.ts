@@ -15,7 +15,8 @@
  */
 import { FieldValue, type Firestore, type WriteBatch } from "firebase-admin/firestore";
 import { evacuate, type Player, type Season } from "@/modules/game-core";
-import { getHost, hostLines } from "@/modules/host";
+import { chatsAreQuiet } from "@/modules/exile";
+import { getHost, hostLines, writtenLine } from "@/modules/host";
 import {
   chatStateFrom,
   createRoomCheck,
@@ -48,6 +49,7 @@ import { chatAlert, chatAlertDue } from "@/modules/notifications";
 import { chatPaths, type LineDoc, type MemberDoc, type RoomDoc } from "./chat-docs";
 import { paths } from "./collections";
 import { changeDoor } from "./door-server";
+import { exilePaths, type ExileMessageDoc, type ExileWeekDoc } from "./exile-docs";
 import { sendToPlayers, type PushSender } from "./notify-server";
 
 export interface Loaded {
@@ -195,6 +197,13 @@ export async function postMessage(
   const room = got && findRoom(got.state, roomId);
   const author = got?.state.players.find((p) => p.id === uid);
   if (!got || !room || !author) return { ok: false, message: "You cannot post in this room." };
+  // A twist Exile Island chose: the main game's own chats shut for an hour.
+  if (room.side === "in-play") {
+    const week = (await db.doc(exilePaths.week(seasonId, got.state.period)).get()).data() as ExileWeekDoc | undefined;
+    if (chatsAreQuiet(week?.twist, nowMs)) {
+      return { ok: false, message: `${week?.twist?.name}. The chats are shut for the hour.` };
+    }
+  }
 
   const id = db.collection(chatPaths.lines(seasonId, roomId)).doc().id;
   const sentAt = iso(nowMs);
@@ -389,16 +398,27 @@ export async function reportLine(
     const line = lineSnap.data() as LineDoc | undefined;
     if (!line || line.status !== "sent") return { ok: false, message: "That message is not there any more." };
     if (line.authorId === uid) return { ok: false, message: "That one is yours." };
-    if (!line.attributed || line.authorId === "host") {
+    if (!line.exile && (!line.attributed || line.authorId === "host")) {
       return { ok: false, message: "The host's messages cannot be reported." };
+    }
+    // The message from Exile Island has no name on it. The case needs one: a
+    // person has to be able to deal with whoever wrote it. The reporter never sees it.
+    let from = { id: line.authorId, name: line.authorName };
+    if (line.exile) {
+      const found = await tx.get(db.collection(exilePaths.all(seasonId)).where("lineId", "==", lineId));
+      const sent = found.docs[0]?.data() as ExileMessageDoc | undefined;
+      if (!sent) return { ok: false, message: "That message is not there any more." };
+      if (sent.fromPlayerId === uid) return { ok: false, message: "That one is yours." };
+      const author = got.state.players.find((p) => p.id === sent.fromPlayerId);
+      from = { id: sent.fromPlayerId, name: author?.displayName ?? "A player" };
     }
     const caseRef = db.doc(chatPaths.case(seasonId, caseId(lineId)));
     const existing = (await tx.get(caseRef)).data() as ChatCase | undefined;
     const flag = reportMessage(line.body, { oversight, junior });
     const next = addReport(existing ?? null, {
-      message: { id: lineId, seasonId, roomId, authorId: line.authorId, body: line.body, sentAt: line.sentAt },
+      message: { id: lineId, seasonId, roomId, authorId: from.id, body: line.body, sentAt: line.sentAt },
       roomKind: room.kind,
-      authorName: line.authorName,
+      authorName: from.name,
       flag,
       at,
       reportedBy: uid,
@@ -483,7 +503,15 @@ export async function decideCase(
     const line = await lineRef.get();
     if (line.exists) await lineRef.update({ status: "removed", body: "" });
   }
-  if (fx.releaseMessage) {
+  // Nobody who plays can write in the host channel, so a case there is the message
+  // from Exile Island. It goes out the way it would have: the host says it, unsigned.
+  if (fx.releaseMessage && c.roomKind === "host-channel") {
+    const stored = (await db.doc(paths.season(seasonId)).get()).data() as Season | undefined;
+    if (stored) {
+      const season = { ...stored, id: seasonId };
+      await postHostLine(db, sender, season, { ...exileMessageLine(season, c.messageId, c.body), buzz: true }, nowMs);
+    }
+  } else if (fx.releaseMessage) {
     const line: LineDoc = {
       id: c.messageId,
       seasonId,
@@ -515,7 +543,7 @@ export async function decideCase(
         },
         { merge: true },
       );
-      for (const t of got.state.tribes.filter((t) => t.memberIds.includes(player.id))) {
+      for (const t of [...got.state.tribes, ...got.state.exileTribes].filter((t) => t.memberIds.includes(player.id))) {
         await db.doc(`${paths.tribes(seasonId)}/${t.id}`).update({ memberIds: FieldValue.arrayRemove(player.id) });
       }
       // Their spot is free, so before the first council it goes to the next in line.
@@ -580,13 +608,13 @@ export async function postHostLine(
   db: Firestore,
   sender: PushSender | null,
   season: Season,
-  line: { body: string; subject?: string; buzz: boolean },
+  line: { body: string; subject?: string; headline?: string; exile?: boolean; id?: string; buzz: boolean },
   nowMs: number,
 ): Promise<void> {
   const at = iso(nowMs);
   const host = getHost(season.setup?.hostId ?? "");
   const hostRoom = roomIdFor(season.id, "host-channel");
-  const lineId = db.collection(chatPaths.lines(season.id, hostRoom)).doc().id;
+  const lineId = line.id ?? db.collection(chatPaths.lines(season.id, hostRoom)).doc().id;
   const announcement: LineDoc = {
     id: lineId,
     seasonId: season.id,
@@ -596,10 +624,25 @@ export async function postHostLine(
     body: line.body,
     sentAt: at,
     status: "sent",
-    attributed: true,
+    attributed: !line.exile,
     ...(line.subject ? { subject: line.subject } : {}),
+    ...(line.headline ? { headline: line.headline } : {}),
+    ...(line.exile ? { exile: true } : {}),
   };
   await db.doc(`${chatPaths.lines(season.id, hostRoom)}/${lineId}`).set(announcement);
   await db.doc(chatPaths.room(season.id, hostRoom)).set({ lastMessageAt: at }, { merge: true });
   if (line.buzz) await alertRoom(db, sender, season, { id: hostRoom, kind: "host-channel" }, "host", nowMs);
+}
+
+/**
+ * The one message from Exile Island, as the host delivers it: the host's own
+ * line, then the words exactly as they were written, and never whose they are.
+ */
+export function exileMessageLine(
+  season: Season,
+  id: string,
+  words: string,
+): { id: string; headline: string; body: string; exile: true } {
+  const line = writtenLine(getHost(season.setup?.hostId ?? ""), "exile-message", id);
+  return { id, headline: "A message from Exile Island", body: `${line}\n\n\u201c${words}\u201d`, exile: true };
 }

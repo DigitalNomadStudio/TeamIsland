@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { BUNKER_GROUNDS, getChallenge, type BunkerGround } from "@/modules/challenge-engine";
+import { BUNKER_GROUNDS, getChallenge, ladderFor, type BunkerGround } from "@/modules/challenge-engine";
 import { useUser } from "@/lib/firebase/auth";
 import {
   enterSeasonChallenge,
@@ -77,8 +77,10 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   const challenge = getChallenge(instance.challengeId);
   if (!challenge) return null;
   const step = `${board.week ?? ""} · ${KIND_WORDS[instance.kind]}`;
-  const canPlay =
-    !board.mine && !board.pastDeadline && instance.eligiblePlayerIds.includes(user.uid);
+  const canPlay = !board.mine && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
+  const duel = instance.kind === "return-duel";
+  // Nothing on Exile Island's ladder goes to the bunker, so nothing here says it does.
+  const exile = board.exile === true;
 
   if (canPlay) {
     async function submit(result: SurfaceResult & { twistMet: boolean }): Promise<string | null> {
@@ -116,7 +118,9 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
           </p>
           {!board.pastDeadline ? (
             <p className="mt-2 text-sm text-mute">
-              Every result is read out at once when the deadline passes. That is when an entry can go to the bunker.
+              {duel
+                ? "Who is going back comes out after council."
+                : `Every result is read out at once when the deadline passes.${exile ? "" : " That is when an entry can go to the bunker."}`}
             </p>
           ) : null}
         </div>
@@ -128,14 +132,22 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
 
       {ladder.length > 0 ? (
         <section className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">
-          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">The ladder</p>
-          {board.allowance ? (
+          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
+            {duel ? "The duel" : exile ? "Exile Island's ladder" : "The ladder"}
+          </p>
+          {board.otherBest ? (
+            <p className="mt-2 text-sm text-mute">
+              Best {exile ? "in the main game" : "on Exile Island"}: {board.otherBest.playerName},{" "}
+              {describeValue(challenge.scoring, board.otherBest.value)}.
+            </p>
+          ) : null}
+          {board.allowance && !exile ? (
             <p className="mt-2 text-sm text-mute">
               Your team has {board.allowance.left} of {board.allowance.total} bunker requests left this season.
               One that is upheld comes back.
             </p>
           ) : null}
-          {teamWide?.message ? <p className="mt-2 text-sm text-fire">{teamWide.message}</p> : null}
+          {teamWide?.message && !exile ? <p className="mt-2 text-sm text-fire">{teamWide.message}</p> : null}
           <ol className="mt-3 space-y-2">
             {ladder.map((line) => (
               <LadderRow
@@ -150,7 +162,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
         </section>
       ) : null}
 
-      <BackLink seasonId={seasonId} />
+      <BackLink seasonId={seasonId} exile={exile} />
     </ChatShell>
   );
 }
@@ -309,14 +321,14 @@ function AskForm({
   );
 }
 
-function BackLink({ seasonId }: { seasonId: string }) {
+function BackLink({ seasonId, exile }: { seasonId: string; exile?: boolean }) {
   return (
     <p className="mt-6 flex gap-5 text-sm">
       <Link href={`/season/${seasonId}/challenges`} className="text-gold underline">
         All challenges
       </Link>
-      <Link href={`/season/${seasonId}/bunker`} className="text-gold underline">
-        The bunker
+      <Link href={`/season/${seasonId}/${exile ? "exile" : "bunker"}`} className="text-gold underline">
+        {exile ? "Exile Island" : "The bunker"}
       </Link>
     </p>
   );
