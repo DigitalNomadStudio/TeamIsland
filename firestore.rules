@@ -78,7 +78,11 @@ service cloud.firestore {
     // the roster. The invite carries its own copy of the season name, the seat
     // count and the names already used, which is all the join screen needs.
     match /invites/{code} {
-      allow read: if signedIn();
+      // One at a time, by code, and never as a list. "read" would cover both, and
+      // a list hands any signed-in stranger every season's code and the names of
+      // the people in it.
+      allow get: if signedIn();
+      allow list: if false;
       allow create: if signedIn() && request.resource.data.organiserId == request.auth.uid;
       allow delete: if signedIn() && resource.data.organiserId == request.auth.uid;
 
