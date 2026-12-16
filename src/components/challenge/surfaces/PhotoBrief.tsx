@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { HUNT_MS, type HuntColour } from "@/modules/challenge-engine";
 import { nowMs } from "@/modules/game-core";
 import type { SurfaceResult } from "../ChallengePlay";
 import { SurfaceDone } from "./SurfaceDone";
@@ -17,13 +18,21 @@ import { SurfaceDone } from "./SurfaceDone";
  * The stamp is burnt into the picture on the canvas rather than stored beside
  * it, and it is shown on screen as the shot is taken, so the player can see it
  * is honest — and so a screenshot of somebody else's entry carries their name.
+ *
+ * The colour is not shown until the player asks for it, and asking starts the clock. It
+ * is printed on the picture too, so whoever judges a dispute knows what was asked for.
  */
 export function PhotoBrief({
+  colour,
+  example,
   checklist,
   twist,
   stamp,
   onDone,
 }: {
+  colour: HuntColour;
+  /** What would do, in a colour that is never dealt. Fits the twist. */
+  example: string;
   checklist: string[];
   twist?: string;
   /** What gets burnt into the picture. Passed in so there is one source of it. */
@@ -40,17 +49,47 @@ export function PhotoBrief({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const startedAt = useRef<number | null>(null);
+  const takenAfterMs = useRef(0);
+  const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** Time left to take the photo. Null until the colour is shown. */
+  const [leftMs, setLeftMs] = useState<number | null>(null);
 
   function stopStream() {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
   }
 
+  function stopClock() {
+    if (ticker.current !== null) clearInterval(ticker.current);
+    ticker.current = null;
+  }
+
   // Cleanup only. Nothing sets state in the effect body.
-  useEffect(() => stopStream, []);
+  useEffect(
+    () => () => {
+      stopStream();
+      stopClock();
+    },
+    [],
+  );
+
+  /** The colour and the clock arrive together, so nobody gets a head start. */
+  function reveal() {
+    if (startedAt.current !== null) return;
+    const from = nowMs();
+    startedAt.current = from;
+    setLeftMs(HUNT_MS);
+    ticker.current = setInterval(() => {
+      const left = Math.max(0, HUNT_MS - (nowMs() - from));
+      setLeftMs(left);
+      if (left > 0) return;
+      stopClock();
+      stopStream();
+      setLive(false);
+    }, 250);
+  }
 
   async function start() {
-    startedAt.current = nowMs();
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
       setError("This browser will not give the app a camera. There is no way round it here.");
@@ -97,7 +136,7 @@ export function PhotoBrief({
     ctx.fillRect(0, h - barHeight, w, barHeight);
     ctx.fillStyle = "#ffc142";
     ctx.font = `600 ${Math.round(line * 0.62)}px system-ui, sans-serif`;
-    ctx.fillText("TEAMISLAND", pad, h - barHeight + line * 0.9);
+    ctx.fillText(`TEAMISLAND · ${colour.name.toUpperCase()}`, pad, h - barHeight + line * 0.9);
     ctx.fillStyle = "#f6ecd6";
     ctx.font = `${Math.round(line * 0.78)}px system-ui, sans-serif`;
     ctx.fillText(`${stamp.date}  ${stamp.time}`, pad, h - barHeight + line * 1.95);
@@ -108,6 +147,8 @@ export function PhotoBrief({
       ctx.fillText(trim(twist, 46), pad, h - barHeight + line * 3.8);
     }
 
+    // Taking it is what has to beat the clock. Ticking the list afterwards doesn't count.
+    takenAfterMs.current = startedAt.current === null ? 0 : nowMs() - startedAt.current;
     setShot(canvas.toDataURL("image/jpeg", 0.85));
     setProof(smallCopy(canvas));
     stopStream();
@@ -153,8 +194,7 @@ export function PhotoBrief({
             ))}
           </ul>
           <p className="mt-4 text-xs text-mute">
-            The app checks the twist in the picture itself, so there is no gain in ticking
-            something that is not there.
+            Only tick what is really there. The other players can dispute it.
           </p>
         </div>
 
@@ -164,7 +204,7 @@ export function PhotoBrief({
           onSubmit={() =>
             onDone({
               score: met,
-              secondary: startedAt.current === null ? 0 : nowMs() - startedAt.current,
+              secondary: takenAfterMs.current,
               partial: met < checklist.length,
               photo: proof ?? undefined,
             })
@@ -173,19 +213,63 @@ export function PhotoBrief({
           Stamped and ready. The stamp is what counts, not when it finishes uploading.
         </SurfaceDone>
 
+        {leftMs ? (
+          <button
+            type="button"
+            onClick={retake}
+            className="mt-3 w-full rounded-full border border-edge py-3 text-sm text-mute"
+          >
+            Take it again, {clock(leftMs)} left
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (leftMs === null) {
+    return (
+      <div>
+        <div className="rounded-2xl border border-edge bg-night-2 p-5 text-txt">
+          {twist ? <p className="font-display text-2xl text-sand">{twist}</p> : null}
+          <p className="mt-2">It has to be a certain colour, and you are about to find out which.</p>
+          <p className="mt-2">{example}</p>
+          <p className="mt-2 text-gold">Your ten minutes start the moment you see the colour.</p>
+        </div>
         <button
           type="button"
-          onClick={retake}
-          className="mt-3 w-full rounded-full border border-edge py-3 text-sm text-mute"
+          onClick={reveal}
+          className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night"
         >
-          Take it again
+          Show me the colour
         </button>
+      </div>
+    );
+  }
+
+  if (leftMs === 0) {
+    return (
+      <div role="status" className="rounded-2xl border border-fire/50 bg-fire/10 p-5 text-center">
+        <p className="font-display text-3xl text-sand">Time&apos;s up</p>
+        <p className="mt-2 text-txt">No photo in ten minutes, so there is nothing to send in.</p>
       </div>
     );
   }
 
   return (
     <div>
+      <div className="mb-4 flex items-center gap-4 rounded-2xl border border-edge bg-night-2 p-4">
+        <span
+          aria-hidden
+          className="h-14 w-14 shrink-0 rounded-xl border border-edge"
+          style={{ backgroundColor: colour.swatch }}
+        />
+        <div>
+          <p className="font-display text-3xl text-sand capitalize">{colour.name}</p>
+          <p className="text-sm text-txt">{twist ?? "Find something this colour"}</p>
+        </div>
+        <p className="ml-auto font-display text-3xl text-gold tabular-nums">{clock(leftMs)}</p>
+      </div>
+
       <div className="relative overflow-hidden rounded-2xl border border-edge bg-night-2">
         <video
           ref={videoRef}
@@ -197,7 +281,7 @@ export function PhotoBrief({
           <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 p-6 text-center">
             <span className="h-14 w-14 rounded-full border-2 border-mute" />
             <p className="text-mute">
-              {error ?? "The camera opens in the app. There is no way to send in an old photo."}
+              {error ?? "Find it first, then open the camera. There is no way to send in an old photo."}
             </p>
           </div>
         ) : null}
@@ -227,6 +311,12 @@ export function PhotoBrief({
       </p>
     </div>
   );
+}
+
+/** Minutes and seconds left, rounded up so it reads 10:00 at the start. */
+function clock(ms: number): string {
+  const total = Math.ceil(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
 function trim(text: string, max: number): string {

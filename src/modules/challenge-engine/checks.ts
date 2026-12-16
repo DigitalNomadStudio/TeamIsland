@@ -125,7 +125,7 @@ export function runAutoChecks(args: AutoCheckArgs): AutoCheck[] {
     checks.push({
       name: "twist",
       verdict: "pending",
-      note: `Looking for ${twist.check ?? "the twist"} in the photo.`,
+      note: `Nobody has checked the photo for ${twist.check ?? "the twist"}. The other players can dispute it.`,
     });
   }
 

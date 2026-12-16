@@ -189,6 +189,9 @@ up and listen.
   on how far a player beat their own previous mark, so build, age and fitness do not
   decide a season. It applies to `highest` and `longest` and nothing else.
 - A twist the host cannot judge goes to the panel rather than being guessed at.
+- The photo wall (`wall.ts`) comes before the bunker: the group judges every photo, and
+  only the player whose photo is turned down can appeal. The rules are here and the test
+  page plays them through. A live season doesn't show the wall yet.
 - The bunker is never one player's: somebody raises it and somebody else backs it.
   Before the merge that is your tribe, and the entry has to be the *other* tribe's.
   After it, any two of the remaining players. Decision, 6 December 2026.

@@ -9,7 +9,11 @@ export {
   PAIRS_MISS_MS,
   barAt,
   distanceFrom,
+  HUNT_COLOURS,
+  HUNT_MS,
   hiddenNumber,
+  huntColour,
+  huntExample,
   holdRivals,
   lightSequence,
   lightWaits,
@@ -18,6 +22,7 @@ export {
   markRun,
   pairsBoard,
   pairsScore,
+  type HuntColour,
 } from "./generate";
 export type { IslandSymbol, LoreQuestion, Mark, PairSymbol } from "./generate";
 export {
@@ -83,3 +88,5 @@ export {
 export type { AskArgs, BackArgs, CaseRole, RaiseArgs } from "./bunker";
 export { duePicks, entryIdFor, instanceFromPick, instanceIdFor, takeEntry } from "./season";
 export type { InstanceFromPickArgs, TakeEntryArgs } from "./season";
+export { WALL_MIN_AGAINST, canAppeal, castWallVote, wallCall, wallOutcome } from "./wall";
+export type { WallCall, WallVote } from "./wall";

@@ -200,7 +200,7 @@ app should not need rebuilding to sell to an office.
 
 **Challenge types.**
 
-- **Scavenger:** find something and photograph it, e.g. "something red in 10 minutes"
+- **Scavenger:** find something and photograph it, e.g. "something in a colour you are given on the spot, in 10 minutes"
 - **Skill:** bottle flip, coin stack, juggling
 - **Creative:** recreate a famous photo, three-ingredient cook-off, meme making (judged by vote)
 - **Physical:** plank hold, balance, scored on technique or personal improvement rather than raw speed or strength, so everyone competes fairly whatever their build, age or fitness
@@ -219,6 +219,16 @@ app should not need rebuilding to sell to an office.
 2. Every entry is stamped with game, challenge, player, date, time and GPS, like the stamped photos in work apps.
 3. A random twist on the day (e.g. "hold up three fingers", "include something blue") stops pre-made entries.
 4. The other team can send a dodgy entry to the bunker.
+
+**The photo wall.** The group judges the photos first, and the bunker is the appeal.
+
+1. Photos stay hidden until the challenge closes, so nobody can copy.
+2. Then they all go up together, with what was asked for at the top.
+3. Everybody says whether each one looks right. One vote each, never on your own.
+4. A photo is turned down when at least two people say it isn't right and they
+   outnumber the ones who say it is. A split leaves it standing.
+5. A player whose photo is turned down can accept that or take it to the bunker,
+   where the voted-out players have the last word.
 
 **The bunker (dispute review).** Named after the NRL's, because "send it to the
 bunker" needs no explaining to anybody who has watched a game. The house rule
@@ -601,6 +611,7 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 | VAR flags | Superseded 6 December 2026. See the bunker rows below |
 | The bunker (was VAR) | Requests are made at team level, never by an individual: one player raises it, another backs it. Reverses the old "two per player". Les's call, 6 December 2026 |
 | Who rules in the bunker | A panel of everybody who is out, Exile Island and jury alike, opening once three are out. Majority wins, a tie leaves the entry standing. Not the season organiser and not the host, who only presents it. Jury-only was considered and rejected: it would not reach three until about week 6 of 8. Les's call, 6 December 2026 |
+| Who judges a photo | The group, on the photo wall, once the challenge has closed. The player who took it can appeal to the bunker if they think the group got it wrong. Other disputes still start with a team's request. Les's call, 16 December 2026 |
 | What a "team" is after the merge | Before the merge it is your tribe. After it, when there is only one team left, the rule becomes a seconder: two of the remaining players have to agree before a request goes up. Same spirit either side of the merge, which is that it is never one person's whinge. Les's call, 6 December 2026 |
 | A bunker request that is upheld | Comes back to the team. Reverses the 5 December decision that a flag is spent whether upheld or not, so that good judgement costs nothing. Les's call, 6 December 2026 |
 | Chat oversight | One setting at setup, locked at launch: either nobody reads the chats, or the people running the season do. In a chaperoned season nobody who runs it plays, and every chat screen names who can read it. Season level, not per person. Les's call, 6 December 2026 |
