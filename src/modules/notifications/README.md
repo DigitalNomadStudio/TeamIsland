@@ -92,8 +92,8 @@ local stand-in; the decision and the record still happen.
   result spends the reveal.
 - **Five minutes out, not at the reading.** Reading the votes takes about a
   minute, so a buzz when it starts would land after it was over.
-- **Two tribes, one buzz.** On a night when both tribes vote, everybody gets one
-  votes-are-coming notice, though each tribe hears its own council open.
+- **One night, one buzz.** Whoever is voting, everybody gets one
+  votes-are-coming notice, and only the people voting hear council open.
 - **Stale is silent.** A notice only goes within 30 minutes of becoming due. A
   clock that was down for an afternoon does not wake everybody with old news.
 - **A failed send is not retried.** The notice is claimed before it goes. A late

@@ -79,8 +79,9 @@ export const TOUR_STOPS: TourStop[] = [
     when: "Every week",
     headline: "A challenge lands on every phone, with a deadline.",
     body: [
-      "You do it wherever you are. Some you play on your phone, and some send you out to find something and photograph it. You don't have to be fit, or clever, or in the same town.",
-      "Win it and you have immunity: nobody can vote you out that week.",
+      "Some you play on your phone, and some send you out to photograph something. You don't have to be fit, or clever, or in the same town.",
+      "At first it's tribe against tribe, and the losers go to council. One quick game keeps one of them safe.",
+      "Later you play for yourself. Win and you have immunity: nobody can vote you out.",
     ],
   },
   {

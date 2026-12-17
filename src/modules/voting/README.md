@@ -33,8 +33,8 @@ Import from `@/modules/voting` only.
 import { openCouncil, castBallot, revealSteps, settleCouncil } from "@/modules/voting";
 ```
 
-- `openCouncil(args)` — a council from season state. `eliminations` is per tribe,
-  because pre-merge both tribes council on the same night.
+- `openCouncil(args)` — a council from season state. `eliminations` is how
+  many torches go out of the people in it.
 - `checkBallot(council, voterId, candidateId)` — pure, so a screen can grey out a
   button with the same rule that will reject the tap. Refusal messages are safe to
   show a player and never name anybody else's vote.
@@ -62,8 +62,9 @@ the guardrail should not be the only thing holding that line.
 `live.ts` runs a council across everybody's phones. It is still pure: the
 caller passes the time in and gets the next state back.
 
-- `councilsTonight(args)` turns a period's planned council into the councils
-  that open: one for the season, or one per tribe when `perTribe`.
+- `councilsTonight(args)` turns a period's planned council into the one that
+  opens: the losing tribe's before the merge, everybody's after it. Who lost and who
+  is immune come from `settleWeek` in the challenge engine.
 - `openLive` gives a `LiveCouncil`, the document every player can read. It never
   holds a ballot, never says who voted for whom, and never holds a vote before
   it has been read out. Who did not vote is a count, not a list.
@@ -93,9 +94,8 @@ season whose council closes in a minute so the screen at
 
 - The remote council is the base system. An in-person council is the same flow driven
   from one device on the big screen.
-- Pre-merge, both tribes can vote on the same council night when the maths needs two
-  torches out. Which tribe loses two is **not** decided here: `eliminations` is passed
-  in, because the PRD has it open.
+- Pre-merge, only the tribe that lost the week's big challenge votes. Left with too few
+  people to vote alone, it is joined by the other tribe.
 - A player holding immunity cannot be named. A ballot that tries is refused, and
   `settleCouncil` filters them out again on the way through.
 - Changing your vote before council closes is allowed. This is a game played on a
@@ -138,19 +138,11 @@ carries `settledOutIds` and every outcome includes them.
   `finalistCount` is a setup choice of 2 or 3. `settleJury` reports it rather than
   inventing a winner, and `juryWarning` does not mention it, because the rule is not
   made. Found while building this module, 10 December 2026.
-- Which tribe loses two torches on a pre-merge double. Open in the PRD, and passed in
-  here as `eliminations` until it is settled.
 - Whether the tie-break rule should be an organiser choice at setup or fixed for
   everybody. It is a parameter today and nothing reads it from the setup screen yet.
 - **How long council stays open.** Voting runs 15 minutes from the council time,
   a revote 5, and a vote is read every 6 seconds (`DEFAULT_LIVE_TIMING`). Nothing
   in the PRD sets these; they are a guess at what reads well. Les's call.
-- **Which tribe loses the odd torch, live.** Until the PRD settles it,
-  `councilsTonight` gives the extra elimination to the larger tribe. A stand-in,
-  not a decision.
-- **Immunity is not fed in yet.** The live council opens with nobody immune,
-  because challenge results are not saved anywhere the server can read. The
-  council takes `immuneIds` already; it needs the challenge side to supply them.
 - **A council nobody voted at** goes to a revote in which everybody is tied, so
   nobody can vote, and then to the ladder. It settles, but the revote is five
   wasted minutes. Worth skipping straight to the tie-break.

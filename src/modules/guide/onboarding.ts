@@ -46,6 +46,7 @@ function say(n: number): string {
 const STANDARD: Required<GuideSeason> = {
   unit: "week",
   quickFires: true,
+  tribeAgainstTribe: true,
   junior: false,
   exileReturns: 1,
   finalistCount: 3,
@@ -90,12 +91,22 @@ export function onboardingBeats(season: GuideSeason = {}): GuideBeat[] {
     lines: [
       `A challenge drops to your phone ${every}, with a deadline.`,
       "Do it wherever you are, and send photo or video proof, stamped with the time and place. No gallery uploads. I tried.",
-      `Top score wins immunity: nobody can vote you out that ${period}.`,
-      ...(s.quickFires && s.unit === "week"
-        ? ["A weekend quick-fire pays too, without immunity."]
-        : []),
+      ...(s.tribeAgainstTribe
+        ? [
+            "At first it's tribe against tribe, and the losers go to council.",
+            s.quickFires
+              ? "Then a quick-fire keeps one of them safe."
+              : "Only the losers' best score is safe.",
+            "Later you play for yourself. Top score can't be voted out: that's immunity.",
+          ]
+        : [
+            `Top score wins immunity: nobody can vote you out that ${period}.`,
+            ...(s.quickFires ? ["A quick-fire pays too, without immunity."] : []),
+          ]),
     ],
-    takeaway: `A challenge ${every}. Win it and you're safe that ${period}.`,
+    takeaway: s.tribeAgainstTribe
+      ? `A challenge ${every}. Lose, and your tribe goes to council.`
+      : `A challenge ${every}. Win it and you're safe that ${period}.`,
   };
 
   const chats: GuideBeat = s.junior
@@ -240,8 +251,9 @@ export function everyGuideLine(hosts: GuideHost[]): string[] {
       for (const junior of [true, false])
         for (const exileReturns of [0, 1, 2, 3])
           for (const finalistCount of [2, 3])
-            for (const beat of onboardingBeats({ unit, quickFires, junior, exileReturns, finalistCount }))
-              beat.lines.forEach((l) => lines.add(l));
+            for (const tribeAgainstTribe of [true, false])
+              for (const beat of onboardingBeats({ unit, quickFires, junior, exileReturns, finalistCount, tribeAgainstTribe }))
+                beat.lines.forEach((l) => lines.add(l));
   for (const host of [null, ...hosts]) handOverBeat(host).lines.forEach((l) => lines.add(l));
   return [...lines];
 }

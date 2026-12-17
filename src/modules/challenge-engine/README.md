@@ -90,6 +90,8 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   bests for the caller to keep.
 - `settleChallenge(args)` — the ladder plus who is immune plus what the host says.
 - `aggregateTribes(args)` — individual results rolled up per tribe.
+- `settleWeek(args)` — what the week decides: which tribe goes to council, who cannot be
+  named there, and who won the idol clue.
 - `hostFirstCall(entry, instance, options)` — the host checks the stamp, the GPS and
   the twist and nothing else. Anything it cannot judge returns `unclear` and goes to
   the panel.

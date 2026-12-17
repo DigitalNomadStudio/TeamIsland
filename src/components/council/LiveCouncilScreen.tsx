@@ -285,7 +285,11 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
       <Shell step={step} title={isRevote ? "The revote" : "Tribal council"}>
         {opening}
         {closes}
-        <p className="mt-6 text-mute">You are not voting at this council. Keep this open: the votes are read here, live.</p>
+        <p className="mt-6 text-mute">
+          {c.tribeId && players.find((p) => p.id === uid)?.status === "in"
+            ? "Your tribe won the challenge, so you're all safe tonight. Keep this open: the votes are read here, live."
+            : "You are not voting at this council. Keep this open: the votes are read here, live."}
+        </p>
       </Shell>
     );
   }

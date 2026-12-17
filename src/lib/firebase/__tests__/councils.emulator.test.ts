@@ -68,7 +68,7 @@ function season(): Season {
           challenges: [],
           notes: [],
           playersRemaining: 4,
-          council: { at: new Date(AT).toISOString(), eliminations: 1, perTribe: false },
+          council: { at: new Date(AT).toISOString(), eliminations: 1, losingTribeOnly: false },
         },
       ],
     },

@@ -91,6 +91,8 @@ export {
   settleChallenge,
 } from "./score";
 export type { Marks, RankOptions, RankedLadder, SettleArgs } from "./score";
+export { settleWeek } from "./week";
+export type { PlayedChallenge, SettleWeekArgs, WeekResult } from "./week";
 export { DEFAULT_AGGREGATE, aggregateTribes, winningTribe } from "./tribes";
 export type { AggregateArgs, TribeStanding } from "./tribes";
 export {

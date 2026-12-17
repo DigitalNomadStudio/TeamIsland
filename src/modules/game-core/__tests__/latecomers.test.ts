@@ -8,8 +8,8 @@ const AFTER = Date.parse(COUNCIL) + 60_000;
 
 const plan = {
   periods: [
-    { index: 1, label: "Week 1", challenges: [], notes: [], playersRemaining: 9, council: { at: COUNCIL, eliminations: 1, perTribe: true } },
-    { index: 2, label: "Week 2", challenges: [], notes: [], playersRemaining: 8, council: { at: "2027-03-10T09:00:00.000Z", eliminations: 1, perTribe: true } },
+    { index: 1, label: "Week 1", challenges: [], notes: [], playersRemaining: 9, council: { at: COUNCIL, eliminations: 1, losingTribeOnly: true } },
+    { index: 2, label: "Week 2", challenges: [], notes: [], playersRemaining: 8, council: { at: "2027-03-10T09:00:00.000Z", eliminations: 1, losingTribeOnly: true } },
   ],
 } as unknown as Season["plan"];
 

@@ -34,6 +34,7 @@ import { exilePaths, type ExileMessageDoc, type ExileReturnDoc, type ExileWeekDo
 import { chooseTwistFor, sendExileMessageFor, settleExile } from "../exile-server";
 import { exileViewFor } from "../exile-view";
 import { hostSeason } from "../host-server";
+import { announceWeek } from "../week-server";
 import type { PushMessage, PushSender } from "../notify-server";
 
 const RUN = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
@@ -71,6 +72,7 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     const { torchesOut } = await tickSeason(db, S, now);
     if (torchesOut.length > 0) await syncRooms(db, S, now);
     await hostSeason(db, null, S, now, null);
+    await announceWeek(db, null, S, now);
     const did = await settleExile(db, sender, S, now);
     await openDueChallenges(db, S, now);
     return did;
@@ -140,10 +142,26 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     }
   });
 
-  it("week one: three torches go out and land on Exile Island, with nothing merged yet", async () => {
+  it("week one: the losing tribe goes to council, and the host has said so and who is safe", async () => {
     await challenges(1);
+    // Every even id does better than the odd one before it, so Ember, the odd ones, loses.
+    const big = plan.periods[0].challenges[0];
+    await tick(Date.parse(big.deadlineAt) + MIN);
+    const small = plan.periods[0].challenges[1];
+    await tick(Date.parse(small.deadlineAt) + MIN);
+    const said = (await hostLines()).map((l) => l.headline).filter(Boolean);
+    expect(said).toEqual(["Ember goes to council", "Player p19 is safe"]);
+    // Looking again with nothing changed says nothing.
+    await tick(Date.parse(small.deadlineAt) + 2 * HOUR);
+    expect((await hostLines()).map((l) => l.headline).filter(Boolean)).toHaveLength(2);
+
     expect(await councilNight(1)).toEqual([]);
-    expect(await ids("exile")).toHaveLength(3);
+    const docs = (await db.collection(paths.councils(S)).where("council.period", "==", 1).get()).docs.map((d) => d.data() as LiveCouncil);
+    expect(docs).toHaveLength(1);
+    expect(docs[0].council).toMatchObject({ tribeId: "tribe-1", immuneIds: ["p19"], eliminations: 2 });
+    const out = await ids("exile");
+    expect(out).toHaveLength(2);
+    expect((await players()).filter((p) => out.includes(p.id)).every((p) => p.tribeId === "tribe-1")).toBe(true);
     expect((await season()).merged).toBe(false);
   });
 
@@ -156,8 +174,11 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
 
     const view = await exileViewFor(db, out[0], S, Date.parse(immunity.deadlineAt) + MIN);
     expect(view.onExile).toBe(true);
-    expect(view.ladder).toHaveLength(3);
-    expect(view.ladder![0]).toMatchObject({ rank: 1, wins: 2, total: 20, latest: 20 });
+    expect(view.ladder).toHaveLength(2);
+    // The small game is on the Tuesday, and it counts here the same as the big one.
+    expect(view.ladder![0]).toMatchObject({ rank: 1, wins: 1, total: 10, latest: 10 });
+    const after = await exileViewFor(db, out[0], S, council(2) - HOUR);
+    expect(after.ladder![0]).toMatchObject({ rank: 1, wins: 2, total: 20, latest: 20 });
     expect(view.tribes).toEqual([]);
 
     // The bunker is for the main game's ladder.
@@ -166,7 +187,7 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     await councilNight(2);
     await challenges(3);
     await councilNight(3);
-    expect(await ids("exile")).toHaveLength(9);
+    expect(await ids("exile")).toHaveLength(7);
   });
 
   it("week four: two tribes become one and Exile Island becomes two, on the one night", async () => {
@@ -177,10 +198,10 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
 
     const all = await tribes();
     const one = all.find((t) => t.merged)!;
-    expect(one.memberIds).toHaveLength(8);
+    expect(one.memberIds).toHaveLength(10);
     expect((await players()).filter((p) => p.status === "in").every((p) => p.tribeId === MERGED_TRIBE_ID)).toBe(true);
     const exile = all.filter((t) => t.exile);
-    expect(exile.map((t) => t.memberIds.length)).toEqual([6, 6]);
+    expect(exile.map((t) => t.memberIds.length)).toEqual([5, 5]);
 
     const line = (await hostLines()).at(-1)!;
     expect(line.body).toContain("One Island");
@@ -329,8 +350,8 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     expect(view.champion).toBe(`Player ${exileChampionId}`);
     expect(view.ladder![0].playerId).toBe(exileChampionId);
     expect(view.returned).toHaveLength(1);
-    expect(onExile).toHaveLength(11);
-    expect(await ids("jury")).toHaveLength(6);
+    expect(onExile).toHaveLength(9);
+    expect(await ids("jury")).toHaveLength(8);
     expect(await ids("in")).toHaveLength(3);
   });
 

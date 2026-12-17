@@ -83,7 +83,7 @@ describe.skipIf(!RUN)("notifications on the server", () => {
   });
 
   it("sends once when two clocks fire at the same moment", async () => {
-    const [c] = councilsTonight({ seasonId: SEASON, period: 1, at: new Date(COUNCIL).toISOString(), eliminations: 1, perTribe: false,
+    const [c] = councilsTonight({ seasonId: SEASON, period: 1, at: new Date(COUNCIL).toISOString(), eliminations: 1,
       players: [{ id: "ana" }, { id: "ben" }] });
     await db.doc(`${paths.councils(SEASON)}/${c.id}`).set(openLive({ council: c, openedAtMs: COUNCIL, seed: 1, timing: DEFAULT_LIVE_TIMING }));
     const { sender, sent } = fakeSender();

@@ -10,11 +10,18 @@
  */
 import { nowMs } from "@/modules/game-core";
 import type { BallotCheck } from "@/modules/voting";
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { getAdminAuth, getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
 import { castVoteFor, isInSeason, myVoteFor, tickSeason } from "@/lib/firebase/councils-server";
+import { settleDueCases } from "@/lib/firebase/bunker-server";
+import { serviceSender } from "@/lib/firebase/notify-server";
 import { syncRooms } from "@/lib/firebase/chats-server";
 
 const NOT_RUNNING = "Council is not running on this build yet.";
+
+function sender() {
+  const messaging = getAdminMessaging();
+  return messaging && !process.env.FIRESTORE_EMULATOR_HOST ? serviceSender(messaging) : null;
+}
 
 async function whoIsAsking(idToken: string, seasonId: string) {
   const db = getAdminDb();
@@ -61,7 +68,7 @@ export async function tickCouncils(
   const who = await whoIsAsking(idToken, seasonId);
   if ("error" in who) return { ok: false, message: who.error };
   const now = nowMs();
-  const { torchesOut } = await tickSeason(who.db, seasonId, now);
+  const { torchesOut } = await tickSeason(who.db, seasonId, now, () => settleDueCases(who.db, sender(), seasonId, now, null));
   // The phones nudge council along too, so they move the rooms on the same step.
   if (torchesOut.length > 0) await syncRooms(who.db, seasonId, now);
   return { ok: true };

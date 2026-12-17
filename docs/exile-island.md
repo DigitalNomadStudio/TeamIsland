@@ -154,9 +154,9 @@ Exile closes after the week-five return duel. Then:
 | Weeks 1–4 | Exile Island | Enough of the season left to compete for the title |
 | Weeks 5–7 | The jury | Too late to climb a ladder, so their job is the finale |
 
-In a Classic season that is **six jurors** (two each in weeks 5, 6 and 7) deciding
-between three finalists. Give the **Exile champion a seventh vote** and three things
-happen at once:
+In a Classic season that is **eight jurors** (three, three and two in weeks 5, 6 and
+7) deciding between three finalists. Give the **Exile champion a ninth vote** and three
+things happen at once:
 
 1. The jury is odd, so it cannot tie — which quietly closes another PRD open
    question.

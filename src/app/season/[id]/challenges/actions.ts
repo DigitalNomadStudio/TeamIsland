@@ -25,6 +25,8 @@ import {
   type EntryInput,
 } from "@/lib/firebase/challenges-server";
 import { askChecksFor } from "@/lib/firebase/bunker-server";
+import { challengeNews } from "@/lib/firebase/week-server";
+import type { WeekNews } from "@/modules/host";
 
 const NOT_RUNNING = "Challenges are not running on this build yet.";
 
@@ -54,6 +56,8 @@ export interface ChallengeListItem {
   yours: boolean;
   /** You did it on Exile Island, so you are ranked on Exile Island's ladder. */
   exile: boolean;
+  /** Before the merge: tribe against tribe, or played inside each tribe. */
+  perTribe: boolean;
 }
 
 export async function listSeasonChallenges(
@@ -86,6 +90,7 @@ export async function listSeasonChallenges(
         entered: entered.has(i.id),
         yours: ladderFor(i, who.uid) !== null,
         exile: ladderFor(i, who.uid) === "exile",
+        perTribe: i.scope === "per-tribe",
       }))
       .reverse(),
   };
@@ -112,6 +117,8 @@ export interface ChallengeBoard {
   pastDeadline?: boolean;
   /** Only once the deadline has passed: until then every number is kept back. */
   ladder?: LadderLine[];
+  /** Which tribe is going to council, or who is safe, when this one decided it. */
+  news?: WeekNews;
   /** Your ladder is Exile Island's. */
   exile?: boolean;
   /** Who did best on the other ladder of the same challenge. */
@@ -172,9 +179,11 @@ export async function loadChallengeBoard(
   // The bunker is for the main game's ladder. Exile Island keeps its own.
   const mainEntries = exile ? [] : entries.filter((e) => mainIds.includes(e.playerId));
   const { checks, allowance } = await askChecksFor(who.db, who.uid, seasonId, mainEntries, instance, now);
+  const news = await challengeNews(who.db, { ...(seasonSnap.data() as Season), id: seasonId }, instance, now);
   return {
     ...base,
     allowance,
+    news: exile || !news ? undefined : news,
     otherBest: best && { playerName: nameOf(best.playerId), value: best.value },
     ladder: standings.map((s) => {
       const entry = entries.find((e) => e.playerId === s.playerId);

@@ -27,15 +27,16 @@ import {
 } from "@/modules/game-core";
 import {
   getChallenge,
-  openInstance,
+  instanceFromPick,
   pickChallenges,
   scoreEntry,
-  settleChallenge,
+  settleWeek,
   stampEntry,
   submitEntry,
   type Challenge,
   type ChallengeInstance,
   type Entry,
+  type PickedChallenge,
 } from "@/modules/challenge-engine";
 import {
   castBallot,
@@ -61,26 +62,13 @@ function scoreFor(playerId: string, period: number): number {
   return (h + period * 7) % 100;
 }
 
-function instanceFor(
-  challenge: Challenge,
-  pick: { periodIndex: number; opensAt: string; deadlineAt: string },
-  players: Player[],
-  scope: "per-tribe" | "whole-game",
-  tribeIds?: string[],
-): ChallengeInstance {
-  return openInstance({
-    id: `inst-${pick.periodIndex}-${tribeIds?.join("-") ?? "all"}`,
+function instanceFor(challenge: Challenge, pick: PickedChallenge, players: Player[]): ChallengeInstance {
+  return instanceFromPick({
+    pick,
     seasonId: SEASON,
     challenge,
-    periodIndex: pick.periodIndex,
-    kind: "immunity",
-    awardsImmunity: true,
-    opensAt: pick.opensAt,
-    deadlineAt: pick.deadlineAt,
-    scope,
-    tribeIds,
-    eligiblePlayerIds: players.map((p) => p.id),
-    seed: `seed-${pick.periodIndex}`,
+    inPlay: players.map((p) => ({ id: p.id, tribeId: p.tribeId })),
+    merged: !pick.perTribe,
   });
 }
 
@@ -216,93 +204,41 @@ describe("a whole Classic season", () => {
     for (const t of tribes) for (const id of t.memberIds) tribeOf.set(id, t.id);
     players = players.map((p) => ({ ...p, tribeId: tribeOf.get(p.id) }));
 
+    const lostLog: string[] = [];
     const immunityLog: { period: number; immuneIds: string[] }[] = [];
     const outLog: { period: number; playerId: string; to: "exile" | "jury" }[] = [];
     let returnedId: string | undefined;
 
     for (const period of plan.periods) {
       if (!period.council) continue;
-      const perTribe = period.council.perTribe;
+      const tribal = period.council.losingTribeOnly;
+      expect(tribal, `week ${period.index}`).toBe(period.index < plan.mergeAtPeriod);
       const inPlay = activePlayers(players);
-      const pick = draw.picks.find(
-        (c) => c.periodIndex === period.index && c.awardsImmunity,
-      );
-      expect(pick, `week ${period.index} drew no immunity challenge`).toBeDefined();
-      const challenge = getChallenge(pick!.challengeId);
-      expect(challenge, `${pick!.challengeId} is not in the catalogue`).toBeDefined();
 
-      // The week's challenge, scored, and immunity announced. Before the merge
-      // it runs once per tribe, so each side has somebody safe; after it, once.
-      const sides: { tribeIds?: string[]; members: Player[] }[] = perTribe
-        ? tribes
-            .filter((t) => !t.merged)
-            .map((t) => ({
-              tribeIds: [t.id],
-              members: inPlay.filter((p) => p.tribeId === t.id),
-            }))
-        : [{ members: inPlay }];
-
-      const entries: Entry[] = [];
-      const immuneIds: string[] = [];
-      for (const side of sides) {
-        const instance = instanceFor(
-          challenge!,
-          pick!,
-          side.members,
-          perTribe ? "per-tribe" : "whole-game",
-          side.tribeIds,
-        );
-        const sideEntries = runChallenge(instance, side.members);
-        entries.push(...sideEntries);
-        const result = settleChallenge({
-          instance,
-          challenge: challenge!,
-          entries: sideEntries,
-          settledAt: instance.deadlineAt,
-        });
-        expect(
-          result.immunityUnawarded,
-          `week ${period.index} awarded nobody immunity`,
-        ).toBeUndefined();
-        expect(result.immunePlayerIds).toHaveLength(1);
-        immuneIds.push(...result.immunePlayerIds);
-      }
-      const immunity = { immuneIds };
-      expect(immunity.immuneIds.length).toBe(perTribe ? 2 : 1);
+      // The week's challenges, scored. Before the merge the big one sends a tribe to
+      // council and the small one keeps somebody in it safe; after it the big one does both.
+      const played = (tribal ? ["immunity", "quick-fire"] : ["immunity"]).map((kind) => {
+        const pick = draw.picks.find((c) => c.periodIndex === period.index && c.kind === kind);
+        expect(pick, `week ${period.index} drew no ${kind}`).toBeDefined();
+        const challenge = getChallenge(pick!.challengeId)!;
+        const instance = instanceFor(challenge, pick!, inPlay);
+        return { instance, challenge, entries: runChallenge(instance, inPlay) };
+      });
+      const week = settleWeek({ played, players: inPlay, tribeAgainstTribe: tribal, seed: `walk-${period.index}` });
+      expect(week.immuneIds, `week ${period.index} kept nobody safe`).toHaveLength(1);
+      expect(!!week.losingTribeId).toBe(tribal);
+      const immunity = { immuneIds: week.immuneIds };
       immunityLog.push({ period: period.index, immuneIds: immunity.immuneIds });
+      if (week.losingTribeId) {
+        lostLog.push(week.losingTribeId);
+        expect(inPlay.find((p) => p.id === week.immuneIds[0])?.tribeId).toBe(week.losingTribeId);
+        expect(inPlay.find((p) => p.id === week.clueIds[0])?.tribeId).toBe(week.winningTribeId);
+      }
 
-      const standings = entries.map((e) => ({ playerId: e.playerId, score: e.score as number }));
+      const standings = played.at(-1)!.entries.map((e) => ({ playerId: e.playerId, score: e.score as number }));
       const councilAt = `2027-02-${String(period.index * 3).padStart(2, "0")}T20:00:00.000Z`;
-
-      // Pre-merge both tribes council on the same night. Three torches across two
-      // tribes does not divide, so one loses two: an open question in the PRD,
-      // alternated here so the walk is even over the season.
-      const groups = perTribe
-        ? tribes
-            .filter((t) => !t.merged)
-            .map((t, i) => ({
-              tribeId: t.id,
-              members: inPlay.filter((p) => p.tribeId === t.id),
-              eliminations:
-                period.council!.eliminations === 3
-                  ? period.index % 2 === 1
-                    ? i === 0
-                      ? 2
-                      : 1
-                    : i === 0
-                      ? 1
-                      : 2
-                  : 1,
-            }))
-        : [
-            {
-              tribeId: undefined,
-              members: inPlay,
-              eliminations: period.council.eliminations,
-            },
-          ];
-
-      expect(groups.reduce((n, g) => n + g.eliminations, 0)).toBe(period.council.eliminations);
+      const members = week.losingTribeId ? inPlay.filter((p) => p.tribeId === week.losingTribeId) : inPlay;
+      const groups = [{ tribeId: week.losingTribeId, members, eliminations: period.council.eliminations }];
 
       for (const group of groups) {
         const council = openCouncil({
@@ -372,13 +308,13 @@ describe("a whole Classic season", () => {
       finalists.some((f) => f.id === p.id) ? { ...p, status: "finalist" } : p,
     );
 
-    expect(juryPlayers(players)).toHaveLength(6);
-    expect(exilePlayers(players)).toHaveLength(11);
+    expect(juryPlayers(players)).toHaveLength(8);
+    expect(exilePlayers(players)).toHaveLength(9);
     expect(juryPlayers(players).length + exilePlayers(players).length + finalists.length).toBe(20);
 
     const exileChampionId = exilePlayers(players)[0].id;
     const seats = jurySeats({ players, exileChampionId });
-    expect(seats).toHaveLength(7);
+    expect(seats).toHaveLength(9);
     expect(juryIsOdd(seats)).toBe(true);
     expect(seats.filter((s) => s.isExileChampion)).toHaveLength(1);
 
@@ -390,9 +326,9 @@ describe("a whole Classic season", () => {
       seats,
       finalistIds: finalists.map((f) => f.id),
     });
-    expect(jury.voterIds).toHaveLength(7);
+    expect(jury.voterIds).toHaveLength(9);
 
-    // A head to head between the first two finalists: seven votes cannot split.
+    // A head to head between the first two finalists: nine votes cannot split.
     jury.voterIds.forEach((voterId, i) => {
       const pick = i % 2 === 0 ? finalists[0].id : finalists[1].id;
       const { council, check } = castBallot(jury, voterId, pick, "2027-03-29T20:30:00.000Z");
@@ -410,10 +346,11 @@ describe("a whole Classic season", () => {
 
     // ---- What the season produced ----
     expect(outLog).toHaveLength(18);
-    expect(outLog.filter((o) => o.to === "exile")).toHaveLength(12);
-    expect(outLog.filter((o) => o.to === "jury")).toHaveLength(6);
+    expect(outLog.filter((o) => o.to === "exile")).toHaveLength(10);
+    expect(outLog.filter((o) => o.to === "jury")).toHaveLength(8);
     expect(returnedId).toBeDefined();
     expect(immunityLog).toHaveLength(7);
+    expect(lostLog, "one tribe at council each week before the merge").toHaveLength(3);
     expect(season.plan.totals.councils).toBe(7);
 
     // ---- And the rule the whole social layer exists to hold ----

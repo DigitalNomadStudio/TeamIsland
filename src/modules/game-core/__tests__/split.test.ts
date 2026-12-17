@@ -33,7 +33,7 @@ function seasonFor(mode: TribeSplitMode): Season {
     id: "s", organiserId: "org", status: "inviting", merged: false, createdAt: AT, updatedAt: AT,
     setup: { tribeSplit: mode, hostId: "vela", name: "Test Island" },
     plan: { periods: [{ index: 1, label: "Week 1", challenges: [], notes: [], playersRemaining: 5,
-      council: { at: "2027-03-03T09:00:00.000Z", eliminations: 1, perTribe: true } }] },
+      council: { at: "2027-03-03T09:00:00.000Z", eliminations: 1, losingTribeOnly: true } }] },
   } as unknown as Season;
 }
 

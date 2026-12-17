@@ -21,14 +21,8 @@ import {
 } from "@/app/season/[id]/challenges/actions";
 import { askAboutEntry } from "@/app/season/[id]/bunker/actions";
 import { ChatShell } from "@/components/chat/parts";
+import { kindWords } from "./kindWords";
 import { ChallengePlay, describeValue, type SurfaceResult } from "./ChallengePlay";
-
-const KIND_WORDS = {
-  immunity: "Immunity",
-  "quick-fire": "Quick-fire",
-  exile: "Exile Island",
-  "return-duel": "Return duel",
-} as const;
 
 /** Refusals worth saying once at the top, rather than against every line. */
 const TEAM_WIDE = ["none-left", "too-late", "raiser-not-in-play"];
@@ -76,7 +70,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   const instance = board.instance;
   const challenge = getChallenge(instance.challengeId);
   if (!challenge) return null;
-  const step = `${board.week ?? ""} · ${KIND_WORDS[instance.kind]}`;
+  const step = `${board.week ?? ""} · ${kindWords(instance.kind, instance.scope === "per-tribe")}`;
   const canPlay = !board.mine && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
   const duel = instance.kind === "return-duel";
   // Nothing on Exile Island's ladder goes to the bunker, so nothing here says it does.
@@ -129,6 +123,13 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
           {board.pastDeadline ? "This one has closed." : "You were not in the season when this one dropped."}
         </p>
       )}
+
+      {board.news ? (
+        <section className="mt-5 rounded-2xl border border-gold bg-gold/10 p-5">
+          <h2 className="text-2xl text-gold">{board.news.headline}</h2>
+          <p className="mt-2 text-txt">{board.news.body}</p>
+        </section>
+      ) : null}
 
       {ladder.length > 0 ? (
         <section className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">

@@ -24,6 +24,8 @@ import {
   type BallotCheck,
   type LiveCouncil,
 } from "@/modules/voting";
+import { getChallenge, isPastDeadline, settleWeek, type PlayedChallenge, type WeekResult } from "@/modules/challenge-engine";
+import { inPlayWithTribes, instanceEntries, seasonInstances } from "./challenges-server";
 import { paths } from "./collections";
 
 /** A council document is the readable LiveCouncil, keyed by the council's id. */
@@ -83,7 +85,29 @@ export async function isInSeason(db: Firestore, uid: string, seasonId: string): 
 }
 
 /**
- * Open tonight's councils if they are due, then move every open council along.
+ * What a period's challenges decided, from the entries as they stand now. One whose
+ * deadline has not gone is left out, so nothing is given away early.
+ */
+export async function weekResultFor(db: Firestore, season: Season, periodIndex: number, nowMs: number): Promise<WeekResult> {
+  const now = new Date(nowMs).toISOString();
+  const [{ inPlay }, instances] = await Promise.all([inPlayWithTribes(db, season.id), seasonInstances(db, season.id)]);
+  const closed = instances.filter((i) => i.periodIndex === periodIndex && isPastDeadline(i, now));
+  const played: PlayedChallenge[] = [];
+  for (const instance of closed) {
+    const challenge = getChallenge(instance.challengeId);
+    if (challenge) played.push({ instance, challenge, entries: await instanceEntries(db, season.id, instance.id) });
+  }
+  const council = season.plan.periods.find((p) => p.index === periodIndex)?.council;
+  return settleWeek({
+    played,
+    players: inPlay,
+    tribeAgainstTribe: !!council?.losingTribeOnly && !season.merged,
+    seed: `${season.id}/${periodIndex}`,
+  });
+}
+
+/**
+ * Open tonight's council if it is due, then move every open council along.
  *
  * Opens only the latest period whose council time has passed. A council that
  * nobody looked at during its whole window still opens, late, with a full
@@ -93,6 +117,12 @@ export async function tickSeason(
   db: Firestore,
   seasonId: string,
   nowMs: number,
+  /**
+   * Run once, just before a council opens. The bunker closes when council starts, so
+   * this is where anything still in front of the panel is ruled on: a struck entry can
+   * change which tribe lost.
+   */
+  beforeOpening?: () => Promise<unknown>,
 ): Promise<{ torchesOut: string[] }> {
   const timing = DEFAULT_LIVE_TIMING;
   const seasonSnap = await db.doc(paths.season(seasonId)).get();
@@ -109,8 +139,11 @@ export async function tickSeason(
     !(await db.collection(paths.councils(seasonId)).where("council.period", "==", due.index).limit(1).get())
       .empty;
 
-  if (due?.council && !alreadyOpen) {
+  if (due?.council && due.council.eliminations > 0 && !alreadyOpen) {
     const council = due.council;
+    await beforeOpening?.();
+    const week = await weekResultFor(db, season, due.index, nowMs);
+    const tribeOf = new Map((await inPlayWithTribes(db, seasonId)).inPlay.map((p) => [p.id, p.tribeId]));
     await db.runTransaction(async (tx) => {
       const existing = await tx.get(
         db.collection(paths.councils(seasonId)).where("council.period", "==", due.index),
@@ -126,10 +159,9 @@ export async function tickSeason(
         period: due.index,
         at: council.at,
         eliminations: council.eliminations,
-        perTribe: council.perTribe && !season.merged,
-        players: activePlayers(players).map((p) => ({ id: p.id, tribeId: p.tribeId })),
-        // Immunity is not fed from the challenge results yet. See the voting README.
-        immuneIds: [],
+        losingTribeId: week.losingTribeId,
+        players: activePlayers(players).map((p) => ({ id: p.id, tribeId: p.tribeId ?? tribeOf.get(p.id) })),
+        immuneIds: week.immuneIds,
       });
       for (const c of made) {
         const live = openLive({ council: c, openedAtMs, seed: seedFor(seasonId, c.id), timing });

@@ -309,61 +309,43 @@ export interface TonightArgs {
   period: number;
   /** When council opens, from the season plan. */
   at: string;
-  /** How many torches go out tonight across the whole season. */
+  /** How many torches go out tonight. */
   eliminations: number;
-  /** Pre-merge with more than one going out: each tribe votes on its own. */
-  perTribe: boolean;
+  /** Before the merge, the tribe that lost the week's big challenge. Only they vote. */
+  losingTribeId?: string;
   /** Everybody still playing. Players out of the game are left off by the caller. */
   players: { id: string; tribeId?: string }[];
   /** Holds immunity tonight. */
   immuneIds?: string[];
 }
 
+/** Fewer than this left standing after the torches go out and a tribe cannot vote alone. */
+const LEFT_IN_A_TRIBE = 2;
+
 /**
- * The councils a period opens: one for the whole season, or one per tribe.
- *
- * Which tribe loses the extra torch when the count does not split evenly is
- * open in the PRD. Until it is settled the larger tribe takes it, since it can
- * best afford to, and the smaller tribe wins any tie on size by name order.
- * That is a stand-in, flagged in the README, not a decision.
+ * The council a period opens: the losing tribe's before the merge, everybody's after
+ * it. A tribe that evacuations have left too small to vote alone is joined by the
+ * other one, so a council is never two people pointing at each other.
  */
 export function councilsTonight(args: TonightArgs): Council[] {
-  const base = {
-    seasonId: args.seasonId,
-    period: args.period,
-    at: args.at,
-    immuneIds: args.immuneIds ?? [],
-  };
-  const make = (id: string, voterIds: string[], eliminations: number, tribeId?: string): Council => ({
-    id,
-    kind: "tribal",
-    status: "open",
-    voterIds,
-    candidateIds: voterIds,
-    eliminations: Math.max(1, eliminations),
-    ballots: [],
-    revoteRound: 0,
-    tribeId,
-    ...base,
-  });
-
-  if (!args.perTribe) {
-    return [make(`p${args.period}`, args.players.map((p) => p.id), args.eliminations)];
-  }
-
-  const tribes = new Map<string, string[]>();
-  for (const p of args.players) {
-    if (!p.tribeId) continue;
-    tribes.set(p.tribeId, [...(tribes.get(p.tribeId) ?? []), p.id]);
-  }
-  const bySize = [...tribes.entries()].sort(
-    (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]),
-  );
-  const each = Math.floor(args.eliminations / Math.max(1, bySize.length));
-  let extra = args.eliminations - each * bySize.length;
-  return bySize.map(([tribeId, ids]) => {
-    const count = each + (extra > 0 ? 1 : 0);
-    extra -= 1;
-    return make(`p${args.period}-${tribeId}`, ids, count, tribeId);
-  });
+  const losers = args.losingTribeId ? args.players.filter((p) => p.tribeId === args.losingTribeId) : [];
+  const alone = losers.length >= args.eliminations + LEFT_IN_A_TRIBE;
+  const voterIds = (alone ? losers : args.players).map((p) => p.id);
+  return [
+    {
+      id: alone ? `p${args.period}-${args.losingTribeId}` : `p${args.period}`,
+      seasonId: args.seasonId,
+      period: args.period,
+      kind: "tribal",
+      at: args.at,
+      status: "open",
+      voterIds,
+      candidateIds: voterIds,
+      immuneIds: (args.immuneIds ?? []).filter((id) => voterIds.includes(id)),
+      eliminations: Math.max(1, args.eliminations),
+      ballots: [],
+      revoteRound: 0,
+      tribeId: alone ? args.losingTribeId : undefined,
+    },
+  ];
 }

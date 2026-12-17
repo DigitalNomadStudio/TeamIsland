@@ -24,6 +24,7 @@ const SEASONS: Record<string, GuideSeason> = {
   junior: { junior: true },
   "no way back": { exileReturns: 0, finalistCount: 2 },
   "two come back": { exileReturns: 2 },
+  "too short for tribe against tribe": { tribeAgainstTribe: false },
 };
 
 const HOST_CHOICES = [null, ...HOSTS.map((h) => ({ id: h.id, name: h.name }))];
@@ -130,15 +131,22 @@ describe("Finn speaks the way the game does", () => {
 });
 
 describe("Finn fits the season", () => {
-  it("says every night in a nightly season, and skips the weekend quick-fire", () => {
+  it("says every night in a nightly season, and skips the quick-fire", () => {
     const words = recordingScript(onboardingBeats(SEASONS.blitz));
     expect(words).toContain("every night");
     expect(words).not.toContain("every week");
     expect(words).not.toContain("quick-fire");
   });
 
-  it("mentions the weekend quick-fire in a weekly season", () => {
+  it("mentions the quick-fire in a weekly season", () => {
     expect(recordingScript(onboardingBeats())).toContain("quick-fire");
+  });
+
+  it("only says tribe against tribe when the season is long enough for it", () => {
+    expect(recordingScript(onboardingBeats())).toContain("tribe against tribe");
+    expect(recordingScript(onboardingBeats(SEASONS["too short for tribe against tribe"]))).not.toContain("tribe against tribe");
+    expect(guideSeasonFrom(defaultSetup({})).tribeAgainstTribe).toBe(true);
+    expect(guideSeasonFrom(defaultSetup({ formatId: "mini" })).tribeAgainstTribe).toBe(false);
   });
 
   it("never mentions private chats in a junior season", () => {

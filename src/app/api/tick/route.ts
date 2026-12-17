@@ -20,6 +20,7 @@ import { notifySeason, serviceSender } from "@/lib/firebase/notify-server";
 import { syncRooms } from "@/lib/firebase/chats-server";
 import { hostSeason } from "@/lib/firebase/host-server";
 import { openDueChallenges } from "@/lib/firebase/challenges-server";
+import { announceWeek } from "@/lib/firebase/week-server";
 import { settleDueCases } from "@/lib/firebase/bunker-server";
 import { settleDueDoors } from "@/lib/firebase/door-server";
 import { settleExile } from "@/lib/firebase/exile-server";
@@ -71,12 +72,13 @@ async function tick(request: Request) {
   // One season's trouble must not stop the rest of the island's clock.
   for (const doc of seasons.docs) {
     try {
-      const { torchesOut } = await tickSeason(db, doc.id, now);
+      const { torchesOut } = await tickSeason(db, doc.id, now, () => settleDueCases(db, sender, doc.id, now, writer));
       // A torch going out changes who is in which room, at once.
       if (torchesOut.length > 0) await syncRooms(db, doc.id, now);
       const sent = await notifySeason(db, sender, doc.id, now);
       const host = await hostSeason(db, sender, doc.id, now, writer);
       // After the host, so a torch going out is heard before the merge or a return.
+      await announceWeek(db, sender, doc.id, now);
       const exile = await settleExile(db, sender, doc.id, now);
       const opened = await openDueChallenges(db, doc.id, now);
       const ruled = await settleDueCases(db, sender, doc.id, now, writer);

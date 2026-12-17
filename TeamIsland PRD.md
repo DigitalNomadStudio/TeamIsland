@@ -66,23 +66,31 @@ A standard season is 20 players over about eight weeks of pre-season, but season
 3. **Tribe identity.** Each tribe gets a name and a colour, shown as a bandana on every player's avatar.
 4. **Weekly loop.** The days below are a week format with a Wednesday council,
    which is the shape the planner builds. Settled 7 December 2026 after walking a
-   real season through it; see docs/season-walkthrough.md.
+   real season through it; see docs/season-walkthrough.md. Until the merge the
+   challenges are tribe against tribe and only the losing tribe goes to council
+   (17 December 2026).
    1. **Thursday, the fallout.** Nothing is scheduled, on purpose. A council was
       last night, an alliance just broke, and the only thing in the app is each
       other. It is the highest-energy day of the week and it belongs to the chats.
-   2. **Friday.** The immunity challenge drops to every phone with its twist and a
-      three-day deadline.
-   3. **Saturday and Sunday.** A quick-fire runs for 24 hours over the weekend. No
-      immunity: it pays reputation and idol clues, and it keeps the flattest part
-      of the week warm.
-   4. **Monday night.** Immunity deadline. Everything is in and stamped, and from
+   2. **Friday.** The big challenge drops to every phone with its twist and a
+      three-day deadline. Before the merge it is tribe against tribe. After it,
+      everybody plays for their own immunity.
+   3. **Saturday and Sunday.** After the merge, a quick-fire runs for 24 hours over
+      the weekend. No immunity: it pays reputation and idol clues, and it keeps the
+      flattest part of the week warm.
+   4. **Monday night.** The big challenge closes and the host says which tribe is
+      going to council. Everything is in and stamped, and from
       here the week is politics. A team that thinks an entry is dodgy raises it to
       the bunker now.
-   5. **Tuesday.** The host scores every entry and announces immunity. If an entry
-      is disputed, the bunker panel has a full day to rule on it.
+   5. **Tuesday.** If an entry is disputed, the bunker panel has a full day to rule
+      on it, and the host says so if a ruling changes which tribe lost. Before the
+      merge this is also when the quick-fire runs, noon to ten at night. Both
+      tribes play the same one. The best in the losing tribe cannot be voted out on
+      Wednesday. The best in the winning tribe gets an idol clue.
    6. **Wednesday.** Everybody knows who is immune and has all day to do something
       about it. Tribal council at the set time: secret votes, revealed one by one,
-      and at least one player goes to Exile Island. Early weeks send three.
+      and at least one player goes to Exile Island. Before the merge only the
+      losing tribe is there.
       Some weeks **Who's the Target?** drops late that afternoon with no warning:
       an hour to scheme, one secret pick each, and whoever is picked most starts
       council with one vote already against them.
@@ -607,6 +615,9 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 | Players who drop out or don't pay | Payment gates entry, so the unpaid never join. No refunds once a game starts. The organiser evacuates a dropout: removed at once, no Exile place, no jury seat |
 | What replaced Secret Allocation | Who's the Target? An hour's scheming on council day, dropped with no warning. One pick each, not a ranked three, and you can change it until the hour is up. The app reads out how many picked each player and never who did. Most picked starts council with one vote against them, and a tie puts one on each. It makes nobody immune, so it runs beside the immunity challenge and not in place of it. Les's call, 17 December 2026 |
 | What replaced Hold the Rope | Chase the Crab. The finger still stays down, but crabs pop up and it has to slide onto each one in time, faster and faster. Three goes, longest counts. A straight hold was won by whoever had the most patience. Les's call, 17 December 2026 |
+| Who goes to council before the merge | Only the tribe that loses the week's big challenge. Both tribes then play the same quick-fire: on the losing side the best player is safe, on the winning side they get an idol clue. After the merge everybody plays for themselves. Torches are lighter early (2, 2, 3 out of one tribe) and heavier later (3, 3, 3, 2), so a tribe that loses three in a row still has three people. A season too short for that, like a three-week Mini, has everybody voting together. Les's call, 17 December 2026 |
+| When the two tribes cannot be separated | Level on score goes to the tribe more of whom had a go, then to the smaller tribe, then a draw. Somebody always goes to council |
+| How big the jury is | Eight jurors and the Exile champion in a Classic season of twenty, so nine. The planner moves a torch between weeks to keep it odd |
 | Hints in Break the Code | As many as you ask for, in the same order for everybody: two letters, a word, how the code works, then a word at a time. Fewest hints wins and a tie goes to the quicker player. Without them most people had no way in. Les's call, 17 December 2026 |
 | Late joiners and replacements | Somebody new can come onto the island up until the first council, and not after: once votes have been cast a newcomer walks into a game they had no part in. The organiser brings them in from the roster. A late joiner goes into the smaller tribe. A replacement takes an evacuated dropout's tribe and nothing else: no idols, no advantages, no reputation carried over. The host welcomes them either way. Les's call, 13 December 2026 |
 | What somebody sees before there is an invite | The front page, and only that: the sunset lifts away as they scroll, the island is underneath, and ten short stops come up one at a time, from setting up to the finale. The same for everybody, sent or stumbled in, with no sign-in. Setting up a season is the second page, reached from the end of the trail. Les's call, 17 December 2026 |
@@ -672,9 +683,12 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
       they were chosen. The obvious currency is reputation. The old question — how
       many requests a team gets, and whether it scales with the format — resolves
       into this one
-- [ ] **Pre-merge immunity: individual, one per tribe?** Both tribes vote every
-      week, so immunity cannot be a tribal prize: a tribe that won safety would not
-      be voting. It has to be something and it is written down nowhere
+- [x] ~~Pre-merge immunity: individual, one per tribe?~~ The big challenge is
+      tribe against tribe and only the losers vote, so the winning tribe needs no
+      immunity. One of the losers earns it in Tuesday's quick-fire
+- [ ] **Does the bigger tribe have an edge?** Tribes are scored on their best few,
+      as many as the smaller tribe has. Ten people's best four will usually beat
+      four people's only four, so a tribe that falls behind may keep falling
 - [ ] **Week one is too short.** A Monday start with a Wednesday council leaves week
       one two days, and the Monday deadline cuts the first challenge window to
       eleven hours. Recommend a start day at setup once the council night is
@@ -683,6 +697,6 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
       nothing is scheduled until the finale, which has no date. The team collage is
       the obvious filler: it is the only MVP feature that brings all twenty players
       back at once
-- [ ] **No result event is scheduled.** The immunity result decides who cannot be
-      voted out, and the plan has no slot for it. Announcing it Tuesday morning or
-      Tuesday night is the same rules and a different game
+- [x] ~~No result event is scheduled.~~ The host says which tribe lost the minute
+      the big challenge closes on Monday, and who is safe the minute the quick-fire
+      closes on Tuesday

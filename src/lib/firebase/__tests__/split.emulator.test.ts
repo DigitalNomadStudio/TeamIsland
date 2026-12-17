@@ -35,7 +35,7 @@ async function seed(seasonId: string, mode: TribeSplitMode) {
     id: seasonId, organiserId: "org", status: "inviting", merged: false, createdAt: AT, updatedAt: AT,
     setup: { name: "Split Island", hostId: "vela", playerCount: 8, tribeSplit: mode, chatOversight: "nobody", junior: false },
     plan: { exileReturnPeriods: [], periods: [{ index: 1, label: "Week 1", challenges: [], notes: [], playersRemaining: 5,
-      council: { at: new Date(COUNCIL).toISOString(), eliminations: 1, perTribe: true } }] },
+      council: { at: new Date(COUNCIL).toISOString(), eliminations: 1, losingTribeOnly: true } }] },
   } as unknown as Season);
   const names = ["ana", "ben", "cal", "dee", "eli", "fay"];
   for (const id of [...names, "gus"]) {

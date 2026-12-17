@@ -22,7 +22,6 @@ function council(voters: string[], immune: string[] = [], eliminations = 1) {
     period: 3,
     at: new Date(OPEN_AT).toISOString(),
     eliminations,
-    perTribe: false,
     players: voters.map((id) => ({ id })),
     immuneIds: immune,
   });
@@ -219,30 +218,27 @@ describe("which councils a night opens", () => {
   ];
   const base = { seasonId: "s1", period: 2, at: "2027-02-03T09:00:00.000Z", players };
 
-  it("opens one council for the whole season when tribes do not vote apart", () => {
-    const made = councilsTonight({ ...base, eliminations: 1, perTribe: false });
+  it("opens one council for the whole season once the tribes are one", () => {
+    const made = councilsTonight({ ...base, eliminations: 1 });
     expect(made).toHaveLength(1);
-    expect(made[0].id).toBe("p2");
+    expect(made[0]).toMatchObject({ id: "p2", tribeId: undefined });
     expect(made[0].voterIds).toHaveLength(5);
-    expect(made[0].tribeId).toBeUndefined();
   });
 
-  it("opens one per tribe, and the bigger tribe takes the odd torch", () => {
-    const made = councilsTonight({ ...base, eliminations: 3, perTribe: true });
-    expect(made.map((c) => [c.id, c.eliminations])).toEqual([
-      ["p2-sun", 2],
-      ["p2-moon", 1],
-    ]);
-    expect(made[1].voterIds).toEqual(["b1", "b2"]);
+  it("opens only the losing tribe's council before that", () => {
+    const made = councilsTonight({ ...base, eliminations: 1, losingTribeId: "sun" });
+    expect(made).toHaveLength(1);
+    expect(made[0]).toMatchObject({ id: "p2-sun", tribeId: "sun", voterIds: ["a1", "a2", "a3"], candidateIds: ["a1", "a2", "a3"] });
   });
 
-  it("splits an even count evenly", () => {
-    const made = councilsTonight({ ...base, eliminations: 2, perTribe: true });
-    expect(made.map((c) => c.eliminations)).toEqual([1, 1]);
+  it("brings the other tribe in when the losers are too few to vote alone", () => {
+    const [made] = councilsTonight({ ...base, eliminations: 1, losingTribeId: "moon" });
+    expect(made.id).toBe("p2");
+    expect(made.voterIds).toHaveLength(5);
   });
 
   it("passes immunity through", () => {
-    const [made] = councilsTonight({ ...base, eliminations: 1, perTribe: false, immuneIds: ["a2"] });
+    const [made] = councilsTonight({ ...base, eliminations: 1, immuneIds: ["a2"] });
     expect(made.immuneIds).toEqual(["a2"]);
   });
 });
