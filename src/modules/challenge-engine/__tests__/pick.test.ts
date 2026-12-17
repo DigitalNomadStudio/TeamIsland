@@ -85,7 +85,7 @@ describe("the catalogue", () => {
     expect(byId("A37").safetyNote).toBeTruthy();
   });
 
-  it("scores the hold on improvement, so the strongest hand does not win every week", () => {
+  it("scores the crab chase on improvement, so the quickest hand does not win every week", () => {
     expect(byId("A42").normalise).toBe("personal-best");
   });
 
@@ -302,8 +302,8 @@ describe("pickChallenges", () => {
   });
 
   it("names the slot it could not fill rather than failing quietly", () => {
-    const result = pickChallenges(args({ catalogue: [byId("A42")] }));
-    // A42 is immunity only, so every quick-fire goes unfilled.
+    const result = pickChallenges(args({ catalogue: [byId("A84")] }));
+    // A84 is immunity only, so every quick-fire goes unfilled.
     expect(result.unfilled).toBeGreaterThan(0);
     expect(result.warnings.join(" ")).toContain("quick-fire");
   });

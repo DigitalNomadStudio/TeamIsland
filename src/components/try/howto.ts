@@ -60,15 +60,16 @@ export const HOW_TO: Record<string, HowTo> = {
     worthKnowing: "In a season the wall opens once everybody's time is up. Here it opens straight away, the other players are made up, and your photo stays on your phone.",
   },
   A42: {
-    idea: "A test of staying power. Hold your finger on the screen longer than everybody else.",
+    idea: "A follow game. Keep one finger on the screen and slide it onto each crab that pops up, before it gets away.",
     steps: [
-      "Press and hold the big box with the clock in it.",
-      "Keep your finger there. Underneath, you can watch the others drop out.",
-      "Lift your finger or leave the app and your go is over.",
+      "Put a finger on the square. The clock starts, and the finger stays down.",
+      "A crab pops up with a circle around it. Slide onto it before the circle closes, and it goes home.",
+      "The next one is up straight away. They get faster and faster.",
+      "Miss one, or lift your finger, and that go is over. You get three goes, with new crabs each time.",
     ],
-    win: "Hold on the longest.",
+    win: "Your longest go counts, and the longest wins.",
     worthKnowing:
-      "The pretend players all give up within about four minutes. A real group could go for twenty or more. The twist is on trust, because the app can't check it.",
+      "I'd guess most people last thirty to forty seconds. Say if it gets too fast too soon, or not soon enough. In a season, after the first time, you would be ranked on how much you beat your own best.",
   },
   A09: {
     idea: "Everybody answers three questions about themselves, truthfully or not. Then everybody guesses who said what.",

@@ -114,14 +114,33 @@ export function distanceFrom(target: number, guess: number): number | null {
   return target - guess;
 }
 
+/** Chase the Crab: how near the middle of a crab the finger has to get, in per cent of the box. */
+export const CRAB_REACH = 13;
+
+/** Where the crabs come up, in per cent of the box. Never close to the last one, so none of them is a gift. */
+export function crabSpots(seed: string, count = 300): { x: number; y: number }[] {
+  const rand = mulberry32(seedFrom(`crabs:${seed}`));
+  const spots: { x: number; y: number }[] = [];
+  let last = { x: 50, y: 50 };
+  while (spots.length < count) {
+    const next = { x: Math.round(16 + rand() * 68), y: Math.round(16 + rand() * 68) };
+    if (Math.hypot(next.x - last.x, next.y - last.y) < (spots.length === 0 ? 28 : 38)) continue;
+    spots.push(next);
+    last = next;
+  }
+  return spots;
+}
+
 /**
- * Who else is still holding, for the live counter on Hold the Rope.
- *
- * Watching the counter is the entertainment, so it has to be there from the
- * first second rather than appearing when the first person drops. In a real
- * season these are live reads; seeded here so the screen can be built and
- * tested before there is a season behind it.
+ * How long a crab stays up, from how far into the go it came up. It starts easy and
+ * runs out somewhere past forty seconds, when no finger can get there in time. It goes
+ * by the clock and not by the count, so being quick never brings the hard ones sooner.
  */
+export function crabMs(elapsedMs: number): number {
+  return Math.max(250, Math.round(2_200 * Math.exp(-Math.max(0, elapsedMs) / 32_000)));
+}
+
+/** How long the pretend players lasted, for a timed challenge that hasn't said. */
 export function holdRivals(
   seed: string,
   playerNames: string[],

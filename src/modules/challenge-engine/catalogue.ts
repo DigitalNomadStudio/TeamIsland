@@ -124,16 +124,19 @@ const pairsInTheSand: Challenge = {
 };
 
 /**
- * A42. Real immunity drama from nothing but a finger and a counter — and the
- * one in the six that carries the PRD's fairness rule, because a hold scored
- * raw is a challenge the strongest hand wins every week.
+ * A42. Les's design, 17 December 2026, in place of Hold the Rope, which was won by
+ * whoever could be bothered leaving a finger on a screen for two hours. The finger
+ * still stays down. Now it has somewhere to be.
+ *
+ * It carries the PRD's fairness rule: after the first time, you are ranked on how much
+ * you beat your own best, so the same quick hand doesn't win every week.
  */
-const holdTheRope: Challenge = {
+const chaseTheCrab: Challenge = {
   id: "A42",
   packIds: [CORE_PACK_ID],
-  familyId: "hold",
-  name: "Hold the Rope",
-  type: "physical",
+  familyId: "chase",
+  name: "Chase the Crab",
+  type: "skill",
   kinds: ["immunity"],
   format: "hold",
   scoring: "longest",
@@ -143,22 +146,22 @@ const holdTheRope: Challenge = {
   media: "none",
   needsLocation: false,
   scope: "individual",
-  attempts: "one",
-  minutes: { typical: 20, cap: 40 },
+  attempts: "best-of-three",
+  minutes: { typical: 3 },
   players: { min: 1 },
   units: ["week", "night"],
   twists: [
-    { id: "A42-t1", kind: "rule", text: "Standing up for the whole hold." },
+    { id: "A42-t1", kind: "rule", text: "Thumbs only. No fingers." },
     { id: "A42-t2", kind: "rule", text: "Your other hand stays behind your back." },
   ],
   copy: {
-    drop: "Finger on the screen. Last one holding takes it.",
+    drop: "Crabs, all over the camp. One finger to see them off, and you can't lift it.",
     brief:
-      "Hold a finger on the screen. Lift it, leave the app or take a call and your go is over. You can see how many are still holding.",
+      "Hold a finger on the sand. A crab pops up, you slide onto it, and it goes home. They get faster and faster. Miss one or lift your finger and that go is over. Three goes, and your longest one counts.",
     proof: "The app keeps the time.",
-    recap: "It came down to who could sit still.",
+    recap: "The crabs won in the end. They always do.",
   },
-  safetyNote: "Rest the phone on something steady, and not anywhere you would mind dropping it.",
+  safetyNote: "Put the phone down on something flat. It's easier, and you won't drop it.",
 };
 
 /**
@@ -514,7 +517,7 @@ const splitTheDifference: Challenge = {
 /**
  * The five below close the second gap the draw found. Of the thirteen above,
  * only five can legally take an immunity slot — Who Said What, Lights in
- * Order, Hold the Rope, Best Caption and what A59 used to be — against seven
+ * Order, what A42 used to be, Best Caption and what A59 used to be — against seven
  * immunity slots in an eight-week season. Five families for seven weeks is
  * what left the season repeating itself.
  *
@@ -737,7 +740,7 @@ export const CATALOGUE: Challenge[] = [
   whoSaidWhat,
   lightsInOrder,
   pairsInTheSand,
-  holdTheRope,
+  chaseTheCrab,
   tenMinutesSomethingRed,
   bestCaption,
   whosTheTarget,

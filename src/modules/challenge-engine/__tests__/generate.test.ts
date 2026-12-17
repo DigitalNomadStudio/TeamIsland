@@ -6,6 +6,9 @@ import {
   barAt,
   distanceFrom,
   hiddenNumber,
+  CRAB_REACH,
+  crabMs,
+  crabSpots,
   holdRivals,
   huntColour,
   huntExample,
@@ -87,6 +90,25 @@ describe("distanceFrom", () => {
   it("puts a guess over the target out of it entirely", () => {
     // Not a very large number: going over is the risk, and it has to read as out.
     expect(distanceFrom(60, 61)).toBeNull();
+  });
+});
+
+describe("Chase the Crab", () => {
+  it("keeps every crab in the box and well away from the last one", () => {
+    for (const seed of ["a", "b", "c"]) {
+      const spots = crabSpots(seed);
+      expect(spots).toEqual(crabSpots(seed));
+      spots.forEach((s, i) => {
+        expect(Math.min(s.x, s.y, 100 - s.x, 100 - s.y)).toBeGreaterThan(CRAB_REACH);
+        if (i > 0) expect(Math.hypot(s.x - spots[i - 1].x, s.y - spots[i - 1].y)).toBeGreaterThan(2 * CRAB_REACH);
+      });
+    }
+  });
+
+  it("gets faster the whole way, until nobody could keep up", () => {
+    expect(crabMs(0)).toBeGreaterThan(2_000);
+    for (let s = 1; s < 60; s++) expect(crabMs(s * 1_000)).toBeLessThan(crabMs((s - 1) * 1_000));
+    expect(crabMs(60_000)).toBeLessThan(400);
   });
 });
 

@@ -35,8 +35,8 @@ import { DEMO_ABOUT, DEMO_ANSWERS } from "./demoGroup";
 import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
+import { ChaseTheCrab } from "./surfaces/ChaseTheCrab";
 import { BreakTheCode } from "./surfaces/BreakTheCode";
-import { HoldOn } from "./surfaces/HoldOn";
 import { Pairs } from "./surfaces/Pairs";
 import { PhotoBrief } from "./surfaces/PhotoBrief";
 import { OneNumber } from "./surfaces/OneNumber";
@@ -412,7 +412,7 @@ function Surface({
     case "sequence-memory":
       return <TapBack rounds={lightSequence(seed)} onDone={onDone} />;
     case "hold":
-      return <HoldOn rivals={holdRivals(seed, RIVALS)} onDone={onDone} />;
+      return <ChaseTheCrab seed={seed} names={RIVALS} onDone={onDone} />;
     case "quiz":
       return <TrueOrNot questions={loreRun(seed)} onDone={onDone} />;
     case "guess-number":
@@ -630,7 +630,7 @@ function describeShort(mode: Challenge["scoring"], value: number | null): string
 /** One go, said the way the player would say it. */
 function describeGo(challenge: Challenge, score: number): string {
   if (challenge.format === "sequence-memory") return `${score} ${score === 1 ? "round" : "rounds"}`;
-  if (challenge.format === "tilt-balance") return `${(score / 1000).toFixed(1)} seconds`;
+  if (challenge.format === "tilt-balance" || challenge.format === "hold") return `${(score / 1000).toFixed(1)} seconds`;
   if (challenge.scoring === "highest") return `${score} points`;
   return describeValue(challenge.scoring, score);
 }
