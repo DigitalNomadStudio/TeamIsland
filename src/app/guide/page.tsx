@@ -24,7 +24,7 @@ export default function GuidePage() {
       <GuideWalkthrough
         beats={onboardingScript({}, null)}
         hosts={HOSTS}
-        done={{ href: "/", label: "Back to the start" }}
+        done={{ href: "/", label: "Walk the island" }}
       />
     </main>
   );

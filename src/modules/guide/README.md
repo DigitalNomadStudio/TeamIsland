@@ -36,6 +36,12 @@ import { onboardingScript, guideSeasonFrom, scriptSeconds, recordingScript } fro
 - `everyGuideLine(hosts)` / `lineAudioSrc(line)` — every line any season can
   make Finn say, and where its recording lives.
 
+- `TOUR_STOPS` — the look around: ten stops in the order a season
+  runs, in plain words, for somebody who has not joined anything. The front page shows
+  them, `src/components/look/` draws them.
+- `headsUpMessage(link)` — what an organiser sends the group before there is
+  anything to join.
+
 The screens are `src/components/guide/`. A new player lands on
 `/season/[id]/guide` straight after taking a spot, and Finn hands them on to the
 departure lounge. `/guide` is the same walk-through for anybody, with both hosts

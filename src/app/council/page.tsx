@@ -18,7 +18,9 @@ export default function CouncilPage() {
         <Link href="/" className="font-display text-lg text-sand hover:text-gold">
           TeamIsland
         </Link>
-        <span className="text-xs tracking-[0.18em] text-mute uppercase">Council demo</span>
+        <Link href="/" className="text-sm text-mute underline hover:text-sand">
+          How a season runs
+        </Link>
       </nav>
       <CouncilPlay />
     </main>
