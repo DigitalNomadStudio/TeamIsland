@@ -1,7 +1,7 @@
 /**
  * Two of the challenges that are made of the other players: what they wrote, and who
- * they took a shot at. What they said is in `whosaid.ts`. Pure, and the same whether the people are real or
- * pretend.
+ * they want gone. What they said is in `whosaid.ts`. Pure, and the same whether the people
+ * are real or pretend.
  */
 /** Three favourites, and what each is worth. */
 export const CAPTION_POINTS = [3, 2, 1];
@@ -32,22 +32,24 @@ export function captionProblem(text: string, twistId: string | undefined, player
   return null;
 }
 
-/** Secret Allocation. What everybody starts with. */
-export const PLATES = 3;
-export const SHOTS = 3;
+/** Who's the Target. How long everybody gets to talk, and to settle on a name. */
+export const TARGET_MS = 60 * 60_000;
 
-/** How many shots one player may take at another, given the twist. */
-export function mostAtOne(twistId?: string): number {
-  if (twistId === "A59-t1") return SHOTS - 1;
-  if (twistId === "A59-t2") return 1;
-  return SHOTS;
+/** How many times you may change your mind, when the twist puts a limit on it. */
+export const TARGET_CHANGES = 1;
+
+/** How many people picked each player. A pick for yourself, or for nobody in it, counts for nothing. */
+export function targetCounts(playerIds: string[], picks: Record<string, string>): Record<string, number> {
+  const counts = Object.fromEntries(playerIds.map((id) => [id, 0]));
+  for (const [pickerId, id] of Object.entries(picks)) if (id !== pickerId && id in counts) counts[id] += 1;
+  return counts;
 }
 
-/** Each shot breaks a plate, until there are none left to break. Shots at yourself miss. */
-export function platesLeft(playerIds: string[], shots: Record<string, string[]>): Record<string, number> {
-  const left = Object.fromEntries(playerIds.map((id) => [id, PLATES]));
-  for (const [shooterId, targets] of Object.entries(shots)) {
-    for (const id of targets) if (id !== shooterId && left[id] > 0) left[id] -= 1;
-  }
-  return left;
+/**
+ * Who starts tribal council with a vote already against them: whoever was picked most.
+ * A tie puts one on each of them. Nobody, if nobody picked anybody.
+ */
+export function targeted(counts: Record<string, number>): string[] {
+  const most = Math.max(0, ...Object.values(counts));
+  return most === 0 ? [] : Object.keys(counts).filter((id) => counts[id] === most);
 }

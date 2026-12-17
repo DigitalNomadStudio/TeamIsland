@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { codeBroken, codedLine, pretendScores, seededOrder, steadyDrift, steadyRing } from "../generate";
-import {
-  PLATES,
-  SHOTS,
-  captionProblem,
-  captionScores,
-  mostAtOne,
-  platesLeft,
-} from "../group";
+import { getChallenge } from "../catalogue";
+import { captionProblem, captionScores, targetCounts, targeted } from "../group";
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => `seed-${i}`);
 
@@ -74,18 +68,22 @@ describe("Best Caption", () => {
   });
 });
 
-describe("Secret Allocation", () => {
-  it("breaks a plate a shot, and stops at none", () => {
-    const left = platesLeft(["a", "b", "c"], { a: ["b", "b", "c"], c: ["b", "b", "b"] });
-    expect(left).toEqual({ a: PLATES, b: 0, c: PLATES - 1 });
+describe("Who's the Target", () => {
+  it("counts who was picked, and not a pick for yourself or for nobody in the game", () => {
+    expect(targetCounts(["a", "b", "c"], { a: "b", b: "b", c: "zed", d: "c" })).toEqual({ a: 0, b: 1, c: 1 });
   });
 
-  it("ignores a shot at yourself or at nobody in the game", () => {
-    expect(platesLeft(["a", "b"], { a: ["a", "zed", "b"] })).toEqual({ a: PLATES, b: PLATES - 1 });
+  it("puts the target on whoever was picked most", () => {
+    expect(targeted({ a: 1, b: 3, c: 0 })).toEqual(["b"]);
   });
 
-  it("limits what can go on one player when the twist says so", () => {
-    expect([mostAtOne(), mostAtOne("A59-t1"), mostAtOne("A59-t2")]).toEqual([SHOTS, SHOTS - 1, 1]);
+  it("puts it on both of them when it's a tie, and on nobody when nobody picked", () => {
+    expect(targeted({ a: 2, b: 2, c: 1 })).toEqual(["a", "b"]);
+    expect(targeted({ a: 0, b: 0 })).toEqual([]);
+  });
+
+  it("is never dealt as an immunity or a quick-fire, because nobody wins it", () => {
+    expect(getChallenge("A59")?.kinds).toEqual([]);
   });
 });
 

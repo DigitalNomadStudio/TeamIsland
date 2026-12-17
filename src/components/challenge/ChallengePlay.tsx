@@ -40,7 +40,7 @@ import { HoldOn } from "./surfaces/HoldOn";
 import { Pairs } from "./surfaces/Pairs";
 import { PhotoBrief } from "./surfaces/PhotoBrief";
 import { OneNumber } from "./surfaces/OneNumber";
-import { SecretShots } from "./surfaces/SecretShots";
+import { PickTarget } from "./surfaces/PickTarget";
 import { SteadyHands } from "./surfaces/SteadyHands";
 import { StopOnMark } from "./surfaces/StopOnMark";
 import { TapBack } from "./surfaces/TapBack";
@@ -83,6 +83,12 @@ const WINDOW = {
   deadlineAt: "2027-02-08T09:00:00.000Z",
 };
 
+/** Council day, for the one that drops a few hours before the vote. */
+const COUNCIL_DAY = {
+  opensAt: "2027-02-10T06:00:00.000Z",
+  deadlineAt: "2027-02-10T07:00:00.000Z",
+};
+
 type Stage = "drop" | "brief" | "playing" | "done";
 
 /**
@@ -115,15 +121,15 @@ export function ChallengePlay({
   const [wall, setWall] = useState<WallResult | null>(null);
   const [rivals, setRivals] = useState<Record<string, number>>({});
 
+  const onCouncilDay = challenge.kinds.length === 0;
   const instance = live?.instance ?? openInstance({
     id: `demo-${challenge.id}`,
     seasonId: "demo",
     challenge,
     periodIndex: 3,
     kind: "immunity",
-    awardsImmunity: true,
-    opensAt: WINDOW.opensAt,
-    deadlineAt: WINDOW.deadlineAt,
+    awardsImmunity: !onCouncilDay,
+    ...(onCouncilDay ? COUNCIL_DAY : WINDOW),
     scope: "whole-game",
     eligiblePlayerIds: [ME, ...RIVALS],
     seed: `demo-seed-${challenge.id}${go > 0 ? `-${go}` : ""}`,
@@ -137,7 +143,7 @@ export function ChallengePlay({
   const takenAt = live
     ? (startedAt ?? instance.opensAt)
     : new Date((Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2).toISOString();
-  const step = live?.step ?? "Week 3 · Immunity";
+  const step = live?.step ?? (onCouncilDay ? "Week 3 · Council day" : "Week 3 · Immunity");
 
   function begin() {
     if (live) setStartedAt(new Date().toISOString());
@@ -206,8 +212,9 @@ export function ChallengePlay({
           What do I have to do?
         </button>
         <p className="mt-4 text-center text-sm text-mute">
-          This lands as a notification. The twist does not exist anywhere readable until the
-          moment it drops.
+          {onCouncilDay
+            ? "This lands as a notification, with no warning. Nobody knows it's coming, or when."
+            : "This lands as a notification. The twist does not exist anywhere readable until the moment it drops."}
         </p>
       </ChallengeShell>
     );
@@ -250,7 +257,9 @@ export function ChallengePlay({
           Start
         </button>
         <p className="mt-4 text-center text-sm text-mute">
-          {goesFor(challenge) > 1 ? "Three goes, and your best one counts." : "One go."} Works with no signal once it is open.
+          {onCouncilDay
+            ? "One hour from when it drops, whether you're there or not."
+            : `${goesFor(challenge) > 1 ? "Three goes, and your best one counts." : "One go."} Works with no signal once it is open.`}
         </p>
       </ChallengeShell>
     );
@@ -385,7 +394,7 @@ function Surface({
     case "caption":
       return <BestCaption seed={seed} twistId={twistId} names={RIVALS} onDone={onDone} />;
     case "allocation":
-      return <SecretShots seed={seed} twistId={twistId} names={RIVALS} onDone={onDone} />;
+      return <PickTarget seed={seed} twistId={twistId} names={RIVALS} recap={challenge.copy.recap} />;
     case "pairs":
       return (
         <Pairs

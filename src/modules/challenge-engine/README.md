@@ -3,7 +3,7 @@
 Twelve files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they shot at), `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -74,8 +74,8 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   a sequence a player has to tap back has to be the same for everybody in the season
   and replayable when somebody disputes it, and none of that survives being worked out
   in a render.
-- `peerQuiz`, `captionScores`, `platesLeft` — Who Said What, Best Caption and Secret
-  Allocation. They take player ids and don't care whether the people are real. Only the
+- `peerQuiz`, `captionScores`, `targetCounts`, `targeted` — Who Said What, Best Caption and Who's the
+  Target. They take player ids and don't care whether the people are real. Only the
   pretend group is wired up: a live season shows "isn't ready" for these three, because
   nothing yet collects the real answers, captions or votes.
 - `openInstance(args)` — draws the twist, freezes the field, lets entries in.
@@ -240,9 +240,8 @@ place to change each when the call is made.
   five ids are still open.
 - **Twelve players is the thin case now.** At 20 and 30 players an eight-week season
   draws seven different immunity challenges. At 12 it still draws one rematch in
-  about half of seeds, because `players.min` takes Secret Allocation (6) and Read the
-  Room (5) off the table once the sides have shrunk. Lowering those minimums would
-  make the number look better and the challenges worse, so they stand.
+  about half of seeds, because `players.min` takes Read the Room (5) off the table once the sides have shrunk. Lowering that minimum would
+  make the number look better and the challenge worse, so it stands.
 - **A02 Pairs in the Sand is an addition.** The proposal's six list A01 against
   `fastest`, but A01's own catalogue entry scores on the round reached, which is
   `progress`. Without A02 the seed set never exercises a timed challenge at all.

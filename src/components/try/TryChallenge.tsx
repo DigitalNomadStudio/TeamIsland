@@ -50,7 +50,7 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
   return (
     <div className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
       <h1 className="text-4xl text-sand">{challenge.name}</h1>
-      <p className="mt-2 text-sm text-mute">Allow about {challenge.minutes.typical} min</p>
+      <p className="mt-2 text-sm text-mute">{how?.time ?? `Allow about ${challenge.minutes.typical} min`}</p>
       {how ? (
         <>
           <p className="mt-4 text-lg leading-snug text-txt">{how.idea}</p>

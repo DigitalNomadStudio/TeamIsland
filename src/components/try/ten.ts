@@ -24,7 +24,7 @@ export const TEN: TenItem[] = [
   { id: "A09", decidedBy: "The app scores it. Most right wins.", ready: true },
   { id: "A71", decidedBy: "The other players pick their favourites.", ready: true },
   { id: "A86", decidedBy: "The app times it. Your longest go counts.", ready: true },
-  { id: "A59", decidedBy: "The app counts the plates. Most left wins.", ready: true },
+  { id: "A59", decidedBy: "Everybody picks somebody. Nobody wins, but somebody loses.", ready: true },
   { id: "A42", decidedBy: "The app times it. Longest wins.", ready: true },
   { id: "A84", decidedBy: "The app times it. Quickest wins.", ready: true },
 ];

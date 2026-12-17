@@ -83,6 +83,9 @@ A standard season is 20 players over about eight weeks of pre-season, but season
    6. **Wednesday.** Everybody knows who is immune and has all day to do something
       about it. Tribal council at the set time: secret votes, revealed one by one,
       and at least one player goes to Exile Island. Early weeks send three.
+      Some weeks **Who's the Target?** drops late that afternoon with no warning:
+      an hour to scheme, one secret pick each, and whoever is picked most starts
+      council with one vote already against them.
 5. **Merge.** Around halfway, the tribes merge into one with a new name and bandana colour. Challenges become individual.
 6. **Return.** One Exile Island player wins the return duel and re-enters around week five or six. The duel goes on recent form, not the season ladder, so an early exit cannot win it by having been there longest.
 7. **Finale.** The last two or three face a jury of voted-out players. The organiser chooses at setup whether the last tribal council and the winner reveal happen in person at a function, run from the app, or fully remotely on everyone's phones. The remote flow is the base system; the in-person version is the same flow driven from one device on the big screen.
@@ -602,6 +605,7 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 | Season length and challenge frequency | A setup option, not a fixed rule. Presets (Classic 8 weeks, Blitz 8 nights, Mini 3 weeks) plus custom, with a live breakdown shown before the organiser confirms |
 | Who pays the $5 | A setup option with two modes: pay as you play (a payment link with each invite), or one payment for the game (a single link the organiser pays). Both are MVP |
 | Players who drop out or don't pay | Payment gates entry, so the unpaid never join. No refunds once a game starts. The organiser evacuates a dropout: removed at once, no Exile place, no jury seat |
+| What replaced Secret Allocation | Who's the Target? An hour's scheming on council day, dropped with no warning. One pick each, not a ranked three, and you can change it until the hour is up. The app reads out how many picked each player and never who did. Most picked starts council with one vote against them, and a tie puts one on each. It makes nobody immune, so it runs beside the immunity challenge and not in place of it. Les's call, 17 December 2026 |
 | Late joiners and replacements | Somebody new can come onto the island up until the first council, and not after: once votes have been cast a newcomer walks into a game they had no part in. The organiser brings them in from the roster. A late joiner goes into the smaller tribe. A replacement takes an evacuated dropout's tribe and nothing else: no idols, no advantages, no reputation carried over. The host welcomes them either way. Les's call, 13 December 2026 |
 | What somebody sees before there is an invite | The front page, and only that: the sunset lifts away as they scroll, the island is underneath, and ten short stops come up one at a time, from setting up to the finale. The same for everybody, sent or stumbled in, with no sign-in. Setting up a season is the second page, reached from the end of the trail. Les's call, 17 December 2026 |
 | How players are invited | Two ways, used together or alone. Hand-picked invites first, each with a spot held, then a group link that is first in, best dressed. An organiser may want ten particular people from ten different groups before opening it up. Les's call, 16 December 2026 |
