@@ -675,18 +675,18 @@ const steadyHands: Challenge = {
   media: "none",
   needsLocation: false,
   scope: "individual",
-  attempts: "best-of-many",
+  attempts: "best-of-three",
   minutes: { typical: 10, cap: 20 },
   players: { min: 1 },
   units: ["week", "night"],
   twists: [
     { id: "A86-t1", kind: "rule", text: "Standing up, with the phone on your flat palm." },
-    { id: "A86-t2", kind: "rule", text: "Your weaker hand only." },
+    { id: "A86-t2", kind: "rule", text: "Two hands on the phone, all the way through." },
   ],
   copy: {
     drop: "Keep it level. The moment it tips, you are done.",
     brief:
-      "Hold the phone flat and keep the marker inside the ring. It drifts, and it gets harder the longer you last. Your best go counts.",
+      "Hold the phone flat and keep the marker inside the ring. It drifts, and it gets harder the longer you last. Three goes, and your best one counts.",
     proof: "The app keeps the time.",
     recap: "Hands were shaking by the end of it.",
   },

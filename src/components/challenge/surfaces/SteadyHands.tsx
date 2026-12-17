@@ -9,7 +9,7 @@ import { SurfaceDone } from "./SurfaceDone";
 /** Long enough to get the phone level before it counts. */
 const READY_MS = 3_000;
 /** How many degrees of tilt the edge of the dial stands for. */
-const DIAL = 24;
+const DIAL = 22;
 
 const NEEDS_A_PHONE = "This one needs a phone. Nothing here can feel itself tip.";
 
@@ -19,7 +19,8 @@ type Asks = { requestPermission?: () => Promise<"granted" | "denied"> };
 
 /**
  * Steady Hands. The marker rolls the way the phone tips, and wanders by itself as well,
- * so a phone on a table loses and a hand that corrects for it wins. Best go counts.
+ * so a phone on a table loses and a hand that corrects for it wins. This is one go. The
+ * three goes, and which one counts, are dealt with outside it.
  */
 export function SteadyHands({
   seed,
@@ -31,9 +32,10 @@ export function SteadyHands({
   onDone: (result: SurfaceResult) => void;
 }) {
   const [view, setView] = useState<{ at: Reading; ms: number } | null>(null);
-  const [goes, setGoes] = useState<number[]>([]);
+  /** How long they lasted, once it has tipped. */
+  const [lasted, setLasted] = useState<number | null>(null);
+  const top = useRef<HTMLDivElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
   /** Ends the go in progress: the sensor, the drawing and the screen staying on. */
   const stop = useRef<() => void>(() => {});
 
@@ -53,6 +55,9 @@ export function SteadyHands({
         return setProblem("We weren't allowed to feel the phone tip. On a phone, close the page, open it again, and say yes when it asks.");
       }
     }
+
+    // The whole dial and the time, without the heading and the twist above them.
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
     let tilt: Reading | null = null;
     let frame = 0;
@@ -104,7 +109,8 @@ export function SteadyHands({
       if (ms >= 0 && (left || Math.hypot(at.x, at.y) > steadyRing(ms))) {
         stop.current();
         setView(null);
-        setGoes((was) => [...was, Math.max(0, left ? last - from : ms)]);
+        setLasted(Math.max(0, left ? last - from : ms));
+        window.scrollTo(0, 0);
         return;
       }
       last = now;
@@ -114,16 +120,16 @@ export function SteadyHands({
     frame = requestAnimationFrame(step);
   }
 
-  const best = Math.max(0, ...goes);
-
-  if (sent) {
+  if (lasted !== null) {
+    const result = { score: lasted, rivals: pretendScores(seed, names, 14_000, 70_000) };
     return (
       <SurfaceDone
-        heading={`${secs(best)} seconds`}
-        tone="gold"
-        onSubmit={() => onDone({ score: best, rivals: pretendScores(seed, names, 6_000, 55_000) })}
+        heading={`${secs(lasted)} seconds`}
+        tone={lasted >= 30_000 ? "gold" : "fire"}
+        onSubmit={() => onDone(result)}
+        onStop={() => onDone({ ...result, stop: true })}
       >
-        Your best of {goes.length} {goes.length === 1 ? "go" : "goes"}.
+        {lasted >= 30_000 ? "Steady as a rock." : "It tipped."}
       </SurfaceDone>
     );
   }
@@ -132,20 +138,20 @@ export function SteadyHands({
   const spot = (n: number) => 50 + Math.max(-1, Math.min(1, n / DIAL)) * 46;
   const close = view !== null && Math.hypot(view.at.x, view.at.y) > ring * 0.7;
 
-  let big = goes.length > 0 ? secs(goes[goes.length - 1]) : "0.0";
-  let words = goes.length > 0 ? `It tipped. Your best is ${secs(best)} seconds.` : "Hold the phone flat, screen up";
+  let big = "0.0";
+  let words = "Hold the phone flat, screen up";
   if (view) {
     big = view.ms < 0 ? String(Math.ceil(-view.ms / 1000)) : secs(view.ms);
     words = view.ms < 0 ? "Get it level" : "Keep it in the ring";
   }
 
   return (
-    <div className="select-none">
+    <div ref={top} className="scroll-mt-20 select-none">
       <svg
         viewBox="0 0 100 100"
         role="img"
         aria-label="A dial with a ring in the middle and a marker that rolls when the phone tips"
-        className="mx-auto w-full max-w-72"
+        className="mx-auto w-full max-w-96"
       >
         <circle cx="50" cy="50" r="48" fill="var(--color-night-2)" stroke="var(--color-edge)" />
         <circle
@@ -171,24 +177,13 @@ export function SteadyHands({
       {problem ? <p className="mt-3 rounded-xl border border-fire p-3 text-sm text-fire">{problem}</p> : null}
 
       {view ? null : (
-        <div className="mt-5 grid gap-3">
-          <button
-            type="button"
-            onClick={() => void start()}
-            className="w-full rounded-full bg-fire py-4 font-semibold text-night"
-          >
-            {goes.length > 0 ? "Go again" : "I'm holding it flat"}
-          </button>
-          {goes.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setSent(true)}
-              className="w-full rounded-full border border-gold py-3 text-gold"
-            >
-              My best will do
-            </button>
-          ) : null}
-        </div>
+        <button
+          type="button"
+          onClick={() => void start()}
+          className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night"
+        >
+          I&apos;m holding it flat
+        </button>
       )}
     </div>
   );

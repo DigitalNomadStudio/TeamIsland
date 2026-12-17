@@ -95,15 +95,15 @@ export const HOW_TO: Record<string, HowTo> = {
   A86: {
     idea: "A balancing game. Tip the phone to keep a marker inside a ring. This one only works on a phone.",
     steps: [
-      "Hold your phone flat, screen facing up.",
+      "Hold your phone flat, screen facing up. One hand or two, unless the twist says.",
       "Tap \"I'm holding it flat\", and say yes if your phone asks about motion. You get three seconds to settle.",
-      "The marker rolls the way the phone tips, and it wanders by itself too. Tip the phone gently to bring it back.",
+      "The marker rolls the way the phone tips, and it wanders by itself too. Tip the phone gently the other way to bring it back.",
       "The ring slowly closes in. When the marker leaves it, that go is over.",
-      "Go again as many times as you like, then tap \"My best will do\".",
+      "That's one go. You get three, and the marker wanders differently each time.",
     ],
-    win: "The longest single go.",
+    win: "Your best go counts, and the longest wins.",
     worthKnowing:
-      "Putting the phone on a table doesn't help, because the marker wanders off. In a season, after the first time, you would be ranked on how much you beat your own best.",
+      "Putting the phone on a table doesn't help. The marker wanders off in about twenty seconds. In a season, after the first time, you would be ranked on how much you beat your own best.",
   },
   A59: {
     idea: "Three shots, three plates each, and nobody sees who you aimed at until it is too late.",
