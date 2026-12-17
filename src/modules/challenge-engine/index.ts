@@ -41,10 +41,20 @@ export {
   captionProblem,
   captionScores,
   mostAtOne,
-  peerQuestions,
   platesLeft,
 } from "./group";
-export type { PeerFact, PeerQuestion } from "./group";
+export {
+  ANSWER_LENGTH,
+  PICKING_MS,
+  QUESTIONS_EACH,
+  QUESTION_BANK,
+  QUESTION_TOPICS,
+  answerProblem,
+  askedQuestion,
+  peerQuiz,
+  pickProblem,
+} from "./whosaid";
+export type { AskedQuestion, PeerQuestion, SaidAnswer } from "./whosaid";
 export type { IslandSymbol, LoreQuestion, Mark, PairSymbol } from "./generate";
 export {
   FAMILY_COOLDOWN,

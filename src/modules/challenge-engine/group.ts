@@ -1,37 +1,8 @@
 /**
- * The three challenges that are made of the other players: what they said, what they
- * wrote, and who they took a shot at. Pure, and the same whether the people are real or
+ * Two of the challenges that are made of the other players: what they wrote, and who
+ * they took a shot at. What they said is in `whosaid.ts`. Pure, and the same whether the people are real or
  * pretend.
  */
-import { seededOrder } from "./generate";
-
-/** Something a player has told the island. */
-export interface PeerFact {
-  playerId: string;
-  /** As they said it: "I have never seen snow." */
-  said: string;
-  /** As the question: "Who has never seen snow?" */
-  asks: string;
-}
-
-export interface PeerQuestion {
-  asks: string;
-  answerId: string;
-  /** Four players, the right one among them. */
-  optionIds: string[];
-}
-
-/** Who Said What. The same questions in the same order for everybody. */
-export function peerQuestions(seed: string, facts: PeerFact[], length = 8): PeerQuestion[] {
-  const everyone = [...new Set(facts.map((f) => f.playerId))];
-  return seededOrder(facts, `${seed}:questions`)
-    .slice(0, length)
-    .map((f) => {
-      const others = seededOrder(everyone.filter((id) => id !== f.playerId), `${seed}:${f.asks}`).slice(0, 3);
-      return { asks: f.asks, answerId: f.playerId, optionIds: seededOrder([f.playerId, ...others], `${seed}:${f.asks}:in`) };
-    });
-}
-
 /** Three favourites, and what each is worth. */
 export const CAPTION_POINTS = [3, 2, 1];
 

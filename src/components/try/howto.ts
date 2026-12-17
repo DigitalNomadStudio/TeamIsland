@@ -69,15 +69,16 @@ export const HOW_TO: Record<string, HowTo> = {
       "The pretend players all give up within about four minutes. A real group could go for twenty or more. The twist is on trust, because the app can't check it.",
   },
   A09: {
-    idea: "A quiz about the other players. How well have you been listening to them?",
+    idea: "Everybody answers three questions about themselves, truthfully or not. Then everybody guesses who said what.",
     steps: [
-      "Meet the group. Each pretend player tells you two things about themselves. Take as long as you like.",
-      "Tap \"I've got them. Ask me\". The clock starts, and you can't go back.",
-      "Answer eight questions, like \"Who has never seen snow?\". You get four names to pick from.",
+      "Part one. Pick three questions out of a hundred. Once one is picked, nobody else can have it.",
+      "Write a short answer to each. You have five minutes. Tell the truth, or lie.",
+      "Part two. You see an answer with no name on it, and four players. Tap who you think said it.",
+      "There are eight to guess. You're never asked about your own.",
     ],
     win: "Most right. A tie goes to the quicker player.",
     worthKnowing:
-      "In a season there is no reading page. You would know these things from the chats, or you wouldn't. We still have to decide where the questions come from: what people write when they join, or what they say along the way.",
+      "In a season the two parts would be on different days, so everybody has time to answer. Here the other players have already picked theirs, so some questions are gone.",
   },
   A71: {
     idea: "Everybody writes a caption for the same picture, then votes for the funniest without knowing who wrote it.",

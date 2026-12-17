@@ -1,9 +1,9 @@
 # Challenge engine
 
-Eleven files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Twelve files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
-surface needs, `group.ts` the three challenges made of the other players (what they
-said, what they wrote, who they shot at), `goes.ts` having three goes with the
+surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
+What, `group.ts` the other two made of the other players (what they wrote, who they shot at), `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -74,7 +74,7 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   a sequence a player has to tap back has to be the same for everybody in the season
   and replayable when somebody disputes it, and none of that survives being worked out
   in a render.
-- `peerQuestions`, `captionScores`, `platesLeft` — Who Said What, Best Caption and Secret
+- `peerQuiz`, `captionScores`, `platesLeft` — Who Said What, Best Caption and Secret
   Allocation. They take player ids and don't care whether the people are real. Only the
   pretend group is wired up: a live season shows "isn't ready" for these three, because
   nothing yet collects the real answers, captions or votes.

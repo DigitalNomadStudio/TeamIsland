@@ -2,32 +2,39 @@
 
 import { useRef, useState } from "react";
 import { nowMs } from "@/modules/game-core";
-import { pretendScores, type PeerFact, type PeerQuestion } from "@/modules/challenge-engine";
+import { peerQuiz, pretendScores, type SaidAnswer } from "@/modules/challenge-engine";
 import type { SurfaceResult } from "../ChallengePlay";
+import { PickQuestions } from "./PickQuestions";
 import { SurfaceDone } from "./SurfaceDone";
 
+const ME = "you";
+
 /**
- * Who Said What. In a season you would know these from weeks of chatting. Trying it
- * alone there are no weeks, so the pretend players introduce themselves first, and the
- * clock doesn't start until the questions do.
+ * Who Said What. Part one is your own answers and part two is the quiz on everybody
+ * else's. In a season you would know these people. Trying it alone you don't, so there
+ * is a line about each of them to read in between, and it never gives an answer away.
  */
 export function WhoSaidWhat({
-  facts,
-  questions,
+  answers,
+  about,
   seed,
   names,
   onDone,
 }: {
-  facts: PeerFact[];
-  questions: PeerQuestion[];
+  answers: SaidAnswer[];
+  /** Who the pretend players are, by name. */
+  about: Record<string, string>;
   seed: string;
   names: string[];
   onDone: (result: SurfaceResult) => void;
 }) {
+  const [mine, setMine] = useState<SaidAnswer[] | null>(null);
+  /** The answer we're up to. Null until part two starts. */
   const [at, setAt] = useState<number | null>(null);
   const [picks, setPicks] = useState<string[]>([]);
   const [result, setResult] = useState<SurfaceResult | null>(null);
   const startedAt = useRef<number | null>(null);
+  const questions = peerQuiz(seed, answers, ME);
 
   function start() {
     startedAt.current = nowMs();
@@ -45,31 +52,58 @@ export function WhoSaidWhat({
       secondary: nowMs() - (startedAt.current ?? nowMs()),
       rivals: pretendScores(seed, names, 2, questions.length),
     });
+    window.scrollTo(0, 0);
+  }
+
+  if (mine === null) {
+    return (
+      <PickQuestions
+        me={ME}
+        others={answers}
+        onDone={(said) => {
+          setMine(said);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
   }
 
   if (result) {
+    const spotted = pretendScores(`${seed}:spotted`, mine.map((a) => a.questionId), 1, names.length - 1);
     return (
       <SurfaceDone
         heading={`${result.score} out of ${questions.length}`}
         tone={result.score > questions.length / 2 ? "gold" : "fire"}
         onSubmit={() => onDone(result)}
       >
-        <ul className="space-y-2 text-left text-sm">
+        <ul className="space-y-3 text-left text-sm">
           {questions.map((q, i) => {
             const right = picks[i] === q.answerId;
             return (
-              <li key={q.asks} className="flex gap-2">
+              <li key={q.questionId} className="flex gap-2">
                 <span role="img" aria-label={right ? "Right" : "Wrong"} className={right ? "text-leaf" : "text-fire"}>
                   {right ? "✓" : "✕"}
                 </span>
                 <span>
-                  {q.asks} <strong className="text-sand">{q.answerId}</strong>
+                  &ldquo;{q.said}&rdquo; was <strong className="text-sand">{q.answerId}</strong>
                   {right ? "" : `, not ${picks[i]}`}
                 </span>
               </li>
             );
           })}
         </ul>
+        {mine.length > 0 ? (
+          <>
+            <p className="mt-5 text-left font-display text-xl text-gold">And yours</p>
+            <ul className="mt-2 space-y-2 text-left text-sm">
+              {mine.map((a) => (
+                <li key={a.questionId}>
+                  &ldquo;{a.said}&rdquo;: {spotted[a.questionId]} of {names.length} knew it was you.
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </SurfaceDone>
     );
   }
@@ -77,25 +111,24 @@ export function WhoSaidWhat({
   if (at === null) {
     return (
       <div>
-        <p className="text-txt">
-          Meet the group. Read as long as you like, because you can&apos;t come back to this page.
+        <div className="rounded-2xl border border-edge bg-night-2 p-5">
+          <p className="font-display text-2xl text-sand">Part two. Who said it?</p>
+          <p className="mt-2 text-txt">
+            You see an answer with the name taken off, and four players. Tap the one you think said it.
+          </p>
+        </div>
+        <p className="mt-5 text-txt">
+          In a season you&apos;d know these people. Here they&apos;re pretend, so this is who they are.
         </p>
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-3 space-y-2">
           {names.map((name) => (
             <li key={name} className="rounded-2xl border border-edge bg-night-2 px-4 py-3">
-              <p className="font-semibold text-gold">{name}</p>
-              {facts
-                .filter((f) => f.playerId === name)
-                .map((f) => (
-                  <p key={f.said} className="mt-1 text-sm text-txt">
-                    {f.said}
-                  </p>
-                ))}
+              <span className="font-semibold text-gold">{name}.</span> <span className="text-txt">{about[name]}</span>
             </li>
           ))}
         </ul>
         <button type="button" onClick={start} className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night">
-          I&apos;ve got them. Ask me
+          Start the quiz
         </button>
       </div>
     );
@@ -105,12 +138,14 @@ export function WhoSaidWhat({
   return (
     <div>
       <p className="text-sm text-mute">
-        Question {at + 1} of {questions.length}
+        Answer {at + 1} of {questions.length}
       </p>
-      <p className="mt-3 flex min-h-28 items-center rounded-2xl border border-edge bg-night-2 p-5 text-xl leading-snug text-txt">
-        {q.asks}
-      </p>
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-3 flex min-h-36 flex-col justify-center rounded-2xl border border-edge bg-night-2 p-5">
+        <p className="text-sm text-mute">{q.asks}</p>
+        <p className="mt-2 font-display text-2xl leading-snug text-sand">&ldquo;{q.said}&rdquo;</p>
+      </div>
+      <p className="mt-4 text-center text-txt">Who said it?</p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
         {q.optionIds.map((id) => (
           <button
             key={`${at}-${id}`}

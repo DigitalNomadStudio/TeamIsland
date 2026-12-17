@@ -6,9 +6,7 @@ import {
   captionProblem,
   captionScores,
   mostAtOne,
-  peerQuestions,
   platesLeft,
-  type PeerFact,
 } from "../group";
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => `seed-${i}`);
@@ -54,31 +52,6 @@ describe("Steady Hands", () => {
     expect(steadyRing(0)).toBe(12);
     expect(steadyRing(45_000)).toBeLessThan(steadyRing(10_000));
     expect(steadyRing(500_000)).toBe(5);
-  });
-});
-
-describe("Who Said What", () => {
-  const facts: PeerFact[] = ["a", "b", "c", "d", "e"].flatMap((id) => [
-    { playerId: id, said: `${id} one`, asks: `Who is ${id} one?` },
-    { playerId: id, said: `${id} two`, asks: `Who is ${id} two?` },
-  ]);
-
-  it("offers four different people, with the right one among them", () => {
-    for (const seed of SEEDS) {
-      const asked = peerQuestions(seed, facts);
-      expect(asked).toHaveLength(8);
-      expect(new Set(asked.map((q) => q.asks)).size).toBe(8);
-      for (const q of asked) {
-        expect(new Set(q.optionIds).size).toBe(4);
-        expect(q.optionIds).toContain(q.answerId);
-        expect(facts.find((f) => f.asks === q.asks)?.playerId).toBe(q.answerId);
-      }
-    }
-  });
-
-  it("doesn't always put the right one in the same place", () => {
-    const places = SEEDS.flatMap((s) => peerQuestions(s, facts).map((q) => q.optionIds.indexOf(q.answerId)));
-    expect(new Set(places).size).toBe(4);
   });
 });
 

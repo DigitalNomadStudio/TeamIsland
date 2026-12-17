@@ -35,20 +35,20 @@ const whoSaidWhat: Challenge = {
   needsLocation: false,
   scope: "individual",
   attempts: "one",
-  minutes: { typical: 6 },
+  minutes: { typical: 8 },
   players: { min: 8 },
   units: ["week", "night"],
   seasonAware: true,
   twists: [
     { id: "A09-t1", kind: "rule", text: "No conferring. The chat is watched." },
-    { id: "A09-t2", kind: "rule", text: "Answer every question. A blank counts as wrong." },
+    { id: "A09-t2", kind: "rule", text: "One of your three answers has to be a lie." },
   ],
   copy: {
-    drop: "The island wants to know how well you have been listening.",
+    drop: "Three questions. Nobody said you had to tell the truth.",
     brief:
-      "Questions about the other players, drawn from what they have told the island. Answer as many as you can, as fast as you can.",
+      "Pick three questions and answer them, honestly or not. Then everybody's answers come back with no names on them, and you say who said what.",
     proof: "The app keeps the score.",
-    recap: "Some of you have been paying attention. Some of you have not.",
+    recap: "Some of you know each other well. Some of you lie well.",
   },
 };
 

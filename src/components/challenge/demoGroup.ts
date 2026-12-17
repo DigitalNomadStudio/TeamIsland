@@ -1,43 +1,75 @@
-import type { PeerFact } from "@/modules/challenge-engine";
+import type { SaidAnswer } from "@/modules/challenge-engine";
 
 /**
- * What the pretend players have said about themselves and what they would write, so the
+ * Who the pretend players are, what they have answered and what they would write, so the
  * challenges that are about the group can be tried by one person. A real season uses
  * the real people's words.
  */
-const SAID: Record<string, [said: string, asks: string][]> = {
-  Mia: [
-    ["I have never seen snow.", "Who has never seen snow?"],
-    ["I can't stand coriander.", "Who can't stand coriander?"],
-  ],
-  Jonno: [
-    ["I once got lost in a car park for an hour.", "Who got lost in a car park for an hour?"],
-    ["I still have my school hat.", "Who still has their school hat?"],
-  ],
-  Priya: [
-    ["I can ride a unicycle.", "Who can ride a unicycle?"],
-    ["I set four alarms every morning.", "Who sets four alarms every morning?"],
-  ],
-  Tane: [
-    ["I have a twin.", "Who has a twin?"],
-    ["I cry at ads with dogs in them.", "Who cries at ads with dogs in them?"],
-  ],
-  Dek: [
-    ["I have never had a cup of coffee.", "Who has never had a cup of coffee?"],
-    ["I name all my pot plants.", "Who names all their pot plants?"],
-  ],
-  Rosa: [
-    ["I was an extra in a film.", "Who was an extra in a film?"],
-    ["I can't whistle.", "Who can't whistle?"],
-  ],
-  Yusuf: [
-    ["I have broken the same toe twice.", "Who has broken the same toe twice?"],
-    ["I eat pizza with a knife and fork.", "Who eats pizza with a knife and fork?"],
-  ],
+const GROUP: Record<string, { about: string; said: [questionId: string, said: string][] }> = {
+  Mia: {
+    about: "Grew up in Darwin. Bakes bread all night, sleeps all day.",
+    said: [
+      ["confessions-5", "Seen snow"],
+      ["growing-up-4", "Mangoes after the rain"],
+      ["habits-1", "About three in the afternoon"],
+    ],
+  },
+  Jonno: {
+    about: "Drives a truck, sings in it, and loses everything.",
+    said: [
+      ["adventures-1", "A car park. For an hour."],
+      ["confessions-7", "Power ballads, very loudly"],
+      ["adventures-2", "Perth to Sydney, with one tape"],
+    ],
+  },
+  Priya: {
+    about: "Teaches science. Very organised. A bit of a show-off.",
+    said: [
+      ["show-off-1", "Riding a unicycle"],
+      ["at-home-1", "Jars. All labelled."],
+      ["growing-up-2", "First with my hand up"],
+    ],
+  },
+  Tane: {
+    about: "A farm boy with a twin brother. Soft as butter.",
+    said: [
+      ["confessions-6", "Ads with dogs in them"],
+      ["growing-up-3", "Milking before breakfast"],
+      ["oops-9", "Somebody who looks exactly like me"],
+    ],
+  },
+  Dek: {
+    about: "Never stops talking. Drinks tea by the bucket. Loves the garden.",
+    said: [
+      ["food-4", "Coffee"],
+      ["at-home-2", "All nine of my pot plants"],
+      ["habits-2", "Chatting"],
+    ],
+  },
+  Rosa: {
+    about: "Twenty years in the local theatre. Does nothing quietly.",
+    said: [
+      ["adventures-10", "My elbow was in a film"],
+      ["confessions-1", "Whisper"],
+      ["show-off-6", "All the parts, and the songs"],
+    ],
+  },
+  Yusuf: {
+    about: "Very neat. Very polite. Very unlucky with furniture.",
+    said: [
+      ["oops-1", "Same toe, same table, twice"],
+      ["food-3", "Pizza, with a knife and fork"],
+      ["at-home-7", "Ironing my socks"],
+    ],
+  },
 };
 
-export const DEMO_FACTS: PeerFact[] = Object.entries(SAID).flatMap(([playerId, lines]) =>
-  lines.map(([said, asks]) => ({ playerId, said, asks })),
+export const DEMO_ANSWERS: SaidAnswer[] = Object.entries(GROUP).flatMap(([playerId, { said }]) =>
+  said.map(([questionId, words]) => ({ playerId, questionId, said: words })),
+);
+
+export const DEMO_ABOUT: Record<string, string> = Object.fromEntries(
+  Object.entries(GROUP).map(([name, { about }]) => [name, about]),
 );
 
 export const CAPTION_SCENES = ["crab", "pelican", "coconut"] as const;
