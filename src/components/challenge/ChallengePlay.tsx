@@ -16,7 +16,6 @@ import {
   markRun,
   openInstance,
   pairsBoard,
-  peerQuestions,
   rankEntries,
   runAutoChecks,
   scoreEntry,
@@ -32,7 +31,7 @@ import {
 import { Goes } from "./Goes";
 import { ChallengeShell } from "./ChallengeShell";
 import { DemoWall, type WallResult } from "./DemoWall";
-import { DEMO_FACTS } from "./demoGroup";
+import { DEMO_ABOUT, DEMO_ANSWERS } from "./demoGroup";
 import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
@@ -376,8 +375,8 @@ function Surface({
     case "peer-quiz":
       return (
         <WhoSaidWhat
-          facts={DEMO_FACTS}
-          questions={peerQuestions(seed, DEMO_FACTS)}
+          answers={DEMO_ANSWERS}
+          about={DEMO_ABOUT}
           seed={seed}
           names={RIVALS}
           onDone={onDone}

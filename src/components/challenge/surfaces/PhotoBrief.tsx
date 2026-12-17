@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { HUNT_MS, type HuntColour } from "@/modules/challenge-engine";
-import { nowMs } from "@/modules/game-core";
 import type { SurfaceResult } from "../ChallengePlay";
 import { CameraPractice } from "./CameraPractice";
 import { CameraView, takePicture, useCamera, type PhotoStamp } from "./camera";
+import { clock, useCountdown } from "./countdown";
 import { SurfaceDone } from "./SurfaceDone";
 
 /**
@@ -44,41 +44,16 @@ export function PhotoBrief({
   const [shot, setShot] = useState<string | null>(null);
   /** A smaller copy of the stamped picture, which is what is sent in and what the bunker shows. */
   const [proof, setProof] = useState<string | null>(null);
-  const startedAt = useRef<number | null>(null);
   const [takenAfterMs, setTakenAfterMs] = useState(0);
-  const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
-  /** Time left to take the photo. Null until the colour is shown. */
-  const [leftMs, setLeftMs] = useState<number | null>(null);
-
-  function stopClock() {
-    if (ticker.current !== null) clearInterval(ticker.current);
-    ticker.current = null;
-  }
-
-  // Cleanup only. Nothing sets state in the effect body.
-  useEffect(() => stopClock, []);
-
   /** The colour and the clock arrive together, so nobody gets a head start. */
-  function reveal() {
-    if (startedAt.current !== null) return;
-    const from = nowMs();
-    startedAt.current = from;
-    setLeftMs(HUNT_MS);
-    ticker.current = setInterval(() => {
-      const left = Math.max(0, HUNT_MS - (nowMs() - from));
-      setLeftMs(left);
-      if (left > 0) return;
-      stopClock();
-      stop();
-    }, 250);
-  }
+  const { leftMs, start: reveal, spentMs } = useCountdown(HUNT_MS, stop);
 
   function shoot() {
     const canvas = takePicture(videoRef.current, { label: colour.name, stamp, note: twist });
     if (!canvas) return;
 
     // Taking it is what has to beat the clock, not sending it.
-    setTakenAfterMs(startedAt.current === null ? 0 : nowMs() - startedAt.current);
+    setTakenAfterMs(spentMs());
     setShot(canvas.toDataURL("image/jpeg", 0.85));
     setProof(smallCopy(canvas));
     stop();
@@ -198,12 +173,6 @@ export function PhotoBrief({
       </p>
     </div>
   );
-}
-
-/** Minutes and seconds left, rounded up so it reads 10:00 at the start. */
-function clock(ms: number): string {
-  const total = Math.ceil(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
 /** The stamped picture scaled down to send: small enough to keep beside the entry, big enough to judge. */

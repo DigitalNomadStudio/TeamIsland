@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HUNT_FRAMES, HuntShow } from "./HuntShow";
 import { LIGHTS_FRAMES, LightsShow } from "./LightsShow";
 import { MARK_FRAMES, MarkShow } from "./MarkShow";
+import { WHO_FRAMES, WhoShow } from "./WhoShow";
 
 /** One moment of a "Show me": how long it stays up, and what the host would say over it. */
 export interface Frame {
@@ -17,6 +18,7 @@ export interface Frame {
  */
 const SHOWS: Record<string, { frames: Frame[]; draw: (at: number) => React.ReactNode }> = {
   A01: { frames: LIGHTS_FRAMES, draw: (at) => <LightsShow frame={LIGHTS_FRAMES[at]} /> },
+  A09: { frames: WHO_FRAMES, draw: (at) => <WhoShow frame={WHO_FRAMES[at]} /> },
   A37: { frames: HUNT_FRAMES, draw: (at) => <HuntShow frame={HUNT_FRAMES[at]} /> },
   A63: { frames: MARK_FRAMES, draw: (at) => <MarkShow frame={MARK_FRAMES[at]} /> },
 };
