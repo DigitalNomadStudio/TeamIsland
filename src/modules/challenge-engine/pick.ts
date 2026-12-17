@@ -116,6 +116,9 @@ interface FilterContext {
  * cannot fill this slot, and none of them is a preference.
  */
 function eligible(c: Challenge, ctx: FilterContext): boolean {
+  // 0. Put to one side. It stays in the catalogue, and no season is dealt it.
+  if (c.setAside) return false;
+
   // 1. Pack. Core is always in scope, which is what stops a season running dry.
   if (!c.packIds.some((p) => p === CORE_PACK_ID || ctx.inScope.has(p))) return false;
 

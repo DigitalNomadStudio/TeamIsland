@@ -3,8 +3,11 @@
  *
  * Ten that are as different from each other as the catalogue gets, so the marks say
  * which kinds of challenge suit which groups before any more are built. A working tool
- * for us, not part of a season.
+ * for us, not part of a season. One that gets put aside stays here as a possible, and
+ * is not counted or offered as the next one to play.
  */
+import { getChallenge } from "@/modules/challenge-engine";
+
 export interface TenItem {
   id: string;
   /** How a winner is found, in a few words. */
@@ -17,7 +20,7 @@ export const TEN: TenItem[] = [
   { id: "A01", decidedBy: "The app scores it. Furthest wins.", ready: true },
   { id: "A63", decidedBy: "The app scores it. Most points wins.", ready: true },
   { id: "A81", decidedBy: "The app scores it. Closest without going over wins.", ready: true },
-  { id: "A37", decidedBy: "You tick off the brief, the app checks the stamp.", ready: true },
+  { id: "A37", decidedBy: "The group judges the photos. Quickest good one wins.", ready: true },
   { id: "A09", decidedBy: "The app scores it. Most right wins.", ready: true },
   { id: "A71", decidedBy: "The other players pick their favourites.", ready: true },
   { id: "A86", decidedBy: "The app times it. Your longest go counts.", ready: true },
@@ -25,6 +28,11 @@ export const TEN: TenItem[] = [
   { id: "A42", decidedBy: "The app times it. Longest wins.", ready: true },
   { id: "A84", decidedBy: "The app times it. Quickest wins.", ready: true },
 ];
+
+export const isAside = (t: TenItem): boolean => getChallenge(t.id)?.setAside === true;
+
+/** The ones we are still going through. */
+export const IN_PLAY: TenItem[] = TEN.filter((t) => !isAside(t));
 
 export const SUITS = ["Senior", "Junior", "Both", "Not suitable", "Not needed"] as const;
 export type Suits = (typeof SUITS)[number];
@@ -41,7 +49,7 @@ export type Marks = Record<string, Mark>;
 /** The next one to play after this: the first ready one not marked yet, going round once. */
 export function nextToPlay(marks: Marks, afterId?: string): TenItem | undefined {
   const from = TEN.findIndex((t) => t.id === afterId) + 1;
-  return [...TEN.slice(from), ...TEN.slice(0, from)].find((t) => t.ready && t.id !== afterId && !marks[t.id]?.suits);
+  return [...TEN.slice(from), ...TEN.slice(0, from)].find((t) => t.ready && !isAside(t) && t.id !== afterId && !marks[t.id]?.suits);
 }
 
 export function spokenTime(seconds: number): string {

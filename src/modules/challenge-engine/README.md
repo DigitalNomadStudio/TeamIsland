@@ -1,9 +1,10 @@
 # Challenge engine
 
-Ten files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Eleven files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `group.ts` the three challenges made of the other players (what they
-said, what they wrote, who they shot at), `entries.ts` the stamp and the window, `checks.ts` what the
+said, what they wrote, who they shot at), `goes.ts` having three goes with the
+best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
 challenges opened on their day and entered on the server.

@@ -47,6 +47,11 @@ const SECONDARY_DIRECTION: Partial<Record<ScoringMode, 1 | -1>> = {
   headToHead: 1, // better score in the losing round
 };
 
+/** Which way the mode's decider runs. 0 for a mode that has none. */
+export function secondaryDirection(mode: ScoringMode): 1 | -1 | 0 {
+  return SECONDARY_DIRECTION[mode] ?? 0;
+}
+
 /** `bid` hands out items and never ranks anybody. */
 export const RANKLESS_MODES: ScoringMode[] = ["bid"];
 

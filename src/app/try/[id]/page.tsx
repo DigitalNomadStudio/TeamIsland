@@ -30,7 +30,7 @@ export default function TryChallengePage({ params }: { params: Promise<{ id: str
     <main>
       <nav className="flex items-center justify-between border-b border-edge px-4 py-3">
         <Link href="/try" className="py-2 text-sm text-mute hover:text-gold">
-          ← The ten
+          ← All the challenges
         </Link>
         <span className="font-display text-lg text-sand">TeamIsland</span>
       </nav>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { TestTen } from "@/components/try/TestTen";
 
 export const metadata: Metadata = {
-  title: "Ten to try · TeamIsland",
+  title: "Challenges to try · TeamIsland",
   robots: { index: false },
 };
 

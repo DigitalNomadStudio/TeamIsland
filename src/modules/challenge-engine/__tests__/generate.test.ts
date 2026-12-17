@@ -164,9 +164,9 @@ describe("the photo hunt's colour", () => {
   it("is never given away before the clock starts", () => {
     const hunt = CATALOGUE.find((c) => c.id === "A37")!;
     for (const t of hunt.twists) {
-      // Every clue has an example of its own, in a colour that is never dealt.
+      // Every question has an example of its own, in a colour that is never dealt.
       for (const { name } of HUNT_COLOURS) expect(huntExample(t.id).toLowerCase(), t.id).not.toContain(name);
-      expect(t.text).toMatch(/^Something /);
+      expect(t.text).toMatch(/^What .*\?$/);
     }
     for (const { name } of HUNT_COLOURS) {
       expect(hunt.name.toLowerCase()).not.toContain(name);

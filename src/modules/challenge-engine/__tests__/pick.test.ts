@@ -20,10 +20,9 @@ const args = (over: Partial<PickArgs> = {}): PickArgs => ({
 const byId = (id: string) => CATALOGUE.find((c) => c.id === id) as Challenge;
 
 describe("the catalogue", () => {
-  it("covers nine of the twelve scoring modes, and says which three it does not", () => {
+  it("covers eight of the twelve scoring modes, and says which four it does not", () => {
     const covered = new Set(CATALOGUE.map((c) => c.scoring));
     expect([...covered].sort()).toEqual([
-      "checklist",
       "closest",
       "fastest",
       "highest",
@@ -33,9 +32,10 @@ describe("the catalogue", () => {
       "progress",
       "survival",
     ]);
-    // The three left belong to the bracket shapes, the organiser's judging
-    // queue and the auction, none of which is built.
-    for (const mode of ["headToHead", "judged", "bid"]) {
+    // Three belong to the bracket shapes, the organiser's judging queue and the
+    // auction, none of which is built. Nobody ticks off their own photo any more, so
+    // the checklist has nothing using it either.
+    for (const mode of ["checklist", "headToHead", "judged", "bid"]) {
       expect(covered.has(mode as never), mode).toBe(false);
     }
   });
@@ -125,6 +125,15 @@ describe("pickChallenges", () => {
     const wanted = PLAN.periods.reduce((n, p) => n + p.challenges.length, 0);
     expect(result.picks).toHaveLength(wanted);
     expect(result.unfilled).toBe(0);
+  });
+
+  it("never deals a season one that has been put aside, however short the pool is", () => {
+    const aside = CATALOGUE.filter((c) => c.setAside).map((c) => c.id);
+    expect(aside).toContain("A81");
+    for (const seed of ["game-1", "game-2", "game-3", "game-4", "game-5"]) {
+      for (const p of pickChallenges(args({ seed })).picks) expect(aside).not.toContain(p.challengeId);
+    }
+    expect(pickChallenges(args({ catalogue: [byId("A81")] })).picks).toHaveLength(0);
   });
 
   it("draws the same season twice for one game", () => {

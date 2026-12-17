@@ -32,6 +32,8 @@ export {
   type CodedLine,
   type HuntColour,
 } from "./generate";
+export { bestGo, goSeed, goesFor } from "./goes";
+export type { Go } from "./goes";
 export {
   CAPTION_POINTS,
   PLATES,

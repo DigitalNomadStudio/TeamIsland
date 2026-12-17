@@ -13,12 +13,14 @@ import { ISLAND_TIME_ZONE } from "@/modules/game-core";
 export function ChallengeShell({
   name,
   twist,
+  twistName = "The twist",
   deadlineAt,
   step,
   children,
 }: {
   name: string;
   twist?: string;
+  twistName?: string;
   /** Left out once it has closed. */
   deadlineAt?: string;
   /** "Week 3 · Immunity" and the like. */
@@ -32,7 +34,7 @@ export function ChallengeShell({
 
       {twist ? (
         <div className="mt-4 rounded-xl border border-gold/40 bg-gold/10 p-3">
-          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">The twist</p>
+          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">{twistName}</p>
           <p className="mt-1 font-semibold text-txt">{twist}</p>
         </div>
       ) : null}

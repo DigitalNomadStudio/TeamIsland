@@ -125,7 +125,7 @@ export interface Challenge {
   needsLocation: boolean;
   scope: "individual" | "pairs" | "tribe";
   /** One go, or keep your best. */
-  attempts: "one" | "best-of-many";
+  attempts: "one" | "best-of-three" | "best-of-many";
   /** Defaults to "break" where the slot awards immunity, "share" otherwise. */
   tiePolicy?: TiePolicy;
   aggregate?: Aggregate;
@@ -135,6 +135,8 @@ export interface Challenge {
   units: PeriodUnit[];
   /** Pool. One is drawn when the instance opens, never before. */
   twists: Twist[];
+  /** What the gold box is headed, when "The twist" isn't what it is. */
+  twistName?: string;
   /**
    * What the photo or the entry has to show, for `checklist` scoring. The
    * score is how many of these are met.
@@ -147,6 +149,8 @@ export interface Challenge {
     recap: string;
   };
   safetyNote?: string;
+  /** Kept as a possible, and never given to a season. The picker skips it. */
+  setAside?: boolean;
   /** Live-night only. Never reached by the picker. */
   inPersonOnly?: boolean;
   /**

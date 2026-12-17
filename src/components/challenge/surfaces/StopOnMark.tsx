@@ -72,7 +72,12 @@ export function StopOnMark({
 
   if (result) {
     return (
-      <SurfaceDone heading={`${result.score} points`} tone={result.score >= 50 ? "gold" : "fire"} onSubmit={() => onDone(result)}>
+      <SurfaceDone
+        heading={`${result.score} points`}
+        tone={result.score >= 50 ? "gold" : "fire"}
+        onSubmit={() => onDone(result)}
+        onStop={() => onDone({ ...result, stop: true })}
+      >
         {stops.filter((s, i) => markPoints(s, marks[i]) > 0).length} of {marks.length} on the mark.
       </SurfaceDone>
     );

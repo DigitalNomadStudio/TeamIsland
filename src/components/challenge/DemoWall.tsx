@@ -98,7 +98,7 @@ export function DemoWall({
       <div>
         <h2 className="text-2xl text-gold">The photo wall</h2>
         <p className="mt-1 mb-4 text-txt">
-          The challenge has closed and everybody&apos;s photos are up. You are the judge. Does each one fit?
+          The challenge has closed and everybody&apos;s photos are up. You are the judge. Does each one answer the question, in the right colour?
         </p>
         {asked}
         <ul className="mt-4 grid grid-cols-2 gap-3">

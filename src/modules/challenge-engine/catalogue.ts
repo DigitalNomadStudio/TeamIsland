@@ -68,7 +68,7 @@ const lightsInOrder: Challenge = {
   media: "none",
   needsLocation: false,
   scope: "individual",
-  attempts: "one",
+  attempts: "best-of-three",
   minutes: { typical: 3 },
   players: { min: 1 },
   units: ["week", "night"],
@@ -79,7 +79,7 @@ const lightsInOrder: Challenge = {
   copy: {
     drop: "Watch the lights. Tap them back.",
     brief:
-      "A sequence of island symbols lights up. Tap them back in the order they came. One longer every round until you miss.",
+      "A sequence of island symbols lights up. Tap them back in the order they came. One longer every round until you miss. Three goes, and your best one counts.",
     proof: "The app keeps the score.",
     recap: "The sequence got long. Most of you did not.",
   },
@@ -178,7 +178,7 @@ const tenMinutesSomethingRed: Challenge = {
   type: "scavenger",
   kinds: ["quick-fire"],
   format: "photo-brief",
-  scoring: "checklist",
+  scoring: "fastest",
   normalise: "raw",
   judging: "auto",
   result: "media",
@@ -189,23 +189,19 @@ const tenMinutesSomethingRed: Challenge = {
   minutes: { typical: 10 },
   players: { min: 1 },
   units: ["week", "night"],
-  checklist: [
-    "The colour you were given",
-    "It fits the twist in the gold box",
-    "Taken where you are now, not off a screen",
-  ],
+  twistName: "The question",
   twists: [
-    { id: "A37-t1", kind: "media", text: "Something you can wear", check: "something you can wear" },
-    { id: "A37-t2", kind: "media", text: "Something you can eat", check: "something you can eat" },
-    { id: "A37-t3", kind: "media", text: "Something you can drink from", check: "something you can drink from" },
-    { id: "A37-t4", kind: "media", text: "Something with words on it", check: "something with words on it" },
-    { id: "A37-t5", kind: "media", text: "Something that fits in your hand", check: "something that fits in a hand" },
+    { id: "A37-t1", kind: "media", text: "What can you wear?", check: "something you can wear" },
+    { id: "A37-t2", kind: "media", text: "What can you eat?", check: "something you can eat" },
+    { id: "A37-t3", kind: "media", text: "What can you drink from?", check: "something you can drink from" },
+    { id: "A37-t4", kind: "media", text: "What has words on it?", check: "something with words on it" },
+    { id: "A37-t5", kind: "media", text: "What fits in your hand?", check: "something that fits in a hand" },
   ],
   copy: {
-    drop: "Ten minutes, and a colour you don't know yet.",
+    drop: "One question, one colour, ten minutes.",
     brief:
-      "The twist tells you what kind of thing to find. The colour stays secret until you ask for it, and then you have ten minutes to find one and photograph it.",
-    proof: "One photo, taken in the app. It has to fit the twist and be the right colour.",
+      "You get a question and a colour. Take a photo of something in that colour that answers the question. You have ten minutes.",
+    proof: "One photo, taken in the app. It has to answer the question and be the right colour.",
     recap: "Ten minutes was plenty for some of you.",
   },
   safetyNote: "Nowhere you would not normally go, and do not hurry near a road.",
@@ -378,7 +374,7 @@ const stopOnTheMark: Challenge = {
   media: "none",
   needsLocation: false,
   scope: "individual",
-  attempts: "one",
+  attempts: "best-of-three",
   minutes: { typical: 3 },
   players: { min: 1 },
   units: ["week", "night"],
@@ -387,9 +383,9 @@ const stopOnTheMark: Challenge = {
     { id: "A63-t2", kind: "rule", text: "The target starts narrow and gets narrower." },
   ],
   copy: {
-    drop: "A bar, a mark, and ten goes at it.",
+    drop: "A bar, a mark, and ten chances to hit it.",
     brief:
-      "A bar sweeps across the screen. Tap to stop it on the mark. Ten rounds, and the mark narrows every time.",
+      "A bar sweeps across the screen. Tap to stop it on the mark. Ten rounds, and the mark narrows every time. Three goes, and your best one counts.",
     proof: "The app keeps the score.",
     recap: "Ten rounds, and the mark got cruel.",
   },
@@ -431,9 +427,15 @@ const beatTheLight: Challenge = {
   },
 };
 
-/** A81. One number, and the host's hidden one is about the season itself. */
+/**
+ * A81. One number, and the host's hidden one is about the season itself.
+ *
+ * Put aside, not dropped. Les's call, 17 December 2026: you pick a number and that is
+ * all that happens. It needs something to do, like being told higher or lower.
+ */
 const closestWithoutGoingOver: Challenge = {
   id: "A81",
+  setAside: true,
   packIds: [CORE_PACK_ID],
   familyId: "hidden-number",
   name: "Closest Without Going Over",

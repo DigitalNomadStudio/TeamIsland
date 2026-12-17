@@ -5,6 +5,7 @@ import {
   PAIRS_MISS_MS,
   checksSummary,
   codedLine,
+  goesFor,
   hiddenNumber,
   holdRivals,
   huntColour,
@@ -28,9 +29,11 @@ import {
   type ChallengeInstance,
   type Entry,
 } from "@/modules/challenge-engine";
+import { Goes } from "./Goes";
 import { ChallengeShell } from "./ChallengeShell";
 import { DemoWall, type WallResult } from "./DemoWall";
 import { DEMO_FACTS } from "./demoGroup";
+import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
 import { BreakTheCode } from "./surfaces/BreakTheCode";
@@ -50,6 +53,8 @@ export interface SurfaceResult {
   secondary?: number;
   /** Something came in but the task was not finished. */
   partial?: boolean;
+  /** They have goes left and don't want them. */
+  stop?: boolean;
   /** What the pretend players scored, when the challenge itself worked it out. Demo only. */
   rivals?: Record<string, number>;
   /** The stamped picture, small, for a challenge that needs the camera. */
@@ -186,6 +191,7 @@ export function ChallengePlay({
       <ChallengeShell
         name={challenge.name}
         twist={instance.twist}
+        twistName={challenge.twistName}
         deadlineAt={instance.deadlineAt}
         step={step}
       >
@@ -213,10 +219,12 @@ export function ChallengePlay({
       <ChallengeShell
         name={challenge.name}
         twist={instance.twist}
+        twistName={challenge.twistName}
         deadlineAt={instance.deadlineAt}
         step={step}
       >
         <p className="text-lg leading-snug text-txt">{challenge.copy.brief}</p>
+        <ShowMe id={challenge.id} />
 
         <dl className="mt-6 space-y-4">
           <div>
@@ -243,7 +251,7 @@ export function ChallengePlay({
           Start
         </button>
         <p className="mt-4 text-center text-sm text-mute">
-          One go. Works with no signal once it is open.
+          {goesFor(challenge) > 1 ? "Three goes, and your best one counts." : "One go."} Works with no signal once it is open.
         </p>
       </ChallengeShell>
     );
@@ -254,21 +262,32 @@ export function ChallengePlay({
       <ChallengeShell
         name={challenge.name}
         twist={instance.twist}
+        twistName={challenge.twistName}
         deadlineAt={instance.deadlineAt}
         step={step}
       >
-        <Surface
-          challenge={challenge}
+        <Goes
+          count={goesFor(challenge)}
+          mode={challenge.scoring}
           seed={seed}
-          twist={instance.twist}
-          live={live !== undefined}
-          stamp={{
-            date: takenAt.slice(0, 10),
-            time: takenAt.slice(11, 16),
-            playerName: live?.playerName ?? "You",
-          }}
+          describe={(score) => describeGo(challenge, score)}
           onDone={(r) => void finish(r)}
-        />
+        >
+          {(goSeed, onDone) => (
+            <Surface
+              challenge={challenge}
+              seed={goSeed}
+              twist={instance.twist}
+              live={live !== undefined}
+              stamp={{
+                date: takenAt.slice(0, 10),
+                time: takenAt.slice(11, 16),
+                playerName: live?.playerName ?? "You",
+              }}
+              onDone={onDone}
+            />
+          )}
+        </Goes>
         {sending ? <p className="mt-4 text-center text-sm text-mute">Sending it in…</p> : null}
         {refused ? <p className="mt-4 rounded-xl border border-fire p-3 text-sm text-fire">{refused}</p> : null}
       </ChallengeShell>
@@ -278,7 +297,7 @@ export function ChallengePlay({
   if (photo && !wall) {
     const twistId = challenge.twists.find((t) => t.text === instance.twist)?.id;
     return (
-      <ChallengeShell name={challenge.name} twist={instance.twist} step={step}>
+      <ChallengeShell name={challenge.name} twist={instance.twist} twistName={challenge.twistName} step={step}>
         <DemoWall
           photo={photo}
           colour={huntColour(seed, twistId)}
@@ -299,6 +318,7 @@ export function ChallengePlay({
     <ChallengeShell
       name={challenge.name}
       twist={instance.twist}
+      twistName={challenge.twistName}
       deadlineAt={wall ? undefined : instance.deadlineAt}
       step={step}
     >
@@ -392,7 +412,6 @@ function Surface({
     case "photo-brief":
       return (
         <PhotoBrief
-          checklist={challenge.checklist ?? ["The brief, met"]}
           colour={huntColour(seed, twistId)}
           example={huntExample(twistId)}
           twist={twist}
@@ -437,20 +456,21 @@ function Submitted({
   // `mine` carried `partial` across to all seven, so one player stopping two
   // ticks short told the engine that nobody had finished and the no-completion
   // ladder fired on every entry.
-  const ceiling = challenge.checklist?.length;
   const rivalEntries = holdRivals(seed, RIVALS).map((r, i) => {
     const score =
       rivals[r.name] ??
       (challenge.format === "cipher"
         ? 120_000 + r.lastsMs * 3
-        : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0, ceiling));
+        : challenge.format === "photo-brief"
+          ? 60_000 + r.lastsMs * 2
+          : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0));
     const entry = scoreEntry(
       {
         ...mine,
         status: "submitted",
         id: `rival-${i}`,
         playerId: r.name,
-        partial: ceiling !== undefined && score < ceiling,
+        partial: false,
         submittedAt: new Date(Date.parse(instance.opensAt) + (i + 1) * 3_600_000).toISOString(),
       },
       score,
@@ -509,7 +529,7 @@ function Submitted({
                 {s.state !== "scored"
                   ? "turned down"
                   : short.includes(s)
-                    ? describeShort(challenge.scoring, s.value, ceiling)
+                    ? describeShort(challenge.scoring, s.value)
                     : describeValue(challenge.scoring, s.value)}
               </span>
             </li>
@@ -574,17 +594,11 @@ function AutoChecks({ checks }: { checks: AutoCheck[] }) {
   );
 }
 
-/**
- * Rival numbers in the right shape and the right ballpark for the mode.
- *
- * `ceiling` is the top score the mode allows — the number of things on the
- * checklist. Without it a three-item checklist was handing out nines.
- */
+/** Rival numbers in the right shape and the right ballpark for the mode. */
 function rivalScore(
   mode: Challenge["scoring"],
   noise: number,
   mineScore: number,
-  ceiling?: number,
 ): number {
   switch (mode) {
     case "longest":
@@ -593,19 +607,23 @@ function rivalScore(
       return 20_000 + (noise % 40_000);
     case "closest":
       return noise % 30;
-    default: {
-      const base = Math.max(0, Math.round((noise % 11) - 2) + Math.max(1, mineScore - 2));
-      return ceiling === undefined ? base : base % (ceiling + 1);
-    }
+    default:
+      return Math.max(0, Math.round((noise % 11) - 2) + Math.max(1, mineScore - 2));
   }
 }
 
 /** What to put beside somebody who had a go and didn't finish. */
-function describeShort(mode: Challenge["scoring"], value: number | null, ceiling?: number): string {
+function describeShort(mode: Challenge["scoring"], value: number | null): string {
   if (mode === "closest") return "went over";
-  if (mode === "checklist") return `${value} of ${ceiling}`;
   if (mode === "fastest") return "didn't finish";
   return describeValue(mode, value);
+}
+
+/** One go, said the way the player would say it. */
+function describeGo(challenge: Challenge, score: number): string {
+  if (challenge.format === "sequence-memory") return `${score} ${score === 1 ? "round" : "rounds"}`;
+  if (challenge.scoring === "highest") return `${score} points`;
+  return describeValue(challenge.scoring, score);
 }
 
 export function describeValue(mode: Challenge["scoring"], value: number | null): string {
