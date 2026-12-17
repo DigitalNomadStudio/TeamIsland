@@ -153,6 +153,11 @@ export function hostBeats(input: HostWeekInput): HostBeat[] {
         Challenge: challenge,
         Deadline: islandTime(c.deadlineAt),
         "Awards immunity": c.awardsImmunity ? "Yes" : "No",
+        ...(c.perTribe && c.kind === "immunity"
+          ? { "What it decides": "Tribe against tribe. The tribe that loses goes to council" }
+          : c.perTribe
+            ? { "What it decides": "Who is safe in the tribe going to council. The other tribe plays for an idol clue" }
+            : {}),
       },
     });
 
@@ -222,7 +227,6 @@ export function hostBeats(input: HostWeekInput): HostBeat[] {
 
   const tonight = [...input.councils].sort((a, b) => Date.parse(a.openedAt) - Date.parse(b.openedAt));
   if (tonight.length > 0) {
-    // Both tribes open together; the host channel hears it once.
     beats.push({
       key: `host-council-p${period.index}`,
       duty: "council-open",

@@ -74,7 +74,7 @@ export interface SeasonFormat {
   unit: PeriodUnit;
   /** Number of periods, including the finale. */
   periods: number;
-  /** Quick-fires pay reputation and idol clues, never immunity. */
+  /** Before the merge one of these keeps somebody safe. After it, never immunity. */
   quickFires: boolean;
 }
 
@@ -235,19 +235,25 @@ export interface PlannedChallenge {
    * On a week format the immunity challenge opens five days before council and
    * closes two days before it, so the day after the deadline is free for scoring
    * and the bunker and council day is free for the scramble. The quick-fire sits
-   * inside that window, on the weekend.
+   * inside that window on the weekend, or on the day before council while there are
+   * two tribes, because it is what keeps one of the losing tribe safe.
    */
   opensAt: string;
   deadlineAt: string;
   awardsImmunity: boolean;
+  /**
+   * Before the merge. The big one is tribe against tribe, and the small one is
+   * played inside each tribe: for safety on the losing side, for a clue on the other.
+   */
+  perTribe?: boolean;
 }
 
 export interface PlannedCouncil {
   at: string;
   /** More than one when the maths needs a double elimination. */
   eliminations: number;
-  /** Pre-merge both tribes vote; after the merge there is one council. */
-  perTribe: boolean;
+  /** Only the tribe that lost the week's big challenge votes. Otherwise everybody does. */
+  losingTribeOnly: boolean;
 }
 
 export interface SeasonPeriod {

@@ -55,7 +55,7 @@ describe.skipIf(!RUN)("the host on the island's clock", () => {
             challenges: [
               { kind: "immunity", opensAt: new Date(OPENS).toISOString(), deadlineAt: new Date(DEADLINE).toISOString(), awardsImmunity: true },
             ],
-            council: { at: new Date(COUNCIL).toISOString(), eliminations: 1, perTribe: false },
+            council: { at: new Date(COUNCIL).toISOString(), eliminations: 1, losingTribeOnly: false },
           },
         ],
       },

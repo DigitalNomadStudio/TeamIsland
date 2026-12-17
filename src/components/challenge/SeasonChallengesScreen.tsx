@@ -11,13 +11,7 @@ import { ISLAND_TIME_ZONE } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
 import { listSeasonChallenges, type ChallengeListItem } from "@/app/season/[id]/challenges/actions";
 import { ChatShell } from "@/components/chat/parts";
-
-const KIND_WORDS: Record<ChallengeListItem["kind"], string> = {
-  immunity: "Immunity",
-  "quick-fire": "Quick-fire",
-  exile: "Exile Island",
-  "return-duel": "Return duel",
-};
+import { kindWords } from "./kindWords";
 
 function closes(iso: string): string {
   return new Date(iso).toLocaleString("en-AU", {
@@ -97,7 +91,7 @@ export function SeasonChallengesScreen({ seasonId }: { seasonId: string }) {
                 }`}
               >
                 <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-                  {i.week} · {KIND_WORDS[i.kind]}
+                  {i.week} · {kindWords(i.kind, i.perTribe)}
                   {i.exile && i.kind !== "return-duel" ? " · on Exile Island" : ""}
                 </p>
                 <h2 className="mt-1 text-2xl text-sand">{i.name}</h2>

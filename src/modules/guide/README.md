@@ -59,7 +59,7 @@ at the hand-over.
 - **One to two minutes, tested.** The timing test fails if any season's script
   runs under 60 or over 120 seconds spoken.
 - **Finn fits the season.** Nightly seasons say "every night" and drop the
-  weekend quick-fire; junior seasons never mention private chats; Exile Island
+  quick-fire; a season too short for tribe against tribe never mentions it; junior seasons never mention private chats; Exile Island
   only promises a way back when the season has one; the finale counts the
   finalists the season actually has.
 - **Every beat has a plain takeaway**, so a player who skims the joke still gets

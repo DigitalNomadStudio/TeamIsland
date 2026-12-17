@@ -38,7 +38,7 @@ describe.skipIf(!RUN)("bringing newcomers onto the island", () => {
       id: SEASON, organiserId: "org", status: "running", merged: false,
       setup: { name: "Roster Island", hostId: "vela", playerCount: 8, chatOversight: "nobody", junior: false },
       plan: { exileReturnPeriods: [], periods: [{ index: 1, label: "Week 1", challenges: [], notes: [], playersRemaining: 6,
-        council: { at: new Date(COUNCIL).toISOString(), eliminations: 1, perTribe: true } }] },
+        council: { at: new Date(COUNCIL).toISOString(), eliminations: 1, losingTribeOnly: true } }] },
     } as unknown as Season);
     const roster = [
       player("ana", { tribeId: "coral" }), player("ben", { tribeId: "coral" }), player("cal", { tribeId: "coral" }),

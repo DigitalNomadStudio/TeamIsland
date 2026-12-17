@@ -297,7 +297,8 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
         <ul className="mt-2 max-w-prose space-y-2 text-sm text-mute">
           <li>A challenge drops to every phone with a deadline. You do it wherever you are.</li>
           <li>Photo or video proof, stamped with the time and the place. No gallery uploads.</li>
-          <li>Top scorer wins immunity and cannot be voted out that week.</li>
+          <li>You start in one of two tribes. Lose a challenge and your tribe goes to council.</li>
+          <li>Win immunity and nobody can vote you out that week.</li>
           <li>Everyone else schemes in private chats until council night.</li>
           <li>Secret votes, revealed one at a time. A torch goes out.</li>
           <li>Voted off is not over: Exile Island keeps you playing, and one of you fights back in.</li>

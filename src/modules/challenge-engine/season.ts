@@ -53,6 +53,7 @@ export function instanceFromPick(args: InstanceFromPickArgs): ChallengeInstance 
   const { pick } = args;
   const duel = pick.kind === "return-duel";
   const exileIds = args.exileIds ?? [];
+  const perTribe = !!pick.perTribe && !args.merged;
   const tribeIds = [...new Set(args.inPlay.map((p) => p.tribeId).filter((t): t is string => !!t))].sort();
   return openInstance({
     id: instanceIdFor(pick),
@@ -63,8 +64,8 @@ export function instanceFromPick(args: InstanceFromPickArgs): ChallengeInstance 
     awardsImmunity: pick.awardsImmunity,
     opensAt: pick.opensAt,
     deadlineAt: pick.deadlineAt,
-    scope: args.merged || duel ? "whole-game" : "per-tribe",
-    tribeIds: args.merged || duel ? undefined : tribeIds,
+    scope: perTribe ? "per-tribe" : "whole-game",
+    tribeIds: perTribe ? tribeIds : undefined,
     // The duel is Exile Island's alone. Everything else is the main game's, with
     // Exile Island alongside.
     eligiblePlayerIds: duel ? exileIds : args.inPlay.map((p) => p.id),

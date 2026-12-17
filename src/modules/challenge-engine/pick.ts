@@ -53,6 +53,8 @@ export interface PickedChallenge {
   opensAt: string;
   deadlineAt: string;
   awardsImmunity: boolean;
+  /** Tribe against tribe, or played inside each tribe. Copied from the plan. */
+  perTribe?: boolean;
   challengeId: string;
   /** A challenge already played this season, drawn again on purpose. */
   rematch: boolean;
@@ -289,6 +291,7 @@ export function pickChallenges(args: PickArgs): PickResult {
         opensAt: planned.opensAt,
         deadlineAt: planned.deadlineAt,
         awardsImmunity: planned.awardsImmunity,
+        perTribe: planned.perTribe,
         challengeId: chosen.id,
         rematch: viaRematch,
       });

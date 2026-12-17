@@ -44,6 +44,8 @@ export interface GuideSeason {
   unit?: "week" | "night";
   /** The weekly formats run a quick-fire between immunity challenges. */
   quickFires?: boolean;
+  /** Long enough for tribe against tribe, where only the losers go to council. */
+  tribeAgainstTribe?: boolean;
   /** No private player-to-player chats in a junior season. */
   junior?: boolean;
   /** How many Exile Island players fight their way back in. */

@@ -1,5 +1,11 @@
 # What an eight-week season actually looks like
 
+> **Changed 17 December 2026.** Until the merge the big challenge is tribe against
+> tribe, only the losing tribe goes to council, and the quick-fire moves to Tuesday,
+> where it keeps one of the losers safe. Torches now go 2, 2, 3, 3, 3, 3, 2 and the
+> jury is nine. The walk below is the season as it was before that. The PRD has the
+> rules as they stand.
+
 7 December 2026 · a walkthrough, not a spec
 
 Twenty players, Classic format, starting **Monday 1 February 2027**, council every

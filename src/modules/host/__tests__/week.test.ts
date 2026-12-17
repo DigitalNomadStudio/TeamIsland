@@ -94,7 +94,7 @@ async function walkWeek(writer?: LineWriter) {
         period: week.index,
         at: council.at,
         eliminations: council.eliminations,
-        perTribe: council.perTribe,
+        losingTribeId: council.losingTribeOnly ? "t1" : undefined,
         players: players.map((p) => ({ id: p.id, tribeId: p.id < "f" ? "t1" : "t2" })),
         immuneIds: ["ana"],
       }).map((c, i) => openLive({ council: c, openedAtMs: Date.parse(council.at), seed: 7 + i }));

@@ -118,14 +118,36 @@ function firstCouncil(setup: SeasonSetup, unit: PeriodUnit): Date {
 
 /**
  * Spread the eliminations the maths demands across the council nights, heaviest
- * first. Pre-merge there are two tribes voting, so early doubles are natural.
+ * last. Before the merge every torch comes out of the one losing tribe, so the early
+ * nights stay light and a tribe that keeps losing still has people in it.
+ *
+ * `juryFrom` is the first council whose torches go to the jury. The Exile champion
+ * votes with them, so an even number out from there on makes a jury that cannot
+ * split down the middle, and one torch moves across if it has to.
  */
-export function distributeEliminations(total: number, councils: number): number[] {
+export function distributeEliminations(total: number, councils: number, juryFrom?: number): number[] {
   if (councils <= 0) return [];
   const base = Math.floor(total / councils);
   const extra = total % councils;
-  return Array.from({ length: councils }, (_, i) => base + (i < extra ? 1 : 0));
+  const out = Array.from({ length: councils }, (_, i) => base + (i >= councils - extra ? 1 : 0));
+
+  if (!juryFrom || juryFrom < 2 || juryFrom > councils) return out;
+  const jurors = out.slice(juryFrom - 1).reduce((n, v) => n + v, 0);
+  if (jurors % 2 === 0) return out;
+  const early = out.slice(0, juryFrom - 1);
+  const last = councils - 1;
+  if (out[last] >= 2) {
+    out[early.lastIndexOf(Math.min(...early))] += 1;
+    out[last] -= 1;
+  } else if (Math.max(...early) >= 2) {
+    out[early.lastIndexOf(Math.max(...early))] -= 1;
+    out[last] += 1;
+  }
+  return out;
 }
+
+/** A tribe has to have this many left after a council, or the two vote together. */
+const SMALLEST_TRIBE = 2;
 
 export function planSeason(setup: SeasonSetup): SeasonPlan {
   const format = resolveFormat(setup);
@@ -144,7 +166,6 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
   // Every player bar the finalists has to be voted off, and a returning player
   // has to be voted off twice.
   const eliminationsNeeded = Math.max(0, playerCount - finalists + returns);
-  const perCouncil = distributeEliminations(eliminationsNeeded, councilCount);
 
   const mergeAtPeriod = Math.max(2, Math.ceil(totalPeriods / 2));
   const exileReturnPeriods: number[] = [];
@@ -153,6 +174,12 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
     const period = clamp(target, mergeAtPeriod + 1, finalePeriod - 1);
     if (!exileReturnPeriods.includes(period)) exileReturnPeriods.push(period);
   }
+
+  const perCouncil = distributeEliminations(
+    eliminationsNeeded,
+    councilCount,
+    exileReturnPeriods.length > 0 ? Math.max(...exileReturnPeriods) : undefined,
+  );
 
   const council0 = firstCouncil(setup, unit);
   const step = unit === "week" ? 7 : 1;
@@ -167,6 +194,8 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
     deadline.getTime() <= opens.getTime() ? new Date(opens.getTime() + 2 * 60 * 60 * 1000) : deadline;
 
   let remaining = playerCount;
+  /** How small a tribe is by now if it has lost every week. */
+  let unluckiest = Math.floor(playerCount / 2);
   let immunityChallenges = 0;
   let quickFires = 0;
   let returnDuels = 0;
@@ -180,13 +209,18 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
     const councilAt = addDays(council0, (index - 1) * step);
     const notes: string[] = [];
     const challenges: PlannedChallenge[] = [];
+    const count = isFinale ? 0 : (perCouncil[index - 1] ?? 0);
+    // Tribe against tribe until the merge, and only the losers vote. Les's call, 17
+    // December 2026. A season too short for that has everybody voting together.
+    const perTribe = index < mergeAtPeriod && unluckiest - count >= SMALLEST_TRIBE;
+    if (index < mergeAtPeriod) unluckiest -= count;
 
     if (!isFinale) {
       // The weekly shape, settled 7 December 2026. With a Wednesday council:
       // Thursday is the fallout and has nothing in it on purpose, the challenge
-      // opens Friday, the quick-fire fills Saturday and Sunday, the immunity
-      // deadline is Monday, Tuesday is scoring and the bunker, and Wednesday is
-      // the scramble. The deadline moved off Tuesday because a bunker panel of
+      // opens Friday, the immunity deadline is Monday, Tuesday is scoring and the
+      // bunker, and Wednesday is the scramble. The quick-fire is on Tuesday while
+      // there are two tribes, and fills Saturday and Sunday after the merge. The deadline moved off Tuesday because a bunker panel of
       // eliminated players and a twenty-player scramble cannot both fit between
       // a Tuesday night deadline and an 8pm Wednesday council.
       const rawOpens = unit === "week" ? addDays(councilAt, -5) : atTime(councilAt, "09:00");
@@ -198,20 +232,33 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
         kind: "immunity",
         opensAt: opens.toISOString(),
         deadlineAt: deadline.toISOString(),
-        awardsImmunity: true,
+        // Tribe against tribe, the small game is what keeps one person safe. With no
+        // small game, the losing tribe's best in this one is.
+        awardsImmunity: !perTribe || !format.quickFires,
+        perTribe,
       });
       immunityChallenges++;
 
       if (format.quickFires) {
-        // Saturday to Sunday: it keeps the flattest part of the week warm and
-        // leaves Monday to the immunity deadline on its own.
-        const qOpens = notBeforeStart(addDays(councilAt, -4));
-        const qDeadline = atLeastAfter(notBeforeStart(addDays(councilAt, -3)), qOpens);
+        // With two tribes it is the day before council, once everybody knows who
+        // lost: noon to ten at night, so nobody misses it for being at work. After
+        // the merge it is Saturday to Sunday, which keeps the flattest part of the
+        // week warm and leaves Monday to the immunity deadline on its own.
+        const dayBefore = addDays(councilAt, -1);
+        const [qFrom, qTo] =
+          unit === "night"
+            ? [rawOpens, rawDeadline]
+            : perTribe
+              ? [atTime(dayBefore, "12:00"), atTime(dayBefore, "22:00")]
+              : [addDays(councilAt, -4), addDays(councilAt, -3)];
+        const qOpens = notBeforeStart(qFrom);
+        const qDeadline = atLeastAfter(notBeforeStart(qTo), qOpens);
         challenges.push({
           kind: "quick-fire",
           opensAt: qOpens.toISOString(),
           deadlineAt: qDeadline.toISOString(),
-          awardsImmunity: false,
+          awardsImmunity: perTribe,
+          perTribe,
         });
         quickFires++;
       }
@@ -236,19 +283,14 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
 
     let council: PlannedCouncil | undefined;
     if (!isFinale) {
-      const count = perCouncil[index - 1] ?? 0;
-      const preMerge = index < mergeAtPeriod;
-      council = { at: councilAt.toISOString(), eliminations: count, perTribe: preMerge && count > 1 };
-      // perTribe tells Voting to open one ballot per tribe rather than one for the season.
+      council = { at: councilAt.toISOString(), eliminations: count, losingTribeOnly: perTribe };
       councils++;
       eliminations += count;
       remaining -= count;
-      if (count > 1) {
-        if (preMerge && count === 2) notes.push("Both tribes vote: a torch out of each");
-        else if (preMerge) notes.push(`Both tribes vote: ${count} torches go out`);
-        else if (count === 2) notes.push("Double elimination: two torches go out");
-        else notes.push(`${count} torches go out`);
-      }
+      if (perTribe && count > 0) {
+        notes.push(`Tribe against tribe. The losing tribe votes ${count === 1 ? "one" : count} out`);
+      } else if (count === 2) notes.push("Double elimination: two torches go out");
+      else if (count > 2) notes.push(`${count} torches go out`);
     }
 
     if (index === 1) notes.unshift(`${playerCount} players, first challenge, first vote`);
