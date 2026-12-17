@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Challenge } from "@/modules/challenge-engine";
 import { ChallengePlay } from "@/components/challenge/ChallengePlay";
+import { ShowMe } from "@/components/challenge/show/ShowMe";
 import { HOW_TO } from "./howto";
 import { TEN } from "./ten";
 
@@ -53,6 +54,7 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
       {how ? (
         <>
           <p className="mt-4 text-lg leading-snug text-txt">{how.idea}</p>
+          <ShowMe id={challenge.id} />
           <h2 className="mt-6 text-xl text-gold">What to do</h2>
           <ol className="mt-2 list-decimal space-y-2 pl-5 text-txt">
             {how.steps.map((s) => (
@@ -80,7 +82,7 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
         {go === 0 ? "Try it" : "Try it again"}
       </button>
       <p className="mt-3 text-center text-sm text-mute">
-        You can do it as many times as you like. Every go is different.
+        You can play it as many times as you like. Every game is different.
       </p>
     </div>
   );

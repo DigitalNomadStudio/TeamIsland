@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { HUNT_MS, type HuntColour } from "@/modules/challenge-engine";
 import { nowMs } from "@/modules/game-core";
 import type { SurfaceResult } from "../ChallengePlay";
+import { CameraPractice } from "./CameraPractice";
+import { CameraView, takePicture, useCamera, type PhotoStamp } from "./camera";
 import { SurfaceDone } from "./SurfaceDone";
 
 /**
- * The camera, and the whole media pipeline in one small challenge.
+ * A question, a colour and the camera.
  *
  * **There is no gallery picker here, and there is not one hidden either.** The
  * proof rules say in-app camera only, and the way that rule is kept is by the
@@ -25,7 +27,6 @@ import { SurfaceDone } from "./SurfaceDone";
 export function PhotoBrief({
   colour,
   example,
-  checklist,
   twist,
   stamp,
   onDone,
@@ -33,31 +34,21 @@ export function PhotoBrief({
   colour: HuntColour;
   /** What would do, in a colour that is never dealt. Fits the twist. */
   example: string;
-  checklist: string[];
   twist?: string;
-  /** What gets burnt into the picture. Passed in so there is one source of it. */
-  stamp: { date: string; time: string; playerName: string };
+  stamp: PhotoStamp;
   onDone: (result: SurfaceResult) => void;
 }) {
-  const [live, setLive] = useState(false);
+  const { videoRef, live, error, start, stop } = useCamera();
+  /** They have tried the camera, or said they don't need to. */
+  const [practised, setPractised] = useState(false);
   const [shot, setShot] = useState<string | null>(null);
-  const [ticked, setTicked] = useState<boolean[]>(() => checklist.map(() => false));
-  const [error, setError] = useState<string | null>(null);
   /** A smaller copy of the stamped picture, which is what is sent in and what the bunker shows. */
   const [proof, setProof] = useState<string | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const startedAt = useRef<number | null>(null);
-  const takenAfterMs = useRef(0);
+  const [takenAfterMs, setTakenAfterMs] = useState(0);
   const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
   /** Time left to take the photo. Null until the colour is shown. */
   const [leftMs, setLeftMs] = useState<number | null>(null);
-
-  function stopStream() {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-  }
 
   function stopClock() {
     if (ticker.current !== null) clearInterval(ticker.current);
@@ -65,13 +56,7 @@ export function PhotoBrief({
   }
 
   // Cleanup only. Nothing sets state in the effect body.
-  useEffect(
-    () => () => {
-      stopStream();
-      stopClock();
-    },
-    [],
-  );
+  useEffect(() => stopClock, []);
 
   /** The colour and the clock arrive together, so nobody gets a head start. */
   function reveal() {
@@ -84,85 +69,27 @@ export function PhotoBrief({
       setLeftMs(left);
       if (left > 0) return;
       stopClock();
-      stopStream();
-      setLive(false);
+      stop();
     }, 250);
   }
 
-  async function start() {
-    setError(null);
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setError("This browser will not give the app a camera. There is no way round it here.");
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      const video = videoRef.current;
-      if (video) {
-        video.srcObject = stream;
-        await video.play();
-      }
-      setLive(true);
-    } catch {
-      setError(
-        "The app could not open your camera. Entries have to be taken in the app, so check your camera permission and have another go.",
-      );
-    }
-  }
-
   function shoot() {
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    if (!video || !canvas) return;
+    const canvas = takePicture(videoRef.current, { label: colour.name, stamp, note: twist });
+    if (!canvas) return;
 
-    const w = video.videoWidth || 720;
-    const h = video.videoHeight || 1280;
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.drawImage(video, 0, 0, w, h);
-
-    // The stamp, burnt in. Sized off the picture so it reads the same on any phone.
-    const pad = Math.round(w * 0.035);
-    const line = Math.round(w * 0.042);
-    const barHeight = line * (twist ? 4.4 : 3.2);
-    ctx.fillStyle = "rgba(18, 15, 11, 0.78)";
-    ctx.fillRect(0, h - barHeight, w, barHeight);
-    ctx.fillStyle = "#ffc142";
-    ctx.font = `600 ${Math.round(line * 0.62)}px system-ui, sans-serif`;
-    ctx.fillText(`TEAMISLAND · ${colour.name.toUpperCase()}`, pad, h - barHeight + line * 0.9);
-    ctx.fillStyle = "#f6ecd6";
-    ctx.font = `${Math.round(line * 0.78)}px system-ui, sans-serif`;
-    ctx.fillText(`${stamp.date}  ${stamp.time}`, pad, h - barHeight + line * 1.95);
-    ctx.fillText(stamp.playerName, pad, h - barHeight + line * 2.85);
-    if (twist) {
-      ctx.fillStyle = "#ffc142";
-      ctx.font = `${Math.round(line * 0.66)}px system-ui, sans-serif`;
-      ctx.fillText(trim(twist, 46), pad, h - barHeight + line * 3.8);
-    }
-
-    // Taking it is what has to beat the clock. Ticking the list afterwards doesn't count.
-    takenAfterMs.current = startedAt.current === null ? 0 : nowMs() - startedAt.current;
+    // Taking it is what has to beat the clock, not sending it.
+    setTakenAfterMs(startedAt.current === null ? 0 : nowMs() - startedAt.current);
     setShot(canvas.toDataURL("image/jpeg", 0.85));
     setProof(smallCopy(canvas));
-    stopStream();
-    setLive(false);
+    stop();
   }
 
   function retake() {
     setShot(null);
-    setTicked(checklist.map(() => false));
     void start();
   }
 
   if (shot) {
-    const met = ticked.filter(Boolean).length;
     return (
       <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -172,52 +99,23 @@ export function PhotoBrief({
           className="w-full rounded-2xl border border-edge"
         />
 
-        <div className="mt-5 rounded-2xl border border-edge bg-night-2 p-4">
-          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-            What this one has to show
-          </p>
-          <ul className="mt-3 space-y-3">
-            {checklist.map((item, i) => (
-              <li key={item}>
-                <label className="flex items-start gap-3 text-sm text-txt">
-                  <input
-                    type="checkbox"
-                    checked={ticked[i]}
-                    onChange={() =>
-                      setTicked(ticked.map((t, j) => (j === i ? !t : t)))
-                    }
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-leaf)]"
-                  />
-                  <span>{item}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-xs text-mute">
-            Only tick what is really there. The other players can dispute it.
-          </p>
+        <div className="mt-5">
+          <SurfaceDone
+            heading="Happy with it?"
+            tone="gold"
+            onSubmit={() =>
+              onDone({ score: takenAfterMs, secondary: 0, photo: proof ?? undefined })
+            }
+          >
+            You took it in {clock(takenAfterMs)}. The other players decide if it fits.
+          </SurfaceDone>
         </div>
-
-        <SurfaceDone
-          heading={`${met} of ${checklist.length}`}
-          tone={met === checklist.length ? "leaf" : "fire"}
-          onSubmit={() =>
-            onDone({
-              score: met,
-              secondary: takenAfterMs.current,
-              partial: met < checklist.length,
-              photo: proof ?? undefined,
-            })
-          }
-        >
-          Stamped and ready. The stamp is what counts, not when it finishes uploading.
-        </SurfaceDone>
 
         {leftMs ? (
           <button
             type="button"
             onClick={retake}
-            className="mt-3 w-full rounded-full border border-edge py-3 text-sm text-mute"
+            className="mt-3 w-full rounded-full border border-edge py-3 text-txt"
           >
             Take it again, {clock(leftMs)} left
           </button>
@@ -226,12 +124,24 @@ export function PhotoBrief({
     );
   }
 
+  if (!practised) {
+    return (
+      <CameraPractice
+        stamp={stamp}
+        onReady={() => {
+          setPractised(true);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
+
   if (leftMs === null) {
     return (
       <div>
         <div className="rounded-2xl border border-edge bg-night-2 p-5 text-txt">
           {twist ? <p className="font-display text-2xl text-sand">{twist}</p> : null}
-          <p className="mt-2">It has to be a certain colour, and you are about to find out which.</p>
+          <p className="mt-2">Next you get a colour. Find something that answers the question and is that colour.</p>
           <p className="mt-2">{example}</p>
           <p className="mt-2 text-gold">Your ten minutes start the moment you see the colour.</p>
         </div>
@@ -270,37 +180,14 @@ export function PhotoBrief({
         <p className="ml-auto font-display text-3xl text-gold tabular-nums">{clock(leftMs)}</p>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl border border-edge bg-night-2">
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className={`aspect-[3/4] w-full object-cover ${live ? "" : "hidden"}`}
-        />
-        {!live ? (
-          <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 p-6 text-center">
-            <span className="h-14 w-14 rounded-full border-2 border-mute" />
-            <p className="text-mute">
-              {error ?? "Find it first, then open the camera. There is no way to send in an old photo."}
-            </p>
-          </div>
-        ) : null}
-        {live ? (
-          <div className="absolute inset-x-0 bottom-0 bg-night/80 p-3">
-            <p className="text-[0.6rem] tracking-[0.16em] text-gold uppercase">Teamisland</p>
-            <p className="text-xs text-txt">
-              {stamp.date} {stamp.time} · {stamp.playerName}
-            </p>
-            {twist ? <p className="text-xs text-gold">{twist}</p> : null}
-          </div>
-        ) : null}
-      </div>
-
-      <canvas ref={canvasRef} className="hidden" />
+      <CameraView videoRef={videoRef} live={live} stamp={stamp} note={twist}>
+        <span className="h-14 w-14 rounded-full border-2 border-mute" />
+        <p className="text-mute">{error ?? "Find it first, then open the camera."}</p>
+      </CameraView>
 
       <button
         type="button"
-        onClick={live ? shoot : start}
+        onClick={live ? shoot : () => void start()}
         className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night"
       >
         {live ? "Take it" : error ? "Try the camera again" : "Open the camera"}
@@ -317,10 +204,6 @@ export function PhotoBrief({
 function clock(ms: number): string {
   const total = Math.ceil(ms / 1000);
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
-function trim(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
 
 /** The stamped picture scaled down to send: small enough to keep beside the entry, big enough to judge. */

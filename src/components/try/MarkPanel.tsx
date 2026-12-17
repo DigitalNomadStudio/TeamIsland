@@ -64,7 +64,7 @@ export function MarkPanel({ id }: { id: string }) {
               href={next ? `/try/${next.id}` : "/try"}
               className="mt-4 block rounded-full bg-fire py-4 text-center font-semibold text-night"
             >
-              {next ? "Next challenge" : "Back to the ten"}
+              {next ? "Next challenge" : "Back to the list"}
             </Link>
           </>
         ) : null}

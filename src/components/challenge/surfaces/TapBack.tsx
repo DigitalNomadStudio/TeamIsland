@@ -5,6 +5,7 @@ import { nowMs } from "@/modules/game-core";
 import { ISLAND_SYMBOLS, type IslandSymbol } from "@/modules/challenge-engine";
 import type { SurfaceResult } from "../ChallengePlay";
 import { SurfaceDone } from "./SurfaceDone";
+import { SymbolFace, symbolTile } from "./SymbolFace";
 
 /**
  * Lights in Order, and the shape most of the catalogue's brain challenges take:
@@ -13,20 +14,7 @@ import { SurfaceDone } from "./SurfaceDone";
  *
  * The sequence is generated in the module from the instance's seed, so every
  * player in the season gets the same one and a dispute can be replayed.
- *
- * The symbols are named on the tiles rather than left as six colours, because
- * a memory game that can only be played by somebody who sees colour the usual
- * way is a memory game half the island cannot play.
  */
-const LOOK: Record<IslandSymbol, { bg: string; shape: string }> = {
-  torch: { bg: "bg-fire", shape: "rounded-full" },
-  shell: { bg: "bg-gold", shape: "rounded-[40%_40%_50%_50%]" },
-  leaf: { bg: "bg-leaf", shape: "rounded-[50%_10%_50%_10%]" },
-  stone: { bg: "bg-mute", shape: "rounded-md" },
-  rope: { bg: "bg-sand-2", shape: "rounded-[30%]" },
-  drum: { bg: "bg-edge", shape: "rounded-b-2xl rounded-t-md" },
-};
-
 export function TapBack({
   rounds,
   onDone,
@@ -94,9 +82,11 @@ export function TapBack({
         heading={result.score >= rounds.length ? "All the way" : "That was not it"}
         tone={result.score >= rounds.length ? "gold" : "fire"}
         onSubmit={() => onDone(result)}
+        onStop={() => onDone({ ...result, stop: true })}
       >
-        You got through {result.score} {result.score === 1 ? "round" : "rounds"}, which means{" "}
-        {rounds[Math.max(0, result.score - 1)]?.length ?? 3} symbols in order.
+        {result.score === 0
+          ? "You didn't get through the first round."
+          : `You got through ${result.score} ${result.score === 1 ? "round" : "rounds"}. That's ${rounds[result.score - 1].length} symbols in order.`}
       </SurfaceDone>
     );
   }
@@ -122,18 +112,9 @@ export function TapBack({
               disabled={replaying}
               onClick={() => tap(symbol)}
               aria-label={symbol}
-              className={`flex aspect-square flex-col items-center justify-center gap-2 border transition ${
-                isLit
-                  ? "scale-105 border-gold bg-night-2 shadow-[0_0_24px_var(--color-gold)]"
-                  : "border-edge bg-night-2 active:scale-95"
-              } rounded-2xl disabled:opacity-60`}
+              className={`${symbolTile(isLit)} active:scale-95 disabled:opacity-60`}
             >
-              <span
-                className={`h-9 w-9 ${LOOK[symbol].bg} ${LOOK[symbol].shape} ${
-                  isLit ? "brightness-150" : ""
-                }`}
-              />
-              <span className="text-[0.65rem] tracking-wider text-mute uppercase">{symbol}</span>
+              <SymbolFace symbol={symbol} lit={isLit} />
             </button>
           );
         })}

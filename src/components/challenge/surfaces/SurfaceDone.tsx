@@ -1,4 +1,9 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { createContext, useContext, type ReactNode } from "react";
+
+/** Set when there are more goes to come, so the button says that and not "Send it in". */
+export const AfterGo = createContext<{ next: string; canStop: boolean } | null>(null);
 
 /**
  * The beat between the challenge ending and the ladder appearing.
@@ -13,12 +18,16 @@ export function SurfaceDone({
   tone = "fire",
   children,
   onSubmit,
+  onStop,
 }: {
   heading: string;
   tone?: "fire" | "gold" | "leaf";
   children: ReactNode;
   onSubmit: () => void;
+  /** Happy with that, and not having the goes that are left. */
+  onStop?: () => void;
 }) {
+  const after = useContext(AfterGo);
   const border =
     tone === "leaf" ? "border-leaf/50 bg-leaf/10" : tone === "gold" ? "border-gold/50 bg-gold/10" : "border-fire/50 bg-fire/10";
 
@@ -33,8 +42,17 @@ export function SurfaceDone({
         onClick={onSubmit}
         className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night"
       >
-        Send it in
+        {after?.next ?? "Send it in"}
       </button>
+      {after?.canStop && onStop ? (
+        <button
+          type="button"
+          onClick={onStop}
+          className="mt-3 w-full rounded-full border border-edge py-3 text-txt"
+        >
+          Stop here and keep my best
+        </button>
+      ) : null}
     </div>
   );
 }
