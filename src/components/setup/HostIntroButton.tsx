@@ -37,7 +37,7 @@ export function HostIntroButton({ name, src }: { name: string; src: string }) {
       type="button"
       onClick={play}
       aria-label={`Hear ${name} introduce themselves`}
-      className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide transition ${
+      className={`press flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
         playing ? "border-gold text-gold" : "border-edge text-mute hover:border-mute hover:text-sand"
       }`}
     >

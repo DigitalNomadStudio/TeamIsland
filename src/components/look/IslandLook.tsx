@@ -7,6 +7,7 @@
  *
  * Decision (17 December 2026): scrolling, not tapping. Les's call. Nobody has to
  * work out that a dot is a button, and it is the same on a phone and a computer.
+ * No Finn here either: he explains the game to people who have joined one.
  *
  * The page really is as long as it looks. The sunset and eleven empty steps do
  * the scrolling, and the island is stuck to the screen behind them; whichever
@@ -22,21 +23,19 @@ import type { IslandLayout } from "./islandShape";
 
 /** A drawing of the island and where its stops are. The picture comes from the server. */
 export interface Backdrop {
-  layout: Pick<IslandLayout, "id" | "width" | "height" | "spots">;
+  layout: Pick<IslandLayout, "width" | "height" | "spots">;
   scene: React.ReactNode;
 }
 
 export function IslandLook({
   hero,
-  tall,
-  wide,
+  island,
   hosts,
   samples,
 }: {
   /** Covers the island to begin with, and lifts off it as the page scrolls. */
   hero: React.ReactNode;
-  tall: Backdrop;
-  wide: Backdrop;
+  island: Backdrop;
   hosts: Host[];
   samples: string[];
 }) {
@@ -45,13 +44,18 @@ export function IslandLook({
   const steps = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const all = [...(steps.current?.children ?? [])] as HTMLElement[];
+    // Ask which step we are up to, rather than which one just went by: a jump to
+    // the bottom, or a reload down there, goes by none of them.
     const seen = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setAt(Number((e.target as HTMLElement).dataset.step));
+      () => {
+        const middle = window.innerHeight / 2;
+        const upTo = all.findLast((step) => step.getBoundingClientRect().top <= middle);
+        setAt(Number(upTo?.dataset.step ?? -1));
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
-    for (const step of steps.current?.children ?? []) seen.observe(step);
+    for (const step of all) seen.observe(step);
     return () => seen.disconnect();
   }, []);
 
@@ -60,11 +64,29 @@ export function IslandLook({
     if (i !== at) steps.current?.querySelector(`[data-step="${i}"]`)?.scrollIntoView({ block: "center" });
   };
 
+  /**
+   * Torchlight: on a computer the edge of the panel glows where the mouse is
+   * near it. Straight onto the element, because a mouse moves far too often to
+   * draw the page again each time.
+   */
+  const carryTorch = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const card = e.currentTarget.querySelector<HTMLElement>(".look-panel.is-here .look-card");
+    if (!card) return;
+    const { left, top } = card.getBoundingClientRect();
+    card.style.setProperty("--torch-x", `${e.clientX - left}px`);
+    card.style.setProperty("--torch-y", `${e.clientY - top}px`);
+  };
+
+  const toTop = () => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+  };
+
   return (
     <div className="relative">
-      <div className="look-sea sticky top-0 h-svh overflow-hidden">
-        <Island {...tall} at={at} className="look-focus left-1/2 w-[135vw] md:hidden" />
-        <Island {...wide} at={at} className="top-1/2 left-[27%] hidden w-[max(1150px,105vw)] md:block" />
+      <div className="look-sea sticky top-0 h-svh overflow-hidden" onPointerMove={carryTorch}>
+        <Island {...island} at={at} />
         <div aria-hidden="true" className="look-shade pointer-events-none absolute inset-0" />
         {/* Darker for the first look, whose words sit straight on the island. */}
         <div
@@ -74,15 +96,9 @@ export function IslandLook({
           }`}
         />
 
-        <nav className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 px-4 py-3 lg:px-8">
+        <nav className="absolute top-0 left-0 z-10 px-4 py-3 lg:px-8">
           <Link href="/" className="font-display text-xl text-sand hover:text-gold">
             TeamIsland
-          </Link>
-          <Link
-            href="/guide"
-            className="rounded-full border border-sand/40 bg-night/70 px-3 py-1.5 text-sm text-sand transition hover:border-gold hover:text-gold"
-          >
-            Hear Finn explain it
           </Link>
         </nav>
 
@@ -115,6 +131,17 @@ export function IslandLook({
           <div key={stop.id} data-step={i} aria-hidden="true" className={i === TOUR_STOPS.length - 1 ? "h-[135svh]" : "h-[85svh]"} />
         ))}
       </div>
+
+      {/* Stays put past the end of the trail, which is where it is wanted most. */}
+      {at >= 0 && (
+        <button
+          type="button"
+          onClick={toTop}
+          className="press fixed top-3 right-4 z-20 flex items-center gap-1.5 rounded-full border border-sand/50 bg-night/45 px-4 py-2 text-sm font-semibold text-sand shadow-lg shadow-black/30 backdrop-blur-md backdrop-saturate-150 hover:border-gold hover:text-gold lg:right-8"
+        >
+          <span aria-hidden="true">↑</span> Top
+        </button>
+      )}
     </div>
   );
 }
@@ -123,15 +150,13 @@ export function IslandLook({
  * The island, moved so the stop we are at sits under the same point of the
  * screen every time. Percentages of its own size, so nothing has to be measured.
  */
-function Island({ layout, scene, at, className }: Backdrop & { at: number; className: string }) {
+function Island({ layout, scene, at }: Backdrop & { at: number }) {
   const spot = at >= 0 ? layout.spots[TOUR_STOPS[at].id] : null;
   const transform = spot
     ? `translate(${(-100 * spot[0]) / layout.width}%, ${(-100 * spot[1]) / layout.height}%) scale(1)`
-    : layout.id === "tall"
-      ? "translate(-50%, -42%) scale(0.5)"
-      : "translate(-50%, -50%) scale(0.62)";
+    : "translate(-50%, -50%) scale(var(--look-far))";
   return (
-    <div aria-hidden="true" className={`look-island absolute ${className}`} style={{ transform }}>
+    <div aria-hidden="true" className="look-island absolute" style={{ transform }}>
       {scene}
       {TOUR_STOPS.map((stop, i) => {
         const [x, y] = layout.spots[stop.id];
@@ -203,7 +228,7 @@ function StopPanel({
         )}
 
         {stop.id === "council" && (
-          <Link href="/council" className="mt-4 inline-block rounded-full border border-gold px-4 py-2 font-semibold text-gold transition hover:bg-gold hover:text-night">
+          <Link href="/council" className="press mt-4 inline-block rounded-full border border-gold px-4 py-2 font-semibold text-gold hover:bg-gold hover:text-night">
             Have a go at voting
           </Link>
         )}

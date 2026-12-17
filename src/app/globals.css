@@ -130,6 +130,40 @@ h3 {
 }
 
 /*
+ * A button that gives under your finger and springs back. Quick going down,
+ * loose coming up, so even a fast tap on a phone is felt.
+ */
+.press {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 0.4s cubic-bezier(0.3, 2.2, 0.5, 1),
+    translate 0.2s,
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.press:active {
+  scale: 0.92;
+  transition-duration: 0.07s;
+}
+
+@media (hover: hover) {
+  .press:hover:not(:active) {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .press:hover,
+  .press:active {
+    scale: none;
+    translate: none;
+  }
+}
+
+/*
  * The look around: the island moves behind, the panels come and go in front.
  * Without motion it all still works, it just changes rather than travels.
  */
@@ -169,9 +203,34 @@ h3 {
 }
 
 .look-card {
-  background: linear-gradient(165deg, rgb(36 29 19 / 0.97), rgb(18 15 11 / 0.97));
+  /* Nowhere near, until a mouse says otherwise. */
+  --torch-x: -999px;
+  --torch-y: -999px;
+  background:
+    radial-gradient(340px circle at var(--torch-x) var(--torch-y), rgb(255 150 50 / 0.13), transparent 70%),
+    linear-gradient(165deg, rgb(36 29 19 / 0.97), rgb(18 15 11 / 0.97));
   border: 1px solid rgb(255 193 66 / 0.55);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+/* Torchlight, on the edge only: the middle of the fill is cut out. */
+.look-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    300px circle at var(--torch-x) var(--torch-y),
+    #fff1b0,
+    var(--color-gold) 30%,
+    var(--color-fire) 60%,
+    transparent
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
 /* The point of the card, aimed at the lit dot: above it on a phone, beside it on a computer. */
@@ -205,8 +264,12 @@ h3 {
   }
 }
 
-.look-focus {
+/* Near enough to fill a phone with one part of the island, and all of it at the start. */
+.look-island {
+  --look-far: 0.4;
   top: var(--look-dot);
+  left: 50%;
+  width: 960px;
 }
 
 .look-words {
@@ -233,6 +296,13 @@ h3 {
 @media (min-width: 48rem) {
   .look-panel {
     --look-rest: -50%;
+  }
+
+  .look-island {
+    --look-far: 0.62;
+    top: 50%;
+    left: 27%;
+    width: max(1150px, 105vw);
   }
 
   .look-words {

@@ -3,8 +3,9 @@
  * handful of points, roughened so it reads as a coast, with trees scattered
  * clear of the trail and the landmarks.
  *
- * Two islands, one season. A phone gets a tall one, a computer gets a wide one.
- * The stops, their order and their words are the same.
+ * One island, whatever it is seen on. A phone sees less of it at a time and moves
+ * round it. A long thin one was drawn for phones and dropped on 17 December 2026:
+ * Les's call, it did not look like an island.
  *
  * Everything is seeded and no filters are used, so it is the same picture every
  * time and a phone can scroll it without working hard.
@@ -14,7 +15,6 @@ import type { TourStopId } from "@/modules/guide";
 export type Point = [number, number];
 
 export interface IslandLayout {
-  id: "tall" | "wide";
   width: number;
   height: number;
   coast: Point[];
@@ -42,38 +42,7 @@ export const TRAIL_ORDER: TourStopId[] = [
   "finale",
 ];
 
-export const TALL: IslandLayout = {
-  id: "tall",
-  width: 390,
-  height: 1560,
-  coast: [
-    [70, 70], [180, 36], [300, 62], [362, 150], [350, 270], [372, 400], [356, 540], [374, 690], [352, 830], [372, 960],
-    [358, 1080], [330, 1170], [356, 1270], [372, 1390], [330, 1500], [240, 1524], [190, 1460], [206, 1370], [196, 1290],
-    [226, 1210], [150, 1160], [52, 1136], [22, 1030], [40, 900], [18, 770], [42, 630], [20, 490], [40, 350], [20, 210],
-  ],
-  exile: [92, 1300, 74, 62],
-  islets: [[30, 1440, 26, 14], [116, 1490, 30, 15], [372, 18, 26, 12], [300, 1650, 38, 20], [70, 1720, 44, 22]],
-  hill: [276, 398, 78, 62],
-  lagoon: [150, 530, 44, 22],
-  boats: [[150, 1418, -0.4], [34, 1196, 2.7], [26, 28, 0.3], [180, 1610, 2.8], [330, 1770, -0.3]],
-  jetty: [[60, 118], [16, 140]],
-  trees: 330,
-  spots: {
-    setup: [86, 130],
-    invites: [300, 265],
-    host: [276, 410],
-    tribes: [92, 560],
-    challenges: [298, 700],
-    chats: [92, 840],
-    bunker: [298, 980],
-    council: [104, 1080],
-    exile: [92, 1300],
-    finale: [286, 1430],
-  },
-};
-
-export const WIDE: IslandLayout = {
-  id: "wide",
+export const ISLAND: IslandLayout = {
   width: 1000,
   height: 640,
   coast: [
@@ -160,29 +129,22 @@ export function blob([cx, cy, rx, ry]: [number, number, number, number], phase =
 }
 
 export function coastline(layout: IslandLayout): Point[] {
-  return roughen(closedCurve(layout.coast), layout.id === "tall" ? 7 : 8, 1.7);
+  return roughen(closedCurve(layout.coast), 8, 1.7);
 }
 
 export function toPath(points: Point[], close = true): string {
   return `M${points.map(([x, y]) => `${r1(x)} ${r1(y)}`).join("L")}${close ? "Z" : ""}`;
 }
 
-/** The trail, as points. It winds down the tall island and wanders round the wide one. */
+/** The trail, as points, wandering from one stop to the next. */
 export function trail(layout: IslandLayout): Point[] {
   const stops = TRAIL_ORDER.map((id) => layout.spots[id]);
   const steps = 24;
   return stops.slice(0, -1).flatMap((a, i) => {
     const b = stops[i + 1];
-    return Array.from({ length: steps + (i === stops.length - 2 ? 1 : 0) }, (_, k): Point => {
-      const t = k / steps;
-      if (layout.id === "wide") return spline(stops[i - 1] ?? a, a, b, stops[i + 2] ?? b, t);
-      const mid = (a[1] + b[1]) / 2;
-      const u = 1 - t;
-      return [
-        u * u * u * a[0] + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * b[0],
-        u * u * u * a[1] + 3 * u * u * t * mid + 3 * u * t * t * mid + t * t * t * b[1],
-      ];
-    });
+    return Array.from({ length: steps + (i === stops.length - 2 ? 1 : 0) }, (_, k) =>
+      spline(stops[i - 1] ?? a, a, b, stops[i + 2] ?? b, k / steps),
+    );
   });
 }
 
