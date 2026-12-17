@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   PAIRS_MISS_MS,
   checksSummary,
+  codedLine,
   hiddenNumber,
   holdRivals,
   huntColour,
@@ -14,6 +15,7 @@ import {
   markRun,
   openInstance,
   pairsBoard,
+  peerQuestions,
   rankEntries,
   runAutoChecks,
   scoreEntry,
@@ -28,20 +30,28 @@ import {
 } from "@/modules/challenge-engine";
 import { ChallengeShell } from "./ChallengeShell";
 import { DemoWall, type WallResult } from "./DemoWall";
+import { DEMO_FACTS } from "./demoGroup";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
+import { BestCaption } from "./surfaces/BestCaption";
+import { BreakTheCode } from "./surfaces/BreakTheCode";
 import { HoldOn } from "./surfaces/HoldOn";
 import { Pairs } from "./surfaces/Pairs";
 import { PhotoBrief } from "./surfaces/PhotoBrief";
 import { OneNumber } from "./surfaces/OneNumber";
+import { SecretShots } from "./surfaces/SecretShots";
+import { SteadyHands } from "./surfaces/SteadyHands";
 import { StopOnMark } from "./surfaces/StopOnMark";
 import { TapBack } from "./surfaces/TapBack";
 import { TrueOrNot } from "./surfaces/TrueOrNot";
+import { WhoSaidWhat } from "./surfaces/WhoSaidWhat";
 
 export interface SurfaceResult {
   score: number;
   secondary?: number;
   /** Something came in but the task was not finished. */
   partial?: boolean;
+  /** What the pretend players scored, when the challenge itself worked it out. Demo only. */
+  rivals?: Record<string, number>;
   /** The stamped picture, small, for a challenge that needs the camera. */
   photo?: string;
 }
@@ -99,6 +109,7 @@ export function ChallengePlay({
   /** The demo's photo, and what the wall made of everybody's. */
   const [photo, setPhoto] = useState<string | null>(null);
   const [wall, setWall] = useState<WallResult | null>(null);
+  const [rivals, setRivals] = useState<Record<string, number>>({});
 
   const instance = live?.instance ?? openInstance({
     id: `demo-${challenge.id}`,
@@ -145,6 +156,7 @@ export function ChallengePlay({
       return;
     }
     setPhoto(result.photo ?? null);
+    setRivals(result.rivals ?? {});
     const { entry } = submitEntry({
       id: `demo-entry-${challenge.id}`,
       instance,
@@ -249,6 +261,7 @@ export function ChallengePlay({
           challenge={challenge}
           seed={seed}
           twist={instance.twist}
+          live={live !== undefined}
           stamp={{
             date: takenAt.slice(0, 10),
             time: takenAt.slice(11, 16),
@@ -294,6 +307,7 @@ export function ChallengePlay({
         instance={instance}
         mine={mine as Entry}
         seed={seed}
+        rivals={rivals}
         struck={wall?.struck ?? []}
         judged={wall !== null}
       />
@@ -310,12 +324,14 @@ function Surface({
   challenge,
   seed,
   twist,
+  live,
   stamp,
   onDone,
 }: {
   challenge: Challenge;
   seed: string;
   twist?: string;
+  live: boolean;
   stamp: { date: string; time: string; playerName: string };
   onDone: (result: SurfaceResult) => void;
 }) {
@@ -323,7 +339,34 @@ function Surface({
   const twistIs = (id: string) => twist !== undefined && challenge.twists.find((t) => t.id === id)?.text === twist;
   const twistId = challenge.twists.find((t) => t.text === twist)?.id;
 
+  // Made of the other players, and only the pretend ones are wired up so far.
+  if (live && ["peer-quiz", "caption", "allocation"].includes(challenge.format)) {
+    return (
+      <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
+        This one needs the whole group, and it isn&apos;t ready for a real season yet.
+      </p>
+    );
+  }
+
   switch (challenge.format) {
+    case "cipher":
+      return <BreakTheCode line={codedLine(seed)} oneGuess={twistIs("A84-t2")} onDone={onDone} />;
+    case "tilt-balance":
+      return <SteadyHands seed={seed} names={RIVALS} onDone={onDone} />;
+    case "peer-quiz":
+      return (
+        <WhoSaidWhat
+          facts={DEMO_FACTS}
+          questions={peerQuestions(seed, DEMO_FACTS)}
+          seed={seed}
+          names={RIVALS}
+          onDone={onDone}
+        />
+      );
+    case "caption":
+      return <BestCaption seed={seed} twistId={twistId} names={RIVALS} onDone={onDone} />;
+    case "allocation":
+      return <SecretShots seed={seed} twistId={twistId} names={RIVALS} onDone={onDone} />;
     case "pairs":
       return (
         <Pairs
@@ -372,6 +415,7 @@ function Submitted({
   instance,
   mine,
   seed,
+  rivals,
   struck,
   judged,
 }: {
@@ -379,6 +423,8 @@ function Submitted({
   instance: ReturnType<typeof openInstance>;
   mine: Entry;
   seed: string;
+  /** Pretend players' scores, where the challenge worked them out. */
+  rivals: Record<string, number>;
   /** Pretend players whose photos the wall turned down. */
   struck: string[];
   /** The wall has been over it, so what the app couldn't check is settled. */
@@ -393,7 +439,11 @@ function Submitted({
   // ladder fired on every entry.
   const ceiling = challenge.checklist?.length;
   const rivalEntries = holdRivals(seed, RIVALS).map((r, i) => {
-    const score = rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0, ceiling);
+    const score =
+      rivals[r.name] ??
+      (challenge.format === "cipher"
+        ? 120_000 + r.lastsMs * 3
+        : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0, ceiling));
     const entry = scoreEntry(
       {
         ...mine,
@@ -416,13 +466,12 @@ function Submitted({
     entries,
     settledAt: instance.deadlineAt,
   });
-  const ladder = rankEntries(entries, {
-    mode: challenge.scoring,
-    normalise: challenge.normalise,
-    eligiblePlayerIds: instance.eligiblePlayerIds,
-    seed,
-    tiePolicy: "break",
-  });
+  // Finishing beats not finishing, the same as it does for immunity. Without this a
+  // guess one over the number sat at the top of the ladder it was out of.
+  const options = { mode: challenge.scoring, normalise: challenge.normalise, seed, tiePolicy: "break" } as const;
+  const unfinished = entries.filter((e) => e.partial && e.status !== "struck");
+  const ladder = rankEntries(entries.filter((e) => !unfinished.includes(e)), options);
+  const short = rankEntries(unfinished, options).standings;
   const safe = result.immunePlayerIds.includes(ME);
 
   return (
@@ -445,7 +494,7 @@ function Submitted({
           Where that put you
         </p>
         <ol className="mt-3 space-y-2">
-          {ladder.standings.slice(0, 8).map((s) => (
+          {[...ladder.standings, ...short].map((s) => (
             <li
               key={s.playerId}
               className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${
@@ -453,11 +502,15 @@ function Submitted({
               }`}
             >
               <span>
-                <span className="mr-3 text-mute tabular-nums">{s.rank}</span>
+                <span className="mr-3 text-mute tabular-nums">{short.includes(s) ? "–" : s.rank}</span>
                 {s.playerId === ME ? "You" : s.playerId}
               </span>
               <span className="text-mute tabular-nums">
-                {s.state === "scored" ? describeValue(challenge.scoring, s.value) : s.state === "voided" ? "turned down" : "no entry"}
+                {s.state !== "scored"
+                  ? "turned down"
+                  : short.includes(s)
+                    ? describeShort(challenge.scoring, s.value, ceiling)
+                    : describeValue(challenge.scoring, s.value)}
               </span>
             </li>
           ))}
@@ -545,6 +598,14 @@ function rivalScore(
       return ceiling === undefined ? base : base % (ceiling + 1);
     }
   }
+}
+
+/** What to put beside somebody who had a go and didn't finish. */
+function describeShort(mode: Challenge["scoring"], value: number | null, ceiling?: number): string {
+  if (mode === "closest") return "went over";
+  if (mode === "checklist") return `${value} of ${ceiling}`;
+  if (mode === "fastest") return "didn't finish";
+  return describeValue(mode, value);
 }
 
 export function describeValue(mode: Challenge["scoring"], value: number | null): string {

@@ -241,8 +241,8 @@ const bestCaption: Challenge = {
   copy: {
     drop: "One picture. Your best line.",
     brief:
-      "Write a caption for the picture. Then you will rank everybody else's, without knowing who wrote what.",
-    proof: "Your caption, and your ranking of the others.",
+      "Write a caption for the picture. Then pick your three favourites from everybody else's, without knowing who wrote what.",
+    proof: "Your caption, and your three favourites.",
     recap: "The island has ranked you, blind, so nobody can claim a favour.",
   },
 };
@@ -274,13 +274,13 @@ const secretAllocation: Challenge = {
   players: { min: 6 },
   units: ["week"],
   twists: [
-    { id: "A59-t1", kind: "rule", text: "You cannot put everything on one square." },
-    { id: "A59-t2", kind: "rule", text: "One square has to be left empty." },
+    { id: "A59-t1", kind: "rule", text: "You cannot put all your shots on one player." },
+    { id: "A59-t2", kind: "rule", text: "No more than one shot at anybody." },
   ],
   copy: {
     drop: "Shots to spend, and nobody can see where.",
     brief:
-      "Spread your shots across the board however you like. Nobody sees anybody's until the deadline, and then the whole lot is revealed at once.",
+      "Everybody has three plates and three shots. Spend yours on whoever you like. Nobody sees where they went until the deadline, and then the whole lot is revealed at once.",
     proof: "Your board, locked in at the deadline.",
     recap: "Every board, one at a time. Watch who went where.",
   },

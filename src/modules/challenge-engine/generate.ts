@@ -244,3 +244,76 @@ export function lightWaits(seed: string, longer = false, rounds = 5): number[] {
   const [least, spread] = longer ? [3_000, 5_000] : [1_200, 2_800];
   return Array.from({ length: rounds }, () => Math.round(least + rand() * spread));
 }
+
+/** What people might hide. Nobody in them, and nothing that gives a season away. */
+const CODE_LINES = [
+  "The boat leaves before the sun comes up",
+  "Somebody has moved the map from the cave",
+  "Trust nobody who smiles at council",
+  "The idol is buried under the third palm",
+  "Two of us swapped sides in the night",
+  "Keep your torch dry and your friends close",
+  "The rope will hold if you tie it twice",
+  "There are footprints leading back to camp",
+  "Whoever hid the food is sleeping well",
+  "Count the votes again and tell no one",
+];
+
+export interface CodedLine {
+  plain: string;
+  coded: string;
+  /** How many places along the alphabet every letter has moved. */
+  shift: number;
+}
+
+/** Break the Code. One sentence, every letter moved along by the same amount. */
+export function codedLine(seed: string): CodedLine {
+  const rand = mulberry32(seedFrom(`code:${seed}`));
+  const plain = CODE_LINES[Math.floor(rand() * CODE_LINES.length)];
+  const shift = 3 + Math.floor(rand() * 20);
+  const coded = plain
+    .toUpperCase()
+    .replace(/[A-Z]/g, (c) => String.fromCharCode(65 + ((c.charCodeAt(0) - 65 + shift) % 26)));
+  return { plain, coded, shift };
+}
+
+/** Right is right, whatever the capitals, spaces and full stops are doing. */
+export function codeBroken(line: CodedLine, typed: string): boolean {
+  const letters = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "");
+  return letters(typed) === letters(line.plain);
+}
+
+/** What a wrong guess costs in Break the Code. */
+export const CODE_MISS_MS = 60_000;
+
+/**
+ * Steady Hands: how far the marker has wandered by itself, in degrees of tilt. It starts
+ * still and wanders further and faster, so a phone lying on a table doesn't win.
+ */
+export function steadyDrift(seed: string, elapsedMs: number): { x: number; y: number } {
+  const rand = mulberry32(seedFrom(`drift:${seed}`));
+  const [a, b, c, d] = [rand(), rand(), rand(), rand()].map((r) => r * Math.PI * 2);
+  const t = Math.max(0, elapsedMs) / 1000;
+  const reach = Math.min(18, t * 1.2);
+  const turn = t * (0.5 + t / 120);
+  return {
+    x: reach * (0.7 * Math.sin(turn + a) + 0.3 * Math.sin(turn * 1.7 + b)),
+    y: reach * (0.7 * Math.sin(turn * 0.8 + c) + 0.3 * Math.sin(turn * 1.9 + d)),
+  };
+}
+
+/** How far from level the marker may get, in degrees. The ring closes in over a minute and a half. */
+export function steadyRing(elapsedMs: number): number {
+  return 12 - 7 * Math.min(1, Math.max(0, elapsedMs) / 90_000);
+}
+
+/** Whole numbers for the pretend players in a demo, between two ends. */
+export function pretendScores(seed: string, names: string[], low: number, high: number): Record<string, number> {
+  const rand = mulberry32(seedFrom(`pretend:${seed}`));
+  return Object.fromEntries(names.map((name) => [name, low + Math.floor(rand() * (high - low + 1))]));
+}
+
+/** The same shuffle for everybody in the season, for anything shown in a mixed-up order. */
+export function seededOrder<T>(items: T[], seed: string): T[] {
+  return shuffle(items, mulberry32(seedFrom(`order:${seed}`)));
+}

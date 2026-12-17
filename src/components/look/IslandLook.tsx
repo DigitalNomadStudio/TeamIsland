@@ -218,9 +218,12 @@ function StopPanel({
         )}
 
         {stop.id === "challenges" && (
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="A few of the challenges">
+          <ul className="mt-4 grid grid-cols-3 gap-2" aria-label="A few of the challenges">
             {samples.map((name) => (
-              <li key={name} className="rounded-full border border-edge bg-night/60 px-3 py-1 text-sm text-sand-2">
+              <li
+                key={name}
+                className="flex items-center justify-center rounded-xl border border-edge bg-night/60 px-1.5 py-2 text-center text-[13px] leading-tight text-balance text-sand-2"
+              >
                 {name}
               </li>
             ))}

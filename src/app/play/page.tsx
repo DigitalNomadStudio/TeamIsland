@@ -11,7 +11,9 @@ export const metadata: Metadata = {
  * client work in the module, so the list grows a challenge at a time and this
  * page is honest about which ones you can actually play.
  */
-const PLAYABLE = new Set(["A01", "A42", "A15", "A81", "A37"]);
+const PLAYABLE = new Set([
+  "A01", "A02", "A09", "A15", "A37", "A42", "A59", "A63", "A64", "A71", "A81", "A84", "A86",
+]);
 
 const MODE_WORDS: Record<string, string> = {
   fastest: "Quickest wins",
@@ -36,11 +38,11 @@ export default function PlayPage() {
       <div className="mx-auto w-full max-w-md px-4 py-8">
         <h1 className="text-4xl text-sand">The challenges</h1>
         <p className="mt-3 text-txt">
-          Thirteen written so far. Nothing here needs equipment, and only one of them needs
-          the camera.
+          {CATALOGUE.length} written so far. Nothing here needs equipment, and only one of them needs the
+          camera.
         </p>
         <p className="mt-2 text-sm text-mute">
-          Four have their play screen built. Tap one to see what a player does.
+          {PLAYABLE.size} have their play screen built. Tap one to see what a player does.
         </p>
 
         <ul className="mt-8 space-y-3">

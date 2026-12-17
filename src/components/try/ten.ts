@@ -18,12 +18,12 @@ export const TEN: TenItem[] = [
   { id: "A63", decidedBy: "The app scores it. Most points wins.", ready: true },
   { id: "A81", decidedBy: "The app scores it. Closest without going over wins.", ready: true },
   { id: "A37", decidedBy: "You tick off the brief, the app checks the stamp.", ready: true },
-  { id: "A09", decidedBy: "The app scores it. Most right wins.", ready: false },
-  { id: "A71", decidedBy: "The other players rank the captions.", ready: false },
-  { id: "A86", decidedBy: "The app times it. Longest wins.", ready: false },
-  { id: "A59", decidedBy: "Everybody's shots are revealed together at the end.", ready: false },
+  { id: "A09", decidedBy: "The app scores it. Most right wins.", ready: true },
+  { id: "A71", decidedBy: "The other players pick their favourites.", ready: true },
+  { id: "A86", decidedBy: "The app times it. Your longest go counts.", ready: true },
+  { id: "A59", decidedBy: "The app counts the plates. Most left wins.", ready: true },
   { id: "A42", decidedBy: "The app times it. Longest wins.", ready: true },
-  { id: "A84", decidedBy: "The app times it. Quickest wins.", ready: false },
+  { id: "A84", decidedBy: "The app times it. Quickest wins.", ready: true },
 ];
 
 export const SUITS = ["Senior", "Junior", "Both", "Not suitable", "Not needed"] as const;
