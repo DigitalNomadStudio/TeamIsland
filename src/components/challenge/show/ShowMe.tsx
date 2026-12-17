@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { CAPTION_FRAMES, CaptionShow } from "./CaptionShow";
 import { CODE_FRAMES, CodeShow } from "./CodeShow";
+import { CRAB_FRAMES, CrabShow } from "./CrabShow";
 import { HUNT_FRAMES, HuntShow } from "./HuntShow";
 import { LIGHTS_FRAMES, LightsShow } from "./LightsShow";
 import { MARK_FRAMES, MarkShow } from "./MarkShow";
-import { ROPE_FRAMES, RopeShow } from "./RopeShow";
 import { STEADY_FRAMES, SteadyShow } from "./SteadyShow";
 import { TARGET_FRAMES, TargetShow } from "./TargetShow";
 import { WHO_FRAMES, WhoShow } from "./WhoShow";
@@ -27,7 +27,7 @@ const SHOWS: Record<string, { frames: Frame[]; draw: (at: number) => React.React
   A37: { frames: HUNT_FRAMES, draw: (at) => <HuntShow frame={HUNT_FRAMES[at]} /> },
   A59: { frames: TARGET_FRAMES, draw: (at) => <TargetShow frame={TARGET_FRAMES[at]} /> },
   A63: { frames: MARK_FRAMES, draw: (at) => <MarkShow frame={MARK_FRAMES[at]} /> },
-  A42: { frames: ROPE_FRAMES, draw: (at) => <RopeShow frame={ROPE_FRAMES[at]} /> },
+  A42: { frames: CRAB_FRAMES, draw: (at) => <CrabShow frame={CRAB_FRAMES[at]} /> },
   A71: { frames: CAPTION_FRAMES, draw: (at) => <CaptionShow frame={CAPTION_FRAMES[at]} /> },
   A84: { frames: CODE_FRAMES, draw: (at) => <CodeShow frame={CODE_FRAMES[at]} /> },
   A86: { frames: STEADY_FRAMES, draw: (at) => <SteadyShow frame={STEADY_FRAMES[at]} /> },

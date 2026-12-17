@@ -6,6 +6,7 @@ describe("having three goes", () => {
     expect(goesFor(getChallenge("A01") as Challenge)).toBe(3);
     expect(goesFor(getChallenge("A63") as Challenge)).toBe(3);
     expect(goesFor(getChallenge("A86") as Challenge)).toBe(3);
+    expect(goesFor(getChallenge("A42") as Challenge)).toBe(3);
     expect(goesFor(getChallenge("A84") as Challenge)).toBe(1);
   });
 

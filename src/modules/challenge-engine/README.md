@@ -69,7 +69,7 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   game id. Same contract as `planSeason`: the setup wizard can show the organiser the
   season it would draw, live, and it will still be that season when they confirm.
 - `CATALOGUE` / `getChallenge(id)` — the templates.
-- `lightSequence(seed)` / `loreRun(seed)` / `hiddenNumber(seed)` / `holdRivals(seed, …)`
+- `lightSequence(seed)` / `loreRun(seed)` / `hiddenNumber(seed)` / `crabSpots(seed)`
   — what a play surface puts on the screen. Here rather than in the components because
   a sequence a player has to tap back has to be the same for everybody in the season
   and replayable when somebody disputes it, and none of that survives being worked out
@@ -171,7 +171,7 @@ Two rules bite here and both are in the conventions. The clock is read through
 `nowMs` and `nowISO` in a handler, never in a component — the React purity rule
 rejects a bare `Date.now()` anywhere inside a component, event handler or not, because
 it cannot tell the handler will not run during a render. And nothing sets state in an
-effect: the hold's ticker starts from a finger going down, and its effects only clean
+effect: the crab chase starts from a finger going down, and its effects only clean
 up and listen.
 
 ## Decisions baked in
