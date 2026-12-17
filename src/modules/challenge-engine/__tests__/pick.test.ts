@@ -20,11 +20,12 @@ const args = (over: Partial<PickArgs> = {}): PickArgs => ({
 const byId = (id: string) => CATALOGUE.find((c) => c.id === id) as Challenge;
 
 describe("the catalogue", () => {
-  it("covers eight of the twelve scoring modes, and says which four it does not", () => {
+  it("covers nine of the thirteen scoring modes, and says which four it does not", () => {
     const covered = new Set(CATALOGUE.map((c) => c.scoring));
     expect([...covered].sort()).toEqual([
       "closest",
       "fastest",
+      "fewest",
       "highest",
       "longest",
       "mostCorrect",

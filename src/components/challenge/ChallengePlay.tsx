@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   PAIRS_MISS_MS,
   checksSummary,
-  codedLine,
   goesFor,
   hiddenNumber,
   holdRivals,
@@ -378,7 +377,7 @@ function Surface({
 
   switch (challenge.format) {
     case "cipher":
-      return <BreakTheCode line={codedLine(seed)} oneGuess={twistIs("A84-t2")} onDone={onDone} />;
+      return <BreakTheCode seed={seed} names={RIVALS} missesCount={twistIs("A84-t2")} onDone={onDone} />;
     case "tilt-balance":
       return <SteadyHands seed={seed} names={RIVALS} onDone={onDone} />;
     case "peer-quiz":
@@ -467,11 +466,9 @@ function Submitted({
   const rivalEntries = holdRivals(seed, RIVALS).map((r, i) => {
     const score =
       rivals[r.name] ??
-      (challenge.format === "cipher"
-        ? 120_000 + r.lastsMs * 3
-        : challenge.format === "photo-brief"
-          ? 60_000 + r.lastsMs * 2
-          : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0));
+      (challenge.format === "photo-brief"
+        ? 60_000 + r.lastsMs * 2
+        : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0));
     const entry = scoreEntry(
       {
         ...mine,
@@ -644,5 +641,6 @@ export function describeValue(mode: Challenge["scoring"], value: number | null):
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
   }
   if (mode === "closest") return `${value} off`;
+  if (mode === "fewest") return value === 0 ? "no hints" : `${value} ${value === 1 ? "hint" : "hints"}`;
   return String(value);
 }

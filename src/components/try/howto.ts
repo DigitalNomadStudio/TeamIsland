@@ -122,16 +122,16 @@ export const HOW_TO: Record<string, HowTo> = {
       "Here the hour goes by in a minute, and the pretend players message you. What you say back changes who they pick, and one of them is lying. In a season it's the real chats, with real people.",
   },
   A84: {
-    idea: "A secret message. Every letter has been swapped for another, and you work out what it says.",
+    idea: "A secret message. Every letter has been swapped for another, and you work out what it says, with as many hints as you need.",
     steps: [
-      "Get a pen and paper, unless the twist says you can't.",
-      "Tap \"Show me the code\". The clock starts.",
-      "Every letter has moved the same number of places along the alphabet. Work out how many and you have cracked all of it.",
-      "Start with the shortest words. Three letters, and used a lot? It could be \"the\".",
-      "Type what it says and tap \"That's it\". A wrong guess adds a minute.",
+      "Tap \"Show me the code\". The message is in code letters, with a gap above each one for the real letter.",
+      "Have a think. The short words are the easiest. Three letters, and used a lot? It could be \"the\".",
+      "Stuck? Tap \"Give me a hint\". It swaps a letter for you, or a whole word, everywhere it turns up.",
+      "Still stuck? Tap again. The fourth hint shows you how the whole code works, and after that you get a word at a time.",
+      "When you can read it, type it in and tap \"That's it\". A wrong guess doesn't cost you anything, unless the twist says so.",
     ],
-    win: "The quickest to get it right.",
+    win: "Whoever uses the fewest hints. If it's a tie, the quicker one wins.",
     worthKnowing:
-      "We have it down as twenty minutes, but you may be a lot quicker. Say if it is too easy and I can mix the letters up properly.",
+      "Every letter has moved the same number of places along the alphabet, so somebody good at this could get it from one hint. Say if that makes it too easy for them, and I can mix the letters up properly.",
   },
 };
