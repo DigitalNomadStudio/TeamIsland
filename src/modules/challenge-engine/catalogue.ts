@@ -244,21 +244,22 @@ const bestCaption: Challenge = {
 };
 
 /**
- * A59. Pure social, no equipment, and the most talked-about mechanic in the
- * catalogue: every board revealed at once, in the host's voice, one at a time.
+ * A59. An hour of politics on council day. Les's design, 17 December 2026, in place of
+ * three shots at everybody's plates, which nobody could follow. One pick and not a
+ * ranked three, because one name is what makes people agree on something.
  *
- * Week format only. It is meant to sit open across a day with people guessing
- * at each other, which a night format has no room for.
+ * It fills no planned slot, so `kinds` is empty: there is nobody to make immune at the
+ * end of it, only somebody worse off. It wants a slot of its own on council day.
  */
-const secretAllocation: Challenge = {
+const whosTheTarget: Challenge = {
   id: "A59",
   packIds: [CORE_PACK_ID],
-  familyId: "allocation",
-  name: "Secret Allocation",
+  familyId: "target",
+  name: "Who's the Target?",
   type: "social",
-  kinds: ["quick-fire", "immunity"],
+  kinds: [],
   format: "allocation",
-  scoring: "highest",
+  scoring: "peerVote",
   normalise: "raw",
   judging: "auto",
   result: "allocation",
@@ -266,22 +267,21 @@ const secretAllocation: Challenge = {
   needsLocation: false,
   scope: "individual",
   attempts: "one",
-  minutes: { typical: 15 },
+  minutes: { typical: 60 },
   players: { min: 6 },
   units: ["week"],
   twists: [
-    { id: "A59-t1", kind: "rule", text: "You cannot put all your shots on one player." },
-    { id: "A59-t2", kind: "rule", text: "No more than one shot at anybody." },
+    { id: "A59-t2", kind: "rule", text: "You can only change your mind once." },
+    { id: "A59-t1", kind: "rule", text: "Private messages only. The tribe chat is shut for the hour." },
   ],
   copy: {
-    drop: "Shots to spend, and nobody can see where.",
+    drop: "Somebody is about to have a target on their head. You have an hour to make sure it isn't you.",
     brief:
-      "Everybody has three plates and three shots. Spend yours on whoever you like. Nobody sees where they went until the deadline, and then the whole lot is revealed at once.",
-    proof: "Your board, locked in at the deadline.",
-    recap: "Every board, one at a time. Watch who went where.",
+      "Talk to anybody you like, then pick one person to target. Whoever gets picked the most starts tonight's tribal council with one vote already against them.",
+    proof: "Nothing to prove. The app counts the picks, and never says who picked who.",
+    recap: "Somebody's been talking about somebody. There are a few hours left until council. Use them.",
   },
 };
-
 
 /**
  * The six below close the seed set's one real gap. The draw found it: of the
@@ -508,13 +508,13 @@ const splitTheDifference: Challenge = {
  * modes. `headToHead`, `judged` and `bid` are not seeded yet — they belong to
  * the bracket shapes, the organiser's judging queue and the auction.
  *
- * Ten of the eighteen can take an immunity slot, against seven slots in an
+ * Nine of the eighteen can take an immunity slot, against seven slots in an
  * eight-week season.
  */
 /**
  * The five below close the second gap the draw found. Of the thirteen above,
  * only five can legally take an immunity slot — Who Said What, Lights in
- * Order, Hold the Rope, Best Caption and Secret Allocation — against seven
+ * Order, Hold the Rope, Best Caption and what A59 used to be — against seven
  * immunity slots in an eight-week season. Five families for seven weeks is
  * what left the season repeating itself.
  *
@@ -740,7 +740,7 @@ export const CATALOGUE: Challenge[] = [
   holdTheRope,
   tenMinutesSomethingRed,
   bestCaption,
-  secretAllocation,
+  whosTheTarget,
   watchAndAnswer,
   trueOrNot,
   stopOnTheMark,

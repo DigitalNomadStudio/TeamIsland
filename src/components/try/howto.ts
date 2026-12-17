@@ -7,6 +7,8 @@ export interface HowTo {
   idea: string;
   steps: string[];
   win: string;
+  /** How long to allow here, when that is nothing like how long it takes in a season. */
+  time?: string;
   /** Anything that isn't finished or would puzzle somebody trying it alone. */
   worthKnowing?: string;
 }
@@ -106,16 +108,17 @@ export const HOW_TO: Record<string, HowTo> = {
       "Putting the phone on a table doesn't help. The marker wanders off in about twenty seconds. In a season, after the first time, you would be ranked on how much you beat your own best.",
   },
   A59: {
-    idea: "Three shots, three plates each, and nobody sees who you aimed at until it is too late.",
+    idea: "An hour of scheming before tribal council. Everybody secretly picks one person, and whoever gets picked the most is in trouble.",
+    time: "An hour in a season. About 2 min here.",
     steps: [
-      "Everybody, you included, starts with three plates.",
-      "Tap the plus next to a name to take a shot at them. Each shot breaks one plate. The minus takes it back.",
-      "When all three shots are spent, tap \"Lock it in\".",
-      "Tap through the reveal, one player at a time, and watch the plates break.",
+      "It drops with no warning. The hour starts for everybody at once.",
+      "Talk to people. Make deals, share names, tell lies.",
+      "Tap the one person you want to target. You can change your mind until the hour is up, unless the twist says you can't.",
+      "The app reads out how many people picked each player, fewest first. It never says who picked who.",
     ],
-    win: "Have the most plates left. You can't protect your own, so it comes down to who wants to shoot you.",
+    win: "Nobody wins this one. Whoever is picked the most starts that night's tribal council with one vote already against them. If it's a tie, they each get one.",
     worthKnowing:
-      "In a season it would stay open all day, with people making deals about who to shoot. Ties are likely. Here the earlier entry wins a tie, so say if you would rather settle it another way.",
+      "Here the hour goes by in a minute, and the pretend players message you. What you say back changes who they pick, and one of them is lying. In a season it's the real chats, with real people.",
   },
   A84: {
     idea: "A secret message. Every letter has been swapped for another, and you work out what it says.",

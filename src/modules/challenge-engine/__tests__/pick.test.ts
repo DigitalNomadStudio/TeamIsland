@@ -208,7 +208,7 @@ describe("pickChallenges", () => {
       defaultSetup({ formatId: "blitz", playerCount: 20, startDate: "2027-02-01" }),
     );
     const result = pickChallenges(args({ plan: nightPlan, unit: "night" }));
-    // Secret Allocation is meant to sit open across a day, which a night has no room for.
+    // Who's the Target needs a whole evening clear before council, which a night has no room for.
     expect(result.picks.some((p) => p.challengeId === "A59")).toBe(false);
   });
 

@@ -113,7 +113,7 @@ export interface Challenge {
   familyId: string;
   name: string;
   type: ChallengeType;
-  /** Which planned slots it can fill. */
+  /** Which planned slots it can fill. None, for one that runs on council day and makes nobody immune. */
   kinds: ChallengeKind[];
   format: ChallengeFormat;
   scoring: ScoringMode;

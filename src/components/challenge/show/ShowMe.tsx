@@ -8,6 +8,7 @@ import { LIGHTS_FRAMES, LightsShow } from "./LightsShow";
 import { MARK_FRAMES, MarkShow } from "./MarkShow";
 import { ROPE_FRAMES, RopeShow } from "./RopeShow";
 import { STEADY_FRAMES, SteadyShow } from "./SteadyShow";
+import { TARGET_FRAMES, TargetShow } from "./TargetShow";
 import { WHO_FRAMES, WhoShow } from "./WhoShow";
 
 /** One moment of a "Show me": how long it stays up, and what the host would say over it. */
@@ -24,6 +25,7 @@ const SHOWS: Record<string, { frames: Frame[]; draw: (at: number) => React.React
   A01: { frames: LIGHTS_FRAMES, draw: (at) => <LightsShow frame={LIGHTS_FRAMES[at]} /> },
   A09: { frames: WHO_FRAMES, draw: (at) => <WhoShow frame={WHO_FRAMES[at]} /> },
   A37: { frames: HUNT_FRAMES, draw: (at) => <HuntShow frame={HUNT_FRAMES[at]} /> },
+  A59: { frames: TARGET_FRAMES, draw: (at) => <TargetShow frame={TARGET_FRAMES[at]} /> },
   A63: { frames: MARK_FRAMES, draw: (at) => <MarkShow frame={MARK_FRAMES[at]} /> },
   A42: { frames: ROPE_FRAMES, draw: (at) => <RopeShow frame={ROPE_FRAMES[at]} /> },
   A71: { frames: CAPTION_FRAMES, draw: (at) => <CaptionShow frame={CAPTION_FRAMES[at]} /> },

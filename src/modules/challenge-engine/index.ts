@@ -36,12 +36,12 @@ export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";
 export {
   CAPTION_POINTS,
-  PLATES,
-  SHOTS,
+  TARGET_CHANGES,
+  TARGET_MS,
   captionProblem,
   captionScores,
-  mostAtOne,
-  platesLeft,
+  targetCounts,
+  targeted,
 } from "./group";
 export {
   ANSWER_LENGTH,
