@@ -80,7 +80,7 @@ export function SunsetHero() {
         {/* The way back in, for somebody who already has a season. */}
         <Link
           href="/seasons"
-          className="absolute top-4 right-4 rounded-full border border-sand/40 bg-night/60 px-4 py-2 text-sm text-sand transition hover:border-gold hover:text-gold lg:right-8"
+          className="press absolute top-4 right-4 rounded-full border border-sand/40 bg-night/60 px-4 py-2 text-sm text-sand hover:border-gold hover:text-gold lg:right-8"
         >
           My seasons
         </Link>

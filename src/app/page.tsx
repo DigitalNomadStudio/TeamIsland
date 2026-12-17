@@ -4,15 +4,10 @@ import { IslandLook } from "@/components/look/IslandLook";
 import { IslandScene } from "@/components/look/IslandScene";
 import { SunsetHero } from "@/components/look/SunsetHero";
 import { WhatNext } from "@/components/look/WhatNext";
-import { TALL, WIDE, type IslandLayout } from "@/components/look/islandShape";
+import { ISLAND } from "@/components/look/islandShape";
 
 /** One to play on the phone, one that sends you outside, one the group judges. */
 const SAMPLES = ["A42", "A37", "A71"];
-
-const backdrop = (layout: IslandLayout) => ({
-  layout: { id: layout.id, width: layout.width, height: layout.height, spots: layout.spots },
-  scene: <IslandScene layout={layout} />,
-});
 
 /**
  * The front page, and the only one anybody needs before they have an invite:
@@ -23,8 +18,7 @@ export default function Home() {
     <main>
       <IslandLook
         hero={<SunsetHero />}
-        tall={backdrop(TALL)}
-        wide={backdrop(WIDE)}
+        island={{ layout: { width: ISLAND.width, height: ISLAND.height, spots: ISLAND.spots }, scene: <IslandScene layout={ISLAND} /> }}
         hosts={HOSTS.filter((h) => h.available)}
         samples={SAMPLES.flatMap((id) => getChallenge(id)?.name ?? [])}
       />

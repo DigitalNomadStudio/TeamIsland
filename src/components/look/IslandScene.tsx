@@ -71,7 +71,7 @@ function Torch({ x, y }: { x: number; y: number }) {
 const around = ([x, y]: Point, spots: Point[]): Point[] => spots.map(([dx, dy]) => [x + dx, y + dy]);
 
 export function IslandScene({ layout }: { layout: IslandLayout }) {
-  const id = (name: string) => `look-${layout.id}-${name}`;
+  const id = (name: string) => `look-${name}`;
   const coast = coastline(layout);
   const path = trail(layout);
   const coastPath = toPath(coast);

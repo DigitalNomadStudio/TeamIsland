@@ -48,13 +48,13 @@ export function WhatNext() {
             <button
               type="button"
               onClick={() => void send()}
-              className="rounded-md bg-fire px-5 py-3 font-display text-xl text-night transition hover:bg-gold"
+              className="press rounded-md bg-fire px-5 py-3 font-display text-xl text-night hover:bg-gold"
             >
               Tell my group
             </button>
             <Link
               href="/setup"
-              className="rounded-md border border-edge px-5 py-3 text-lg text-sand transition hover:border-gold"
+              className="press rounded-md border border-edge px-5 py-3 text-lg text-sand hover:border-gold"
             >
               Set up a season
             </Link>
