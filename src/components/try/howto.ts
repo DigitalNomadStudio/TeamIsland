@@ -68,4 +68,65 @@ export const HOW_TO: Record<string, HowTo> = {
     worthKnowing:
       "The pretend players all give up within about four minutes. A real group could go for twenty or more. The twist is on trust, because the app can't check it.",
   },
+  A09: {
+    idea: "A quiz about the other players. How well have you been listening to them?",
+    steps: [
+      "Meet the group. Each pretend player tells you two things about themselves. Take as long as you like.",
+      "Tap \"I've got them. Ask me\". The clock starts, and you can't go back.",
+      "Answer eight questions, like \"Who has never seen snow?\". You get four names to pick from.",
+    ],
+    win: "Most right. A tie goes to the quicker player.",
+    worthKnowing:
+      "In a season there is no reading page. You would know these things from the chats, or you wouldn't. We still have to decide where the questions come from: what people write when they join, or what they say along the way.",
+  },
+  A71: {
+    idea: "Everybody writes a caption for the same picture, then votes for the funniest without knowing who wrote it.",
+    steps: [
+      "Look at the picture and write your caption. Check the twist first, because it can limit you.",
+      "Tap \"Send my caption\".",
+      "Read everybody else's. No names are shown. Tap your favourite first, then your second and third.",
+      "Tap \"Count the votes\" and find out who wrote what.",
+    ],
+    win: "Most points from the other players. A first is worth three, a second two and a third one.",
+    worthKnowing:
+      "The pretend players vote at random, so a good joke can still come last here. With twenty real players you would be picking from nineteen captions.",
+  },
+  A86: {
+    idea: "A balancing game. Tip the phone to keep a marker inside a ring. This one only works on a phone.",
+    steps: [
+      "Hold your phone flat, screen facing up.",
+      "Tap \"I'm holding it flat\", and say yes if your phone asks about motion. You get three seconds to settle.",
+      "The marker rolls the way the phone tips, and it wanders by itself too. Tip the phone gently to bring it back.",
+      "The ring slowly closes in. When the marker leaves it, that go is over.",
+      "Go again as many times as you like, then tap \"My best will do\".",
+    ],
+    win: "The longest single go.",
+    worthKnowing:
+      "Putting the phone on a table doesn't help, because the marker wanders off. In a season, after the first time, you would be ranked on how much you beat your own best.",
+  },
+  A59: {
+    idea: "Three shots, three plates each, and nobody sees who you aimed at until it is too late.",
+    steps: [
+      "Everybody, you included, starts with three plates.",
+      "Tap the plus next to a name to take a shot at them. Each shot breaks one plate. The minus takes it back.",
+      "When all three shots are spent, tap \"Lock it in\".",
+      "Tap through the reveal, one player at a time, and watch the plates break.",
+    ],
+    win: "Have the most plates left. You can't protect your own, so it comes down to who wants to shoot you.",
+    worthKnowing:
+      "In a season it would stay open all day, with people making deals about who to shoot. Ties are likely. Here the earlier entry wins a tie, so say if you would rather settle it another way.",
+  },
+  A84: {
+    idea: "A secret message. Every letter has been swapped for another, and you work out what it says.",
+    steps: [
+      "Get a pen and paper, unless the twist says you can't.",
+      "Tap \"Show me the code\". The clock starts.",
+      "Every letter has moved the same number of places along the alphabet. Work out how many and you have cracked all of it.",
+      "Start with the shortest words. Three letters, and used a lot? It could be \"the\".",
+      "Type what it says and tap \"That's it\". A wrong guess adds a minute.",
+    ],
+    win: "The quickest to get it right.",
+    worthKnowing:
+      "We have it down as twenty minutes, but you may be a lot quicker. Say if it is too easy and I can mix the letters up properly.",
+  },
 };

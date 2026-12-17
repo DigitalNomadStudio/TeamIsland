@@ -1,8 +1,9 @@
 # Challenge engine
 
-Nine files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Ten files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
-surface needs, `entries.ts` the stamp and the window, `checks.ts` what the
+surface needs, `group.ts` the three challenges made of the other players (what they
+said, what they wrote, who they shot at), `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
 challenges opened on their day and entered on the server.
@@ -44,7 +45,7 @@ the point: a twist readable in advance is a twist somebody has already filmed fo
 
 **Not built yet.** Rally clue chains, escape-room puzzle chains, the in-app camera,
 and the live map. Those are screens and content rather than rules, so they wait until
-there is a screen. The catalogue holds thirteen challenges against the 82 the sweeps
+there is a screen. The catalogue holds eighteen challenges, thirteen with a play screen, against the 82 the sweeps
 found keepable — see below.
 
 ## Owns
@@ -72,6 +73,10 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   a sequence a player has to tap back has to be the same for everybody in the season
   and replayable when somebody disputes it, and none of that survives being worked out
   in a render.
+- `peerQuestions`, `captionScores`, `platesLeft` — Who Said What, Best Caption and Secret
+  Allocation. They take player ids and don't care whether the people are real. Only the
+  pretend group is wired up: a live season shows "isn't ready" for these three, because
+  nothing yet collects the real answers, captions or votes.
 - `openInstance(args)` — draws the twist, freezes the field, lets entries in.
 - `drawTwist(challenge, seed)` — seeded, so every player in the season gets the same
   one and it can be replayed afterwards.
