@@ -33,6 +33,8 @@ export type ScoringMode =
   | "longest"
   /** Correct answers, then time taken. Every quiz. */
   | "mostCorrect"
+  /** Fewest hints asked for, then time taken. Break the Code. */
+  | "fewest"
   /** Smallest distance from a hidden target. Guess-the-number. */
   | "closest"
   /** Required elements present, then time. Photo briefs and lists. */

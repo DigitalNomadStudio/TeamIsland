@@ -80,7 +80,7 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
   async function everybodyEnters(now: number, skip: (id: string, i: ChallengeInstance) => boolean = () => false) {
     for (const i of await seasonInstances(db, S)) {
       if (Date.parse(i.opensAt) > now || Date.parse(i.deadlineAt) < now) continue;
-      const low = ["fastest", "closest", "headToHead"].includes(getChallenge(i.challengeId)!.scoring);
+      const low = ["fastest", "closest", "headToHead", "fewest"].includes(getChallenge(i.challengeId)!.scoring);
       for (const [n, id] of IDS.entries()) {
         if (ladderFor(i, id) === null || skip(id, i)) continue;
         await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1 }, now);

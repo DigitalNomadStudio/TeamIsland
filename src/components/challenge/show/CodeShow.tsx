@@ -1,53 +1,78 @@
+import { Finger } from "./Finger";
 import type { Frame } from "./ShowMe";
 
 interface CodeFrame extends Frame {
-  /** How many of the letters have been turned back. */
-  solved: number;
-  /** The word being looked at. */
-  look?: boolean;
+  /** The code letters worked out so far. */
+  known: string;
   hint?: string;
+  used: number;
+  finger?: boolean;
+  press?: boolean;
   done?: boolean;
 }
 
-const PLAIN = "HIDE THE MAP";
-/** Every letter moved two along. */
-const CODED = "JKFG VJG OCR";
-const SHORT = "Start with a short word. VJG could be THE.";
-const SHIFT = "V is T moved two along. So every letter has moved two.";
-const BACK = "Move them all back two, and you can read it.";
+const STUCK = "Stuck? Tap for a hint.";
+const AGAIN = "Still stuck? Have another one.";
+const ONE = "Every V is really a T.";
+const TWO = "VJG is THE.";
 
 export const CODE_FRAMES: CodeFrame[] = [
-  { ms: 3_000, say: "You get a message you can't read.", solved: 0 },
-  { ms: 3_200, say: SHORT, solved: 0, look: true },
-  { ms: 3_600, say: SHIFT, solved: 0, look: true, hint: "T → U → V" },
-  ...Array.from({ length: PLAIN.length }, (_, i): CodeFrame => ({ ms: 220, say: BACK, solved: i + 1, hint: "Back two" })),
-  { ms: 2_600, say: "Type it in. The quickest to get it right wins.", solved: PLAIN.length, done: true },
-  { ms: 0, say: "Careful. A wrong guess adds a minute.", solved: PLAIN.length, done: true },
+  { ms: 3_000, say: "You get a message you can't read.", known: "", used: 0 },
+  { ms: 1_200, say: STUCK, known: "", used: 0, finger: true },
+  { ms: 400, say: STUCK, known: "", used: 0, finger: true, press: true },
+  { ms: 2_600, say: "A hint might swap a letter for you.", known: "V", used: 1, hint: ONE },
+  { ms: 1_200, say: AGAIN, known: "V", used: 1, hint: ONE, finger: true },
+  { ms: 400, say: AGAIN, known: "V", used: 1, hint: ONE, finger: true, press: true },
+  { ms: 2_800, say: "Or it might give you a whole word.", known: "VJG", used: 2, hint: TWO },
+  { ms: 3_000, say: "Got it? Type it in.", known: "VJGKFOCR", used: 2, done: true },
+  { ms: 0, say: "Whoever uses the fewest hints wins.", known: "VJGKFOCR", used: 2, done: true },
+];
+
+/** "Hide the map", with every letter moved two along. */
+const WORDS = [
+  { coded: "JKFG", plain: "HIDE" },
+  { coded: "VJG", plain: "THE" },
+  { coded: "OCR", plain: "MAP" },
 ];
 
 export function CodeShow({ frame }: { frame: CodeFrame }) {
   return (
-    <div className="min-h-40">
-      <p className="flex justify-center gap-3 rounded-xl border border-gold/50 bg-night-2 px-2 py-5 font-mono text-2xl font-semibold">
-        {CODED.split(" ").map((word, w) => {
-          const from = CODED.split(" ").slice(0, w).join(" ").length + (w > 0 ? 1 : 0);
-          return (
-            <span key={word} className={`rounded px-1 transition ${frame.look && w === 1 ? "bg-gold/25" : ""}`}>
-              {word.split("").map((letter, i) => {
-                const at = from + i;
-                const turned = at < frame.solved;
-                return (
-                  <span key={at} className={turned ? "text-leaf" : "text-sand"}>
-                    {turned ? PLAIN[at] : letter}
-                  </span>
-                );
-              })}
-            </span>
-          );
-        })}
+    <div className="relative min-h-52">
+      <div className="flex justify-center gap-4 rounded-xl border border-gold/50 bg-night-2 px-2 py-3 font-mono">
+        {WORDS.map((w) => (
+          <span key={w.coded} className="flex">
+            {[...w.coded].map((letter, i) => {
+              const known = frame.known.includes(letter);
+              return (
+                <span key={i} className="flex w-5 flex-col items-center leading-tight">
+                  <span className={`text-xl font-bold ${known ? "text-leaf" : "text-edge"}`}>{known ? w.plain[i] : "_"}</span>
+                  <span className={known ? "text-mute/60" : "text-sand"}>{letter}</span>
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </div>
+      {frame.done ? (
+        <p className="mt-4 rounded-xl border border-edge bg-night p-3 text-lg text-txt">
+          hide the map<span className="text-gold">|</span>
+        </p>
+      ) : (
+        <>
+          <p className="mt-4 h-6 text-center text-sand">{frame.hint}</p>
+          <p
+            className={`mt-3 rounded-full border border-gold py-2.5 text-center font-semibold transition ${
+              frame.press ? "scale-95 bg-gold text-night" : "text-gold"
+            }`}
+          >
+            {frame.used === 0 ? "Give me a hint" : "Another hint"}
+          </p>
+        </>
+      )}
+      <p className="mt-2 text-center text-sm text-mute">
+        {frame.used} {frame.used === 1 ? "hint" : "hints"} used
       </p>
-      <p className="mt-3 h-8 text-center font-display text-2xl text-gold">{frame.hint}</p>
-      {frame.done ? <p className="text-center font-display text-2xl text-leaf">Cracked it</p> : null}
+      <Finger left={70} top={70} press={frame.press} shown={frame.finger === true} />
     </div>
   );
 }

@@ -20,6 +20,7 @@ const MODE_WORDS: Record<string, string> = {
   highest: "Highest wins",
   longest: "Longest wins",
   mostCorrect: "Most right, then quickest",
+  fewest: "Fewest hints, then quickest",
   closest: "Closest to a hidden number",
   checklist: "The brief met, then quickest",
   progress: "How far you got",

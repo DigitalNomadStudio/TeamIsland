@@ -16,6 +16,7 @@ describe("which way a mode ranks", () => {
   it("puts the lowest first for a time, a distance and a bracket position", () => {
     expect(ranksLowestFirst("fastest")).toBe(true);
     expect(ranksLowestFirst("closest")).toBe(true);
+    expect(ranksLowestFirst("fewest")).toBe(true);
     expect(ranksLowestFirst("headToHead")).toBe(true);
   });
 

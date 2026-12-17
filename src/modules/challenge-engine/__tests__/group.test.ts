@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeBroken, codedLine, pretendScores, seededOrder, steadyDrift, steadyRing } from "../generate";
+import { codeBroken, codeHints, codedLine, pretendScores, seededOrder, steadyDrift, steadyRing } from "../generate";
 import { getChallenge } from "../catalogue";
 import { captionProblem, captionScores, targetCounts, targeted } from "../group";
 
@@ -26,6 +26,32 @@ describe("Break the Code", () => {
     expect(codeBroken(line, "  trust NOBODY at  council. ")).toBe(true);
     expect(codeBroken(line, "trust somebody at council")).toBe(false);
     expect(codeBroken(line, "")).toBe(false);
+  });
+
+  it("gives hints that are true, that each add something, and that get all the way there", () => {
+    for (const seed of SEEDS) {
+      const line = codedLine(seed);
+      const hints = codeHints(line);
+      const known = new Set<string>();
+      for (const hint of hints) {
+        expect(hint.key || hint.letters.some((l) => !known.has(l)), `${seed}: ${hint.say}`).toBe(true);
+        hint.letters.forEach((l) => known.add(l));
+      }
+      expect([...line.coded.replace(/ /g, "")].every((l) => known.has(l)), seed).toBe(true);
+      expect(hints.filter((h) => h.key)).toHaveLength(1);
+    }
+  });
+
+  it("says what a letter or a word really is", () => {
+    const hints = codeHints({ plain: "Hide the map", coded: "JKFG VJG OCR", shift: 2 });
+    expect(hints.map((h) => h.say)).toEqual([
+      "Every G is really E.",
+      "Every J is really H.",
+      "VJG is THE.",
+      "Every letter has moved the same way. Count 2 back to get the real one.",
+      "OCR is MAP.",
+      "JKFG is HIDE.",
+    ]);
   });
 });
 

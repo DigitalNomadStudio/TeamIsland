@@ -302,8 +302,49 @@ export function codeBroken(line: CodedLine, typed: string): boolean {
   return letters(typed) === letters(line.plain);
 }
 
-/** What a wrong guess costs in Break the Code. */
-export const CODE_MISS_MS = 60_000;
+export interface CodeHint {
+  say: string;
+  /** The code letters this one gives away, everywhere they turn up. */
+  letters: string[];
+  /** This one hands over the way the whole code works. */
+  key?: boolean;
+}
+
+/**
+ * The hints for Break the Code, in the order they are given. Les's design, 17 December
+ * 2026: two letters, then a word, then how the code works, then a word at a time until it
+ * is all there. The same for everybody, and asking for enough of them always gets there.
+ */
+export function codeHints(line: CodedLine): CodeHint[] {
+  const words = line.coded.split(" ");
+  const plain = line.plain.toUpperCase().split(" ");
+  const real = new Map(words.flatMap((word, w) => [...word].map((letter, i) => [letter, plain[w][i]] as const)));
+  const times = (letter: string) => line.coded.split(letter).length;
+  const common = [...real.keys()].sort((a, b) => times(b) - times(a) || a.localeCompare(b));
+  const known = new Set(common.slice(0, 2));
+
+  const back = line.shift <= 13;
+  const places = back ? line.shift : 26 - line.shift;
+  const rule: CodeHint = {
+    say: `Every letter has moved the same way. Count ${places} ${back ? "back" : "forward"} to get the real one.`,
+    letters: [],
+    key: true,
+  };
+
+  const byWord: CodeHint[] = [];
+  for (const [word, w] of words.map((word, w) => [word, w] as const).sort((a, b) => a[0].length - b[0].length || a[1] - b[1])) {
+    if ([...word].every((letter) => known.has(letter))) continue;
+    for (const letter of word) known.add(letter);
+    byWord.push({ say: `${word} is ${plain[w]}.`, letters: [...new Set(word)] });
+  }
+
+  return [
+    ...common.slice(0, 2).map((letter) => ({ say: `Every ${letter} is really ${real.get(letter)}.`, letters: [letter] })),
+    ...byWord.slice(0, 1),
+    rule,
+    ...byWord.slice(1),
+  ];
+}
 
 /**
  * Steady Hands: how far the marker has wandered by itself, in degrees of tilt. It starts
