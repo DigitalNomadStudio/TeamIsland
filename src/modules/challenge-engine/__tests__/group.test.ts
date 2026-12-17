@@ -43,15 +43,15 @@ describe("Steady Hands", () => {
         (ms) => Math.hypot(steadyDrift(seed, ms).x, steadyDrift(seed, ms).y) > steadyRing(ms),
       );
       expect(fell, seed).toBeDefined();
-      expect(fell as number, seed).toBeGreaterThan(5_000);
-      expect(fell as number, seed).toBeLessThan(20_000);
+      expect(fell as number, seed).toBeGreaterThan(12_000);
+      expect(fell as number, seed).toBeLessThan(40_000);
     }
   });
 
   it("closes the ring in and then leaves it there", () => {
-    expect(steadyRing(0)).toBe(12);
+    expect(steadyRing(0)).toBe(16);
     expect(steadyRing(45_000)).toBeLessThan(steadyRing(10_000));
-    expect(steadyRing(500_000)).toBe(5);
+    expect(steadyRing(500_000)).toBe(6);
   });
 });
 

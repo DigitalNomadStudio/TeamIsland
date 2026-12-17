@@ -621,6 +621,7 @@ function describeShort(mode: Challenge["scoring"], value: number | null): string
 /** One go, said the way the player would say it. */
 function describeGo(challenge: Challenge, score: number): string {
   if (challenge.format === "sequence-memory") return `${score} ${score === 1 ? "round" : "rounds"}`;
+  if (challenge.format === "tilt-balance") return `${(score / 1000).toFixed(1)} seconds`;
   if (challenge.scoring === "highest") return `${score} points`;
   return describeValue(challenge.scoring, score);
 }

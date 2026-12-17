@@ -288,23 +288,28 @@ export const CODE_MISS_MS = 60_000;
 
 /**
  * Steady Hands: how far the marker has wandered by itself, in degrees of tilt. It starts
- * still and wanders further and faster, so a phone lying on a table doesn't win.
+ * still and wanders further for the first twenty seconds, then no further. After that it
+ * is the ring that makes it harder.
+ *
+ * The numbers were set by playing it on a phone, 17 December 2026. Twice this pull was
+ * next to impossible: somebody steady lasted about as long as a phone left on a table,
+ * which is 20 seconds here. They should get to about 40, and a very steady hand past a minute.
  */
 export function steadyDrift(seed: string, elapsedMs: number): { x: number; y: number } {
   const rand = mulberry32(seedFrom(`drift:${seed}`));
   const [a, b, c, d] = [rand(), rand(), rand(), rand()].map((r) => r * Math.PI * 2);
   const t = Math.max(0, elapsedMs) / 1000;
-  const reach = Math.min(18, t * 1.2);
-  const turn = t * (0.5 + t / 120);
+  const reach = Math.min(15, Math.max(0, t - 2) * 0.8);
+  const turn = t * (0.35 + t / 240);
   return {
     x: reach * (0.7 * Math.sin(turn + a) + 0.3 * Math.sin(turn * 1.7 + b)),
     y: reach * (0.7 * Math.sin(turn * 0.8 + c) + 0.3 * Math.sin(turn * 1.9 + d)),
   };
 }
 
-/** How far from level the marker may get, in degrees. The ring closes in over a minute and a half. */
+/** How far from level the marker may get, in degrees. The ring closes in over a hundred seconds. */
 export function steadyRing(elapsedMs: number): number {
-  return 12 - 7 * Math.min(1, Math.max(0, elapsedMs) / 90_000);
+  return 16 - 10 * Math.min(1, Math.max(0, elapsedMs) / 100_000);
 }
 
 /** Whole numbers for the pretend players in a demo, between two ends. */
