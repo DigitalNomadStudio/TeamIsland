@@ -87,7 +87,7 @@ export interface OpenInstanceArgs {
 
 /** Open it: draw the twist, freeze the field, and let entries in. */
 export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
-  const twist = drawTwist(args.challenge, args.seed);
+  const twist = args.challenge.noTwist ? null : drawTwist(args.challenge, args.seed);
   return {
     id: args.id,
     seasonId: args.seasonId,
@@ -97,8 +97,7 @@ export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
     awardsImmunity: args.awardsImmunity,
     opensAt: args.opensAt,
     deadlineAt: args.deadlineAt,
-    twistId: twist.id,
-    twist: twist.text,
+    ...(twist ? { twistId: twist.id, twist: twist.text } : {}),
     seed: args.seed,
     scope: args.scope,
     tribeIds: args.tribeIds,

@@ -1,9 +1,9 @@
 # Challenge engine
 
-Twelve files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Thirteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -46,7 +46,7 @@ the point: a twist readable in advance is a twist somebody has already filmed fo
 
 **Not built yet.** Rally clue chains, escape-room puzzle chains, the in-app camera,
 and the live map. Those are screens and content rather than rules, so they wait until
-there is a screen. The catalogue holds eighteen challenges, thirteen with a play screen, against the 82 the sweeps
+there is a screen. The catalogue holds nineteen challenges, fourteen with a play screen, against the 82 the sweeps
 found keepable — see below.
 
 ## Owns
@@ -74,6 +74,11 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   a sequence a player has to tap back has to be the same for everybody in the season
   and replayable when somebody disputes it, and none of that survives being worked out
   in a render.
+- `fireBoard(seed)` / `torchesLit(board, pieces)` / `boardSeed(instance, playerId)` — Carry
+  the Fire. A tribe playing as a side shares a board. Anywhere else each player gets their
+  own, the same size with the same number of torches, so a picture of an answer is no use.
+  Every board can be worked out without a guess (`needsNoGuess`). It has `noTwist` and
+  `oncePerSeason`, the two flags for a challenge that is the same game every time.
 - `peerQuiz`, `captionScores`, `targetCounts`, `targeted` — Who Said What, Best Caption and Who's the
   Target. They take player ids and don't care whether the people are real. Only the
   pretend group is wired up: a live season shows "isn't ready" for these three, because

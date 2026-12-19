@@ -93,7 +93,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
     return (
       <ChallengePlay
         challenge={challenge}
-        live={{ instance, step, playerName: board.playerName ?? "You", onSubmit: submit }}
+        live={{ instance, step, playerName: board.playerName ?? "You", playerId: user.uid, onSubmit: submit }}
       />
     );
   }

@@ -134,4 +134,18 @@ export const HOW_TO: Record<string, HowTo> = {
     worthKnowing:
       "Every letter has moved the same number of places along the alphabet, so somebody good at this could get it from one hint. Say if that makes it too easy for them, and I can mix the letters up properly.",
   },
+  A103: {
+    idea: "A path puzzle. A campfire sits in the middle, and you turn the paths until the fire reaches every torch.",
+    steps: [
+      "Tap \"Show me the board\". The clock starts then.",
+      "Tap a piece to turn it. It only turns one way, so keep tapping to bring it back round.",
+      "Where two paths meet, the fire runs along them. A lit path turns orange.",
+      "Join the paths up until all the torches are burning. It stops by itself when the last one lights.",
+      "Stuck? Tap \"Give me a hint\". It turns one piece the right way and locks it there, and it adds 20 seconds to your time. Use as many as you like.",
+      "Had enough? Tap \"Stop here\". You only get one go, so that's the end of it.",
+    ],
+    win: "The quickest to light every torch. Anybody who finishes is ahead of anybody who stops. If it's a tie, fewer taps wins.",
+    worthKnowing:
+      "Try the edges first, because no path can run off the board. In a season, a tribe playing as a side gets the same board. Once it's everybody for themselves, each player gets a different one the same size, so a picture of somebody's answer is no use. I've guessed the pretend players' times, so tell me how long you took.",
+  },
 };

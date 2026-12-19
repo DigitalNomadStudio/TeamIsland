@@ -90,9 +90,10 @@ describe("the catalogue", () => {
     expect(byId("A42").normalise).toBe("personal-best");
   });
 
-  it("gives at least two twists to draw from, and a check on every media one", () => {
+  it("gives at least two twists to draw from unless it says it has none, and a check on every media one", () => {
     for (const c of CATALOGUE) {
-      expect(c.twists.length, c.id).toBeGreaterThanOrEqual(2);
+      if (c.noTwist) expect(c.twists, c.id).toEqual([]);
+      else expect(c.twists.length, c.id).toBeGreaterThanOrEqual(2);
       for (const t of c.twists) {
         if (t.kind === "media") expect(t.check, t.id).toBeTruthy();
       }
@@ -300,6 +301,14 @@ describe("pickChallenges", () => {
     expect(result.unfilled).toBe(0);
     expect(result.rematches).toBeGreaterThan(0);
     expect(result.warnings.join(" ")).toMatch(/cover \d+ of the \d+ challenges/);
+  });
+
+  it("never deals a once-a-season challenge twice, even with nothing else to deal", () => {
+    expect(pickChallenges(args({ catalogue: [byId("A103")] })).picks).toHaveLength(1);
+    for (const seed of ["a", "b", "c", "d", "e", "f"]) {
+      const ids = pickChallenges(args({ seed })).picks.map((p) => p.challengeId);
+      expect(ids.filter((id) => id === "A103").length).toBeLessThanOrEqual(1);
+    }
   });
 
   it("names the slot it could not fill rather than failing quietly", () => {
