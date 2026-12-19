@@ -6,6 +6,7 @@ import {
   boardSeed,
   checksSummary,
   fireBoard,
+  ropeBoard,
   goesFor,
   hiddenNumber,
   holdRivals,
@@ -38,6 +39,7 @@ import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
 import { CarryTheFire } from "./surfaces/CarryTheFire";
+import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
 import { FarLink, type FarPlay } from "./far/FarLink";
 import { ChaseTheCrab } from "./surfaces/ChaseTheCrab";
@@ -299,7 +301,7 @@ export function ChallengePlay({
           {(goSeed, onDone) => (
             <Surface
               challenge={challenge}
-              seed={challenge.format === "fire-paths" ? boardSeed({ ...instance, seed: goSeed }, live?.playerId ?? ME) : goSeed}
+              seed={["fire-paths", "rope-tangle"].includes(challenge.format) ? boardSeed({ ...instance, seed: goSeed }, live?.playerId ?? ME) : goSeed}
               twist={instance.twist}
               live={live !== undefined}
               far={live?.far}
@@ -423,6 +425,8 @@ function Surface({
       );
     case "fire-paths":
       return <CarryTheFire board={fireBoard(seed)} onDone={onDone} />;
+    case "rope-tangle":
+      return <UntangleTheRopes board={ropeBoard(seed)} onDone={onDone} />;
     case "reaction":
       return challenge.scoring === "fastest" ? (
         <BeatTheLight waits={lightWaits(seed, twistIs("A64-t2"))} requeue={twistIs("A64-t1")} onDone={onDone} />
@@ -491,7 +495,7 @@ function Submitted({
       rivals[r.name] ??
       (challenge.format === "photo-brief"
         ? 60_000 + r.lastsMs * 2
-        : challenge.format === "fire-paths"
+        : ["fire-paths", "rope-tangle"].includes(challenge.format)
           ? 90_000 + r.lastsMs
           : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0));
     const entry = scoreEntry(

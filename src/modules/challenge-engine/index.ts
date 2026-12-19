@@ -46,6 +46,16 @@ export {
   turnPiece,
   type FireBoard,
 } from "./fire";
+export {
+  ROPE_AREA,
+  ROPE_HINT_MS,
+  onSand,
+  ropeBoard,
+  ropeHint,
+  ropesCaught,
+  type RopeBoard,
+  type Spot,
+} from "./ropes";
 export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";
 export {

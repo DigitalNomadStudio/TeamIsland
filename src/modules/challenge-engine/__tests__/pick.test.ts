@@ -305,9 +305,10 @@ describe("pickChallenges", () => {
 
   it("never deals a once-a-season challenge twice, even with nothing else to deal", () => {
     expect(pickChallenges(args({ catalogue: [byId("A103")] })).picks).toHaveLength(1);
+    expect(pickChallenges(args({ catalogue: [byId("A105")] })).picks).toHaveLength(1);
     for (const seed of ["a", "b", "c", "d", "e", "f"]) {
       const ids = pickChallenges(args({ seed })).picks.map((p) => p.challengeId);
-      expect(ids.filter((id) => id === "A103").length).toBeLessThanOrEqual(1);
+      for (const once of ["A103", "A105"]) expect(ids.filter((id) => id === once).length).toBeLessThanOrEqual(1);
     }
   });
 
