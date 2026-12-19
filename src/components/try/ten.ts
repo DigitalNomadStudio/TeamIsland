@@ -1,7 +1,8 @@
 /**
- * The first ten challenges for Les to play and mark, 16 December 2026.
+ * The challenges for Les to play and mark. Ten on 16 December 2026, and the harder ones
+ * after them as they are built.
  *
- * Ten that are as different from each other as the catalogue gets, so the marks say
+ * The ten are as different from each other as the catalogue gets, so the marks say
  * which kinds of challenge suit which groups before any more are built. A working tool
  * for us, not part of a season. One that gets put aside stays here as a possible, and
  * is not counted or offered as the next one to play.
@@ -27,6 +28,7 @@ export const TEN: TenItem[] = [
   { id: "A59", decidedBy: "Everybody picks somebody. Nobody wins, but somebody loses.", ready: true },
   { id: "A42", decidedBy: "The app times it. Longest wins.", ready: true },
   { id: "A84", decidedBy: "The app counts your hints. Fewest wins.", ready: true },
+  { id: "A103", decidedBy: "The app times it. Quickest wins.", ready: true },
 ];
 
 export const isAside = (t: TenItem): boolean => getChallenge(t.id)?.setAside === true;

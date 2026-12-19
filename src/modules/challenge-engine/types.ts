@@ -86,7 +86,7 @@ export type ChallengeFormat =
   | "ordering" | "logic-grid" | "cipher" | "count-and-code" | "maze"
   | "escape-chain" | "spot-the-one" | "spot-the-difference" | "hold"
   | "tilt-balance" | "reaction" | "guided-maze" | "allocation" | "auction"
-  | "sabotage" | "turn-based-board" | "guess-number" | "group-guess"
+  | "sabotage" | "turn-based-board" | "fire-paths" | "guess-number" | "group-guess"
   | "photo-brief" | "photo-list" | "video-brief" | "caption"
   | "rally-chain" | "organiser-entered";
 
@@ -137,6 +137,10 @@ export interface Challenge {
   units: PeriodUnit[];
   /** Pool. One is drawn when the instance opens, never before. */
   twists: Twist[];
+  /** The same game every time it is dealt, with no twist drawn for it. */
+  noTwist?: boolean;
+  /** Never dealt twice in a season, even when the pool runs dry. */
+  oncePerSeason?: boolean;
   /** What the gold box is headed, when "The twist" isn't what it is. */
   twistName?: string;
   /**

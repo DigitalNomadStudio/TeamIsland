@@ -35,6 +35,17 @@ export {
   type CodedLine,
   type HuntColour,
 } from "./generate";
+export {
+  FIRE_HINT_MS,
+  boardSeed,
+  fireBoard,
+  fireHint,
+  fireReaches,
+  stoppedShort,
+  torchesLit,
+  turnPiece,
+  type FireBoard,
+} from "./fire";
 export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";
 export {

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import {
   PAIRS_MISS_MS,
+  boardSeed,
   checksSummary,
+  fireBoard,
   goesFor,
   hiddenNumber,
   holdRivals,
@@ -34,6 +36,7 @@ import { DEMO_ABOUT, DEMO_ANSWERS } from "./demoGroup";
 import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
+import { CarryTheFire } from "./surfaces/CarryTheFire";
 import { ChaseTheCrab } from "./surfaces/ChaseTheCrab";
 import { BreakTheCode } from "./surfaces/BreakTheCode";
 import { Pairs } from "./surfaces/Pairs";
@@ -69,6 +72,8 @@ export interface LivePlay {
   /** "Week 3 · Immunity". */
   step: string;
   playerName: string;
+  /** For a challenge that deals everybody their own board. */
+  playerId: string;
   /** Resolves to a refusal in plain words, or null once the entry is in. */
   onSubmit: (result: SurfaceResult & { twistMet: boolean }) => Promise<string | null>;
 }
@@ -213,7 +218,7 @@ export function ChallengePlay({
         <p className="mt-4 text-center text-sm text-mute">
           {onCouncilDay
             ? "This lands as a notification, with no warning. Nobody knows it's coming, or when."
-            : "This lands as a notification. The twist does not exist anywhere readable until the moment it drops."}
+            : `This lands as a notification.${instance.twist ? " The twist does not exist anywhere readable until the moment it drops." : ""}`}
         </p>
       </ChallengeShell>
     );
@@ -283,7 +288,7 @@ export function ChallengePlay({
           {(goSeed, onDone) => (
             <Surface
               challenge={challenge}
-              seed={goSeed}
+              seed={challenge.format === "fire-paths" ? boardSeed({ ...instance, seed: goSeed }, live?.playerId ?? ME) : goSeed}
               twist={instance.twist}
               live={live !== undefined}
               stamp={{
@@ -402,6 +407,8 @@ function Surface({
           onDone={onDone}
         />
       );
+    case "fire-paths":
+      return <CarryTheFire board={fireBoard(seed)} onDone={onDone} />;
     case "reaction":
       return challenge.scoring === "fastest" ? (
         <BeatTheLight waits={lightWaits(seed, twistIs("A64-t2"))} requeue={twistIs("A64-t1")} onDone={onDone} />
@@ -468,7 +475,9 @@ function Submitted({
       rivals[r.name] ??
       (challenge.format === "photo-brief"
         ? 60_000 + r.lastsMs * 2
-        : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0));
+        : challenge.format === "fire-paths"
+          ? 90_000 + r.lastsMs
+          : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0));
     const entry = scoreEntry(
       {
         ...mine,

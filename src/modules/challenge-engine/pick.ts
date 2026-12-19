@@ -156,6 +156,7 @@ function eligible(c: Challenge, ctx: FilterContext): boolean {
 
   // 6. Not already used, unless a rematch is allowed and enough has passed.
   const lastPlayed = ctx.idLastUsed.get(c.id);
+  if (lastPlayed !== undefined && c.oncePerSeason) return false;
   if (lastPlayed !== undefined && ctx.periodIndex - lastPlayed < ctx.rematchGap) return false;
 
   // 7. Family cooldown. This is what stops a season being four memory games
