@@ -18,7 +18,7 @@ type Step = "you" | "them" | "reveal" | "over";
 
 const panel = "mt-8 rounded-2xl border-2 border-dashed border-gold/60 p-5";
 
-export function FarDemo({ seed, pose, names, recap }: { seed: string; pose: string; names: string[]; recap: string }) {
+export function FarDemo({ seed, names, recap }: { seed: string; names: string[]; recap: string }) {
   const [step, setStep] = useState<Step>("you");
   const [token, setToken] = useState<string | undefined>(undefined);
   const [near, setNear] = useState<FarAway>(PRETEND[3]);
@@ -56,12 +56,11 @@ export function FarDemo({ seed, pose, names, recap }: { seed: string; pose: stri
       <div className="fixed inset-0 z-20 overflow-y-auto bg-night">
       <div className="mx-auto w-full max-w-md px-4 pt-4 pb-16">
         <p className="mb-5 rounded-xl border border-dashed border-gold/60 p-3 text-sm text-txt">
-          You&apos;re now the person who got the link, near <strong className="text-sand">{near.name}</strong>. They&apos;d see your
-          first name. Here it says Sam.
+          Now you&apos;re your friend{near.name === "Across town" ? " across town" : <> in <strong className="text-sand">{near.name}</strong></>}. Sam is you.
         </p>
         <ContactCamera
           practice
-          link={{ ...PRACTICE_LINK, pose }}
+          link={PRACTICE_LINK}
           onSend={async (image) => {
             arrive(image);
             return { ok: true, kept: true };
@@ -130,8 +129,8 @@ export function FarDemo({ seed, pose, names, recap }: { seed: string; pose: stri
           <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">Only here, for trying it out</p>
           <p className="mt-2 text-txt">
             {back
-              ? "Send it to somebody further away, or skip ahead to when the day is up."
-              : "Nobody is really waiting for your link, so be the person you sent it to. Where do they live?"}
+              ? "Try somebody further away, or see who won."
+              : "Now be your friend. Where do they live?"}
           </p>
           <div role="group" aria-label="Where they live" className="mt-3 flex flex-wrap gap-2">
             {PRETEND.map((p) => (
@@ -147,10 +146,10 @@ export function FarDemo({ seed, pose, names, recap }: { seed: string; pose: stri
             ))}
           </div>
           <button type="button" onClick={() => go("them")} className="mt-4 w-full rounded-full bg-fire py-3 font-semibold text-night">
-            Open the link as them
+            Be my friend
           </button>
           <button type="button" onClick={() => go("reveal")} className="mt-3 w-full rounded-full border border-gold py-3 text-gold">
-            Skip to when the day is up
+            See who won
           </button>
         </div>
       ) : null}

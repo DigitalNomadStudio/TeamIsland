@@ -187,7 +187,6 @@ export async function myFar(db: Firestore, uid: string, seasonId: string, instan
 /** Everything a contact is told. Nothing else about the season may be added to this. */
 export interface LinkView {
   senderName: string;
-  pose: string;
   closesAt: string;
   /** When the photo is deleted, whatever happens. */
   photoGoneBy: string;
@@ -224,7 +223,6 @@ export async function openCameraLink(
     ok: true,
     link: {
       senderName: firstName((player.data() as Player).displayName),
-      pose: open.twist ?? "",
       closesAt: link.expiresAt,
       photoGoneBy: goneBy(season.data() as Season, open),
       junior: isJunior(challenge),

@@ -11,7 +11,8 @@ describe("the ten to try", () => {
   });
 
   it("explains every one that can be played", () => {
-    for (const t of TEN.filter((x) => x.ready)) expect(HOW_TO[t.id]?.steps.length, t.id).toBeGreaterThan(2);
+    // Faraway Friends opens on a picture instead. Les's call, 19 December 2026.
+    for (const t of TEN.filter((x) => x.ready && x.id !== "A104")) expect(HOW_TO[t.id]?.steps.length, t.id).toBeGreaterThan(2);
   });
 
   it("goes on to the next ready one not marked, and stops when there are none", () => {

@@ -111,7 +111,7 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
     expect(await openDueChallenges(db, SEASON, opensAt)).toContain(I);
     const instance = (await db.doc(`${paths.challenges(SEASON)}/${I}`).get()).data() as ChallengeInstance;
     expect(Date.parse(instance.deadlineAt) - Date.parse(instance.opensAt)).toBe(FAR_HOURS * HOUR);
-    expect(instance.twist).toBeTruthy();
+    expect(instance.twist).toBeUndefined();
   });
 
   it("needs a position to make one, and gives each player one link of their own", async () => {
@@ -126,10 +126,10 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
     expect(kept?.from).toEqual({ lat: -32.927, lng: 151.777 });
   });
 
-  it("tells whoever opens it a first name, the pose, and what happens to the photo, and nothing else", async () => {
+  it("tells whoever opens it a first name and what happens to the photo, and nothing else", async () => {
     const answer = await openCameraLink(db, await link("ana"), opensAt + HOUR);
     if (!answer.ok) throw new Error(answer.message);
-    expect(Object.keys(answer.link).sort()).toEqual(["closesAt", "junior", "photoGoneBy", "pose", "senderName"]);
+    expect(Object.keys(answer.link).sort()).toEqual(["closesAt", "junior", "photoGoneBy", "senderName"]);
     expect(answer.link).toMatchObject({ senderName: "Ana", closesAt: pick.deadlineAt, junior: false });
     expect(JSON.stringify(answer)).not.toMatch(/Surname|Kauri|Tide|far-/);
   });

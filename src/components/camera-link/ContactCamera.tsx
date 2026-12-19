@@ -48,7 +48,7 @@ export function ContactCamera(props: ContactCameraProps) {
 }
 
 function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraProps & { toTop: () => void }) {
-  const { videoRef, live, error, facing, start, stop, flip } = useCamera("user");
+  const { videoRef, live, error, facing, start, stop, flip } = useCamera("environment");
   const [place, setPlace] = useState<Where | null>(null);
   const [shot, setShot] = useState<{ image: string; small: string } | null>(null);
   const [stamp, setStamp] = useState<PhotoStamp>({ date: "", time: "", playerName: "" });
@@ -64,6 +64,8 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
     if (!answer.ok) return setProblem(answer.message);
     setPlace(answer.place);
     toTop();
+    // Straight on to the camera, so one tap does both. The place is kept, so it's never asked for again.
+    open();
   }
 
   function stampNow(): PhotoStamp {
@@ -81,7 +83,7 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
   }
 
   function shoot() {
-    const canvas = takePicture(videoRef.current, { label: "Faraway Friends", stamp: stampNow(), note: link.pose });
+    const canvas = takePicture(videoRef.current, { label: "Faraway Friends", stamp: stampNow() });
     const small = canvas && smallCopy(canvas);
     if (!canvas || !small) return;
     setShot({ image: canvas.toDataURL("image/jpeg", 0.85), small });
@@ -125,7 +127,6 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
     return (
       <div>
         <h1 className="text-4xl text-sand">Happy with it?</h1>
-        <p className="mt-2 text-txt">Check your face is in it, the landmark is behind you, and you did this: {link.pose}.</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={shot.image} alt="The photo you just took" className="mt-4 w-full rounded-2xl border border-edge" />
         {trouble}
@@ -142,26 +143,29 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
   if (place) {
     return (
       <div>
-        {/* Gone once the camera is open, so the button fits on a small phone. */}
-        {live ? null : <h1 className="mb-4 text-4xl text-sand">Now the camera</h1>}
-        <Pose pose={link.pose} />
-        <div className="mt-4">
-          <CameraView videoRef={videoRef} live={live} stamp={stamp} note={link.pose} mirrored={facing === "user"}>
-            {error ? (
-              <p role="alert" className="text-txt">
-                {error}
-              </p>
-            ) : (
-              <p className="text-lg text-txt">Your phone will ask to use the camera. Tap Allow.</p>
-            )}
+        <div className="relative">
+          <CameraView videoRef={videoRef} live={live} stamp={stamp} mirrored={facing === "user"}>
+            <p role={error ? "alert" : undefined} className="text-lg text-txt">
+              {error ?? "Opening the camera…"}
+            </p>
           </CameraView>
+          {live ? (
+            <button
+              type="button"
+              onClick={() => void flip()}
+              className="absolute top-3 right-3 min-h-11 rounded-full border border-sand/60 bg-night/80 px-4 text-sm font-semibold text-sand"
+            >
+              <span aria-hidden>🔄</span> Flip
+            </button>
+          ) : null}
         </div>
-        <button type="button" onClick={live ? shoot : open} className={big}>
-          {live ? "Take photo" : error ? "Try the camera again" : "Open the camera"}
-        </button>
         {live ? (
-          <button type="button" onClick={() => void flip()} className={quiet}>
-            {facing === "user" ? "Use the camera on the back" : "Use the camera on the front"}
+          <button type="button" onClick={shoot} className={big}>
+            Take photo
+          </button>
+        ) : error ? (
+          <button type="button" onClick={open} className={big}>
+            Try the camera again
           </button>
         ) : null}
         {error && !practice ? <OtherBrowser /> : null}
@@ -172,46 +176,8 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
   return (
     <div>
       <p className="text-xs tracking-[0.18em] text-mute uppercase">{practice ? "Practice link" : "A photo for a friend"}</p>
-      <h1 className="mt-1 text-4xl text-sand">{link.senderName} needs a photo of you</h1>
-      <p className="mt-3 text-lg leading-snug text-txt">
-        {link.senderName} is playing a game called TeamIsland, and this challenge is Faraway Friends. The further away you are, the more it&apos;s worth. It
-        takes about a minute, and there&apos;s nothing to install or sign up for.
-      </p>
-
-      <div className={`mt-5 ${card}`}>
-        <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">The photo</p>
-        <p className="mt-2 text-txt">You, standing in front of a landmark: a sign, a statue, a famous view, anything that shows where you are.</p>
-        <p className="mt-2 text-txt">
-          Do this while it&apos;s taken: <strong className="text-sand">{link.pose}</strong>
-        </p>
-        <p className="mt-2 text-sm text-mute">Stand somewhere public and safe, and never on a road. Try not to get strangers in it.</p>
-      </div>
-
-      <p className="mt-4 text-txt">
-        Not near anything yet? Open this link again when you are. It works until{" "}
-        <strong className="text-sand">{here(link.closesAt)}</strong>, your time.
-      </p>
-
-      <div className={`mt-5 ${card}`}>
-        <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">Before you say yes</p>
-        {practice ? (
-          <p className="mt-2 text-txt">This is only practice. Your photo and where you are stay on this phone, and nobody sees either.</p>
-        ) : (
-          <ul className="mt-2 list-disc space-y-2 pl-5 text-txt">
-            {link.junior ? <li>An adult who runs the game looks at your photo before any player does.</li> : null}
-            <li>Everybody in {link.senderName}&apos;s game can see your photo. Nobody else can.</li>
-            <li>
-              We ask your phone where you are once, to work out how far away that is. The players see the distance. We
-              don&apos;t keep where you are, and nobody is told.
-            </li>
-            <li>
-              The photo is deleted by {day(link.photoGoneBy)}. You can delete it yourself any time before then, with a link we
-              give you at the end.
-            </li>
-            <li>One person can help one player. Your browser remembers a random number until this closes, so we can tell.</li>
-          </ul>
-        )}
-      </div>
+      <h1 className="mt-1 text-4xl text-sand">{link.senderName} wants a photo from where you are</h1>
+      <p className="mt-3 text-lg leading-snug text-txt">Take a photo of anything you like. The further away you are, the better.</p>
 
       {before ? (
         <p className="mt-4 text-sm text-mute">
@@ -223,22 +189,30 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
         </p>
       ) : null}
 
-      <p className="mt-5 text-center text-txt">Next, your phone will ask to share where you are. Tap Allow.</p>
       {trouble}
       <button type="button" onClick={() => void agree()} disabled={busy} className={big}>
-        {busy ? "Finding out where you are…" : problem ? "Try again" : link.junior ? "I'm a grown-up in the family. Yes" : "I'm 18 or over. Yes, I'll do it"}
+        {busy ? "One moment…" : problem ? "Try again" : link.junior ? "I'm a grown-up in the family. Open the camera" : "I'm 18 or over. Open the camera"}
       </button>
+      <p className="mt-3 text-center text-sm text-mute">
+        {practice
+          ? "This is practice. Tap Allow when your phone asks. Nothing leaves it."
+          : `Tap Allow when your phone asks. ${link.senderName}'s game sees your photo and how far away you are, but not where.`}
+      </p>
       {problem && !practice ? <OtherBrowser /> : null}
-      <p className="mt-3 text-center text-sm text-mute">Rather not? Just close this page. Nobody is told.</p>
-    </div>
-  );
-}
 
-function Pose({ pose }: { pose: string }) {
-  return (
-    <div className="rounded-xl border border-gold/40 bg-gold/10 p-3">
-      <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">Do this in the photo</p>
-      <p className="mt-1 text-lg font-semibold text-txt">{pose}</p>
+      {practice ? null : (
+        <details className="mt-5 text-sm text-txt">
+          <summary className="min-h-11 cursor-pointer text-center text-gold underline">What happens to my photo?</summary>
+          <ul className="mt-2 list-disc space-y-2 pl-5">
+            {link.junior ? <li>An adult who runs the game looks at it before any player does.</li> : null}
+            <li>Only the people in {link.senderName}&apos;s game can see it.</li>
+            <li>It&apos;s deleted by {day(link.photoGoneBy)}, or sooner if you want. You get a link for that at the end.</li>
+            <li>Where you are is used once, to work out the distance. We don&apos;t keep it.</li>
+            <li>One person can help one player, so your browser remembers a random number until this closes.</li>
+            <li>The link works until {here(link.closesAt)}, your time.</li>
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -260,7 +234,7 @@ function Thanks({ link, practice, kept, receipt }: { link: LinkView; practice: b
         <h1 className="text-5xl text-sand">{kept ? "Thank you!" : "Thanks anyway"}</h1>
         <p className="mt-3 text-lg text-txt">
           {practice
-            ? "That's what it looks like to the person you send it to. The photo hasn't left this phone."
+            ? `That's all they do. In a season it goes back to ${link.senderName} with the kilometres. Here it stays on this phone.`
             : kept
               ? `Your photo is in, and it counts for ${link.senderName}.`
               : `${link.senderName} already had a photo from further away, so yours wasn't needed and we haven't kept it.`}

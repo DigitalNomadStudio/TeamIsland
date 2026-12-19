@@ -11,6 +11,7 @@ import { kmWords } from "@/modules/challenge-engine";
 import { whereAmI } from "@/components/camera-link/place";
 import { CopyLink } from "@/components/camera-link/CopyLink";
 import type { MyFar } from "@/lib/firebase/far-server";
+import { ShowMe } from "../show/ShowMe";
 import { FarPhoto } from "./FarPhoto";
 
 export interface FarPlay {
@@ -33,12 +34,10 @@ export interface FarPlay {
 const LOOK_AGAIN_MS = 20_000;
 
 const big = "mt-5 w-full rounded-full bg-fire py-4 text-lg font-semibold text-night disabled:opacity-50";
-const card = "rounded-2xl border border-edge bg-night-2 p-5";
-const label = "text-[0.7rem] tracking-[0.16em] text-gold uppercase";
 
 /** It comes from the player's own phone, so it reads like them and not like us. */
 export const linkMessage = (url: string) =>
-  `Can you do me a favour? I'm in a game and I need a photo of you in front of a landmark, as far from me as I can get. It takes a minute and there's nothing to install: ${url} It only works for a day, so the sooner the better. Thank you!`;
+  `Can you take a photo for me? It can be of anything. Tap this and it comes straight back to me: ${url} The further away you are, the better. It only works for a day.`;
 
 export function FarLink({ far }: { far: FarPlay }) {
   const [busy, setBusy] = useState(false);
@@ -81,29 +80,21 @@ export function FarLink({ far }: { far: FarPlay }) {
   if (token === undefined) {
     return (
       <div>
-        <div className={card}>
-          <p className={label}>Who to ask</p>
-          <p className="mt-2 text-txt">
-            {far.from === "town"
-              ? "One grown-up in your family, as far away as you can think of. Have a parent or guardian with you when you send it."
-              : "One person you know, 18 or over, as far away as you can think of. Near is fine too. Every kilometre counts."}
-          </p>
-          <p className="mt-2 text-txt">They have to be near something that shows where they are, and awake some time in the next day.</p>
-        </div>
-        <div className={`mt-4 ${card}`}>
-          <p className={label}>Where it&apos;s measured from</p>
-          <p className="mt-2 text-txt">
-            {far.from === "here"
-              ? "Where you are when you make the link. Your phone will ask, so tap Allow. We keep it to the nearest hundred metres or so, nobody in the game sees it, and it's deleted when the challenge closes."
-              : far.from === "town"
-                ? "Your team's town. Your own phone is never asked where you are."
-                : "In a season, your phone asks where you are. Here you're pretending to be in Sydney, so it won't."}
-          </p>
-        </div>
+        <ShowMe id="A104" />
+        <p className="mt-5 text-center text-txt">
+          {far.from === "town"
+            ? "Pick a grown-up in your family, and send it with a parent or guardian beside you."
+            : "Pick somebody you know, 18 or over, as far away as you can."}
+        </p>
         {trouble}
         <button type="button" onClick={() => void make()} disabled={busy} className={big}>
-          {busy ? "Making your link…" : problem ? "Try again" : "Make my camera link"}
+          {busy ? "One moment…" : problem ? "Try again" : "Send my camera"}
         </button>
+        {far.from === "here" ? (
+          <p className="mt-3 text-center text-sm text-mute">
+            Your phone asks where you are, once. Nobody in the game sees it, and it&apos;s deleted when this closes.
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -131,7 +122,7 @@ export function FarLink({ far }: { far: FarPlay }) {
 
       {landed ? null : (
         <p role="status" className="mt-5 text-center text-mute">
-          Waiting for the photo. You&apos;ll see it here the moment it lands, and you don&apos;t have to keep this open.
+          Waiting for the photo. You can close this.
         </p>
       )}
     </div>
@@ -164,10 +155,9 @@ function Send({ url, again }: { url: string; again: boolean }) {
       <h2 className="text-2xl text-gold">{again ? "Try somebody further away" : "Your link is ready"}</h2>
       <p className="mt-1 text-txt">
         {again
-          ? "It's the same link. If another photo comes back, the longer one counts. You can't lose what you've banked."
-          : "Send it to one person. It's yours alone, so don't share it with the rest of your tribe."}
+          ? "Send the same link. The longer one counts."
+          : "Send it to one person. It's yours alone, so don't share it with the rest of your tribe or you will be disqualified."}
       </p>
-      <blockquote className="mt-3 rounded-2xl border border-edge bg-night-2 p-4 text-sm break-words text-txt">{message}</blockquote>
       {canShare ? (
         <button type="button" onClick={() => void share()} className={big}>
           Send it
