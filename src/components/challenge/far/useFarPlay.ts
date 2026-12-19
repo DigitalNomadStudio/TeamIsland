@@ -53,13 +53,13 @@ export function useFarPlay({
   return {
     mine: board?.far ?? { photo: "none" },
     from: junior ? "town" : "here",
+    buzz: user?.uid,
     urlFor: (token) => `${window.location.origin}/c/${token}`,
     makeLink: async (place) => {
-      if (!user) return SIGNED_OUT;
+      if (!user) return { ok: false, message: SIGNED_OUT };
       const answer = await makeMyLink(await user.getIdToken(), seasonId, instanceId, place);
-      if (!answer.ok) return answer.message;
-      setBoard((was) => (was ? { ...was, far: { photo: "none", ...was.far, token: answer.token } } : was));
-      return null;
+      if (answer.ok) setBoard((was) => (was ? { ...was, far: { photo: "none", ...was.far, token: answer.token } } : was));
+      return answer;
     },
     refresh,
     loadPhoto: () => load(myEntry),

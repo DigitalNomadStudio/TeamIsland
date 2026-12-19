@@ -16,8 +16,6 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
   const [playing, setPlaying] = useState(false);
   /** Each go is a fresh one: new lights, a new number, perhaps a new twist. */
   const [go, setGo] = useState(0);
-  /** Faraway Friends only: a real link to a real person. */
-  const [real, setReal] = useState(false);
   const how = HOW_TO[challenge.id];
   const decidedBy = TEN.find((t) => t.id === challenge.id)?.decidedBy;
 
@@ -32,13 +30,11 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
     window.scrollTo(0, 0);
   }
 
-  if (real) {
+  // Nothing to practise: it is one button, and the real thing is the only way to see it.
+  if (challenge.format === "far-photo") {
     return (
       <div className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
-        <button type="button" onClick={() => setReal(false)} className="min-h-11 text-sm text-mute underline">
-          Back
-        </button>
-        <h1 className="mt-2 mb-5 text-4xl text-sand">{challenge.name}</h1>
+        <h1 className="mb-5 text-4xl text-sand">{challenge.name}</h1>
         <FarRealTest />
       </div>
     );
@@ -66,12 +62,7 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
     <div className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
       <h1 className="text-4xl text-sand">{challenge.name}</h1>
       <p className="mt-2 text-sm text-mute">{how?.time ?? `Allow about ${challenge.minutes.typical} min`}</p>
-      {how && how.steps.length === 0 ? (
-        <>
-          <ShowMe id={challenge.id} />
-          <p className="mt-4 text-center text-sm text-mute">{how.worthKnowing}</p>
-        </>
-      ) : how ? (
+      {how ? (
         <>
           <p className="mt-4 text-lg leading-snug text-txt">{how.idea}</p>
           <ShowMe id={challenge.id} />
@@ -101,23 +92,9 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
       >
         {go === 0 ? "Try it" : "Try it again"}
       </button>
-      {challenge.format === "far-photo" ? (
-        <button
-          type="button"
-          onClick={() => {
-            setReal(true);
-            window.scrollTo(0, 0);
-          }}
-          className="mt-3 w-full rounded-full border border-gold py-4 font-semibold text-gold"
-        >
-          Send it to a real friend
-        </button>
-      ) : null}
-      {how?.steps.length === 0 ? null : (
-        <p className="mt-3 text-center text-sm text-mute">
-          You can play it as many times as you like. Every game is different.
-        </p>
-      )}
+      <p className="mt-3 text-center text-sm text-mute">
+        You can play it as many times as you like. Every game is different.
+      </p>
     </div>
   );
 }

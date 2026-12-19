@@ -5,7 +5,6 @@
  */
 export interface HowTo {
   idea: string;
-  /** None when the picture does the explaining. */
   steps: string[];
   win: string;
   /** How long to allow here, when that is nothing like how long it takes in a season. */
@@ -148,12 +147,5 @@ export const HOW_TO: Record<string, HowTo> = {
     win: "The quickest to light every torch. Anybody who finishes is ahead of anybody who stops. If it's a tie, fewer taps wins.",
     worthKnowing:
       "Try the edges first, because no path can run off the board. In a season, a tribe playing as a side gets the same board. Once it's everybody for themselves, each player gets a different one the same size, so a picture of somebody's answer is no use. I've guessed the pretend players' times, so tell me how long you took.",
-  },
-  A104: {
-    idea: "",
-    steps: [],
-    win: "",
-    time: "Allow about 2 min here. In a season it's open for 24 hours",
-    worthKnowing: "Here you play both sides: you, then your friend.",
   },
 };
