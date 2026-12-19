@@ -44,7 +44,7 @@ function Card({ item: t, number, mark }: { item: TenItem; number?: number; mark?
   );
 }
 
-/** The ten in order, each with its mark, and one button to send the marks back. */
+/** All of them in order, each with its mark, and one button to send the marks back. */
 export function TestTen() {
   const marks = useMarks();
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);

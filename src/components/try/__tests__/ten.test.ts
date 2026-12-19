@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getChallenge } from "@/modules/challenge-engine";
+import { getChallenge, torchesLit, turnPiece } from "@/modules/challenge-engine";
 import { HOW_TO } from "../howto";
+import { FIRE_FRAMES, FIRE_SHOW_BOARD } from "@/components/challenge/show/FireShow";
 import { IN_PLAY, TEN, isAside, marksMessage, nextToPlay, spokenTime } from "../ten";
 
 describe("the ten to try", () => {
-  it("is eleven different challenges from the catalogue", () => {
-    expect(new Set(TEN.map((t) => t.id)).size).toBe(11);
+  it("is twelve different challenges from the catalogue", () => {
+    expect(new Set(TEN.map((t) => t.id)).size).toBe(12);
     for (const t of TEN) expect(getChallenge(t.id), t.id).toBeDefined();
   });
 
@@ -24,7 +25,14 @@ describe("the ten to try", () => {
 
   it("keeps the one put aside in the list, and leaves it out of the count", () => {
     expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81"]);
-    expect(IN_PLAY).toHaveLength(10);
+    expect(IN_PLAY).toHaveLength(11);
+  });
+
+  it("lights every torch in the Show me for Carry the Fire", () => {
+    const lit = (turns: number[]) =>
+      torchesLit(FIRE_SHOW_BOARD, FIRE_SHOW_BOARD.pieces.map((p, i) => turnPiece(p, turns[i])));
+    expect(lit(FIRE_FRAMES[0].turns)).toBe(0);
+    expect(lit(FIRE_FRAMES.at(-1)!.turns)).toBe(FIRE_SHOW_BOARD.torches.length);
   });
 
   it("writes the marks as a message to paste", () => {

@@ -623,6 +623,43 @@ const breakTheCode: Challenge = {
 };
 
 /**
+ * A103. Les's call, 19 December 2026: something harder than the quick ones, on the phone,
+ * without sending anybody out of the app. One sentence to explain and a few minutes to do.
+ * One go, because the second one would only measure practice. No twist and one size of
+ * board, so it is dealt once a season and no more.
+ */
+const carryTheFire: Challenge = {
+  id: "A103",
+  packIds: [CORE_PACK_ID],
+  familyId: "paths",
+  name: "Carry the Fire",
+  type: "brain",
+  kinds: ["immunity", "return-duel"],
+  format: "fire-paths",
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 4 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  copy: {
+    drop: "One campfire, and a lot of torches that aren't lit. Fix that.",
+    brief:
+      "The paths are all turned the wrong way. Tap a piece to turn it, and join them up until the fire reaches every torch. Stuck? A hint turns one piece for you and adds 20 seconds. Quickest wins.",
+    proof: "The app keeps the time.",
+    recap: "Some of you lit up the island. Some of you went round in circles.",
+  },
+};
+
+/**
  * A85. Scored on the best word rather than the most words, so a player with
  * ten minutes and one good idea beats a player with ten minutes and a
  * thesaurus. Keeps it winnable on a phone between other things.
@@ -826,6 +863,7 @@ export const CATALOGUE: Challenge[] = [
   splitTheDifference,
   oddOneOut,
   breakTheCode,
+  carryTheFire,
   theLongWord,
   steadyHands,
   readTheRoom,

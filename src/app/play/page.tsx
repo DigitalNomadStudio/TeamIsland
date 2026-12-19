@@ -12,7 +12,7 @@ export const metadata: Metadata = {
  * page is honest about which ones you can actually play.
  */
 const PLAYABLE = new Set([
-  "A01", "A02", "A09", "A15", "A37", "A42", "A59", "A63", "A64", "A71", "A81", "A84", "A86", "A104",
+  "A01", "A02", "A09", "A15", "A37", "A42", "A59", "A63", "A64", "A71", "A81", "A84", "A86", "A103", "A104",
 ]);
 
 const MODE_WORDS: Record<string, string> = {

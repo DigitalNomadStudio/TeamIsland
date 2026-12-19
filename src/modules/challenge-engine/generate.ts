@@ -10,7 +10,7 @@
  */
 
 /** Small, fast, seedable. The same one the tribe split uses. */
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -20,7 +20,7 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function seedFrom(text: string): number {
+export function seedFrom(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return h >>> 0;
