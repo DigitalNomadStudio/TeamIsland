@@ -9,6 +9,7 @@ import { FAR_FRAMES, FarShow } from "./FarShow";
 import { HUNT_FRAMES, HuntShow } from "./HuntShow";
 import { LIGHTS_FRAMES, LightsShow } from "./LightsShow";
 import { MARK_FRAMES, MarkShow } from "./MarkShow";
+import { ROPE_FRAMES, RopeShow } from "./RopeShow";
 import { STEADY_FRAMES, SteadyShow } from "./SteadyShow";
 import { TARGET_FRAMES, TargetShow } from "./TargetShow";
 import { WHO_FRAMES, WhoShow } from "./WhoShow";
@@ -41,6 +42,7 @@ const SHOWS: Record<string, Show> = {
   A84: { frames: CODE_FRAMES, draw: (at) => <CodeShow frame={CODE_FRAMES[at]} /> },
   A86: { frames: STEADY_FRAMES, draw: (at) => <SteadyShow frame={STEADY_FRAMES[at]} /> },
   A103: { frames: FIRE_FRAMES, draw: (at) => <FireShow frame={FIRE_FRAMES[at]} /> },
+  A105: { frames: ROPE_FRAMES, draw: (at) => <RopeShow frame={ROPE_FRAMES[at]} /> },
   A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} />, open: true },
 };
 

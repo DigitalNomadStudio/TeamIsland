@@ -30,6 +30,7 @@ export const TEN: TenItem[] = [
   { id: "A84", decidedBy: "The app counts your hints. Fewest wins.", ready: true },
   { id: "A103", decidedBy: "The app times it. Quickest wins.", ready: true },
   { id: "A104", decidedBy: "The app adds up each tribe's kilometres. Most wins.", ready: true },
+  { id: "A105", decidedBy: "The app times it. Quickest wins.", ready: true },
 ];
 
 export const isAside = (t: TenItem): boolean => getChallenge(t.id)?.setAside === true;

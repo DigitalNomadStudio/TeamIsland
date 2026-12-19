@@ -660,6 +660,42 @@ const carryTheFire: Challenge = {
 };
 
 /**
+ * A105. The second of the harder ones. Les's call, 19 December 2026. Dragging and not
+ * tapping, so it isn't Carry the Fire over again. The same terms: one go, one size, no
+ * twist, hints that cost time, and once a season.
+ */
+const untangleTheRopes: Challenge = {
+  id: "A105",
+  packIds: [CORE_PACK_ID],
+  familyId: "tangle",
+  name: "Untangle the Ropes",
+  type: "brain",
+  kinds: ["immunity", "return-duel"],
+  format: "rope-tangle",
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 4 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  copy: {
+    drop: "Somebody has been at the ropes. Guess who's fixing them.",
+    brief:
+      "Drag the knots around until no ropes cross. Stuck? A hint clears at least one more rope and adds 45 seconds. Quickest wins.",
+    proof: "The app keeps the time.",
+    recap: "Some of you had those ropes sorted in no time. Some of you made it worse.",
+  },
+};
+
+/**
  * A85. Scored on the best word rather than the most words, so a player with
  * ten minutes and one good idea beats a player with ten minutes and a
  * thesaurus. Keeps it winnable on a phone between other things.
@@ -854,6 +890,7 @@ export const CATALOGUE: Challenge[] = [
   oddOneOut,
   breakTheCode,
   carryTheFire,
+  untangleTheRopes,
   theLongWord,
   steadyHands,
   readTheRoom,

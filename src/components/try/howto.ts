@@ -148,4 +148,18 @@ export const HOW_TO: Record<string, HowTo> = {
     worthKnowing:
       "Try the edges first, because no path can run off the board. In a season, a tribe playing as a side gets the same board. Once it's everybody for themselves, each player gets a different one the same size, so a picture of somebody's answer is no use. I've guessed the pretend players' times, so tell me how long you took.",
   },
+  A105: {
+    idea: "A tangle of ropes, all crossing over each other. You drag the knots apart until none of them cross.",
+    steps: [
+      "Tap \"Show me the ropes\". The clock starts then.",
+      "Put your finger on a knot and drag it. Its ropes come with it.",
+      "A crossed rope is thin and dashed. Once it's clear, it goes thick and gold.",
+      "Keep going until every rope is gold. It stops by itself when you let go of the last knot.",
+      "Stuck? Tap \"Give me a hint\". It moves a knot or two so that at least one more rope comes clear, and it adds 45 seconds to your time. Use as many as you like.",
+      "Had enough? Tap \"Stop here\". You only get one go, so that's the end of it.",
+    ],
+    win: "The quickest to clear every rope. Anybody who finishes is ahead of anybody who stops. If it's a tie, fewer moves wins.",
+    worthKnowing:
+      "There's more than one way to undo it. A rope that runs right behind a knot counts as crossed, because it looks tied to it. I've guessed the pretend players' times, so tell me how long you took.",
+  },
 };

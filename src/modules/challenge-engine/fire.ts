@@ -184,10 +184,11 @@ export function torchesLit(board: FireBoard, pieces: number[]): number {
 
 /**
  * What to rank somebody on who stopped before the end. Only ever compared with others who
- * stopped, so it goes on the torches still out and not on who gave up first.
+ * stopped, so it goes on what was left to do, the torches still out or the ropes still
+ * crossed, and not on who gave up first.
  */
-export function stoppedShort(torchesOut: number): number {
-  return torchesOut * 60_000;
+export function stoppedShort(leftToDo: number): number {
+  return leftToDo * 60_000;
 }
 
 /**
