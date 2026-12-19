@@ -25,6 +25,7 @@ import { settleDueCases } from "@/lib/firebase/bunker-server";
 import { settleDueDoors } from "@/lib/firebase/door-server";
 import { settleExile } from "@/lib/firebase/exile-server";
 import { deleteOldPhotos, forgetPlaces } from "@/lib/firebase/far-server";
+import { deleteOldTests } from "@/lib/firebase/far-test-server";
 import { getLineWriter } from "@/lib/host/writer-server";
 import { timingSafeEqual } from "node:crypto";
 
@@ -98,9 +99,9 @@ async function tick(request: Request) {
     doors = [{ season: "all", error: String(error) }];
   }
   // Where players were, the moment their challenge closes, and photos whose date has come.
-  let forgotten: { places?: number; photos?: number; error?: string };
+  let forgotten: { places?: number; photos?: number; tests?: number; error?: string };
   try {
-    forgotten = { places: await forgetPlaces(db, now), photos: await deleteOldPhotos(db, now) };
+    forgotten = { places: await forgetPlaces(db, now), photos: await deleteOldPhotos(db, now), tests: await deleteOldTests(db, now) };
   } catch (error) {
     forgotten = { error: String(error) };
   }

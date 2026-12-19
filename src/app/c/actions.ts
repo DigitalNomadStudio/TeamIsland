@@ -15,6 +15,7 @@ import {
   type LinkView,
   type PhotoInput,
 } from "@/lib/firebase/far-server";
+import { openTestLink, removeTestByReceipt, takeTestPhoto } from "@/lib/firebase/far-test-server";
 import { sendToPlayers, serviceSender } from "@/lib/firebase/notify-server";
 
 type No = { ok: false; message: string };
@@ -22,7 +23,8 @@ const NOT_RUNNING: No = { ok: false, message: "Camera links aren't running on th
 
 export async function openLink(token: string): Promise<{ ok: true; link: LinkView } | No> {
   const db = getAdminDb();
-  return db ? openCameraLink(db, token, nowMs()) : NOT_RUNNING;
+  if (!db) return NOT_RUNNING;
+  return (await openTestLink(db, token, nowMs())) ?? openCameraLink(db, token, nowMs());
 }
 
 export async function sendLinkPhoto(
@@ -31,6 +33,9 @@ export async function sendLinkPhoto(
 ): Promise<{ ok: true; kept: boolean; receipt?: string } | No> {
   const db = getAdminDb();
   if (!db) return NOT_RUNNING;
+  const test = await takeTestPhoto(db, token, input, nowMs());
+  // Nothing about whose it is goes back to the phone that sent it.
+  if (test) return test.ok ? { ok: true, kept: test.kept, receipt: test.receipt } : test;
   const answer = await takeContactPhoto(db, token, input, nowMs());
   if (!answer.ok) return answer;
 
@@ -53,6 +58,6 @@ export async function sendLinkPhoto(
 export async function deleteMyPhoto(receipt: string): Promise<{ ok: boolean }> {
   const db = getAdminDb();
   if (!db) return { ok: false };
-  await removeByReceipt(db, receipt);
+  if (!(await removeTestByReceipt(db, receipt))) await removeByReceipt(db, receipt);
   return { ok: true };
 }
