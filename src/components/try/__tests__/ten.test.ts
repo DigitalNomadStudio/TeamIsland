@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { getChallenge, ropesCaught, torchesLit, turnPiece } from "@/modules/challenge-engine";
+import { allJoined, getChallenge, ropesCaught, torchesLit, turnPiece } from "@/modules/challenge-engine";
 import { HOW_TO } from "../howto";
 import { FIRE_FRAMES, FIRE_SHOW_BOARD } from "@/components/challenge/show/FireShow";
+import { BRIDGE_FRAMES, BRIDGE_SHOW_BOARD } from "@/components/challenge/show/BridgeShow";
 import { ROPE_FRAMES, ROPE_SHOW_BOARD } from "@/components/challenge/show/RopeShow";
 import { IN_PLAY, TEN, isAside, marksMessage, nextToPlay, spokenTime } from "../ten";
 
 describe("the ten to try", () => {
-  it("is thirteen different challenges from the catalogue", () => {
-    expect(new Set(TEN.map((t) => t.id)).size).toBe(13);
+  it("is fourteen different challenges from the catalogue", () => {
+    expect(new Set(TEN.map((t) => t.id)).size).toBe(14);
     for (const t of TEN) expect(getChallenge(t.id), t.id).toBeDefined();
   });
 
@@ -27,7 +28,7 @@ describe("the ten to try", () => {
 
   it("keeps the one put aside in the list, and leaves it out of the count", () => {
     expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81"]);
-    expect(IN_PLAY).toHaveLength(12);
+    expect(IN_PLAY).toHaveLength(13);
   });
 
   it("lights every torch in the Show me for Carry the Fire", () => {
@@ -40,6 +41,12 @@ describe("the ten to try", () => {
   it("clears every rope in the Show me for Untangle the Ropes", () => {
     expect(ropesCaught(ROPE_SHOW_BOARD, ROPE_FRAMES[0].spots).size).toBeGreaterThan(2);
     expect(ropesCaught(ROPE_SHOW_BOARD, ROPE_FRAMES.at(-1)!.spots).size).toBe(0);
+  });
+
+  it("joins every island in the Show me for Build the Bridges, and not before the last tap", () => {
+    const joined = BRIDGE_FRAMES.map((f) => allJoined(BRIDGE_SHOW_BOARD, f.bridges));
+    expect(joined.at(-1)).toBe(true);
+    expect(joined.filter(Boolean)).toHaveLength(3);
   });
 
   it("writes the marks as a message to paste", () => {

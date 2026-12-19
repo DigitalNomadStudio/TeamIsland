@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BRIDGE_FRAMES, BridgeShow } from "./BridgeShow";
 import { CAPTION_FRAMES, CaptionShow } from "./CaptionShow";
 import { CODE_FRAMES, CodeShow } from "./CodeShow";
 import { CRAB_FRAMES, CrabShow } from "./CrabShow";
@@ -43,6 +44,7 @@ const SHOWS: Record<string, Show> = {
   A86: { frames: STEADY_FRAMES, draw: (at) => <SteadyShow frame={STEADY_FRAMES[at]} /> },
   A103: { frames: FIRE_FRAMES, draw: (at) => <FireShow frame={FIRE_FRAMES[at]} /> },
   A105: { frames: ROPE_FRAMES, draw: (at) => <RopeShow frame={ROPE_FRAMES[at]} /> },
+  A106: { frames: BRIDGE_FRAMES, draw: (at) => <BridgeShow frame={BRIDGE_FRAMES[at]} /> },
   A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} />, open: true },
 };
 

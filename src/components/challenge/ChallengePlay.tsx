@@ -7,6 +7,7 @@ import {
   checksSummary,
   fireBoard,
   ropeBoard,
+  bridgeBoard,
   goesFor,
   hiddenNumber,
   holdRivals,
@@ -39,6 +40,7 @@ import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
 import { CarryTheFire } from "./surfaces/CarryTheFire";
+import { BuildTheBridges } from "./surfaces/BuildTheBridges";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
 import { FarLink, type FarPlay } from "./far/FarLink";
@@ -87,6 +89,8 @@ export interface LivePlay {
 
 /** Standing in for live reads from the other phones. */
 const RIVALS = ["Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf"];
+/** The harder ones, where each player gets a board of their own and the quickest wins. */
+const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges"];
 const ME = "you";
 
 const WINDOW = {
@@ -301,7 +305,7 @@ export function ChallengePlay({
           {(goSeed, onDone) => (
             <Surface
               challenge={challenge}
-              seed={["fire-paths", "rope-tangle"].includes(challenge.format) ? boardSeed({ ...instance, seed: goSeed }, live?.playerId ?? ME) : goSeed}
+              seed={PUZZLES.includes(challenge.format) ? boardSeed({ ...instance, seed: goSeed }, live?.playerId ?? ME) : goSeed}
               twist={instance.twist}
               live={live !== undefined}
               far={live?.far}
@@ -425,6 +429,8 @@ function Surface({
       );
     case "fire-paths":
       return <CarryTheFire board={fireBoard(seed)} onDone={onDone} />;
+    case "island-bridges":
+      return <BuildTheBridges board={bridgeBoard(seed)} onDone={onDone} />;
     case "rope-tangle":
       return <UntangleTheRopes board={ropeBoard(seed)} onDone={onDone} />;
     case "reaction":
@@ -495,7 +501,7 @@ function Submitted({
       rivals[r.name] ??
       (challenge.format === "photo-brief"
         ? 60_000 + r.lastsMs * 2
-        : ["fire-paths", "rope-tangle"].includes(challenge.format)
+        : PUZZLES.includes(challenge.format)
           ? 90_000 + r.lastsMs
           : rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0));
     const entry = scoreEntry(

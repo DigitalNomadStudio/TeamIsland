@@ -56,6 +56,17 @@ export {
   type RopeBoard,
   type Spot,
 } from "./ropes";
+export {
+  BRIDGE_HINT_MS,
+  allJoined,
+  bridgeBoard,
+  bridgeHint,
+  bridgesOn,
+  crossingsOf,
+  inTheWay,
+  islandsDone,
+  type BridgeBoard,
+} from "./bridges";
 export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";
 export {
