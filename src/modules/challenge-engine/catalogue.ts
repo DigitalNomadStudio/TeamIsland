@@ -724,7 +724,7 @@ const buildTheBridges: Challenge = {
   copy: {
     drop: "Twenty islands and not one bridge. Somebody should do something about that.",
     brief:
-      "The number on an island is how many bridges it needs. Tap between two islands to build one, and tap again for two. Bridges can't cross, and you have to be able to walk to every island. Stuck? A hint puts one place right and adds 20 seconds. Quickest wins.",
+      "Tap between two islands to build a bridge, and tap again for two. Get every number down to a tick, and join all the islands up. Bridges can't cross. Quickest wins.",
     proof: "The app keeps the time.",
     recap: "Some of you joined up the whole map. Some of you built a lovely bridge to nowhere.",
   },

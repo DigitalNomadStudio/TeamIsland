@@ -106,6 +106,35 @@ export function allJoined(board: BridgeBoard, bridges: number[]): boolean {
   return islandsDone(board, bridges) === board.islands.length && walkFrom(board, 0, bridges).size === board.islands.length;
 }
 
+/** What a tap between two islands does: so many bridges there now, or why not. */
+export type BridgeMove =
+  | { count: number }
+  | { blocked: "crossing"; crossings: number[] }
+  | { blocked: "full"; islands: number[] };
+
+/**
+ * One more bridge, up to two, and then back to none. An island never takes more than it
+ * wants, so a tap that would give it too many takes the bridge away, or does nothing if
+ * there isn't one.
+ */
+export function bridgeMove(board: BridgeBoard, at: number, bridges: number[]): BridgeMove {
+  const { a, b } = board.crossings[at];
+  const crossings = inTheWay(board, at, bridges);
+  if (crossings.length > 0) return { blocked: "crossing", crossings };
+  const islands = [a, b].filter((k) => bridgesOn(board, k, bridges) >= board.islands[k].wants);
+  if (bridges[at] === 0 && islands.length > 0) return { blocked: "full", islands };
+  return { count: bridges[at] === MOST || islands.length > 0 ? 0 : bridges[at] + 1 };
+}
+
+/** Islands that have all their bridges but no way to the rest, so something has to change. */
+export function islandsCutOff(board: BridgeBoard, bridges: number[]): number[] {
+  return board.islands.flatMap((_, k) => {
+    const group = walkFrom(board, k, bridges);
+    const finished = [...group].every((i) => bridgesOn(board, i, bridges) === board.islands[i].wants);
+    return finished && group.size < board.islands.length ? [k] : [];
+  });
+}
+
 interface Workings {
   answer: number[];
   /** The crossings in the order they can be worked out, easiest first. */

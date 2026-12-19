@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  BRIDGE_HINT_MS, BRIDGE_SIZE, allJoined, bridgeBoard, bridgeHint, bridgesNeedNoGuess, bridgesOn, crossingsOf, inTheWay, islandsDone,
+  BRIDGE_HINT_MS, BRIDGE_SIZE, allJoined, bridgeBoard, bridgeHint, bridgeMove, bridgesNeedNoGuess, bridgesOn, crossingsOf, inTheWay,
+  islandsCutOff, islandsDone,
   type BridgeBoard,
 } from "../bridges";
 
@@ -81,6 +82,42 @@ describe("Build the Bridges", () => {
     const apart = pairs.crossings.map((c) => (c.across ? 1 : 0));
     expect(islandsDone(pairs, apart)).toBe(4);
     expect(allJoined(pairs, apart)).toBe(false);
+    expect(islandsCutOff(pairs, apart)).toEqual([0, 1, 2, 3]);
+    // One pair done, and the other two not started: only the pair is stranded.
+    expect(islandsCutOff(pairs, apart.map((n, i) => (pairs.crossings[i].a === 0 ? n : 0)))).toEqual([0, 1]);
+    expect(islandsCutOff(pairs, pairs.crossings.map(() => 0))).toEqual([]);
+  });
+
+  it("goes one, two, none with each tap, and never gives an island more than it wants", () => {
+    // A row of three: 1, 3 and 2.
+    const row = board([0, 0, 1], [2, 0, 3], [4, 0, 2]);
+    expect(bridgeMove(row, 1, [0, 0])).toEqual({ count: 1 });
+    expect(bridgeMove(row, 1, [0, 1])).toEqual({ count: 2 });
+    expect(bridgeMove(row, 1, [0, 2])).toEqual({ count: 0 });
+    // The 1 is full, so a second tap takes its bridge away again.
+    expect(bridgeMove(row, 0, [1, 0])).toEqual({ count: 0 });
+
+    const full = board([0, 0, 2], [2, 0, 2], [4, 0, 1]);
+    expect(bridgeMove(full, 1, [2, 0])).toEqual({ blocked: "full", islands: [1] });
+
+    const plus = board([0, 1, 1], [2, 1, 1], [1, 0, 1], [1, 2, 1]);
+    expect(bridgeMove(plus, 0, [0, 1])).toEqual({ blocked: "crossing", crossings: [1] });
+  });
+
+  it("can always be finished by tapping, whatever order the bridges go in", () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      const b = bridgeBoard(seed);
+      const [answer] = answers(b);
+      let bridges = b.crossings.map(() => 0);
+      for (const at of [...answer.keys()].reverse()) {
+        for (let n = 0; n < answer[at]; n++) {
+          const move = bridgeMove(b, at, bridges);
+          expect(move).toEqual({ count: n + 1 });
+          bridges = bridges.map((x, i) => (i === at ? n + 1 : x));
+        }
+      }
+      expect(allJoined(b, bridges), seed).toBe(true);
+    }
   });
 
   it("gives hints that put one place right for good, wrong ones first, and get there in the end", () => {

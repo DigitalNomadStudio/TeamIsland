@@ -89,6 +89,8 @@ export interface LivePlay {
 
 /** Standing in for live reads from the other phones. */
 const RIVALS = ["Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf"];
+/** These explain themselves on the next screen, one with a picture and one by having a go. */
+const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges"];
 /** The harder ones, where each player gets a board of their own and the quickest wins. */
 const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges"];
 const ME = "you";
@@ -226,8 +228,7 @@ export function ChallengePlay({
         </div>
         <button
           type="button"
-          // Faraway Friends explains itself with a picture on the next screen, so there's no brief.
-          onClick={() => (challenge.format === "far-photo" ? begin() : setStage("brief"))}
+          onClick={() => (NO_BRIEF.includes(challenge.format) ? begin() : setStage("brief"))}
           className="mt-6 w-full rounded-full bg-fire py-4 font-semibold text-night"
         >
           What do I have to do?
