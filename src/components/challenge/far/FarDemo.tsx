@@ -28,7 +28,7 @@ export function FarDemo({ seed, names, recap }: { seed: string; names: string[];
 
   const photo: PhotoState = !back ? "none" : gone ? "gone" : "there";
   const km = back ? kmFromHome(back.place) : undefined;
-  const { reveal, postcards } = demoFar(seed, names, { km, photo });
+  const { reveal, postcards } = demoFar(seed, names, { km, photo, town: back?.place.name });
 
   function go(to: Step) {
     setStep(to);
@@ -108,7 +108,7 @@ export function FarDemo({ seed, names, recap }: { seed: string; names: string[];
     <div>
       <FarLink
         far={{
-          mine: { token, km, photo },
+          mine: { token, km, photo, town: back?.place.name },
           from: "pretend",
           urlFor: () => `${window.location.origin}/c/practice`,
           makeLink: async () => {

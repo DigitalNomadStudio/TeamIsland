@@ -42,7 +42,7 @@ export const linkMessage = (url: string) =>
 export function FarLink({ far }: { far: FarPlay }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const { token, km, photo } = far.mine;
+  const { token, km, photo, town } = far.mine;
   const { refresh } = far;
   const waiting = token !== undefined;
 
@@ -106,6 +106,7 @@ export function FarLink({ far }: { far: FarPlay }) {
         <div role="status" className="rounded-2xl border border-leaf/50 bg-leaf/10 p-5 text-center">
           <p className="font-display text-3xl text-sand">It&apos;s landed!</p>
           <p className="mt-1 font-display text-5xl text-gold">{kmWords(km)}</p>
+          {town ? <p className="mt-1 text-txt">📍 {town}</p> : null}
           <p className="mt-2 text-txt">Banked for your tribe.</p>
         </div>
       ) : null}

@@ -196,7 +196,7 @@ thrown away.
   window and the link all read the same time. It is never dealt in a season counted in
   nights, in a week too short for a full day, or after the merge.
 - The longer of two photos counts, so a second try can't lose anything.
-- The contact's position is turned into a distance and never saved. The player's is
+- The contact's position is turned into a distance and a town, and never saved. The player's is
   kept to about a hundred metres and deleted when the challenge closes.
 - **What isn't proved.** A phone can be made to lie about where it is. One person
   helping two players is caught by a random number their browser keeps, so another
@@ -204,8 +204,11 @@ thrown away.
   anything, so it's there to enjoy and isn't evidence of where it was taken. Not
   paying a stranger is a rule on the brief and nothing checks it. The bunker is the
   check on all of these.
-- There is no town name. Finding one would mean sending a position to another service,
-  so only the distance is kept.
+- The nearest town is kept with the photo and read out with it, so a tribe that all leaned
+  on one person overseas can be seen. It's looked up in our own list (`@/modules/places`),
+  so nobody's position goes to another service. A player taking the photo down doesn't
+  take the town with it; the contact deleting it does. Juniors' contacts are family, so no
+  town is kept for them.
 - **`JUNIOR_APPROVED` is false, and stays false until a child-safety adviser says
   yes.** The junior version isn't in `CATALOGUE`, so no draw can reach it, and the
   server refuses to make a link for it. In it a child's phone is never asked where it

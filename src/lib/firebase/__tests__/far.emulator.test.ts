@@ -149,7 +149,7 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
   });
 
   let anaReceipt = "";
-  it("banks the kilometres, and never writes down where the photo was taken", async () => {
+  it("banks the kilometres, and writes down the town and never the spot", async () => {
     const token = await link("ana");
     expect(await send(token, null, "cousin")).toMatchObject({ ok: false });
     expect(await send(token, PERTH, "cousin", undefined, { agreed: false })).toMatchObject({ ok: false });
@@ -170,6 +170,7 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
       (await db.collection("cameraHelpers").get()).docs.map((d) => d.data()),
     ]);
     expect(everything).not.toMatch(/115\.8|31\.95/);
+    expect((await proofDoc(db, SEASON, entryIdFor(I, "ana")).get()).data()!.town).toMatch(/Perth.*Australia$/);
     const image = (await proofDoc(db, SEASON, entryIdFor(I, "ana")).get()).data()!.image as string;
     expect(Buffer.from(image.split(",")[1], "base64").toString("latin1")).not.toMatch(/GPS/);
   });
@@ -250,6 +251,10 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
     expect(line(shown, "wes")).toMatchObject({ mine: false, photo: "there", canTakeDown: false });
     expect(line(shown, "zoe")).toMatchObject({ photo: "none", canTakeDown: false });
     expect(line(shown, "zoe").km ?? 0).toBe(0);
+    // Two from the same place both say so.
+    expect(line(shown, "ana").town).toMatch(/Oslo.*Norway$/);
+    expect(line(shown, "wes").town).toBe(line(shown, "ana").town);
+    expect(line(shown, "zoe").town).toBeUndefined();
     expect(line((await look("org"))!, "wes").canTakeDown).toBe(true);
     // A place never comes down with it, for anybody.
     expect(JSON.stringify(shown)).not.toMatch(/lat|lng|151\.7|32\.92/);
@@ -287,7 +292,9 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
     await removeByReceipt(db, anaReceipt);
     expect(await receiptIsLive(db, anaReceipt)).toBe(false);
     expect(await farPhotoFor(db, "ana", SEASON, entryIdFor(I, "ana"), closesAt + HOUR)).toBeNull();
-    expect((await proofDoc(db, SEASON, entryIdFor(I, "ana")).get()).data()).not.toHaveProperty("image");
+    const left = (await proofDoc(db, SEASON, entryIdFor(I, "ana")).get()).data();
+    expect(left).not.toHaveProperty("image");
+    expect(left).not.toHaveProperty("town");
     expect(await myFar(db, "ana", SEASON, I)).toMatchObject({ photo: "gone" });
     expect((await entryOf("ana"))?.score).toBeGreaterThan(15_000);
   });
@@ -297,6 +304,14 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
     expect((await takeDownFarPhoto(db, "ana", SEASON, wes)).ok).toBe(false);
     expect((await takeDownFarPhoto(db, "ivy", SEASON, wes)).ok).toBe(true);
     expect((await takeDownFarPhoto(db, "wes", SEASON, wes)).ok).toBe(false);
+    // The town stays, or taking the photo down would be the way to hide it. The contact can still remove it.
+    const stub = (await proofDoc(db, SEASON, wes).get()).data()!;
+    expect(stub).not.toHaveProperty("image");
+    expect(stub.town).toMatch(/Norway$/);
+    expect(await receiptIsLive(db, stub.receipt)).toBe(true);
+    await removeByReceipt(db, stub.receipt);
+    expect((await proofDoc(db, SEASON, wes).get()).data()).not.toHaveProperty("town");
+    expect(await receiptIsLive(db, stub.receipt)).toBe(false);
   });
 
   it("deletes what's left on its date, or sooner if asked", async () => {
@@ -372,6 +387,7 @@ describe.skipIf(!HOST)("Faraway Friends, end to end", () => {
       const got = await takeContactPhoto(db, token, { photo: photo(9), place: PERTH, agreed: true, helper: "nan" }, at, on);
       expect(got).toMatchObject({ ok: true, kept: true });
       const id = entryIdFor(J, "cas");
+      expect((await proofDoc(db, SEASON, id).get()).data()).not.toHaveProperty("town");
       for (const uid of ["cas", "zoe"]) expect(await farPhotoFor(db, uid, SEASON, id, closesAt + 1)).toBeNull();
       expect((await myFar(db, "cas", SEASON, J)).photo).toBe("held");
       expect(await overseerView(db, "cas", SEASON, J)).toBeNull();

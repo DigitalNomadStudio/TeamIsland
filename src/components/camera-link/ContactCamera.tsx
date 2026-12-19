@@ -196,7 +196,7 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
       <p className="mt-3 text-center text-sm text-mute">
         {practice
           ? "This is practice. Tap Allow when your phone asks. Nothing leaves it."
-          : `Tap Allow when your phone asks. ${link.senderName}'s game sees your photo and how far away you are, but not where.`}
+          : `Tap Allow when your phone asks. ${link.senderName}'s game sees your photo${link.junior ? " and" : ", your town and"} how far away you are, but not your exact spot.`}
       </p>
       {problem && !practice ? <OtherBrowser /> : null}
 
@@ -206,8 +206,8 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
           <ul className="mt-2 list-disc space-y-2 pl-5">
             {link.junior ? <li>An adult who runs the game looks at it before any player does.</li> : null}
             <li>Only the people in {link.senderName}&apos;s game can see it.</li>
-            <li>It&apos;s deleted by {day(link.photoGoneBy)}, or sooner if you want. You get a link for that at the end.</li>
-            <li>Where you are is used once, to work out the distance. We don&apos;t keep it.</li>
+            <li>{link.junior ? "It's" : "It and the town are"} deleted by {day(link.photoGoneBy)}, or sooner if you want. You get a link for that at the end.</li>
+            <li>Where you are is used once, to work out the distance{link.junior ? "" : " and the nearest town"}. We don&apos;t keep the exact spot.</li>
             <li>One person can help one player, so your browser remembers a random number until this closes.</li>
             <li>The link works until {here(link.closesAt)}, your time.</li>
           </ul>

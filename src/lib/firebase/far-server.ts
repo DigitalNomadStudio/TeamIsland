@@ -11,14 +11,16 @@
  * | `seasons/{id}/entryProofs/{entry}` | The photo | When somebody takes it down, or two weeks after the finale |
  * | `photoReceipts/{token}` | Which photo a contact can take down | With the photo |
  *
- * Where the contact was is never written down at all. It is turned into kilometres the
- * moment it arrives and forgotten. No phone reads any of these directly: the database
+ * Where the contact was is turned into kilometres and the name of the nearest town the
+ * moment it arrives, and the spot itself is never written down. The town is kept with the
+ * photo and shown with it, so a tribe all leaning on one person overseas can be seen. No phone reads any of these directly: the database
  * rules refuse, and everything goes through here.
  *
  * Server only. Takes the database as an argument so an emulator test can drive it.
  */
 import { createHash, randomBytes } from "node:crypto";
 import type { DocumentReference, Firestore, Query } from "firebase-admin/firestore";
+import { townNear } from "@/modules/places";
 import { ISLAND_TIME_ZONE, type Player, type Season, type Tribe } from "@/modules/game-core";
 import {
   FAR_REFUSALS,
@@ -76,6 +78,11 @@ interface FarProof {
   held?: boolean;
   /** Somebody took it down. The kilometres stay. */
   gone?: boolean;
+  /**
+   * The nearest town. It outlasts a photo the game took down, or that would be the way to
+   * hide it, and goes when the contact asks. Never kept for a junior, whose contact is family.
+   */
+  town?: string;
 }
 
 interface ReceiptDoc {
@@ -157,6 +164,7 @@ export interface MyFar {
   token?: string;
   /** Banked so far. */
   km?: number;
+  town?: string;
   photo: PhotoState;
 }
 
@@ -176,6 +184,7 @@ export async function myFar(db: Firestore, uid: string, seasonId: string, instan
   return {
     token: (link.data() as LinkDoc | undefined)?.token,
     km: (entry.data() as Entry | undefined)?.score ?? undefined,
+    town: (proof.data() as FarProof | undefined)?.town,
     photo: photoState(proof.data() as FarProof | undefined),
   };
 }
@@ -334,7 +343,8 @@ export async function takeContactPhoto(
     if (old?.receipt) tx.delete(receiptDoc(db, old.receipt));
     const receipt = newToken();
     const photoId = newToken();
-    const proof: FarProof = { entryId, photoId, image, receipt, ...(isJunior(challenge) ? { held: true } : {}) };
+    const town = isJunior(challenge) ? null : townNear(place as Place);
+    const proof: FarProof = { entryId, photoId, image, receipt, ...(isJunior(challenge) ? { held: true } : {}), ...(town ? { town } : {}) };
     const kept: ReceiptDoc = { seasonId, entryId, photoId, deleteAfter: goneBy(seasonSnap.data() as Season, instance) };
     tx.set(entryDoc(db, seasonId, entryId), entry);
     tx.set(proofDoc(db, seasonId, entryId), proof);
@@ -392,6 +402,8 @@ export interface RevealLine {
   struck: boolean;
   /** One of their tribe's best few. */
   counts: boolean;
+  /** Where the photo came from, near enough. */
+  town?: string;
   photo: PhotoState;
   canTakeDown: boolean;
 }
@@ -437,7 +449,7 @@ export async function farReveal(
   });
   // Only whether each photo is there, not the photos. They come down one at a time.
   const refs = tally.lines.map((l) => proofDoc(db, seasonId, entryIdFor(instance.id, l.playerId)));
-  const proofs = refs.length ? await db.getAll(...refs, { fieldMask: ["gone", "held"] }) : [];
+  const proofs = refs.length ? await db.getAll(...refs, { fieldMask: ["gone", "held", "town"] }) : [];
   return {
     best: tally.best,
     tribes: tally.tribes.map((t) => ({
@@ -448,7 +460,8 @@ export async function farReveal(
       rank: t.rank,
     })),
     lines: tally.lines.map((l, i) => {
-      const photo = photoState(proofs[i].exists ? (proofs[i].data() as FarProof) : undefined);
+      const proof = proofs[i].exists ? (proofs[i].data() as FarProof) : undefined;
+      const photo = photoState(proof);
       return {
         entryId: entryIdFor(instance.id, l.playerId),
         playerName: people.get(l.playerId)?.displayName ?? "A player",
@@ -457,6 +470,7 @@ export async function farReveal(
         km: l.km,
         struck: entryOf.get(l.playerId)?.status === "struck",
         counts: l.counts,
+        ...(proof?.town ? { town: proof.town } : {}),
         photo,
         canTakeDown: photo === "there" && (overseer || l.playerId === uid),
       };
@@ -464,14 +478,25 @@ export async function farReveal(
   };
 }
 
-/** The picture goes and stays gone. The kilometres were earned, so nobody loses by asking. */
+/**
+ * The picture goes and stays gone. The kilometres were earned, so nobody loses by asking.
+ * The contact, who has the photo's own number, takes the town with it. The game can't: the
+ * receipt stays so that they still can, and so the town goes on the usual date.
+ */
 async function removePhoto(db: Firestore, seasonId: string, entryId: string, photoId?: string): Promise<boolean> {
   return db.runTransaction(async (tx) => {
     const ref = proofDoc(db, seasonId, entryId);
     const proof = (await tx.get(ref)).data() as FarProof | undefined;
-    if (!proof?.photoId || proof.gone || (photoId && proof.photoId !== photoId)) return false;
-    tx.set(ref, { entryId, photoId: proof.photoId, gone: true } satisfies FarProof);
-    if (proof.receipt) tx.delete(receiptDoc(db, proof.receipt));
+    if (!proof?.photoId) return false;
+    const stub: FarProof = { entryId, photoId: proof.photoId, gone: true };
+    if (photoId) {
+      if (proof.photoId !== photoId) return false;
+      tx.set(ref, stub);
+      if (proof.receipt) tx.delete(receiptDoc(db, proof.receipt));
+      return true;
+    }
+    if (proof.gone) return false;
+    tx.set(ref, { ...stub, ...(proof.town ? { town: proof.town } : {}), ...(proof.receipt ? { receipt: proof.receipt } : {}) });
     return true;
   });
 }

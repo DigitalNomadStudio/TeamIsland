@@ -48,7 +48,7 @@ export interface DemoFar {
 }
 
 /** You and three others against four, one of whom never got round to it. */
-export function demoFar(seed: string, names: string[], mine: { km: number | undefined; photo: PhotoState }): DemoFar {
+export function demoFar(seed: string, names: string[], mine: { km: number | undefined; photo: PhotoState; town?: string }): DemoFar {
   const places = [...THEIRS].sort((a, b) => hash(`${seed}:${a.name}`) - hash(`${seed}:${b.name}`));
   const forgot = names[names.length - 3];
   const players = [{ id: "you", tribeId: "ember" }, ...names.map((id, i) => ({ id, tribeId: i < 3 ? "ember" : "tide" }))];
@@ -74,6 +74,7 @@ export function demoFar(seed: string, names: string[], mine: { km: number | unde
         km: l.km,
         struck: false,
         counts: l.counts,
+        town: l.playerId === "you" ? mine.town : postcards[l.playerId]?.name,
         photo: l.playerId === "you" ? mine.photo : "there",
         canTakeDown: false,
       })),
