@@ -24,6 +24,8 @@ export interface PushMessage {
   title: string;
   body: string;
   url: string;
+  /** How long to keep trying a phone that is off. Half an hour unless the news keeps. */
+  keepForSeconds?: number;
 }
 
 export interface PushSender {
@@ -56,7 +58,7 @@ export function serviceSender(messaging: Messaging): PushSender {
           tokens: chunk,
           data: { key: message.key, title: message.title, body: message.body, url: message.url },
           webpush: {
-            headers: { Urgency: "high", TTL: String(30 * 60) },
+            headers: { Urgency: "high", TTL: String(message.keepForSeconds ?? 30 * 60) },
             fcmOptions: { link: message.url },
           },
         });
@@ -191,6 +193,7 @@ export async function sendToPlayers(
     title: message.title,
     body: message.body,
     url: message.url,
+    ...(message.keepForSeconds ? { keepForSeconds: message.keepForSeconds } : {}),
   });
   // A phone that has uninstalled the app or switched notifications off stays
   // dead. Forget it, so the next notice does not try it again.

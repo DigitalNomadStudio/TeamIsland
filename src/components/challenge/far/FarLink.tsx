@@ -12,7 +12,10 @@ import { whereAmI } from "@/components/camera-link/place";
 import { CopyLink } from "@/components/camera-link/CopyLink";
 import type { MyFar } from "@/lib/firebase/far-server";
 import { ShowMe } from "../show/ShowMe";
+import { Buzz } from "./Buzz";
 import { FarPhoto } from "./FarPhoto";
+
+export type Made = { ok: true; token: string } | { ok: false; message: string };
 
 export interface FarPlay {
   mine: MyFar;
@@ -20,8 +23,8 @@ export interface FarPlay {
   from: "here" | "town" | "pretend";
   /** The whole web address for a token. */
   urlFor: (token: string) => string;
-  /** Resolves to a refusal, or null once `mine` has a token in it. */
-  makeLink: (place?: unknown) => Promise<string | null>;
+  /** Once it is made, `mine` has the same token in it. */
+  makeLink: (place?: unknown) => Promise<Made>;
   /** Look again for a photo. */
   refresh: () => Promise<void>;
   loadPhoto: () => Promise<string | null>;
@@ -29,6 +32,8 @@ export interface FarPlay {
   takeDown?: () => Promise<string | null>;
   /** Being tried out with no tribe behind it. */
   alone?: boolean;
+  /** Whose phone to buzz when it lands. Left out when nothing real is coming back. */
+  buzz?: string;
   /** Drawn instead of a photo, when the demo has none to show. */
   picture?: ReactNode;
 }
@@ -41,6 +46,16 @@ const big = "mt-5 w-full rounded-full bg-fire py-4 text-lg font-semibold text-ni
 /** It comes from the player's own phone, so it reads like them and not like us. */
 export const linkMessage = (url: string) =>
   `Can you take a photo for me? It can be of anything. Tap this and it comes straight back to me: ${url} The further away you are, the better. It only works for a day.`;
+
+/** The phone's own list of people to send to. False when it wouldn't open, or they backed out. */
+async function openShare(url: string): Promise<boolean> {
+  try {
+    await navigator.share({ text: linkMessage(url) });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function FarLink({ far }: { far: FarPlay }) {
   const [busy, setBusy] = useState(false);
@@ -62,10 +77,13 @@ export function FarLink({ far }: { far: FarPlay }) {
     setBusy(true);
     setProblem(null);
     try {
-      if (far.from === "here") {
-        const where = await whereAmI();
-        setProblem(where.ok ? await far.makeLink(where.place) : where.message);
-      } else setProblem(await far.makeLink());
+      const where = far.from === "here" ? await whereAmI() : undefined;
+      if (where && !where.ok) return setProblem(where.message);
+      const made = await far.makeLink(where?.place);
+      if (!made.ok) return setProblem(made.message);
+      // Straight on to who it's going to. A phone can refuse once it has stopped to ask about
+      // location, and then the button on the next screen does the same thing.
+      if (far.from !== "pretend" && typeof navigator.share === "function") void openShare(far.urlFor(made.token));
     } catch {
       setProblem("No signal. Try again in a moment.");
     } finally {
@@ -91,7 +109,7 @@ export function FarLink({ far }: { far: FarPlay }) {
         </p>
         {trouble}
         <button type="button" onClick={() => void make()} disabled={busy} className={big}>
-          {busy ? "One moment…" : problem ? "Try again" : "Send my camera"}
+          {busy ? "One moment…" : problem ? "Try again" : "Send your phone"}
         </button>
         {far.from === "here" ? (
           <p className="mt-3 text-center text-sm text-mute">
@@ -110,7 +128,11 @@ export function FarLink({ far }: { far: FarPlay }) {
           <p className="font-display text-3xl text-sand">It&apos;s landed!</p>
           <p className="mt-1 font-display text-5xl text-gold">{kmWords(km)}</p>
           {town ? <p className="mt-1 text-txt">📍 {town}</p> : null}
-          {far.alone ? null : <p className="mt-2 text-txt">Banked for your tribe.</p>}
+          <p className="mt-2 text-txt">
+            {far.alone
+              ? "That's it, nothing else to do. Only you can see this one. In a season, everybody sees it with the results."
+              : "Banked for your tribe, and nothing else to do. Everybody sees it with the results."}
+          </p>
         </div>
       ) : null}
       {landed ? (
@@ -124,7 +146,9 @@ export function FarLink({ far }: { far: FarPlay }) {
 
       <Send url={far.urlFor(token)} again={landed} alone={far.alone === true} />
 
-      {landed ? null : (
+      {landed ? null : far.buzz ? (
+        <Buzz uid={far.buzz} />
+      ) : (
         <p role="status" className="mt-5 text-center text-mute">
           Waiting for the photo. You can close this.
         </p>
@@ -136,14 +160,6 @@ export function FarLink({ far }: { far: FarPlay }) {
 function Send({ url, again, alone }: { url: string; again: boolean; alone: boolean }) {
   const [open, setOpen] = useState(!again);
   const message = linkMessage(url);
-
-  async function share() {
-    try {
-      await navigator.share({ text: message });
-    } catch {
-      // Backed out of the share sheet. Nothing went, and the button is still there.
-    }
-  }
 
   if (!open) {
     return (
@@ -165,7 +181,7 @@ function Send({ url, again, alone }: { url: string; again: boolean; alone: boole
             : "Send it to one person. It's yours alone, so don't share it with the rest of your tribe or you will be disqualified."}
       </p>
       {canShare ? (
-        <button type="button" onClick={() => void share()} className={big}>
+        <button type="button" onClick={() => void openShare(url)} className={big}>
           Send it
         </button>
       ) : null}

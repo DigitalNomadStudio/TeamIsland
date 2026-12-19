@@ -9,15 +9,17 @@ import { SignInPanel } from "@/components/account/SignInPanel";
 import { checkMyTest, clearMyTest, loadMyTestPhoto, makeMyTest } from "@/app/try/far-actions";
 import { useUser } from "@/lib/firebase/auth";
 import type { MyFar } from "@/lib/firebase/far-server";
+import { ShowMe } from "../show/ShowMe";
 import { FarLink } from "./FarLink";
 
-const SIGNED_OUT = "Sign in again.";
 const NO_SIGNAL = "No signal. Try again in a moment.";
 
 export function FarRealTest() {
   const { user, loading, configured } = useUser();
   const [mine, setMine] = useState<MyFar | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  /** They want to send it, so now is the time to ask who they are. */
+  const [asked, setAsked] = useState(false);
 
   // The same function from one render to the next, so the wait between looks isn't restarted.
   const refresh = useCallback(async () => {
@@ -48,7 +50,22 @@ export function FarRealTest() {
   }
 
   if (!configured) return <p className="text-txt">This copy of the app can&apos;t send a real link.</p>;
-  if (loading) return <p className="text-txt">One moment…</p>;
+  if (loading || (!user && !asked) || (user && !mine && !problem)) {
+    const ready = !loading && !user;
+    return (
+      <div>
+        <ShowMe id="A104" />
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={() => setAsked(true)}
+          className="mt-5 w-full rounded-full bg-fire py-4 text-lg font-semibold text-night disabled:opacity-50"
+        >
+          {ready ? "Send your phone" : "One moment…"}
+        </button>
+      </div>
+    );
+  }
   if (!user) {
     return (
       <div>
@@ -63,7 +80,7 @@ export function FarRealTest() {
       {problem}
     </p>
   ) : null;
-  if (!mine) return trouble ?? <p className="text-txt">One moment…</p>;
+  if (!mine) return trouble;
 
   return (
     <div>
@@ -73,13 +90,12 @@ export function FarRealTest() {
           mine,
           from: "here",
           alone: true,
+          buzz: user.uid,
           urlFor: (token) => `${window.location.origin}/c/${token}`,
           makeLink: async (place) => {
-            if (!user) return SIGNED_OUT;
             const answer = await makeMyTest(await user.getIdToken(), place);
-            if (!answer.ok) return answer.message;
-            setMine({ photo: "none", token: answer.token });
-            return null;
+            if (answer.ok) setMine({ photo: "none", token: answer.token });
+            return answer;
           },
           refresh,
           loadPhoto: async () => loadMyTestPhoto(await user.getIdToken()),
@@ -87,7 +103,7 @@ export function FarRealTest() {
       />
       {mine.token ? (
         <div className="mt-8 border-t border-edge pt-5 text-center">
-          <p className="text-sm text-mute">Only you can see this. It&apos;s all deleted a day after you make the link.</p>
+          <p className="text-sm text-mute">It&apos;s all deleted a day after you make the link.</p>
           <button type="button" onClick={() => void startAgain()} className="mt-2 min-h-11 text-sm text-gold underline">
             Delete it now and start again
           </button>

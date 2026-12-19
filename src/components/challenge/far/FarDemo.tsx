@@ -113,7 +113,7 @@ export function FarDemo({ seed, names, recap }: { seed: string; names: string[];
           urlFor: () => `${window.location.origin}/c/practice`,
           makeLink: async () => {
             setToken("practice");
-            return null;
+            return { ok: true, token: "practice" };
           },
           refresh: async () => {},
           loadPhoto: async () => back?.image ?? null,
