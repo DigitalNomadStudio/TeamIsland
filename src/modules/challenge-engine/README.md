@@ -3,7 +3,7 @@
 Thirteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's

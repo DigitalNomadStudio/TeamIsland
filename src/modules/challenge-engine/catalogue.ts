@@ -696,6 +696,41 @@ const untangleTheRopes: Challenge = {
 };
 
 /**
+ * A106. The third of the harder ones. Les's call, 19 December 2026. The one to think about,
+ * where the ropes are the one to drag about. The same terms as the other two.
+ */
+const buildTheBridges: Challenge = {
+  id: "A106",
+  packIds: [CORE_PACK_ID],
+  familyId: "bridges",
+  name: "Build the Bridges",
+  type: "brain",
+  kinds: ["immunity", "return-duel"],
+  format: "island-bridges",
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 4 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  copy: {
+    drop: "Twenty islands and not one bridge. Somebody should do something about that.",
+    brief:
+      "The number on an island is how many bridges it needs. Tap between two islands to build one, and tap again for two. Bridges can't cross, and you have to be able to walk to every island. Stuck? A hint puts one place right and adds 20 seconds. Quickest wins.",
+    proof: "The app keeps the time.",
+    recap: "Some of you joined up the whole map. Some of you built a lovely bridge to nowhere.",
+  },
+};
+
+/**
  * A85. Scored on the best word rather than the most words, so a player with
  * ten minutes and one good idea beats a player with ten minutes and a
  * thesaurus. Keeps it winnable on a phone between other things.
@@ -891,6 +926,7 @@ export const CATALOGUE: Challenge[] = [
   breakTheCode,
   carryTheFire,
   untangleTheRopes,
+  buildTheBridges,
   theLongWord,
   steadyHands,
   readTheRoom,

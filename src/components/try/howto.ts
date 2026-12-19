@@ -162,4 +162,19 @@ export const HOW_TO: Record<string, HowTo> = {
     worthKnowing:
       "There's more than one way to undo it. A rope that runs right behind a knot counts as crossed, because it looks tied to it. I've guessed the pretend players' times, so tell me how long you took.",
   },
+  A106: {
+    idea: "A number puzzle. Twenty islands, and each one says how many bridges it needs. You build the bridges.",
+    steps: [
+      "Tap \"Show me the islands\". The clock starts then.",
+      "Tap between two islands to build a bridge. Tap again for two, which is the most you can have. Tap once more to take them away. You can drag from one island to the next if you'd rather.",
+      "The number on an island is how many bridges it needs. It fills in gold when it has enough. A broken orange edge means it has too many.",
+      "Bridges only go straight across or straight up and down, and they can't cross each other.",
+      "You have to be able to walk from any island to any other. It stops by itself when they're all joined up and every number is right.",
+      "Stuck? Tap \"Give me a hint\". It puts one place right, and it adds 20 seconds to your time. Use as many as you like.",
+      "Had enough? Tap \"Stop here\". You only get one go, so that's the end of it.",
+    ],
+    win: "The quickest to join up every island. Anybody who finishes is ahead of anybody who stops. If it's a tie, fewer taps wins.",
+    worthKnowing:
+      "Start in the corners and with the big numbers, because they have the fewest choices. You never have to guess, and there's only one answer. I've guessed the pretend players' times, so tell me how long you took.",
+  },
 };
