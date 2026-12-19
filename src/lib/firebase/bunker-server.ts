@@ -370,6 +370,8 @@ export interface BunkerCaseView {
     twist?: string;
     checks: AutoCheck[];
     photo?: string;
+    /** Faraway Friends: the town the photo came from. */
+    town?: string;
   };
   hostCall?: string;
   firstCallLine?: string;
@@ -472,6 +474,7 @@ export async function bunkerBoardFor(
         twist: entry.stamp.twist ?? instance?.twist,
         checks: (entry.autoChecks ?? []).filter((x) => x.verdict !== "not-applicable"),
         format: challenge?.format,
+        town: proofSnap.get("town") as string | undefined,
         // One still waiting on whoever runs the season is for nobody else's eyes.
         photo: proofSnap.get("held") ? undefined : (proofSnap.get("image") as string | undefined),
       },

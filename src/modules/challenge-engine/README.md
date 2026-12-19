@@ -184,7 +184,7 @@ up and listen.
 ## Faraway Friends
 
 A104, tribe against tribe. Each player sends one person they know a link, that person
-takes a photo of themselves at a landmark, and the distance between the two counts.
+takes a photo of anything they like, and the distance between the two counts.
 Four files: `far.ts` the distance, the day it is open and the adding up, `photo.ts`
 taking hidden location data out of a picture, `junior.ts` the junior version and its
 switch, and `src/lib/firebase/far-server.ts` the links, the photos and what gets
@@ -196,15 +196,19 @@ thrown away.
   window and the link all read the same time. It is never dealt in a season counted in
   nights, in a week too short for a full day, or after the merge.
 - The longer of two photos counts, so a second try can't lose anything.
-- The contact's position is turned into a distance and never saved. The player's is
+- The contact's position is turned into a distance and a town, and never saved. The player's is
   kept to about a hundred metres and deleted when the challenge closes.
 - **What isn't proved.** A phone can be made to lie about where it is. One person
   helping two players is caught by a random number their browser keeps, so another
-  phone, another browser or a private tab gets past it. Nobody's face is matched. Not
+  phone, another browser or a private tab gets past it. The photo can be of
+  anything, so it's there to enjoy and isn't evidence of where it was taken. Not
   paying a stranger is a rule on the brief and nothing checks it. The bunker is the
   check on all of these.
-- There is no town name. Finding one would mean sending a position to another service,
-  so only the distance is kept.
+- The nearest town is kept with the photo and read out with it, so a tribe that all leaned
+  on one person overseas can be seen. It's looked up in our own list (`@/modules/places`),
+  so nobody's position goes to another service. A player taking the photo down doesn't
+  take the town with it; the contact deleting it does. Juniors' contacts are family, so no
+  town is kept for them.
 - **`JUNIOR_APPROVED` is false, and stays false until a child-safety adviser says
   yes.** The junior version isn't in `CATALOGUE`, so no draw can reach it, and the
   server refuses to make a link for it. In it a child's phone is never asked where it
@@ -212,7 +216,10 @@ thrown away.
   grown-up in the family, and whoever runs the season sees a photo before any player.
 
 Left for later, and nothing here is in their way: an exile bonus, closest to a target,
-a bonus for continents, a sponsor's landmark.
+a bonus for continents.
+
+Kept to as few words as it can be. The picture explains it, one tap covers the yes, the
+location and the camera, and the rest is folded under "What happens to my photo?".
 
 ## Decisions baked in
 

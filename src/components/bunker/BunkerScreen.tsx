@@ -184,6 +184,7 @@ function CaseCard({
         ) : null}
         <p className="mt-2 text-sm text-txt">
           Stamped {c.entry.stampDate} at {c.entry.stampTime}.
+          {c.entry.town ? ` Where it came from: ${c.entry.town}.` : null}
           {c.entry.status === "struck"
             ? " Struck by the bunker: it does not count."
             : c.entry.score !== null

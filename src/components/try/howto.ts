@@ -5,6 +5,7 @@
  */
 export interface HowTo {
   idea: string;
+  /** None when the picture does the explaining. */
   steps: string[];
   win: string;
   /** How long to allow here, when that is nothing like how long it takes in a season. */
@@ -149,18 +150,10 @@ export const HOW_TO: Record<string, HowTo> = {
       "Try the edges first, because no path can run off the board. In a season, a tribe playing as a side gets the same board. Once it's everybody for themselves, each player gets a different one the same size, so a picture of somebody's answer is no use. I've guessed the pretend players' times, so tell me how long you took.",
   },
   A104: {
-    idea: "Tribe against tribe. Everybody finds one person they know, as far away as they can, and gets a photo of them at a landmark. The tribe with the most kilometres wins.",
-    steps: [
-      "Think of the person you know who is furthest away. They need to be 18 or over.",
-      "Tap \"Make my camera link\". In a season your phone asks where you are, because that's where the kilometres start.",
-      "Tap \"Send it\" and choose how, like a text message. They don't need the app or an account.",
-      "They open the link, say yes, stand in front of a landmark and take a photo of themselves doing the pose.",
-      "The photo comes back to you and the kilometres go to your tribe.",
-      "When the day is up, everybody's photos are shown one at a time while the two tribes climb.",
-    ],
-    win: "Most kilometres. If one tribe is bigger, only its best few are counted, so both tribes count the same number of people. No photo back means no kilometres.",
-    time: "Allow about 5 minutes here. In a season it's open for 24 hours",
-    worthKnowing:
-      "Here you play both parts: yourself, then the person you sent the link to. The other players are made up, and your photo stays on your phone. If you do send the link to somebody from here, it opens a practice page that shows them how it goes and keeps nothing.",
+    idea: "",
+    steps: [],
+    win: "",
+    time: "Allow about 2 min here. In a season it's open for 24 hours",
+    worthKnowing: "Here you play both sides: you, then your friend.",
   },
 };

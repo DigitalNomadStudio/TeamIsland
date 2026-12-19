@@ -90,7 +90,7 @@ export function runAutoChecks(args: AutoCheckArgs): AutoCheck[] {
     checks.push({
       name: "location",
       verdict: "pass",
-      note: `Their phone said where they were, and that's ${kmWords(entry.score ?? 0)}. A phone can be made to lie about it, so look at the landmark too.`,
+      note: `Their phone said where they were, and that's ${kmWords(entry.score ?? 0)}. A phone can be made to lie about it, so see if the photo fits.`,
     });
   } else if (!challenge.needsLocation) {
     checks.push({

@@ -160,7 +160,7 @@ service cloud.firestore {
 
       // The stamped photo behind an entry, kept apart from it. Shown on a bunker
       // case, and in the Faraway Friends results, by the server, to people in the
-      // season. Some are of people who aren't playing.
+      // season. Some are from people who aren't playing, with the town they were in.
       match /entryProofs/{entryId} {
         allow read, write: if false;
       }

@@ -220,7 +220,8 @@ export function ChallengePlay({
         </div>
         <button
           type="button"
-          onClick={() => setStage("brief")}
+          // Faraway Friends explains itself with a picture on the next screen, so there's no brief.
+          onClick={() => (challenge.format === "far-photo" ? begin() : setStage("brief"))}
           className="mt-6 w-full rounded-full bg-fire py-4 font-semibold text-night"
         >
           What do I have to do?
@@ -273,8 +274,6 @@ export function ChallengePlay({
         <p className="mt-4 text-center text-sm text-mute">
           {onCouncilDay
             ? "One hour from when it drops, whether you're there or not."
-            : challenge.format === "far-photo"
-              ? `Open for ${challenge.openForHours} hours. The sooner you send it, the longer they've got.`
             : `${goesFor(challenge) > 1 ? "Three goes, and your best one counts." : "One go."} Works with no signal once it is open.`}
         </p>
       </ChallengeShell>
@@ -449,7 +448,7 @@ function Surface({
         />
       );
     case "far-photo":
-      return far ? <FarLink far={far} /> : <FarDemo seed={seed} pose={twist ?? ""} names={RIVALS} recap={challenge.copy.recap} />;
+      return far ? <FarLink far={far} /> : <FarDemo seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     default:
       return (
         <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">

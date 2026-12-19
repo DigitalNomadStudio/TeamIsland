@@ -51,7 +51,12 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
     <div className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
       <h1 className="text-4xl text-sand">{challenge.name}</h1>
       <p className="mt-2 text-sm text-mute">{how?.time ?? `Allow about ${challenge.minutes.typical} min`}</p>
-      {how ? (
+      {how && how.steps.length === 0 ? (
+        <>
+          <ShowMe id={challenge.id} />
+          <p className="mt-4 text-center text-sm text-mute">{how.worthKnowing}</p>
+        </>
+      ) : how ? (
         <>
           <p className="mt-4 text-lg leading-snug text-txt">{how.idea}</p>
           <ShowMe id={challenge.id} />
@@ -81,9 +86,11 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
       >
         {go === 0 ? "Try it" : "Try it again"}
       </button>
-      <p className="mt-3 text-center text-sm text-mute">
-        You can play it as many times as you like. Every game is different.
-      </p>
+      {how?.steps.length === 0 ? null : (
+        <p className="mt-3 text-center text-sm text-mute">
+          You can play it as many times as you like. Every game is different.
+        </p>
+      )}
     </div>
   );
 }

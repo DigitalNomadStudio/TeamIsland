@@ -23,7 +23,7 @@ export interface Frame {
  * The challenges that can show themselves, by id. Each is a list of moments and
  * something that draws the one we are up to, so adding another is two things and a line.
  */
-const SHOWS: Record<string, { frames: Frame[]; draw: (at: number) => React.ReactNode }> = {
+const SHOWS: Record<string, { frames: Frame[]; draw: (at: number) => React.ReactNode; /** The first moment is up before anybody taps, in place of words. */ open?: boolean }> = {
   A01: { frames: LIGHTS_FRAMES, draw: (at) => <LightsShow frame={LIGHTS_FRAMES[at]} /> },
   A09: { frames: WHO_FRAMES, draw: (at) => <WhoShow frame={WHO_FRAMES[at]} /> },
   A37: { frames: HUNT_FRAMES, draw: (at) => <HuntShow frame={HUNT_FRAMES[at]} /> },
@@ -34,7 +34,7 @@ const SHOWS: Record<string, { frames: Frame[]; draw: (at: number) => React.React
   A84: { frames: CODE_FRAMES, draw: (at) => <CodeShow frame={CODE_FRAMES[at]} /> },
   A86: { frames: STEADY_FRAMES, draw: (at) => <SteadyShow frame={STEADY_FRAMES[at]} /> },
   A103: { frames: FIRE_FRAMES, draw: (at) => <FireShow frame={FIRE_FRAMES[at]} /> },
-  A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} /> },
+  A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} />, open: true },
 };
 
 /**
@@ -70,16 +70,17 @@ export function ShowMe({ id }: { id: string }) {
   }
 
   const over = at === show.frames.length - 1;
+  const shown = at ?? (show.open ? 0 : null);
 
   return (
     <div ref={box} className="mt-5 scroll-mt-4">
-      {at === null ? null : (
+      {shown === null ? null : (
         <div className="mb-3 rounded-2xl border border-gold/50 bg-gold/10 p-4">
           <p role="status" className="flex min-h-14 items-center justify-center text-center text-lg leading-snug font-semibold text-sand">
-            {show.frames[at].say}
+            {show.frames[shown].say}
           </p>
           <div aria-hidden className="pointer-events-none mx-auto mt-3 max-w-72 select-none">
-            {show.draw(at)}
+            {show.draw(shown)}
           </div>
         </div>
       )}

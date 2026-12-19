@@ -74,6 +74,8 @@ export function FarReveal({
   if (at > 0 && at <= sent.length) {
     const line = sent[at - 1];
     const tribe = reveal.tribes.find((t) => t.id === line.tribeId);
+    // Only those already read out, so nobody's result is given away early.
+    const same = line.town ? sent.slice(0, at - 1).filter((l) => l.town === line.town) : [];
     return (
       <div>
         <p className="text-sm text-mute">
@@ -87,6 +89,8 @@ export function FarReveal({
             <strong className="text-sand">{called(line)}</strong>, {tribe?.name}
           </p>
           <p className="font-display text-5xl text-gold">{kmWords(line.km as number)}</p>
+          {line.town ? <p className="mt-1 text-txt">📍 {line.town}</p> : null}
+          {same.length > 0 ? <p className="mt-1 text-sm text-gold">The same place as {names.format(same.map((l) => (l.mine ? "you" : l.playerName)))}.</p> : null}
           {line.counts ? null : (
             <p className="mt-1 text-sm text-mute">Not added on. The best {reveal.best} from each tribe count, so the bigger tribe gets no head start.</p>
           )}
@@ -124,7 +128,10 @@ export function FarReveal({
               .toReversed()
               .map((l) => (
                 <li key={l.entryId} className={`flex justify-between gap-3 text-sm ${l.mine ? "font-semibold text-sand" : "text-txt"}`}>
-                  <span>{called(l)}</span>
+                  <span>
+                    {called(l)}
+                    {l.town ? <span className="block text-xs font-normal text-mute">📍 {l.town}</span> : null}
+                  </span>
                   <span className="text-right text-mute tabular-nums">
                     {l.km !== null ? `${kmWords(l.km)}${l.counts ? "" : ", not counted"}` : l.struck ? "struck by the bunker" : "nothing back"}
                   </span>
@@ -133,6 +140,10 @@ export function FarReveal({
           </ul>
         </section>
       ))}
+      {reveal.lines.some((l) => l.town) ? (
+        // The list's licence asks for this line. It isn't a service we use, so it isn't advertising one.
+        <p className="mt-3 text-center text-xs text-mute">Town names from GeoNames, CC BY 4.0</p>
+      ) : null}
       <button type="button" onClick={onDone} className="mt-6 w-full rounded-full bg-fire py-4 text-lg font-semibold text-night">
         {doneLabel}
       </button>

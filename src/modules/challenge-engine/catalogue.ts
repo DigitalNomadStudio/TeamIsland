@@ -779,8 +779,6 @@ const readTheRoom: Challenge = {
  * A104. Les's idea, 19 December 2026, after a photo stamped at a far-off railway station
  * won a scavenger hunt. Tribe against tribe, so it only fills the big slot before the
  * merge, and only where a full day fits.
- *
- * The poses can all be done with one hand, because the other one is holding the phone.
  */
 const farawayFriends: Challenge = {
   id: "A104",
@@ -805,23 +803,16 @@ const farawayFriends: Challenge = {
   minutes: { typical: 5 },
   players: { min: 2 },
   units: ["week"],
-  twistName: "The pose",
-  twists: [
-    { id: "A104-t1", kind: "media", text: "One hand flat on top of your head", check: "a hand on top of the head" },
-    { id: "A104-t2", kind: "media", text: "One hand over one eye", check: "a hand covering one eye" },
-    { id: "A104-t3", kind: "media", text: "Pinching your nose", check: "fingers pinching the nose" },
-    { id: "A104-t4", kind: "media", text: "Three fingers up beside your face", check: "three raised fingers" },
-    { id: "A104-t5", kind: "media", text: "One arm straight up in the air", check: "an arm raised straight up" },
-  ],
+  // No pose and no landmark. Only the distance counts, so the photo can be of anything.
+  noTwist: true,
+  twists: [],
   copy: {
-    drop: "Somebody you know is a very long way from here. I want to see their face.",
-    brief:
-      "Send a camera link to one person you know, as far away as you can get. They take a photo of themselves at a landmark, and your tribe banks the kilometres between the two of you. Most kilometres wins.",
-    proof: "One photo, taken through your link before the time runs out, in the pose. If two come back, the longer one counts.",
+    drop: "Who do you know on the other side of the world?",
+    brief: "Send your camera to a friend, as far away as you can. They take a photo and it comes back with the kilometres. Most kilometres wins.",
+    proof: "One photo of anything, taken through your link before the time runs out. If two come back, the longer one counts.",
     recap: "Some of you have friends all over the world. Some of you have a mate across the road.",
   },
-  safetyNote:
-    "It has to be somebody you know, not anybody you've paid. Ask them to stand somewhere public and safe, and never on a road.",
+  safetyNote: "It has to be somebody you know, not anybody you've paid.",
 };
 
 /**
@@ -836,9 +827,8 @@ const farawayFriendsJunior: Challenge = {
   audience: "juniors",
   copy: {
     ...farawayFriends.copy,
-    drop: "Somebody in your family is a long way from here. I want to see their face.",
-    brief:
-      "Send a camera link to one grown-up in your family, as far away as you can get. They take a photo of themselves at a landmark, and your tribe banks the kilometres. Most kilometres wins.",
+    drop: "Who in your family is a long way from here?",
+    brief: "Send your camera to a grown-up in your family, as far away as you can. They take a photo and it comes back with the kilometres. Most kilometres wins.",
   },
   safetyNote:
     "It has to be a grown-up in your family. Send the link with a parent or guardian beside you. Your coach sees the photo before anybody else does.",

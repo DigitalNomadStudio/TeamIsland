@@ -2,7 +2,7 @@
  * Faraway Friends: the rules. Les's idea, 19 December 2026.
  *
  * Each player sends a camera link to somebody they know, as far away as they can, who
- * takes a photo of themselves at a landmark. The kilometres between the two are banked
+ * takes a photo of anything they like. The kilometres between the two are banked
  * for the player's tribe and the most kilometres wins. Maths alone decides it.
  *
  * Pure, like the rest of the module. Where a position comes from, where a photo is kept
