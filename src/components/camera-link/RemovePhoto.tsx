@@ -20,7 +20,7 @@ export function RemovePhoto({ receipt }: { receipt: string }) {
     return (
       <div role="status">
         <h1 className="text-4xl text-sand">It&apos;s gone</h1>
-        <p className="mt-3 text-lg text-txt">Your photo and your town have been deleted, and nobody can see them any more.</p>
+        <p className="mt-3 text-lg text-txt">Your photo and where it came from have been deleted, and nobody can see them any more.</p>
       </div>
     );
   }

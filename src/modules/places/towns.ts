@@ -3,7 +3,7 @@
  * service would mean sending it somebody's position, and these are people who aren't even
  * playing.
  *
- * Server only: the list is about a megabyte.
+ * Server only: the list is about five megabytes.
  */
 import data from "./towns.json";
 
