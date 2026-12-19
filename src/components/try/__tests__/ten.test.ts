@@ -4,8 +4,8 @@ import { HOW_TO } from "../howto";
 import { IN_PLAY, TEN, isAside, marksMessage, nextToPlay, spokenTime } from "../ten";
 
 describe("the ten to try", () => {
-  it("is ten different challenges from the catalogue", () => {
-    expect(new Set(TEN.map((t) => t.id)).size).toBe(10);
+  it("is eleven different challenges from the catalogue", () => {
+    expect(new Set(TEN.map((t) => t.id)).size).toBe(11);
     for (const t of TEN) expect(getChallenge(t.id), t.id).toBeDefined();
   });
 
@@ -24,7 +24,7 @@ describe("the ten to try", () => {
 
   it("keeps the one put aside in the list, and leaves it out of the count", () => {
     expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81"]);
-    expect(IN_PLAY).toHaveLength(9);
+    expect(IN_PLAY).toHaveLength(10);
   });
 
   it("writes the marks as a message to paste", () => {

@@ -25,6 +25,7 @@ import {
   type EntryInput,
 } from "@/lib/firebase/challenges-server";
 import { askChecksFor } from "@/lib/firebase/bunker-server";
+import { farReveal, forgetPlaces, myFar, type FarReveal, type MyFar } from "@/lib/firebase/far-server";
 import { challengeNews } from "@/lib/firebase/week-server";
 import type { WeekNews } from "@/modules/host";
 
@@ -124,6 +125,10 @@ export interface ChallengeBoard {
   /** Who did best on the other ladder of the same challenge. */
   otherBest?: { playerName: string; value: number | null };
   allowance?: { total: number; spent: number; left: number };
+  /** Faraway Friends, while it is open: your link, and what has come back. */
+  far?: MyFar;
+  /** Faraway Friends, once it has closed: what the host reads out. */
+  reveal?: FarReveal;
 }
 
 export async function loadChallengeBoard(
@@ -160,7 +165,12 @@ export async function loadChallengeBoard(
   const base = { ok: true, instance, week, playerName: nameOf(who.uid), mine, pastDeadline, exile };
   // Nobody sees anybody's number until the deadline, and then all at once. That
   // is also when an entry can go to the bunker: the week's politics start there.
-  if (!pastDeadline) return base;
+  const farPhoto = challenge.format === "far-photo";
+  if (!pastDeadline) {
+    return farPhoto ? { ...base, far: await myFar(who.db, who.uid, seasonId, instanceId) } : base;
+  }
+  // The clock does this too. Whoever looks first does it if the clock hasn't got there.
+  if (farPhoto) await forgetPlaces(who.db, now);
 
   const rank = (ids: string[], share: boolean) =>
     rankEntries(
@@ -183,6 +193,7 @@ export async function loadChallengeBoard(
   return {
     ...base,
     allowance,
+    reveal: farPhoto ? ((await farReveal(who.db, who.uid, seasonId, instance, now)) ?? undefined) : undefined,
     news: exile || !news ? undefined : news,
     otherBest: best && { playerName: nameOf(best.playerId), value: best.value },
     ladder: standings.map((s) => {

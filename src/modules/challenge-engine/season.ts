@@ -10,6 +10,7 @@
 import { stampEntry, submitEntry, openInstance } from "./entries";
 import { runAutoChecks } from "./checks";
 import { scoreEntry } from "./score";
+import type { SeasonPlan } from "@/modules/game-core";
 import type { PickedChallenge } from "./pick";
 import type { Challenge, ChallengeInstance, Entry, EntryCheck } from "./types";
 
@@ -71,7 +72,37 @@ export function instanceFromPick(args: InstanceFromPickArgs): ChallengeInstance 
     eligiblePlayerIds: duel ? exileIds : args.inPlay.map((p) => p.id),
     exilePlayerIds: duel ? undefined : exileIds,
     seed: `${args.seasonId}/${pick.periodIndex}/${pick.slot}`,
+    tribeOf: perTribe
+      ? Object.fromEntries(args.inPlay.flatMap((p) => (p.tribeId ? [[p.id, p.tribeId]] : [])))
+      : undefined,
   });
+}
+
+/**
+ * The plan with the deadlines the season is really running to. Most challenges fill their
+ * slot. One that runs for a set number of hours closes sooner, and everything that says a
+ * deadline out loud has to say that one.
+ */
+export function planAsDealt(
+  plan: SeasonPlan,
+  dealt: { periodIndex: number; slot: number; deadlineAt: string }[],
+): SeasonPlan {
+  const at = new Map(dealt.map((d) => [instanceIdFor(d), d.deadlineAt]));
+  return {
+    ...plan,
+    periods: plan.periods.map((p) => ({
+      ...p,
+      challenges: p.challenges.map((c, slot) => ({
+        ...c,
+        deadlineAt: at.get(instanceIdFor({ periodIndex: p.index, slot })) ?? c.deadlineAt,
+      })),
+    })),
+  };
+}
+
+/** Which slot an instance came out of, read back off its name. */
+export function slotOf(instance: Pick<ChallengeInstance, "id" | "periodIndex">): number {
+  return Number(instance.id.split("-").pop());
 }
 
 export interface TakeEntryArgs {

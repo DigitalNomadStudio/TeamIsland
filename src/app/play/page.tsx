@@ -12,7 +12,7 @@ export const metadata: Metadata = {
  * page is honest about which ones you can actually play.
  */
 const PLAYABLE = new Set([
-  "A01", "A02", "A09", "A15", "A37", "A42", "A59", "A63", "A64", "A71", "A81", "A84", "A86",
+  "A01", "A02", "A09", "A15", "A37", "A42", "A59", "A63", "A64", "A71", "A81", "A84", "A86", "A104",
 ]);
 
 const MODE_WORDS: Record<string, string> = {
@@ -39,7 +39,7 @@ export default function PlayPage() {
       <div className="mx-auto w-full max-w-md px-4 py-8">
         <h1 className="text-4xl text-sand">The challenges</h1>
         <p className="mt-3 text-txt">
-          {CATALOGUE.length} written so far. Nothing here needs equipment, and only one of them needs the
+          {CATALOGUE.length} written so far. Nothing here needs equipment, and only two of them need a
           camera.
         </p>
         <p className="mt-2 text-sm text-mute">

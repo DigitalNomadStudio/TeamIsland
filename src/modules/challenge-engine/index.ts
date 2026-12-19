@@ -1,6 +1,6 @@
 /** Challenge engine. See README.md for the module interface. */
 export * from "./packs";
-export { CATALOGUE, CORE_PACK_ID, getChallenge } from "./catalogue";
+export { CATALOGUE, CORE_PACK_ID, JUNIOR_CHALLENGES, getChallenge } from "./catalogue";
 export { anyFailed, anyPending, checksSummary, runAutoChecks, twistOf } from "./checks";
 export type { AutoCheckArgs } from "./checks";
 export {
@@ -122,7 +122,26 @@ export {
   verdictSummary,
 } from "./bunker";
 export type { AskArgs, BackArgs, CaseRole, RaiseArgs } from "./bunker";
-export { duePicks, entryIdFor, instanceFromPick, instanceIdFor, takeEntry } from "./season";
+export { duePicks, entryIdFor, instanceFromPick, instanceIdFor, planAsDealt, slotOf, takeEntry } from "./season";
 export type { InstanceFromPickArgs, TakeEntryArgs } from "./season";
+export {
+  FAR_HOURS,
+  FAR_REFUSALS,
+  MAX_ARRIVALS,
+  PHOTO_DAYS_AFTER_FINALE,
+  bankKm,
+  beatsBanked,
+  checkArrival,
+  farTally,
+  firstName,
+  kmBetween,
+  kmWords,
+  photosGoneBy,
+  readPlace,
+  townPlace,
+} from "./far";
+export type { FarArrival, FarLine, FarRefusal, FarTally, Place } from "./far";
+export { JUNIOR_APPROVED } from "./junior";
+export { cleanJpeg } from "./photo";
 export { WALL_MIN_AGAINST, canAppeal, castWallVote, wallCall, wallOutcome } from "./wall";
 export type { WallCall, WallVote } from "./wall";

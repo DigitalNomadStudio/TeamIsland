@@ -187,7 +187,7 @@ function CaseCard({
           {c.entry.status === "struck"
             ? " Struck by the bunker: it does not count."
             : c.entry.score !== null
-              ? ` Scored ${describeValue(c.entry.scoring as never, c.entry.score)}.`
+              ? ` Scored ${describeValue(c.entry.scoring as never, c.entry.score, c.entry.format as never)}.`
               : ""}
         </p>
         {c.entry.twist ? <p className="text-sm text-mute">The twist: {c.entry.twist}</p> : null}

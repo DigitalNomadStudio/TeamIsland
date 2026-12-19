@@ -22,6 +22,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import type { Player, Season } from "@/modules/game-core";
 import { dueHostBeats, getHost, hostCouncilFrom, speak, type HostBeat, type LineWriter } from "@/modules/host";
 import type { LiveCouncil } from "@/modules/voting";
+import { dealtPlan } from "./challenges-server";
 import { postHostLine } from "./chats-server";
 import { paths } from "./collections";
 import type { PushSender } from "./notify-server";
@@ -66,12 +67,11 @@ export async function hostSeason(
     db.collection(paths.players(seasonId)).get(),
     db.collection(paths.councils(seasonId)).get(),
   ]);
-  const players = playerSnap.docs
-    .map((d) => d.data() as Player)
-    .map((p) => ({ id: p.id, name: p.displayName, status: p.status }));
+  const everybody = playerSnap.docs.map((d) => d.data() as Player);
+  const players = everybody.map((p) => ({ id: p.id, name: p.displayName, status: p.status }));
   const lives = councilSnap.docs.map((d) => d.data() as LiveCouncil);
 
-  for (const period of season.plan.periods) {
+  for (const period of dealtPlan(season, seasonId, everybody).periods) {
     const exileStillOpen = season.plan.exileReturnPeriods.some((r) => r > period.index);
     const last = lives.find((l) => l.council.period === period.index - 1 && l.outcome);
     const beats = dueHostBeats(

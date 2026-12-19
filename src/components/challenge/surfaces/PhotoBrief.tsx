@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HUNT_MS, type HuntColour } from "@/modules/challenge-engine";
 import type { SurfaceResult } from "../ChallengePlay";
 import { CameraPractice } from "./CameraPractice";
-import { CameraView, takePicture, useCamera, type PhotoStamp } from "./camera";
+import { CameraView, smallCopy, takePicture, useCamera, type PhotoStamp } from "./camera";
 import { clock, useCountdown } from "./countdown";
 import { SurfaceDone } from "./SurfaceDone";
 
@@ -173,17 +173,4 @@ export function PhotoBrief({
       </p>
     </div>
   );
-}
-
-/** The stamped picture scaled down to send: small enough to keep beside the entry, big enough to judge. */
-function smallCopy(source: HTMLCanvasElement): string | null {
-  const width = Math.min(640, source.width);
-  const height = Math.round((source.height * width) / source.width);
-  const small = document.createElement("canvas");
-  small.width = width;
-  small.height = height;
-  const ctx = small.getContext("2d");
-  if (!ctx) return null;
-  ctx.drawImage(source, 0, 0, width, height);
-  return small.toDataURL("image/jpeg", 0.7);
 }

@@ -124,7 +124,8 @@ const writtenWalk = (() => {
   return () => (walked ??= walkWeek());
 })();
 
-describe("the host runs a week by itself", () => {
+// Two seconds alone and about five with every other file running, which is the usual limit.
+describe("the host runs a week by itself", { timeout: 30_000 }, () => {
   it("fires every duty of the week, once each, in order, on the island's clock", async () => {
     const { spoken, councils, input } = await modelWalk();
 

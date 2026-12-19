@@ -77,6 +77,7 @@ export interface OpenInstanceArgs {
   deadlineAt: string;
   scope: "per-tribe" | "whole-game";
   tribeIds?: string[];
+  tribeOf?: Record<string, string>;
   /** Who could have entered. Frozen here, so a mid-period departure cannot shift it. */
   eligiblePlayerIds: string[];
   /** Exile Island, on its own ladder. */
@@ -104,6 +105,7 @@ export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
     tribeIds: args.tribeIds,
     status: "open",
     eligiblePlayerIds: [...new Set(args.eligiblePlayerIds)],
+    ...(args.tribeOf ? { tribeOf: args.tribeOf } : {}),
     ...(args.exilePlayerIds?.length ? { exilePlayerIds: [...new Set(args.exilePlayerIds)] } : {}),
   };
 }

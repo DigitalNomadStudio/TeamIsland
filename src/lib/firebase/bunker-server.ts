@@ -362,6 +362,8 @@ export interface BunkerCaseView {
     week: string;
     score: number | null;
     scoring: string;
+    /** What kind of challenge it was, so a score is said the right way. */
+    format?: string;
     status: Entry["status"];
     stampDate: string;
     stampTime: string;
@@ -469,7 +471,9 @@ export async function bunkerBoardFor(
         stampTime: entry.stamp.time,
         twist: entry.stamp.twist ?? instance?.twist,
         checks: (entry.autoChecks ?? []).filter((x) => x.verdict !== "not-applicable"),
-        photo: proofSnap.exists ? (proofSnap.data() as { image: string }).image : undefined,
+        format: challenge?.format,
+        // One still waiting on whoever runs the season is for nobody else's eyes.
+        photo: proofSnap.get("held") ? undefined : (proofSnap.get("image") as string | undefined),
       },
       hostCall: c.hostCall ? HOST_CALL_WORDS[c.hostCall] : undefined,
       firstCallLine: c.firstCallLine,

@@ -4,7 +4,7 @@
  * went out, sends whatever notifications are due, has the host say
  * whatever beat of the week has come round, runs the merge and Exile Island,
  * opens the challenges that are due, rules any bunker case whose panel day is up, and moves on any spot
- * whose time has run out.
+ * whose time has run out. It also throws away what we promised not to keep.
  *
  * Without it a council only moves while somebody has it open, and nothing ever
  * reaches a phone that is in a pocket.
@@ -24,6 +24,7 @@ import { announceWeek } from "@/lib/firebase/week-server";
 import { settleDueCases } from "@/lib/firebase/bunker-server";
 import { settleDueDoors } from "@/lib/firebase/door-server";
 import { settleExile } from "@/lib/firebase/exile-server";
+import { deleteOldPhotos, forgetPlaces } from "@/lib/firebase/far-server";
 import { getLineWriter } from "@/lib/host/writer-server";
 import { timingSafeEqual } from "node:crypto";
 
@@ -96,7 +97,14 @@ async function tick(request: Request) {
   } catch (error) {
     doors = [{ season: "all", error: String(error) }];
   }
-  return NextResponse.json({ ok: true, at: new Date(now).toISOString(), seasons: report, doors });
+  // Where players were, the moment their challenge closes, and photos whose date has come.
+  let forgotten: { places?: number; photos?: number; error?: string };
+  try {
+    forgotten = { places: await forgetPlaces(db, now), photos: await deleteOldPhotos(db, now) };
+  } catch (error) {
+    forgotten = { error: String(error) };
+  }
+  return NextResponse.json({ ok: true, at: new Date(now).toISOString(), seasons: report, doors, forgotten });
 }
 
 export const POST = tick;

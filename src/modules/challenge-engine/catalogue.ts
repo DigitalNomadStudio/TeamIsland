@@ -8,6 +8,8 @@
  * Reference data, not a season's copy of one — nothing here knows about a game.
  * `ChallengeInstance` is the per-season thing.
  */
+import { FAR_HOURS } from "./far";
+import { JUNIOR_APPROVED } from "./junior";
 import type { Challenge } from "./types";
 
 /**
@@ -736,6 +738,78 @@ const readTheRoom: Challenge = {
 };
 
 
+/**
+ * A104. Les's idea, 19 December 2026, after a photo stamped at a far-off railway station
+ * won a scavenger hunt. Tribe against tribe, so it only fills the big slot before the
+ * merge, and only where a full day fits.
+ *
+ * The poses can all be done with one hand, because the other one is holding the phone.
+ */
+const farawayFriends: Challenge = {
+  id: "A104",
+  packIds: ["around-town", "workplace", "corporate"],
+  familyId: "faraway-friends",
+  name: "Faraway Friends",
+  type: "social",
+  kinds: ["immunity"],
+  format: "far-photo",
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "media",
+  media: "photo",
+  needsLocation: false,
+  scope: "tribe",
+  attempts: "best-of-many",
+  aggregate: "sum-of-best-n",
+  missed: "zero",
+  openForHours: FAR_HOURS,
+  audience: "adults",
+  minutes: { typical: 5 },
+  players: { min: 2 },
+  units: ["week"],
+  twistName: "The pose",
+  twists: [
+    { id: "A104-t1", kind: "media", text: "One hand flat on top of your head", check: "a hand on top of the head" },
+    { id: "A104-t2", kind: "media", text: "One hand over one eye", check: "a hand covering one eye" },
+    { id: "A104-t3", kind: "media", text: "Pinching your nose", check: "fingers pinching the nose" },
+    { id: "A104-t4", kind: "media", text: "Three fingers up beside your face", check: "three raised fingers" },
+    { id: "A104-t5", kind: "media", text: "One arm straight up in the air", check: "an arm raised straight up" },
+  ],
+  copy: {
+    drop: "Somebody you know is a very long way from here. I want to see their face.",
+    brief:
+      "Send a camera link to one person you know, as far away as you can get. They take a photo of themselves at a landmark, and your tribe banks the kilometres between the two of you. Most kilometres wins.",
+    proof: "One photo, taken through your link before the time runs out, in the pose. If two come back, the longer one counts.",
+    recap: "Some of you have friends all over the world. Some of you have a mate across the road.",
+  },
+  safetyNote:
+    "It has to be somebody you know, not anybody you've paid. Ask them to stand somewhere public and safe, and never on a road.",
+};
+
+/**
+ * The junior version. Written and switched off: see junior.ts. The contact is family, the
+ * kilometres are measured from a town the organiser sets and never from the child, and
+ * whoever runs the season looks at each photo before any player does.
+ */
+const farawayFriendsJunior: Challenge = {
+  ...farawayFriends,
+  id: "A104J",
+  packIds: ["junior"],
+  audience: "juniors",
+  copy: {
+    ...farawayFriends.copy,
+    drop: "Somebody in your family is a long way from here. I want to see their face.",
+    brief:
+      "Send a camera link to one grown-up in your family, as far away as you can get. They take a photo of themselves at a landmark, and your tribe banks the kilometres. Most kilometres wins.",
+  },
+  safetyNote:
+    "It has to be a grown-up in your family. Send the link with a parent or guardian beside you. Your coach sees the photo before anybody else does.",
+};
+
+/** Held back until a child-safety adviser has approved them. Not in the catalogue, so no season can find one. */
+export const JUNIOR_CHALLENGES: Challenge[] = [farawayFriendsJunior];
+
 export const CATALOGUE: Challenge[] = [
   whoSaidWhat,
   lightsInOrder,
@@ -755,6 +829,8 @@ export const CATALOGUE: Challenge[] = [
   theLongWord,
   steadyHands,
   readTheRoom,
+  farawayFriends,
+  ...(JUNIOR_APPROVED ? JUNIOR_CHALLENGES : []),
 ];
 
 export function getChallenge(id: string): Challenge | undefined {

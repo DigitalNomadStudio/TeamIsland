@@ -78,6 +78,8 @@ function rankTribes(args: SettleWeekArgs, big: PlayedChallenge | undefined, trib
       tribeOf: Object.fromEntries(args.players.flatMap((p) => (p.tribeId ? [[p.id, p.tribeId]] : []))),
       tribeIds,
       mode: big.challenge.scoring,
+      aggregate: big.challenge.aggregate,
+      missed: big.challenge.missed,
     });
     const scored = new Set(result.standings.filter((s) => s.state === "scored").map((s) => s.playerId));
     for (const t of tribeIds) hadAGo.set(t, members(t).filter((id) => scored.has(id)).length);

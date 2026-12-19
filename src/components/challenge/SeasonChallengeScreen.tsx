@@ -21,6 +21,10 @@ import {
 } from "@/app/season/[id]/challenges/actions";
 import { askAboutEntry } from "@/app/season/[id]/bunker/actions";
 import { ChatShell } from "@/components/chat/parts";
+import { FarOverseer } from "./far/FarOverseer";
+import { FarPhoto } from "./far/FarPhoto";
+import { FarReveal } from "./far/FarReveal";
+import { useFarPlay } from "./far/useFarPlay";
 import { kindWords } from "./kindWords";
 import { ChallengePlay, describeValue, type SurfaceResult } from "./ChallengePlay";
 
@@ -31,6 +35,8 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   const { user, loading, configured } = useUser();
   const [board, setBoard] = useState<ChallengeBoard | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  /** They've been through the reveal, so who won isn't a secret any more. */
+  const [revealed, setRevealed] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -54,6 +60,8 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
     };
   }, [load]);
 
+  const far = useFarPlay({ user, seasonId, instanceId, board, setBoard, reload: load });
+
   if (!configured) return <ChatShell step="Challenge" title="No database behind this build">{null}</ChatShell>;
   if (loading || (user && board === null && !problem)) {
     return <ChatShell step="Challenge" title="One moment">{null}</ChatShell>;
@@ -71,7 +79,10 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   const challenge = getChallenge(instance.challengeId);
   if (!challenge) return null;
   const step = `${board.week ?? ""} · ${kindWords(instance.kind, instance.scope === "per-tribe")}`;
-  const canPlay = !board.mine && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
+  // Faraway Friends stays open after a photo lands, because a longer one can still beat it.
+  const farPhoto = challenge.format === "far-photo";
+  const overseer = farPhoto && challenge.audience === "juniors" ? <FarOverseer seasonId={seasonId} instanceId={instanceId} /> : null;
+  const canPlay = (!board.mine || farPhoto) && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
   const duel = instance.kind === "return-duel";
   // Nothing on Exile Island's ladder goes to the bunker, so nothing here says it does.
   const exile = board.exile === true;
@@ -91,10 +102,37 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
       return null;
     }
     return (
-      <ChallengePlay
-        challenge={challenge}
-        live={{ instance, step, playerName: board.playerName ?? "You", onSubmit: submit }}
-      />
+      <>
+        <ChallengePlay
+          challenge={challenge}
+          live={{ instance, step, playerName: board.playerName ?? "You", onSubmit: submit, far }}
+        />
+        {overseer}
+      </>
+    );
+  }
+
+  if (board.reveal && !revealed) {
+    return (
+      <ChatShell step={step} title={challenge.name}>
+        <FarReveal
+          reveal={board.reveal}
+          picture={(line) => (
+            <FarPhoto
+              state={line.photo}
+              alt={`The photo that came back for ${line.mine ? "you" : line.playerName}`}
+              load={() => far.load(line.entryId)}
+              onTakeDown={line.canTakeDown ? () => far.remove(line.entryId) : undefined}
+            />
+          )}
+          doneLabel="What happens now"
+          onDone={() => {
+            setRevealed(true);
+            window.scrollTo(0, 0);
+          }}
+        />
+        {overseer}
+      </ChatShell>
     );
   }
 
@@ -139,7 +177,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
           {board.otherBest ? (
             <p className="mt-2 text-sm text-mute">
               Best {exile ? "in the main game" : "on Exile Island"}: {board.otherBest.playerName},{" "}
-              {describeValue(challenge.scoring, board.otherBest.value)}.
+              {describeValue(challenge.scoring, board.otherBest.value, challenge.format)}.
             </p>
           ) : null}
           {board.allowance && !exile ? (
@@ -155,6 +193,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
                 key={`${line.rank}-${line.playerName}`}
                 line={line}
                 scoring={challenge.scoring}
+                format={challenge.format}
                 seasonId={seasonId}
                 onAsked={load}
               />
@@ -162,6 +201,20 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
           </ol>
         </section>
       ) : null}
+
+      {board.reveal ? (
+        <button
+          type="button"
+          onClick={() => {
+            setRevealed(false);
+            window.scrollTo(0, 0);
+          }}
+          className="mt-5 w-full rounded-full border border-edge py-3 text-txt"
+        >
+          See the photos again
+        </button>
+      ) : null}
+      {overseer}
 
       <BackLink seasonId={seasonId} exile={exile} />
     </ChatShell>
@@ -171,18 +224,20 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
 function LadderRow({
   line,
   scoring,
+  format,
   seasonId,
   onAsked,
 }: {
   line: LadderLine;
   scoring: Parameters<typeof describeValue>[0];
+  format: Parameters<typeof describeValue>[2];
   seasonId: string;
   onAsked: () => Promise<void>;
 }) {
   const [asking, setAsking] = useState(false);
   const value =
     line.state === "scored"
-      ? describeValue(scoring, line.value)
+      ? describeValue(scoring, line.value, format)
       : line.state === "voided"
         ? "struck"
         : "no entry";

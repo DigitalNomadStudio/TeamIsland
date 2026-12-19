@@ -16,6 +16,7 @@ import type { Messaging } from "firebase-admin/messaging";
 import type { Player, Season } from "@/modules/game-core";
 import { dueNotices, type CouncilMoment, type Notice } from "@/modules/notifications";
 import type { LiveCouncil } from "@/modules/voting";
+import { dealtPlan } from "./challenges-server";
 import { paths } from "./collections";
 
 export interface PushMessage {
@@ -130,7 +131,7 @@ export async function notifySeason(
     seasonId,
     seasonName: season.setup?.name ?? "",
     hostId: season.setup?.hostId ?? "",
-    plan: season.plan,
+    plan: dealtPlan(season, seasonId, players),
     players: players.map((p) => ({ id: p.id, status: p.status })),
     councils,
     // Entries are not saved anywhere the server can read yet, so no deadline

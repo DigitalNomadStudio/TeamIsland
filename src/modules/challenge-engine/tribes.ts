@@ -14,7 +14,7 @@
  * advantage to hand out, explain or balance. Les's call, 10 December 2026.
  */
 import { ranksLowestFirst } from "./score";
-import type { Aggregate, ScoringMode, Standing } from "./types";
+import type { Aggregate, MissedCounts, ScoringMode, Standing } from "./types";
 
 export const DEFAULT_AGGREGATE: Aggregate = "mean-of-best-n";
 
@@ -34,6 +34,7 @@ export interface AggregateArgs {
   tribeIds: string[];
   mode: ScoringMode;
   aggregate?: Aggregate;
+  missed?: MissedCounts;
 }
 
 /** Best first, by the mode's own direction. */
@@ -50,6 +51,10 @@ const mean = (values: number[]) => values.reduce((n, v) => n + v, 0) / values.le
  * worst value anybody in the game managed — not zero, not infinity. That keeps
  * one missing person from swamping a whole tribe's result while still costing
  * them something.
+ *
+ * A total is the exception, and `missed: "zero"` is how it says so. Kilometres are the
+ * plain case: if the worst anybody banked was four thousand, a player who sent nobody a
+ * link would be handed four thousand kilometres.
  */
 export function aggregateTribes(args: AggregateArgs): TribeStanding[] {
   const rule = args.aggregate ?? DEFAULT_AGGREGATE;
@@ -64,12 +69,14 @@ export function aggregateTribes(args: AggregateArgs): TribeStanding[] {
     args.mode,
   ).slice(-1)[0];
 
-  // Everybody on a tribe has a number: their own, or the worst in the game.
+  const none = args.missed === "zero" ? 0 : worst;
+
+  // Everybody on a tribe has a number: their own, or what a missing one is worth.
   const perTribe = new Map<string, number[]>(args.tribeIds.map((id) => [id, []]));
   for (const standing of args.standings) {
     const tribeId = args.tribeOf[standing.playerId];
     if (!tribeId || !perTribe.has(tribeId)) continue;
-    const value = standing.state === "scored" && standing.value !== null ? standing.value : worst;
+    const value = standing.state === "scored" && standing.value !== null ? standing.value : none;
     perTribe.get(tribeId)!.push(value);
   }
 
@@ -78,13 +85,17 @@ export function aggregateTribes(args: AggregateArgs): TribeStanding[] {
 
   const rolled = args.tribeIds.map((tribeId) => {
     const values = perTribe.get(tribeId) ?? [];
-    if (values.length === 0) return { tribeId, value: worst, counted: 0 };
+    if (values.length === 0) return { tribeId, value: none, counted: 0 };
     const ordered = bestFirst(values, args.mode);
     switch (rule) {
       case "best":
         return { tribeId, value: ordered[0], counted: 1 };
       case "sum":
         return { tribeId, value: ordered.reduce((a, b) => a + b, 0), counted: ordered.length };
+      case "sum-of-best-n": {
+        const cut = ordered.slice(0, Math.max(1, n));
+        return { tribeId, value: Number(cut.reduce((a, b) => a + b, 0).toFixed(6)), counted: cut.length };
+      }
       case "mean":
         return { tribeId, value: mean(ordered), counted: ordered.length };
       case "mean-of-best-n":

@@ -9,6 +9,7 @@ import {
   holdRivals,
   huntColour,
   huntExample,
+  kmWords,
   lightSequence,
   lightWaits,
   loreRun,
@@ -34,6 +35,8 @@ import { DEMO_ABOUT, DEMO_ANSWERS } from "./demoGroup";
 import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
+import { FarDemo } from "./far/FarDemo";
+import { FarLink, type FarPlay } from "./far/FarLink";
 import { ChaseTheCrab } from "./surfaces/ChaseTheCrab";
 import { BreakTheCode } from "./surfaces/BreakTheCode";
 import { Pairs } from "./surfaces/Pairs";
@@ -71,6 +74,8 @@ export interface LivePlay {
   playerName: string;
   /** Resolves to a refusal in plain words, or null once the entry is in. */
   onSubmit: (result: SurfaceResult & { twistMet: boolean }) => Promise<string | null>;
+  /** Faraway Friends only, where somebody else's phone sends the entry in. */
+  far?: FarPlay;
 }
 
 /** Standing in for live reads from the other phones. */
@@ -87,6 +92,11 @@ const COUNCIL_DAY = {
   opensAt: "2027-02-10T06:00:00.000Z",
   deadlineAt: "2027-02-10T07:00:00.000Z",
 };
+
+const hoursFrom = (opensAt: string, hours: number) => ({
+  opensAt,
+  deadlineAt: new Date(Date.parse(opensAt) + hours * 3_600_000).toISOString(),
+});
 
 type Stage = "drop" | "brief" | "playing" | "done";
 
@@ -109,7 +119,7 @@ export function ChallengePlay({
   /** Which try this is when somebody plays the demo over, so each one is dealt fresh. */
   go?: number;
 }) {
-  const [stage, setStage] = useState<Stage>("drop");
+  const [stage, setStage] = useState<Stage>(live?.far?.mine.token ? "playing" : "drop");
   const [mine, setMine] = useState<Entry | null>(null);
   /** When Start was pressed, for the stamp preview in a live season. Read in the handler, never in render. */
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -128,7 +138,7 @@ export function ChallengePlay({
     periodIndex: 3,
     kind: "immunity",
     awardsImmunity: !onCouncilDay,
-    ...(onCouncilDay ? COUNCIL_DAY : WINDOW),
+    ...(onCouncilDay ? COUNCIL_DAY : challenge.openForHours ? hoursFrom(WINDOW.opensAt, challenge.openForHours) : WINDOW),
     scope: "whole-game",
     eligiblePlayerIds: [ME, ...RIVALS],
     seed: `demo-seed-${challenge.id}${go > 0 ? `-${go}` : ""}`,
@@ -258,6 +268,8 @@ export function ChallengePlay({
         <p className="mt-4 text-center text-sm text-mute">
           {onCouncilDay
             ? "One hour from when it drops, whether you're there or not."
+            : challenge.format === "far-photo"
+              ? `Open for ${challenge.openForHours} hours. The sooner you send it, the longer they've got.`
             : `${goesFor(challenge) > 1 ? "Three goes, and your best one counts." : "One go."} Works with no signal once it is open.`}
         </p>
       </ChallengeShell>
@@ -286,6 +298,7 @@ export function ChallengePlay({
               seed={goSeed}
               twist={instance.twist}
               live={live !== undefined}
+              far={live?.far}
               stamp={{
                 date: takenAt.slice(0, 10),
                 time: takenAt.slice(11, 16),
@@ -352,6 +365,7 @@ function Surface({
   seed,
   twist,
   live,
+  far,
   stamp,
   onDone,
 }: {
@@ -359,6 +373,7 @@ function Surface({
   seed: string;
   twist?: string;
   live: boolean;
+  far?: FarPlay;
   stamp: { date: string; time: string; playerName: string };
   onDone: (result: SurfaceResult) => void;
 }) {
@@ -426,6 +441,8 @@ function Surface({
           onDone={onDone}
         />
       );
+    case "far-photo":
+      return far ? <FarLink far={far} /> : <FarDemo seed={seed} pose={twist ?? ""} names={RIVALS} recap={challenge.copy.recap} />;
     default:
       return (
         <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
@@ -632,8 +649,9 @@ function describeGo(challenge: Challenge, score: number): string {
   return describeValue(challenge.scoring, score);
 }
 
-export function describeValue(mode: Challenge["scoring"], value: number | null): string {
+export function describeValue(mode: Challenge["scoring"], value: number | null, format?: Challenge["format"]): string {
   if (value === null) return "—";
+  if (format === "far-photo") return kmWords(value);
   // A reaction time is over before the first second is.
   if (mode === "fastest" && value < 10_000) return `${(value / 1000).toFixed(2)}s`;
   if (mode === "longest" || mode === "fastest") {

@@ -88,6 +88,20 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']);
     }
 
+    // Faraway Friends. The person who opens a camera link has no account, so nothing about
+    // it can be read or written from a phone at all: every step goes through the server,
+    // which knows the link and nothing else. A link also holds where a player was
+    // standing until the challenge closes, which is nobody's business.
+    match /cameraLinks/{linkId} {
+      allow read, write: if false;
+    }
+    match /cameraHelpers/{helperId} {
+      allow read, write: if false;
+    }
+    match /photoReceipts/{receiptId} {
+      allow read, write: if false;
+    }
+
     match /seasons/{seasonId} {
       allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
       allow create: if signedIn() && request.resource.data.organiserId == request.auth.uid;
@@ -145,8 +159,14 @@ service cloud.firestore {
       }
 
       // The stamped photo behind an entry, kept apart from it. Shown on a bunker
-      // case by the server, to people in the season.
+      // case, and in the Faraway Friends results, by the server, to people in the
+      // season. Some are of people who aren't playing.
       match /entryProofs/{entryId} {
+        allow read, write: if false;
+      }
+
+      // The town a junior season measures Faraway Friends from. Server only.
+      match /farawayFriends/{docId} {
         allow read, write: if false;
       }
 
