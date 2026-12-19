@@ -61,9 +61,11 @@ export {
   allJoined,
   bridgeBoard,
   bridgeHint,
+  bridgeMove,
   bridgesOn,
   crossingsOf,
   inTheWay,
+  islandsCutOff,
   islandsDone,
   type BridgeBoard,
 } from "./bridges";

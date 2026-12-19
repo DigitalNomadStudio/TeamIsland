@@ -1,5 +1,5 @@
 import type { MouseEvent, PointerEvent } from "react";
-import { bridgesOn, inTheWay, type BridgeBoard } from "@/modules/challenge-engine";
+import { bridgesOn, inTheWay, islandsCutOff, type BridgeBoard } from "@/modules/challenge-engine";
 
 /** A square is ten across in the drawing. */
 const SQUARE = 10;
@@ -8,14 +8,17 @@ const middle = (n: number) => (n + 0.5) * SQUARE;
 const SPREAD = 1.5;
 
 /**
- * The islands and bridges, drawn. The challenge and its "Show me" both use it. An island
- * with enough bridges fills in, and one with too many gets a broken edge, so nobody has to
- * tell two colours apart to play.
+ * The islands and bridges, drawn. The challenge and its "Show me" both use it. The number on
+ * an island counts down as it gets its bridges, and turns into a tick at none to go, because
+ * nobody reads what a number means. Les's call, 19 December 2026. A finished bunch with no
+ * way to the rest gets a broken edge.
  */
 export function BridgeMap({
   board,
   bridges,
   hinted,
+  inWay,
+  full,
   tap,
 }: {
   board: BridgeBoard;
@@ -23,6 +26,10 @@ export function BridgeMap({
   bridges: number[];
   /** The crossing the last hint changed, drawn brighter. */
   hinted?: number;
+  /** The bridges that stopped the last tap, because bridges can't cross. */
+  inWay?: number[];
+  /** The islands that stopped the last tap, because they have all their bridges. */
+  full?: number[];
   /** Left out when there is nothing to tap. */
   tap?: {
     /** The water was tapped. */
@@ -36,6 +43,7 @@ export function BridgeMap({
   const { columns, rows, islands, crossings } = board;
   const left = (column: number) => `${((column + 0.5) / columns) * 100}%`;
   const top = (row: number) => `${((row + 0.5) / rows) * 100}%`;
+  const cutOff = islandsCutOff(board, bridges);
   const ends = crossings.map(({ a, b }) => [islands[a], islands[b]]);
 
   return (
@@ -58,7 +66,7 @@ export function BridgeMap({
             const plank = across ? { ...line, y1: line.y1 + off, y2: line.y2 + off } : { ...line, x1: line.x1 + off, x2: line.x2 + off };
             return (
               <g key={`${i}${off}`}>
-                <line {...plank} strokeWidth="1.9" className={hinted === i ? "stroke-sand" : "stroke-gold"} />
+                <line {...plank} strokeWidth="1.9" className={inWay?.includes(i) ? "stroke-fire" : hinted === i ? "stroke-sand" : "stroke-gold"} />
                 <line {...plank} strokeWidth="1.9" strokeDasharray="0.35 1.6" className="stroke-night/60" />
               </g>
             );
@@ -87,13 +95,12 @@ export function BridgeMap({
           })
         : null}
       {islands.map((island, k) => {
-        const has = bridgesOn(board, k, bridges);
-        const how =
-          has === island.wants
+        const toGo = island.wants - bridgesOn(board, k, bridges);
+        const how = cutOff.includes(k)
+          ? "border-dashed border-fire bg-night text-fire"
+          : toGo === 0
             ? "border-gold bg-gold text-night"
-            : has > island.wants
-              ? "border-dashed border-fire bg-night text-fire"
-              : "border-sand bg-night text-sand";
+            : "border-sand bg-night text-sand";
         return (
           <span
             key={k}
@@ -102,11 +109,14 @@ export function BridgeMap({
             // Dragging off an island ends as a click on it. That isn't a tap on the water.
             onClick={(e) => e.stopPropagation()}
             style={{ left: left(island.column), top: top(island.row), width: `${84 / columns}%` }}
-            className={`absolute flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-lg font-bold ${how} ${tap ? "touch-none" : ""}`}
+            className={`absolute flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-lg font-bold ${how} ${
+              full?.includes(k) ? "ring-4 ring-fire" : ""
+            } ${tap ? "touch-none" : ""}`}
           >
-            <span className="sr-only">{`Row ${island.row + 1}, column ${island.column + 1}, wants `}</span>
-            {island.wants}
-            <span className="sr-only">{`, has ${has}`}</span>
+            <span className="sr-only">{`Row ${island.row + 1}, column ${island.column + 1}, bridges to go: ${toGo}`}</span>
+            <span key={toGo} aria-hidden className={toGo < island.wants ? "count-pop" : ""}>
+              {toGo === 0 ? "✓" : toGo}
+            </span>
           </span>
         );
       })}

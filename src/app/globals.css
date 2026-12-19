@@ -344,6 +344,17 @@ h3 {
   .look-nudge {
     animation: look-nudge 1.4s ease-in-out infinite alternate;
   }
+
+  .count-pop {
+    animation: count-pop 260ms ease-out;
+  }
+}
+
+/* A number that has just changed, so the eye goes to it. */
+@keyframes count-pop {
+  from {
+    transform: scale(1.9);
+  }
 }
 
 @keyframes look-pulse {

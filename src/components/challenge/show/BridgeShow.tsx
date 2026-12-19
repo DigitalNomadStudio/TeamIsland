@@ -30,21 +30,21 @@ const after = (taps: number): number[] =>
   BRIDGE_SHOW_BOARD.crossings.map((_, i) => TAPS.slice(0, taps).filter((t) => t === i).length);
 
 const SAYS = [
-  "Tap between two islands to build a bridge.",
-  "Tap again for two. Two is the most.",
-  "The number is how many bridges an island needs.",
-  "It fills in when it has enough.",
+  "Tap between two islands, and the numbers count down.",
+  "Tap again for a second bridge.",
+  "A tick means that island is done.",
+  "Two bridges is the most you can have.",
   "Bridges can't cross.",
-  "And you have to be able to walk to every island.",
+  "They all have to join up.",
 ];
 
 export const BRIDGE_FRAMES: BridgeFrame[] = [
-  { ms: 2_400, say: "Join up the islands.", bridges: after(0) },
+  { ms: 2_400, say: "Each number is how many bridges that island needs.", bridges: after(0) },
   ...TAPS.flatMap((finger, i): BridgeFrame[] => [
     { ms: 1_300, say: SAYS[i], bridges: after(i), finger },
     { ms: 1_100, say: SAYS[i], bridges: after(i + 1), finger, press: true },
   ]),
-  { ms: 2_400, say: "Every number is right, and they're all joined up. That's it!", bridges: after(TAPS.length) },
+  { ms: 2_400, say: "All ticks, and all joined up. That's it!", bridges: after(TAPS.length) },
   { ms: 0, say: "The real board has 20 islands. Quickest wins.", bridges: after(TAPS.length) },
 ];
 
