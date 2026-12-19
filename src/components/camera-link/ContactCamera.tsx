@@ -197,8 +197,8 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
         {practice
           ? "This is practice. Tap Allow when your phone asks. Nothing leaves it."
           : link.test
-            ? `Tap Allow when your phone asks. ${link.senderName} sees your photo, your town and how far away you are, but not your exact spot.`
-            : `Tap Allow when your phone asks. ${link.senderName}'s game sees your photo${link.junior ? " and" : ", your town and"} how far away you are, but not your exact spot.`}
+            ? `Tap Allow when your phone asks. ${link.senderName} sees your photo, your town or suburb, and how far away you are, but not your exact spot.`
+            : `Tap Allow when your phone asks. ${link.senderName}'s game sees your photo${link.junior ? " and" : ", your town or suburb, and"} how far away you are, but not your exact spot.`}
       </p>
       {problem && !practice ? <OtherBrowser /> : null}
 
