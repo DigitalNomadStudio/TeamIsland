@@ -64,7 +64,14 @@ export type Normalise =
   | "personal-best";
 
 /** How individual results roll up into a tribe result before the merge. */
-export type Aggregate = "mean-of-best-n" | "mean" | "sum" | "best";
+export type Aggregate = "mean-of-best-n" | "sum-of-best-n" | "mean" | "sum" | "best";
+
+/** What somebody with no entry is worth to their tribe. */
+export type MissedCounts =
+  /** The worst anybody in the game managed. The usual one. */
+  | "worst"
+  /** Nothing at all. For a total, where another player's worst would be a gift. */
+  | "zero";
 
 /** Whether a dead heat can be left standing. */
 export type TiePolicy = "share" | "break";
@@ -87,7 +94,7 @@ export type ChallengeFormat =
   | "escape-chain" | "spot-the-one" | "spot-the-difference" | "hold"
   | "tilt-balance" | "reaction" | "guided-maze" | "allocation" | "auction"
   | "sabotage" | "turn-based-board" | "fire-paths" | "guess-number" | "group-guess"
-  | "photo-brief" | "photo-list" | "video-brief" | "caption"
+  | "photo-brief" | "photo-list" | "video-brief" | "caption" | "far-photo"
   | "rally-chain" | "organiser-entered";
 
 /** What a phone sends up. Drives the submit screen and the stamp. */
@@ -131,6 +138,18 @@ export interface Challenge {
   /** Defaults to "break" where the slot awards immunity, "share" otherwise. */
   tiePolicy?: TiePolicy;
   aggregate?: Aggregate;
+  /** Defaults to "worst". */
+  missed?: MissedCounts;
+  /**
+   * Open for this many hours from when it opens, instead of the slot's own deadline.
+   * The draw leaves out any slot too short to hold it.
+   */
+  openForHours?: number;
+  /**
+   * Who it was written for. Left off, it suits anybody. "adults" never reaches a junior
+   * season. "juniors" reaches nobody at all until JUNIOR_APPROVED is switched on.
+   */
+  audience?: "adults" | "juniors";
   minutes: { typical: number; cap?: number };
   players: { min: number; max?: number };
   /** Night formats cannot run a booked time or a multi-day bracket. */
@@ -198,6 +217,8 @@ export interface ChallengeInstance {
   /** Pre-merge a tribe challenge runs once per tribe; after it, once for everyone. */
   scope: "per-tribe" | "whole-game";
   tribeIds?: string[];
+  /** Tribe against tribe: who was in which tribe when it opened, so an old result still adds up. */
+  tribeOf?: Record<string, string>;
   status: InstanceStatus;
   /** Who could have entered. Frozen at open, so a mid-period departure cannot shift it. */
   eligiblePlayerIds: string[];

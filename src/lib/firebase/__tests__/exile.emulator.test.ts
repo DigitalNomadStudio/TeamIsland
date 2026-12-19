@@ -33,6 +33,7 @@ import { castVoteFor, tickSeason } from "../councils-server";
 import { exilePaths, type ExileMessageDoc, type ExileReturnDoc, type ExileWeekDoc } from "../exile-docs";
 import { chooseTwistFor, sendExileMessageFor, settleExile } from "../exile-server";
 import { exileViewFor } from "../exile-view";
+import { makeCameraLink, takeContactPhoto } from "../far-server";
 import { hostSeason } from "../host-server";
 import { announceWeek } from "../week-server";
 import type { PushMessage, PushSender } from "../notify-server";
@@ -78,6 +79,15 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     return did;
   }
 
+  /** Faraway Friends takes no typed score. Somebody sends a photo, further north each time. */
+  async function photoComesBack(id: string, n: number, instanceId: string, now: number) {
+    const link = await makeCameraLink(db, id, S, instanceId, { lat: -33, lng: 151 }, now);
+    if (!link.ok) throw new Error(link.message);
+    const photo = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xda, 0, 3, 1, n, 0xff, 0xd9]).toString("base64")}`;
+    const got = await takeContactPhoto(db, link.token, { photo, place: { lat: n - 32, lng: 151 }, agreed: true, helper: `friend of ${id}` }, now);
+    if (!got.ok) throw new Error(got.message);
+  }
+
   /** Everybody who can enter does. Later ids do better, so the results are known. */
   async function everybodyEnters(now: number, skip: (id: string, i: ChallengeInstance) => boolean = () => false) {
     for (const i of await seasonInstances(db, S)) {
@@ -85,7 +95,8 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
       const low = ["fastest", "closest", "headToHead", "fewest"].includes(getChallenge(i.challengeId)!.scoring);
       for (const [n, id] of IDS.entries()) {
         if (ladderFor(i, id) === null || skip(id, i)) continue;
-        await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1 }, now);
+        if (getChallenge(i.challengeId)!.format === "far-photo") await photoComesBack(id, n, i.id, now);
+        else await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1 }, now);
       }
     }
   }

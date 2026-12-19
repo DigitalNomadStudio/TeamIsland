@@ -12,6 +12,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import type { Player, Season, SeasonPeriod, Tribe } from "@/modules/game-core";
 import { getChallenge, type ChallengeInstance, type WeekResult } from "@/modules/challenge-engine";
 import { islandTime, safetyNews, tribeNews, type WeekNews } from "@/modules/host";
+import { openedPlan, seasonInstances } from "./challenges-server";
 import { postHostLine } from "./chats-server";
 import { paths } from "./collections";
 import { weekResultFor } from "./councils-server";
@@ -81,7 +82,7 @@ export async function challengeNews(
   instance: ChallengeInstance,
   nowMs: number,
 ): Promise<WeekNews | null> {
-  const period = season.plan.periods.find((p) => p.index === instance.periodIndex);
+  const period = openedPlan(season.plan, [instance]).periods.find((p) => p.index === instance.periodIndex);
   const live = instance.kind === "immunity" || (instance.kind === "quick-fire" && instance.scope === "per-tribe");
   // Once council has started the votes are the news, and the players have moved on.
   if (!period?.council || !live || !getChallenge(instance.challengeId) || nowMs >= Date.parse(period.council.at)) return null;
@@ -100,7 +101,8 @@ export async function announceWeek(
   const seasonSnap = await db.doc(paths.season(seasonId)).get();
   if (!seasonSnap.exists) return [];
   const season = { ...(seasonSnap.data() as Season), id: seasonId };
-  const period = season.plan.periods.find(
+  const plan = openedPlan(season.plan, await seasonInstances(db, seasonId));
+  const period = plan.periods.find(
     (p) => p.council && nowMs < Date.parse(p.council.at) && deadlines(p, nowMs).big.closed,
   );
   if (!period) return [];

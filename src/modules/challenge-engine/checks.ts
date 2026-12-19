@@ -13,6 +13,7 @@
  * shown a guess.
  */
 import { TWISTS } from "./entries";
+import { kmWords } from "./far";
 import type {
   AutoCheck,
   Challenge,
@@ -85,7 +86,13 @@ export function runAutoChecks(args: AutoCheckArgs): AutoCheck[] {
       : "Taken outside the window.",
   });
 
-  if (!challenge.needsLocation) {
+  if (challenge.format === "far-photo") {
+    checks.push({
+      name: "location",
+      verdict: "pass",
+      note: `Their phone said where they were, and that's ${kmWords(entry.score ?? 0)}. A phone can be made to lie about it, so look at the landmark too.`,
+    });
+  } else if (!challenge.needsLocation) {
     checks.push({
       name: "location",
       verdict: "not-applicable",

@@ -26,6 +26,9 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
 
+  // Somebody helping with one photo isn't a player. Leave nothing of it on their phone.
+  if (new URL(request.url).pathname.startsWith("/c/")) return;
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)

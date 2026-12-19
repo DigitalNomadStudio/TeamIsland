@@ -5,9 +5,12 @@ rules_version = '2';
 // so phones never write straight to Storage.
 service firebase.storage {
   match /b/{bucket}/o {
+    // No phone reads an entry photo from here, signed in or not. Being signed in to
+    // TeamIsland is not being in this game, and a Faraway Friends photo is of somebody who
+    // isn't playing. Photos go out through the server, which checks who is asking, whether
+    // the challenge has closed, and whether the photo has been taken down.
     match /games/{gameId}/entries/{allPaths=**} {
-      allow read: if request.auth != null;
-      allow write: if false;
+      allow read, write: if false;
     }
     match /games/{gameId}/collages/{allPaths=**} {
       allow read: if request.auth != null;

@@ -11,16 +11,20 @@ export interface PhotoStamp {
 
 const BLOCKED =
   "Your phone is keeping the camera from us. Tap the small button beside the web address, find the settings for this website, and change Camera to Allow. Then try again.";
-const NONE = "We can't find a camera on this. Open TeamIsland on your phone.";
+const NONE = "We can't find a camera on this. Open this page on your phone instead.";
 const BUSY = "The camera wouldn't open. Close any other app that might be using it, then try again.";
 
+/** Away from you, or looking back at you. */
+export type Facing = "environment" | "user";
+
 /** The live camera. It is opened by a tap, and let go of when the screen goes away. */
-export function useCamera() {
+export function useCamera(first: Facing = "environment") {
   const videoRef = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const gone = useRef(false);
   const [live, setLive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [facing, setFacing] = useState<Facing>(first);
 
   function release() {
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -36,15 +40,18 @@ export function useCamera() {
     };
   }, []);
 
-  async function start() {
+  async function start(which: Facing = facing) {
     setError(null);
+    setFacing(which);
     if (!navigator.mediaDevices?.getUserMedia) {
       setError(NONE);
       return;
     }
+    // A phone won't open its second camera while the first is still going.
+    release();
     try {
       const opened = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
+        video: { facingMode: { ideal: which } },
         audio: false,
       });
       // They can walk away while the phone is still asking. Don't leave the camera on.
@@ -52,7 +59,6 @@ export function useCamera() {
         opened.getTracks().forEach((t) => t.stop());
         return;
       }
-      release();
       stream.current = opened;
       const video = videoRef.current;
       if (video) {
@@ -62,6 +68,7 @@ export function useCamera() {
       setLive(true);
     } catch (e) {
       release();
+      setLive(false);
       const name = e instanceof DOMException ? e.name : "";
       setError(name === "NotAllowedError" ? BLOCKED : name === "NotFoundError" ? NONE : BUSY);
     }
@@ -72,7 +79,10 @@ export function useCamera() {
     setLive(false);
   }
 
-  return { videoRef, live, error, start, stop };
+  /** The other camera, for somebody with a friend to hold the phone, or without one. */
+  const flip = () => start(facing === "user" ? "environment" : "user");
+
+  return { videoRef, live, error, facing, start, stop, flip };
 }
 
 /** What the camera sees, with the stamp over it as it will be on the picture. */
@@ -81,18 +91,21 @@ export function CameraView({
   live,
   stamp,
   note,
+  mirrored = false,
   children,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>;
   live: boolean;
   stamp: PhotoStamp;
   note?: string;
+  /** Like a mirror while you line it up. The picture itself comes out the right way round. */
+  mirrored?: boolean;
   /** Shown until the camera is open. */
   children: ReactNode;
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-edge bg-night-2">
-      <video ref={videoRef} playsInline muted className={`aspect-[3/4] w-full object-cover ${live ? "" : "hidden"}`} />
+      <video ref={videoRef} playsInline muted className={`aspect-[3/4] w-full object-cover ${live ? "" : "hidden"} ${mirrored ? "-scale-x-100" : ""}`} />
       {live ? (
         <div className="absolute inset-x-0 bottom-0 bg-night/80 p-3">
           <p className="text-[0.6rem] tracking-[0.16em] text-gold uppercase">Teamisland</p>
@@ -145,4 +158,17 @@ export function takePicture(
     ctx.fillText(note.length <= 46 ? note : `${note.slice(0, 45)}…`, pad, h - barHeight + line * 3.8);
   }
   return canvas;
+}
+
+/** The stamped picture scaled down to send: small enough to keep beside the entry, big enough to judge. */
+export function smallCopy(source: HTMLCanvasElement): string | null {
+  const width = Math.min(640, source.width);
+  const height = Math.round((source.height * width) / source.width);
+  const small = document.createElement("canvas");
+  small.width = width;
+  small.height = height;
+  const ctx = small.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(source, 0, 0, width, height);
+  return small.toDataURL("image/jpeg", 0.7);
 }

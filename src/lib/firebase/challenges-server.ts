@@ -10,17 +10,20 @@
  * Takes the database as an argument so an emulator test can drive it.
  */
 import type { Firestore } from "firebase-admin/firestore";
-import { activePlayers, exilePlayers, type Player, type Season } from "@/modules/game-core";
+import { activePlayers, exilePlayers, type Player, type Season, type SeasonPlan } from "@/modules/game-core";
 import {
   duePicks,
   entryIdFor,
   getChallenge,
   pickChallenges,
   instanceFromPick,
+  planAsDealt,
+  slotOf,
   takeEntry,
   type ChallengeInstance,
   type Entry,
   type EntryCheck,
+  type PickedChallenge,
 } from "@/modules/challenge-engine";
 import { paths } from "./collections";
 
@@ -54,6 +57,35 @@ export async function inPlayWithTribes(
   return { players, inPlay };
 }
 
+/** The season's draw. The same season and players always give the same one. */
+function seasonPicks(season: Season, seasonId: string, players: Player[]): PickedChallenge[] {
+  const active = activePlayers(players);
+  return pickChallenges({
+    plan: season.plan,
+    packIds: season.setup?.packIds ?? [],
+    playerCount: season.setup?.playerCount ?? active.length,
+    unit: season.plan.unit,
+    // Exile Island does the same challenge, so their consent counts too.
+    photoConsentComplete: [...active, ...exilePlayers(players)].every((p) => p.photoConsent),
+    pairsPossible: true,
+    seed: seasonId,
+    junior: season.setup?.junior,
+  }).picks;
+}
+
+/** The plan with the deadlines the draw gives it, for saying one out loud as it opens. */
+export function dealtPlan(season: Season, seasonId: string, players: Player[]): SeasonPlan {
+  return planAsDealt(season.plan, seasonPicks(season, seasonId, players));
+}
+
+/** The plan with the deadlines of whatever has opened, for working out what has closed. */
+export function openedPlan(plan: SeasonPlan, instances: ChallengeInstance[]): SeasonPlan {
+  return planAsDealt(
+    plan,
+    instances.map((i) => ({ periodIndex: i.periodIndex, slot: slotOf(i), deadlineAt: i.deadlineAt })),
+  );
+}
+
 /**
  * Open whatever challenges have come due. Safe to call from every clock tick
  * and every page load: an instance's id is its slot, and it is created inside
@@ -67,19 +99,8 @@ export async function openDueChallenges(db: Firestore, seasonId: string, nowMs: 
 
   const opened = (await db.collection(paths.challenges(seasonId)).select().get()).docs.map((d) => d.id);
   const { players, inPlay } = await inPlayWithTribes(db, seasonId);
-  const active = activePlayers(players);
-  const onExile = exilePlayers(players);
-  const exileIds = onExile.map((p) => p.id);
-  const { picks } = pickChallenges({
-    plan: season.plan,
-    packIds: season.setup?.packIds ?? [],
-    playerCount: season.setup?.playerCount ?? active.length,
-    unit: season.plan.unit,
-    // Exile Island does the same challenge, so their consent counts too.
-    photoConsentComplete: [...active, ...onExile].every((p) => p.photoConsent),
-    pairsPossible: true,
-    seed: seasonId,
-  });
+  const exileIds = exilePlayers(players).map((p) => p.id);
+  const picks = seasonPicks(season, seasonId, players);
 
   const made: string[] = [];
   for (const pick of duePicks(picks, nowMs, opened)) {
@@ -146,6 +167,8 @@ export async function enterFor(
     const instance = instanceSnap.data() as ChallengeInstance;
     const challenge = getChallenge(instance.challengeId);
     if (!challenge) return { ok: false, message: "That challenge is not open." };
+    // Kilometres only ever come from a photo arriving through a link. See far-server.ts.
+    if (challenge.format === "far-photo") return { ok: false, message: "Send your camera link for this one." };
 
     const ref = entryDoc(db, seasonId, entryIdFor(instanceId, uid));
     if ((await tx.get(ref)).exists) return { ok: false, message: "You have had your go at this one." };

@@ -46,7 +46,7 @@ the point: a twist readable in advance is a twist somebody has already filmed fo
 
 **Not built yet.** Rally clue chains, escape-room puzzle chains, the in-app camera,
 and the live map. Those are screens and content rather than rules, so they wait until
-there is a screen. The catalogue holds nineteen challenges, fourteen with a play screen, against the 82 the sweeps
+there is a screen. The catalogue holds twenty challenges, fifteen with a play screen, against the 82 the sweeps
 found keepable — see below.
 
 ## Owns
@@ -180,6 +180,39 @@ rejects a bare `Date.now()` anywhere inside a component, event handler or not, b
 it cannot tell the handler will not run during a render. And nothing sets state in an
 effect: the crab chase starts from a finger going down, and its effects only clean
 up and listen.
+
+## Faraway Friends
+
+A104, tribe against tribe. Each player sends one person they know a link, that person
+takes a photo of themselves at a landmark, and the distance between the two counts.
+Four files: `far.ts` the distance, the day it is open and the adding up, `photo.ts`
+taking hidden location data out of a picture, `junior.ts` the junior version and its
+switch, and `src/lib/firebase/far-server.ts` the links, the photos and what gets
+thrown away.
+
+- `farKm` is a straight line around the globe. `farTally` adds up each tribe's best
+  few, as many as the smaller tribe has. No photo is nothing, not a penalty.
+- Open `FAR_HOURS` (24) from when it opens. The instance's own deadline, the server's
+  window and the link all read the same time. It is never dealt in a season counted in
+  nights, in a week too short for a full day, or after the merge.
+- The longer of two photos counts, so a second try can't lose anything.
+- The contact's position is turned into a distance and never saved. The player's is
+  kept to about a hundred metres and deleted when the challenge closes.
+- **What isn't proved.** A phone can be made to lie about where it is. One person
+  helping two players is caught by a random number their browser keeps, so another
+  phone, another browser or a private tab gets past it. Nobody's face is matched. Not
+  paying a stranger is a rule on the brief and nothing checks it. The bunker is the
+  check on all of these.
+- There is no town name. Finding one would mean sending a position to another service,
+  so only the distance is kept.
+- **`JUNIOR_APPROVED` is false, and stays false until a child-safety adviser says
+  yes.** The junior version isn't in `CATALOGUE`, so no draw can reach it, and the
+  server refuses to make a link for it. In it a child's phone is never asked where it
+  is: the organiser sets one starting town for everybody. The person asked has to be a
+  grown-up in the family, and whoever runs the season sees a photo before any player.
+
+Left for later, and nothing here is in their way: an exile bonus, closest to a target,
+a bonus for continents, a sponsor's landmark.
 
 ## Decisions baked in
 

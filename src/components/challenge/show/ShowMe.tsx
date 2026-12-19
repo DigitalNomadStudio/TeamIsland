@@ -5,6 +5,7 @@ import { CAPTION_FRAMES, CaptionShow } from "./CaptionShow";
 import { CODE_FRAMES, CodeShow } from "./CodeShow";
 import { CRAB_FRAMES, CrabShow } from "./CrabShow";
 import { FIRE_FRAMES, FireShow } from "./FireShow";
+import { FAR_FRAMES, FarShow } from "./FarShow";
 import { HUNT_FRAMES, HuntShow } from "./HuntShow";
 import { LIGHTS_FRAMES, LightsShow } from "./LightsShow";
 import { MARK_FRAMES, MarkShow } from "./MarkShow";
@@ -33,6 +34,7 @@ const SHOWS: Record<string, { frames: Frame[]; draw: (at: number) => React.React
   A84: { frames: CODE_FRAMES, draw: (at) => <CodeShow frame={CODE_FRAMES[at]} /> },
   A86: { frames: STEADY_FRAMES, draw: (at) => <SteadyShow frame={STEADY_FRAMES[at]} /> },
   A103: { frames: FIRE_FRAMES, draw: (at) => <FireShow frame={FIRE_FRAMES[at]} /> },
+  A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} /> },
 };
 
 /**

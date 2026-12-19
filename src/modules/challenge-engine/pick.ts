@@ -11,6 +11,7 @@
  */
 import type { ChallengeKind, PeriodUnit, SeasonPlan } from "@/modules/game-core";
 import { CATALOGUE, CORE_PACK_ID } from "./catalogue";
+import { JUNIOR_APPROVED } from "./junior";
 import type { Challenge } from "./types";
 
 /** No two challenges sharing a family inside this many periods. */
@@ -25,6 +26,8 @@ export const QUICK_FIRE_MINUTES = 10;
  * same challenge two periods running is just a dry pool showing.
  */
 export const REMATCH_GAP = 2;
+
+const HOUR_MS = 3_600_000;
 
 /** Anything at or over this is a long one, and a period gets at most one. */
 const LONG_MINUTES = 20;
@@ -42,6 +45,8 @@ export interface PickArgs {
   pairsPossible: boolean;
   /** The game id, so two games differ and one game is stable. */
   seed: string;
+  /** A junior season. Nothing written for adults only, and nothing for juniors until it is approved. */
+  junior?: boolean;
   catalogue?: Challenge[];
 }
 
@@ -111,6 +116,11 @@ interface FilterContext {
   rematchGap: number;
   /** Which period each challenge was last played in. */
   idLastUsed: Map<string, number>;
+  junior: boolean;
+  /** Tribe against tribe. */
+  perTribe: boolean;
+  /** How long the slot is, for a challenge that has to be open a set time. */
+  slotHours: number;
 }
 
 /**
@@ -120,6 +130,8 @@ interface FilterContext {
 function eligible(c: Challenge, ctx: FilterContext): boolean {
   // 0. Put to one side. It stays in the catalogue, and no season is dealt it.
   if (c.setAside) return false;
+  if (c.audience === "juniors" && !(JUNIOR_APPROVED && ctx.junior)) return false;
+  if (c.audience === "adults" && ctx.junior) return false;
 
   // 1. Pack. Core is always in scope, which is what stops a season running dry.
   if (!c.packIds.some((p) => p === CORE_PACK_ID || ctx.inScope.has(p))) return false;
@@ -142,6 +154,9 @@ function eligible(c: Challenge, ctx: FilterContext): boolean {
   // 3. Format.
   if (c.inPersonOnly) return false;
   if (!c.units.includes(ctx.unit)) return false;
+
+  if (c.scope === "tribe" && !ctx.perTribe) return false;
+  if (c.openForHours !== undefined && c.openForHours > ctx.slotHours) return false;
 
   // 4. Roster. The count falls through a season, so the group challenges have
   // to land early and this is what makes them.
@@ -232,6 +247,9 @@ export function pickChallenges(args: PickArgs): PickResult {
         familyLastUsed,
         idLastUsed,
         periodIndex: period.index,
+        junior: args.junior ?? false,
+        perTribe: planned.perTribe ?? false,
+        slotHours: (Date.parse(planned.deadlineAt) - Date.parse(planned.opensAt)) / HOUR_MS,
       };
 
       // When a pack runs dry: relax the family cooldown, then allow a rematch.
@@ -290,7 +308,9 @@ export function pickChallenges(args: PickArgs): PickResult {
         slot,
         kind: planned.kind,
         opensAt: planned.opensAt,
-        deadlineAt: planned.deadlineAt,
+        deadlineAt: chosen.openForHours
+          ? new Date(Date.parse(planned.opensAt) + chosen.openForHours * HOUR_MS).toISOString()
+          : planned.deadlineAt,
         awardsImmunity: planned.awardsImmunity,
         perTribe: planned.perTribe,
         challengeId: chosen.id,
