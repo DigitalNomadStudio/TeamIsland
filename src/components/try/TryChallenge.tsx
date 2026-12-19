@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Challenge } from "@/modules/challenge-engine";
 import { ChallengePlay } from "@/components/challenge/ChallengePlay";
 import { ShowMe } from "@/components/challenge/show/ShowMe";
+import { FarRealTest } from "@/components/challenge/far/FarRealTest";
 import { HOW_TO } from "./howto";
 import { TEN } from "./ten";
 
@@ -15,6 +16,8 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
   const [playing, setPlaying] = useState(false);
   /** Each go is a fresh one: new lights, a new number, perhaps a new twist. */
   const [go, setGo] = useState(0);
+  /** Faraway Friends only: a real link to a real person. */
+  const [real, setReal] = useState(false);
   const how = HOW_TO[challenge.id];
   const decidedBy = TEN.find((t) => t.id === challenge.id)?.decidedBy;
 
@@ -27,6 +30,18 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
   function explain() {
     setPlaying(false);
     window.scrollTo(0, 0);
+  }
+
+  if (real) {
+    return (
+      <div className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
+        <button type="button" onClick={() => setReal(false)} className="min-h-11 text-sm text-mute underline">
+          Back
+        </button>
+        <h1 className="mt-2 mb-5 text-4xl text-sand">{challenge.name}</h1>
+        <FarRealTest />
+      </div>
+    );
   }
 
   if (playing) {
@@ -86,6 +101,18 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
       >
         {go === 0 ? "Try it" : "Try it again"}
       </button>
+      {challenge.format === "far-photo" ? (
+        <button
+          type="button"
+          onClick={() => {
+            setReal(true);
+            window.scrollTo(0, 0);
+          }}
+          className="mt-3 w-full rounded-full border border-gold py-4 font-semibold text-gold"
+        >
+          Send it to a real friend
+        </button>
+      ) : null}
       {how?.steps.length === 0 ? null : (
         <p className="mt-3 text-center text-sm text-mute">
           You can play it as many times as you like. Every game is different.

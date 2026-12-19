@@ -3,13 +3,14 @@ import { Suspense } from "react";
 import { RemovePhoto } from "@/components/camera-link/RemovePhoto";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { receiptIsLive } from "@/lib/firebase/far-server";
+import { testReceiptIsLive } from "@/lib/firebase/far-test-server";
 
 async function Photo({ params }: { params: Promise<{ receipt: string }> }) {
   // The database client makes up random numbers as it goes, which is only allowed once somebody is asking.
   await connection();
   const { receipt } = await params;
   const db = getAdminDb();
-  if (db && (await receiptIsLive(db, receipt))) return <RemovePhoto receipt={receipt} />;
+  if (db && ((await receiptIsLive(db, receipt)) || (await testReceiptIsLive(db, receipt)))) return <RemovePhoto receipt={receipt} />;
   return (
     <div>
       <h1 className="text-4xl text-sand">No photo here</h1>

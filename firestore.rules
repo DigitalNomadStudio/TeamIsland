@@ -98,6 +98,9 @@ service cloud.firestore {
     match /cameraHelpers/{helperId} {
       allow read, write: if false;
     }
+    match /farTests/{uid} {
+      allow read, write: if false;
+    }
     match /photoReceipts/{receiptId} {
       allow read, write: if false;
     }

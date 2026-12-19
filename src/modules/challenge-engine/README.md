@@ -215,6 +215,10 @@ thrown away.
   is: the organiser sets one starting town for everybody. The person asked has to be a
   grown-up in the family, and whoever runs the season sees a photo before any player.
 
+`src/lib/firebase/far-test-server.ts` is the same thing with no season behind it, for trying
+on two real phones from the try-out page. One signed-in person, one link, one document, all
+of it deleted after a day. The one-friend-each check is left out there so phones can be reused.
+
 Left for later, and nothing here is in their way: an exile bonus, closest to a target,
 a bonus for continents.
 

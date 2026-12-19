@@ -25,7 +25,10 @@ export interface FarPlay {
   /** Look again for a photo. */
   refresh: () => Promise<void>;
   loadPhoto: () => Promise<string | null>;
-  takeDown: () => Promise<string | null>;
+  /** Left out when there is nobody else to take it down from. */
+  takeDown?: () => Promise<string | null>;
+  /** Being tried out with no tribe behind it. */
+  alone?: boolean;
   /** Drawn instead of a photo, when the demo has none to show. */
   picture?: ReactNode;
 }
@@ -92,7 +95,7 @@ export function FarLink({ far }: { far: FarPlay }) {
         </button>
         {far.from === "here" ? (
           <p className="mt-3 text-center text-sm text-mute">
-            Your phone asks where you are, once. Nobody in the game sees it, and it&apos;s deleted when this closes.
+            Your phone asks where you are, once. Nobody {far.alone ? "else" : "in the game"} sees it, and it&apos;s deleted when this closes.
           </p>
         ) : null}
       </div>
@@ -107,7 +110,7 @@ export function FarLink({ far }: { far: FarPlay }) {
           <p className="font-display text-3xl text-sand">It&apos;s landed!</p>
           <p className="mt-1 font-display text-5xl text-gold">{kmWords(km)}</p>
           {town ? <p className="mt-1 text-txt">📍 {town}</p> : null}
-          <p className="mt-2 text-txt">Banked for your tribe.</p>
+          {far.alone ? null : <p className="mt-2 text-txt">Banked for your tribe.</p>}
         </div>
       ) : null}
       {landed ? (
@@ -119,7 +122,7 @@ export function FarLink({ far }: { far: FarPlay }) {
         </div>
       ) : null}
 
-      <Send url={far.urlFor(token)} again={landed} />
+      <Send url={far.urlFor(token)} again={landed} alone={far.alone === true} />
 
       {landed ? null : (
         <p role="status" className="mt-5 text-center text-mute">
@@ -130,7 +133,7 @@ export function FarLink({ far }: { far: FarPlay }) {
   );
 }
 
-function Send({ url, again }: { url: string; again: boolean }) {
+function Send({ url, again, alone }: { url: string; again: boolean; alone: boolean }) {
   const [open, setOpen] = useState(!again);
   const message = linkMessage(url);
 
@@ -157,7 +160,9 @@ function Send({ url, again }: { url: string; again: boolean }) {
       <p className="mt-1 text-txt">
         {again
           ? "Send the same link. The longer one counts."
-          : "Send it to one person. It's yours alone, so don't share it with the rest of your tribe or you will be disqualified."}
+          : alone
+            ? "Send it to one person."
+            : "Send it to one person. It's yours alone, so don't share it with the rest of your tribe or you will be disqualified."}
       </p>
       {canShare ? (
         <button type="button" onClick={() => void share()} className={big}>

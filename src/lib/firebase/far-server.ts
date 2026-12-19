@@ -53,7 +53,8 @@ import { paths } from "./collections";
 const JPEG = "data:image/jpeg;base64,";
 /** 32 random bytes. Nobody guesses one, and there is nothing in it to read. */
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const newToken = () => randomBytes(32).toString("base64url");
+export const isToken = (value: unknown): value is string => typeof value === "string" && TOKEN.test(value);
+export const newToken = () => randomBytes(32).toString("base64url");
 const iso = (ms: number) => new Date(ms).toISOString();
 
 interface LinkDoc {
@@ -201,6 +202,8 @@ export interface LinkView {
   photoGoneBy: string;
   /** The contact has to be a grown-up in the family, and a coach sees it first. */
   junior: boolean;
+  /** Being tried out by one person, with no game behind it. See far-test-server.ts. */
+  test?: boolean;
 }
 
 async function findLink(db: Firestore, token: string): Promise<LinkDoc | null> {
@@ -354,7 +357,7 @@ export async function takeContactPhoto(
 }
 
 /** Only a photo, and nothing written inside it. */
-function cleanPhoto(photo: unknown): string | null {
+export function cleanPhoto(photo: unknown): string | null {
   if (typeof photo !== "string" || !photo.startsWith(JPEG) || photo.length > MAX_PHOTO_CHARS) return null;
   const clean = cleanJpeg(Buffer.from(photo.slice(JPEG.length), "base64"));
   return clean ? JPEG + Buffer.from(clean).toString("base64") : null;
