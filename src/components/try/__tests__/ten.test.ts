@@ -26,9 +26,9 @@ describe("the ten to try", () => {
     expect(nextToPlay(all, "A01")).toBeUndefined();
   });
 
-  it("keeps the one put aside in the list, and leaves it out of the count", () => {
-    expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81"]);
-    expect(IN_PLAY).toHaveLength(13);
+  it("keeps the ones put aside in the list, and leaves it out of the count", () => {
+    expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81", "A106"]);
+    expect(IN_PLAY).toHaveLength(12);
   });
 
   it("lights every torch in the Show me for Carry the Fire", () => {
