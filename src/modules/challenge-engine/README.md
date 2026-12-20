@@ -230,9 +230,12 @@ location and the camera, and the rest is folded under "What happens to my photo?
 A107, tribe against tribe, and the first challenge where a tribe plays on one board. `treasure.ts`
 makes the map and says what a dig tells you.
 
-- **It's on trial.** `trial: true` keeps it out of every season. The Try it page plays a whole day
-  with a pretend tribe and pretend rivals. A real season needs the map kept on the server, where
-  no phone can read the bags, and every dig in a tribe landing on the same one.
+- **Kept, and not in a season yet.** Les played it and liked it, 20 December 2026. `trial: true` holds it
+  out of every season until these are done:
+  - the map lives on the server, where no phone can read where the bags are, and a whole tribe digs on it;
+  - digs are handed out morning, lunch and night, with a buzz when they land;
+  - two people digging at once, and which gold square a message was counting from;
+  - digs shared out evenly when one tribe is bigger. `digsEach` has the rule.
 - **Only the digger sees the nearest bag**, on their own map, and somebody else has to dig it. They put the
   way there into words themselves. `directions` does that for the pretend mates, like an old treasure map:
   "2 steps north-west, then 1 step north".
