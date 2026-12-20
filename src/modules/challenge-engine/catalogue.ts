@@ -10,6 +10,7 @@
  */
 import { FAR_HOURS } from "./far";
 import { JUNIOR_APPROVED } from "./junior";
+import { TREASURE_HOURS } from "./treasure";
 import type { Challenge } from "./types";
 
 /**
@@ -909,6 +910,43 @@ const farawayFriendsJunior: Challenge = {
     "It has to be a grown-up in your family. Send the link with a parent or guardian beside you. Your coach sees the photo before anybody else does.",
 };
 
+/**
+ * A107. Les's idea, 20 December 2026, and the first of the big ones where a whole tribe
+ * plays on one board. Still being tried out: the Try it page has a pretend tribe, and no
+ * season is dealt it until everybody's digs can land on one map.
+ */
+const buriedTreasure: Challenge = {
+  id: "A107",
+  trial: true,
+  packIds: [CORE_PACK_ID],
+  familyId: "buried-treasure",
+  name: "Buried Treasure",
+  type: "brain",
+  kinds: ["immunity"],
+  format: "treasure-dig",
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "score",
+  media: "none",
+  needsLocation: false,
+  scope: "tribe",
+  attempts: "one",
+  openForHours: TREASURE_HOURS,
+  minutes: { typical: 5 },
+  players: { min: 3 },
+  units: ["week"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  copy: {
+    drop: "Somebody buried treasure on this island and lost the map. You've all got a shovel.",
+    brief: "Everybody gets three digs: morning, lunch and night. Each dig says how far it is to the nearest bag. Work it out together in the tribe chat. First tribe to find every bag wins.",
+    proof: "The app keeps count of the bags.",
+    recap: "Some of you dug with a plan. Some of you just dug.",
+  },
+};
+
 /** Held back until a child-safety adviser has approved them. Not in the catalogue, so no season can find one. */
 export const JUNIOR_CHALLENGES: Challenge[] = [farawayFriendsJunior];
 
@@ -935,6 +973,7 @@ export const CATALOGUE: Challenge[] = [
   steadyHands,
   readTheRoom,
   farawayFriends,
+  buriedTreasure,
   ...(JUNIOR_APPROVED ? JUNIOR_CHALLENGES : []),
 ];
 

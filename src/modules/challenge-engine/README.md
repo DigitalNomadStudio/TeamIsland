@@ -3,7 +3,7 @@
 Thirteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -224,6 +224,24 @@ a bonus for continents.
 
 Kept to as few words as it can be. The picture explains it, one tap covers the yes, the
 location and the camera, and the rest is folded under "What happens to my photo?".
+
+## Buried Treasure
+
+A107, tribe against tribe, and the first challenge where a tribe plays on one board. `treasure.ts`
+makes the map and says what a dig tells you.
+
+- **It's on trial.** `trial: true` keeps it out of every season. The Try it page plays a whole day
+  with a pretend tribe and pretend rivals. A real season needs the map kept on the server, where
+  no phone can read the bags, and every dig in a tribe landing on the same one.
+- A number is the moves up, down, left and right to the nearest bag still buried. When a bag comes
+  up every number moves on to the next one, so no number on the map is ever out of date.
+- `pointsAt` is the squares a hole could mean. They light up, because a number on its own has to be
+  explained and this doesn't.
+- Each tribe gets its own map, the same size with the same number of bags, because players in
+  opposite tribes can message each other.
+- `digsEach` gives both tribes the same number of digs however many players each has left.
+- The map grows with the digs. Played out with pretend players who mostly work it out, the last bag
+  comes up about four fifths of the way through, so it's still open when the night digs land.
 
 ## Decisions baked in
 

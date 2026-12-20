@@ -129,7 +129,7 @@ interface FilterContext {
  */
 function eligible(c: Challenge, ctx: FilterContext): boolean {
   // 0. Put to one side. It stays in the catalogue, and no season is dealt it.
-  if (c.setAside) return false;
+  if (c.setAside || c.trial) return false;
   if (c.audience === "juniors" && !(JUNIOR_APPROVED && ctx.junior)) return false;
   if (c.audience === "adults" && ctx.junior) return false;
 
