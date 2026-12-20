@@ -1,9 +1,9 @@
 # Challenge engine
 
-Thirteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Fourteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -253,6 +253,25 @@ makes the map and says what a dig tells you.
 - The map grows with the digs, and there are two bags for every three of them. That leaves the last bag
   for the night digs. Played out, a tribe that gets its directions wrong one time in four still has a good
   chance of finding the lot.
+
+## Shell Dig
+
+A108, the first thing in a season: it sorts everybody into two tribes. Les's idea, 20 December 2026.
+`shells.ts` deals the bandanas and says what each dig turns up.
+
+- **Not in a season yet.** `trial: true` holds it out until these are done:
+  - the deal lives on the server, and a phone is only told its own player's colour before the reveal;
+  - it's a way of splitting the tribes in setup (`split.ts`), with the tribes in red and blue. Seasons
+    still split the old ways, in orange and blue;
+  - a day to dig, a buzz for anybody who hasn't, and both tribes up on every phone at once. Anybody who
+    never digs gets what was dealt to them.
+- **The colours are dealt before anybody digs**, half of each, so the tribes always come out even and
+  where somebody digs can't change their tribe.
+- **It's a hunt.** Your own shell comes up on the third to the sixth dig, wherever you dig. Somebody
+  else's comes up on the way at least once, with their name on it, and won't open for you.
+- Nobody wins and nobody is safe, so `kinds` is empty and `opensSeason` says why.
+- Red has dots and blue has waves, so nobody has to tell the two colours apart.
+- The sounds are made on the phone, with a button to turn them off.
 
 ## Decisions baked in
 

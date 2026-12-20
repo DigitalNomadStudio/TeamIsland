@@ -371,3 +371,134 @@ h3 {
     transform: translateY(6px);
   }
 }
+
+/* Shell Dig: the sand flies, the shell comes up, the sea keeps moving behind it. */
+.sand-grain {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0c88c;
+  pointer-events: none;
+}
+
+.screen-flash {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sand-grain {
+    display: block;
+    animation: sand-fly 0.6s cubic-bezier(0.2, 0.7, 0.5, 1) both;
+  }
+
+  .sand-shake {
+    animation: sand-shake 0.16s linear infinite;
+  }
+
+  .find-up {
+    animation: find-up 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+
+  .shell-knock {
+    animation: shell-knock 0.35s ease-out;
+  }
+
+  .bandana-out {
+    animation: bandana-out 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .screen-flash {
+    animation: screen-flash 0.9s ease-out;
+  }
+
+  .sea-glint {
+    animation: sea-glint 2.6s ease-in-out infinite alternate;
+  }
+
+  .sea-wash {
+    animation: sea-wash 3.4s ease-in-out infinite alternate;
+  }
+
+  .tribe-in-red,
+  .tribe-in-blue {
+    animation: tribe-in 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
+
+  .tribe-in-red {
+    --from: -60px;
+  }
+
+  .tribe-in-blue {
+    --from: 60px;
+  }
+}
+
+@keyframes sand-fly {
+  55% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.7), var(--dy));
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), 14px);
+  }
+}
+
+@keyframes sand-shake {
+  50% {
+    margin-left: 3px;
+  }
+}
+
+@keyframes find-up {
+  from {
+    opacity: 0;
+    transform: translateY(60%) scale(0.4) rotate(-18deg);
+  }
+}
+
+@keyframes shell-knock {
+  20% {
+    transform: rotate(-7deg) scale(1.06);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes bandana-out {
+  from {
+    opacity: 0;
+    transform: scale(0.1) rotate(-200deg);
+  }
+}
+
+@keyframes screen-flash {
+  from {
+    opacity: 0.9;
+  }
+}
+
+@keyframes sea-glint {
+  to {
+    opacity: 0.45;
+    transform: translateX(6px);
+  }
+}
+
+@keyframes sea-wash {
+  to {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes tribe-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}

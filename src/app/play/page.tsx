@@ -12,7 +12,7 @@ export const metadata: Metadata = {
  * page is honest about which ones you can actually play.
  */
 const PLAYABLE = new Set([
-  "A01", "A02", "A09", "A15", "A37", "A42", "A59", "A63", "A64", "A71", "A81", "A84", "A86", "A103", "A104", "A105", "A106", "A107",
+  "A01", "A02", "A09", "A15", "A37", "A42", "A59", "A63", "A64", "A71", "A81", "A84", "A86", "A103", "A104", "A105", "A106", "A107", "A108",
 ]);
 
 const MODE_WORDS: Record<string, string> = {
@@ -60,7 +60,7 @@ export default function PlayPage() {
                 <p className="mt-2 text-sm leading-snug text-txt">{c.copy.brief}</p>
                 <div className="mt-3 flex flex-wrap gap-2 text-[0.65rem] tracking-wider uppercase">
                   <span className="rounded-full border border-edge px-2 py-1 text-mute">
-                    {MODE_WORDS[c.scoring] ?? c.scoring}
+                    {c.opensSeason ? "Sorts the tribes" : (MODE_WORDS[c.scoring] ?? c.scoring)}
                   </span>
                   {c.media !== "none" ? (
                     <span className="rounded-full border border-gold/40 px-2 py-1 text-gold">
