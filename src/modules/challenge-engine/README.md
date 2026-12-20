@@ -233,8 +233,9 @@ makes the map and says what a dig tells you.
 - **It's on trial.** `trial: true` keeps it out of every season. The Try it page plays a whole day
   with a pretend tribe and pretend rivals. A real season needs the map kept on the server, where
   no phone can read the bags, and every dig in a tribe landing on the same one.
-- **Only the digger gets the clue**, and somebody else has to dig it. `directions` words it like an old
-  treasure map, "2 steps north-west, then 1 step north", which only ever lands on one square.
+- **Only the digger sees the nearest bag**, on their own map, and somebody else has to dig it. They put the
+  way there into words themselves. `directions` does that for the pretend mates, like an old treasure map:
+  "2 steps north-west, then 1 step north".
 - **Everybody counts from one highlighted square**, the last hole dug. It moves with every dig, and so
   does the clue.
 - The squares have no names and nothing lights up the answer. Reading the directions is the game, and the

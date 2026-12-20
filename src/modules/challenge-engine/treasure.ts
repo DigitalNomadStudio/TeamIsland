@@ -2,8 +2,8 @@
  * Buried Treasure: where the bags are, what a dig tells you, and which tribe won.
  *
  * Les's idea, 20 December 2026. Tribe against tribe over a full day. Everybody gets three
- * digs, one each in the morning, at lunch and at night. A dig tells the digger, and nobody
- * else, the way to the nearest bag, and somebody else has to dig it. The last hole dug is the
+ * digs, one each in the morning, at lunch and at night. A dig shows the digger, and nobody
+ * else, where the nearest bag is, and somebody else has to dig it. The last hole dug is the
  * one everybody counts from, and it's highlighted on the whole tribe's map.
  *
  * Pure and seeded. No clock reads.
