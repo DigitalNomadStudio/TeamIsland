@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getChallenge, pickChallenges } from "..";
 import {
-  DIGS_EACH, clueFrom, digsEach, pretendDig, pretendTribe, squareName, squaresApart, stillOpen, treasureMap, treasureWinner,
+  DIGS_EACH, digsEach, directions, follow, muddled, nearestBag, pretendDig, pretendTribe, squaresApart, treasureMap, treasureWinner,
   type TreasureMap,
 } from "../treasure";
 import { planSeason, defaultSetup } from "@/modules/game-core";
@@ -29,55 +29,73 @@ describe("Buried Treasure", () => {
     }
   });
 
-  it("tells the digger how far and which way, and moves on when a bag comes up", () => {
-    expect(clueFrom(SMALL, 1, [1])).toEqual({ away: 1, way: "west", squares: [0] });
-    expect(clueFrom(SMALL, 1, [1, 0])).toMatchObject({ away: 3, way: "south-east", squares: [8] });
-    expect(clueFrom(SMALL, 1, [1, 0, 8])).toBeNull();
+  it("points to the nearest bag still buried, and moves on when one comes up", () => {
+    expect(nearestBag(SMALL, 1, [1])).toBe(0);
+    expect(nearestBag(SMALL, 1, [1, 0])).toBe(8);
+    expect(nearestBag(SMALL, 1, [1, 0, 8])).toBeNull();
   });
 
-  it("always has a bag under one of the squares it names, and only one to choose from up close", () => {
-    for (const seed of SEEDS) {
-      const m = treasureMap(seed, 18);
-      for (let hole = 0; hole < m.columns * m.rows; hole++) {
-        const clue = clueFrom(m, hole, [hole])!;
-        expect(clue.squares.some((s) => m.bags.includes(s)), seed).toBe(true);
-        expect(clue.squares).not.toContain(hole);
-        if (clue.away <= 2) expect(clue.squares).toHaveLength(1);
-      }
+  it("gives directions like a treasure map", () => {
+    const eight = { columns: 8 };
+    // From the fourth square of the fourth row.
+    expect(directions(eight, 27, 9)).toBe("2 steps north-west");
+    expect(directions(eight, 27, 10)).toBe("1 step north-west, then 1 step north");
+    expect(directions(eight, 27, 31)).toBe("4 steps east");
+    expect(directions(eight, 27, 53)).toBe("2 steps south-east, then 1 step south");
+    expect(directions(eight, 27, 32)).toBe("1 step south-west, then 2 steps west");
+  });
+
+  it("never gives the same directions to two squares", () => {
+    const m = { columns: 8 };
+    for (const from of [0, 27, 63]) {
+      const said = Array.from({ length: 64 }, (_, to) => to).filter((to) => to !== from).map((to) => directions(m, from, to));
+      expect(new Set(said).size).toBe(63);
     }
   });
 
-  it("names a square by its column and its row", () => {
-    expect(squareName({ columns: 8 }, 0)).toBe("A1");
-    expect(squareName({ columns: 8 }, 51)).toBe("D7");
+  it("reads its own directions back to the same square, from anywhere to anywhere", () => {
+    const m = treasureMap("s", 18);
+    for (let from = 0; from < 64; from++)
+      for (let to = 0; to < 64; to++) if (to !== from) expect(follow(m, from, directions(m, from, to))).toBe(to);
   });
 
-  it("drops a tip once its bag is up, and the squares that turned out empty before that", () => {
-    const tip = { squares: [0, 1, 2], after: 1 };
-    expect(stillOpen(SMALL, tip, [4])).toEqual([0, 1, 2]);
-    expect(stillOpen(SMALL, tip, [4, 1])).toEqual([0, 2]);
-    expect(stillOpen(SMALL, tip, [4, 1, 0])).toEqual([]);
+  it("reads directions however somebody types them", () => {
+    const m = treasureMap("s", 18);
+    const said = (text: string) => follow(m, 27, text);
+    for (const text of ["2 steps northwest then 1 north", "2nw 1n", "Two north west, one north", "NW 2, N 1", "up 3 left 2", "3 up, 2 left", "It's three north and two west"])
+      expect(said(text), text).toBe(1);
+    expect(said("the next one is north 2")).toBe(11);
+    expect(said("north")).toBe(19);
+    expect(said("over there somewhere")).toBe("lost");
+    expect(said("2 of them")).toBe("lost");
+    expect(said("9 steps west")).toBe("sea");
   });
 
-  it("sends a pretend mate to a square they were told about, and never to one that's been dug", () => {
-    expect(pretendDig(SMALL, [4], [[1, 2], [2, 5]], "s", 1)).toBe(2);
-    for (const seed of SEEDS) expect([4, 5]).not.toContain(pretendDig(SMALL, [4, 5], [], seed, 1));
+  it("gets muddled into a real square that nobody has dug, and not the right one", () => {
+    const m = treasureMap("s", 18);
+    for (const seed of SEEDS) {
+      const at = muddled(m, 27, 9, [27, 13], seed);
+      expect([9, 13, 27]).not.toContain(at);
+      expect(at).toBeGreaterThanOrEqual(0);
+      expect(at).toBeLessThan(64);
+      expect(pretendDig(m, [27], 9, seed, 1)).toBe(9);
+      expect(pretendDig(m, [27], 9, seed, 0)).not.toBe(9);
+    }
   });
 
   it("is still open when the night digs land, and can be won with them", () => {
-    for (const players of [6, 10]) {
-      const digs = players * DIGS_EACH;
-      const days = SEEDS.map((s) => ({ map: treasureMap(s, digs), finds: pretendTribe(treasureMap(s, digs), players, s, 0.8) }));
+    for (const digs of [18, 30]) {
+      const days = SEEDS.map((s) => ({ map: treasureMap(s, digs), finds: pretendTribe(treasureMap(s, digs), digs, s, 0.75) }));
       const beforeNight = days.filter(({ map, finds }) => finds[(digs * 2) / 3 - 1] === map.bags.length).length;
       const inTheEnd = days.filter(({ map, finds }) => finds[digs - 1] === map.bags.length).length;
-      expect(beforeNight / days.length, String(players)).toBeLessThan(0.05);
-      expect(inTheEnd / days.length, String(players)).toBeGreaterThan(0.7);
+      expect(beforeNight / days.length, String(digs)).toBeLessThan(0.05);
+      expect(inTheEnd / days.length, String(digs)).toBeGreaterThan(0.6);
     }
   });
 
-  it("goes worse for a tribe that doesn't read its messages", () => {
-    const total = (heard: number) => SEEDS.reduce((sum, s) => sum + pretendTribe(treasureMap(s, 18), 6, s, heard)[11], 0);
-    expect(total(1)).toBeGreaterThan(total(0.3) * 1.4);
+  it("goes worse for a tribe that can't follow directions", () => {
+    const total = (right: number) => SEEDS.reduce((sum, s) => sum + pretendTribe(treasureMap(s, 18), 18, s, right)[11], 0);
+    expect(total(1)).toBeGreaterThan(total(0.4) * 1.3);
   });
 
   it("gives it to more bags, then to whoever got there first", () => {

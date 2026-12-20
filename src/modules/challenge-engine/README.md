@@ -233,17 +233,22 @@ makes the map and says what a dig tells you.
 - **It's on trial.** `trial: true` keeps it out of every season. The Try it page plays a whole day
   with a pretend tribe and pretend rivals. A real season needs the map kept on the server, where
   no phone can read the bags, and every dig in a tribe landing on the same one.
-- **Only the digger gets the clue**, and they can't dig it themselves. `clueFrom` is how far away the
-  nearest bag is and in which direction, with every square that could mean. Close by it's one square.
-  Further off it's a few. Les's change, 20 December 2026: the first version put everybody's numbers on the
-  map, and nobody had to say a word to each other.
-- Nothing checks what a player tells their tribe. Sending them to the wrong square is allowed.
-- `squareName` is the name on the square, so "dig D7" means the same thing to everybody.
+- **Only the digger gets the clue**, and somebody else has to dig it. `directions` words it like an old
+  treasure map, "2 steps north-west, then 1 step north", which only ever lands on one square.
+- **Everybody counts from one highlighted square**, the last hole dug. It moves with every dig, and so
+  does the clue.
+- The squares have no names and nothing lights up the answer. Reading the directions is the game, and the
+  compass is on the screen for anybody who needs it. Les's calls, 20 December 2026, after a version with
+  everybody's numbers on the map and one with a name on every square both turned out too easy.
+- Nothing checks what a player tells their tribe. Sending them the wrong way is allowed.
+- The tribe chat is on the same screen as the map, and players type the directions themselves. `follow`
+  reads them for the pretend mates on the Try it page, and no season needs it.
 - Each tribe gets its own map, the same size with the same number of bags, because players in
   opposite tribes can message each other.
 - `digsEach` gives both tribes the same number of digs however many players each has left.
 - The map grows with the digs, and there are two bags for every three of them. That leaves the last bag
-  for the night digs, even for a tribe that reads every message.
+  for the night digs. Played out, a tribe that gets its directions wrong one time in four still has a good
+  chance of finding the lot.
 
 ## Decisions baked in
 
