@@ -40,6 +40,7 @@ import { ShowMe } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
 import { CarryTheFire } from "./surfaces/CarryTheFire";
+import { BuriedTreasure } from "./treasure/BuriedTreasure";
 import { BuildTheBridges } from "./surfaces/BuildTheBridges";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
@@ -89,8 +90,8 @@ export interface LivePlay {
 
 /** Standing in for live reads from the other phones. */
 const RIVALS = ["Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf"];
-/** These explain themselves on the next screen, one with a picture and one by having a go. */
-const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges"];
+/** These explain themselves on the next screen, with a picture or by having a go. */
+const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges", "treasure-dig"];
 /** The harder ones, where each player gets a board of their own and the quickest wins. */
 const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges"];
 const ME = "you";
@@ -393,7 +394,7 @@ function Surface({
   const twistId = challenge.twists.find((t) => t.text === twist)?.id;
 
   // Made of the other players, and only the pretend ones are wired up so far.
-  if (live && ["peer-quiz", "caption", "allocation"].includes(challenge.format)) {
+  if (live && ["peer-quiz", "caption", "allocation", "treasure-dig"].includes(challenge.format)) {
     return (
       <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
         This one needs the whole group, and it isn&apos;t ready for a real season yet.
@@ -458,6 +459,8 @@ function Surface({
           onDone={onDone}
         />
       );
+    case "treasure-dig":
+      return <BuriedTreasure seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     case "far-photo":
       return far ? <FarLink far={far} /> : <FarDemo seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     default:

@@ -172,4 +172,15 @@ export const HOW_TO: Record<string, HowTo> = {
     win: "Join them all up before anybody else does. A hint adds 20 seconds to your time.",
     worthKnowing: "I've guessed the pretend players' times, so tell me how long you took.",
   },
+  A107: {
+    time: "Runs all day. This try takes about 5 min",
+    idea: "Your tribe has one map and a few digs each. Find the buried bags before the other tribe does.",
+    steps: [
+      "Tap a square and dig. The number is how many squares away the nearest bag is.",
+      "The lit squares are where it could be. Tap any hole to light its squares again.",
+      "When somebody in your tribe asks where to dig, tap a square for them.",
+    ],
+    win: "First tribe to find every bag. If nobody does, the most bags wins.",
+    worthKnowing: "Your tribe and the other tribe are pretend here. In a real season it runs for a full day and you'd talk it over in the tribe chat.",
+  },
 };

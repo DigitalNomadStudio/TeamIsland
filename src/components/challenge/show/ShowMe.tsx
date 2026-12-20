@@ -13,6 +13,7 @@ import { MARK_FRAMES, MarkShow } from "./MarkShow";
 import { ROPE_FRAMES, RopeShow } from "./RopeShow";
 import { STEADY_FRAMES, SteadyShow } from "./SteadyShow";
 import { TARGET_FRAMES, TargetShow } from "./TargetShow";
+import { TREASURE_FRAMES, TreasureShow } from "./TreasureShow";
 import { WHO_FRAMES, WhoShow } from "./WhoShow";
 
 /** One moment of a "Show me": how long it stays up, and what the host would say over it. */
@@ -45,6 +46,7 @@ const SHOWS: Record<string, Show> = {
   A103: { frames: FIRE_FRAMES, draw: (at) => <FireShow frame={FIRE_FRAMES[at]} /> },
   A105: { frames: ROPE_FRAMES, draw: (at) => <RopeShow frame={ROPE_FRAMES[at]} /> },
   A106: { frames: BRIDGE_FRAMES, draw: (at) => <BridgeShow frame={BRIDGE_FRAMES[at]} /> },
+  A107: { frames: TREASURE_FRAMES, draw: (at) => <TreasureShow frame={TREASURE_FRAMES[at]} /> },
   A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} />, open: true },
 };
 

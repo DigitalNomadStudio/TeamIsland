@@ -93,7 +93,7 @@ export type ChallengeFormat =
   | "ordering" | "logic-grid" | "cipher" | "count-and-code" | "maze"
   | "escape-chain" | "spot-the-one" | "spot-the-difference" | "hold"
   | "tilt-balance" | "reaction" | "guided-maze" | "allocation" | "auction"
-  | "sabotage" | "turn-based-board" | "fire-paths" | "rope-tangle" | "island-bridges" | "guess-number" | "group-guess"
+  | "sabotage" | "turn-based-board" | "fire-paths" | "rope-tangle" | "island-bridges" | "treasure-dig" | "guess-number" | "group-guess"
   | "photo-brief" | "photo-list" | "video-brief" | "caption" | "far-photo"
   | "rally-chain" | "organiser-entered";
 
@@ -176,6 +176,8 @@ export interface Challenge {
   safetyNote?: string;
   /** Kept as a possible, and never given to a season. The picker skips it. */
   setAside?: boolean;
+  /** Still being tried out on the Try it page. The picker skips it until it can run in a real season. */
+  trial?: boolean;
   /** Live-night only. Never reached by the picker. */
   inPersonOnly?: boolean;
   /**

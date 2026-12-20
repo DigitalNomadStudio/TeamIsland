@@ -69,6 +69,18 @@ export {
   islandsDone,
   type BridgeBoard,
 } from "./bridges";
+export {
+  DIGS_EACH,
+  bagIsAway,
+  bagsFound,
+  digsEach,
+  pointsAt,
+  pretendDig,
+  pretendTribe,
+  treasureMap,
+  treasureWinner,
+  type TreasureMap,
+} from "./treasure";
 export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";
 export {
