@@ -78,7 +78,8 @@ export function dueNotices(input: NoticeInput): Notice[] {
       }
       const warnAt = Date.parse(c.deadlineAt) - DEADLINE_WARNING_MS;
       const submitted = input.submitted?.[ref];
-      if (submitted && warnAt > opens && due(warnAt, nowMs)) {
+      // Never after the deadline: a calendar pulled forward can land the warning late.
+      if (submitted && warnAt > opens && due(warnAt, nowMs) && nowMs < Date.parse(c.deadlineAt)) {
         const key = `deadline-${ref}`;
         add({ key, kind: "deadline-warning", duty: "deadline-warning", body: hostSays(input.hostId, "deadline-warning", key),
           url: "/seasons", toIds: audience.filter((id) => !submitted.includes(id)), at: new Date(warnAt).toISOString() });

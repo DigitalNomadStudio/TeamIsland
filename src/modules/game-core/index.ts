@@ -105,3 +105,13 @@ export {
   inviteMessage,
 } from "./door";
 export type { Comer, DoorAnswer, DoorWorld, HandPicked, JoinView, Settled, Standby } from "./door";
+export {
+  calendarEvents,
+  nextOnCalendar,
+  afterNext,
+  pullFor,
+  pullIso,
+  pullPlanForward,
+  eventWords,
+} from "./clock";
+export type { CalendarEvent, CalendarEventKind } from "./clock";
