@@ -44,6 +44,7 @@ import { bringIn, runTheDoor } from "@/app/season/[id]/roster/actions";
 import { StartSeasonPanel } from "@/components/tribes/StartSeasonPanel";
 import { GroupLinkPanel, HandPickedPanel, SpotsPanel, StandbyPanel, type Move } from "./InvitePanels";
 import { useNow } from "./useNow";
+import { NextThingCard } from "./NextThingCard";
 
 /** The browser's origin, without a hydration mismatch and without an effect. */
 function useOrigin(): string {
@@ -231,6 +232,12 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
           The finale
         </Link>
       </p>
+
+      {/* A trial game runs one thing after the next, not on the calendar. */}
+      {season.status !== "inviting" && season.status !== "draft" &&
+      (isOrganiser || players.some((p) => p.id === user.uid && p.role === "offsider")) ? (
+        <NextThingCard seasonId={seasonId} user={user} seasonVersion={season.updatedAt} />
+      ) : null}
 
       {/* Stuck to the top, because the button that caused it can be a long way down. */}
       {(problem || arrived) && (

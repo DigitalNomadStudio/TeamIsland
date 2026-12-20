@@ -54,6 +54,8 @@ export interface HostBeat {
   facts: HostFacts;
   /** Who the line is about, shown beside it, so the line never has to name them. */
   subject?: string;
+  /** Not worth saying after this, however recently it fell due: a warning past its deadline. */
+  until?: string;
 }
 
 /** A challenge once every entry is scored. Supplied by whoever scores it. */
@@ -169,6 +171,7 @@ export function hostBeats(input: HostWeekInput): HostBeat[] {
         key: `host-nudge-${ref}`,
         duty: "deadline-warning",
         at: new Date(nudgeAt).toISOString(),
+        until: c.deadlineAt,
         surface: "private",
         toIds: notIn,
         facts: { Challenge: challenge, "Time left": "One hour", "This player has entered": "No" },
@@ -275,7 +278,7 @@ export function hostBeats(input: HostWeekInput): HostBeat[] {
 export function dueHostBeats(input: HostWeekInput, nowMs: number): HostBeat[] {
   return hostBeats(input).filter((b) => {
     const at = Date.parse(b.at);
-    return at <= nowMs && nowMs < at + HOST_STALE_AFTER_MS;
+    return at <= nowMs && nowMs < at + HOST_STALE_AFTER_MS && (!b.until || nowMs < Date.parse(b.until));
   });
 }
 

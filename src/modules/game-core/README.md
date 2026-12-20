@@ -42,6 +42,12 @@ import { defaultSetup, planSeason, createSeason, splitTribes, evacuate } from "@
   (`merge.ts`) — two tribes become one, and the duel's winner walks back in. Both wait on
   `nightOver(plan, period, councils, nowMs)`, so nothing happens while a torch is still
   going out. `mergePeriod(plan)` is the night itself.
+- `calendarEvents(plan)`, `nextOnCalendar`, `pullFor`, `pullPlanForward` (`clock.ts`) —
+  pure. "Run the next thing" for a trial game with no set times: the next thing on the
+  calendar is brought to now and everything still to come moves up by the same amount,
+  so the order and the gaps stay. Nothing that has happened moves. The server side is
+  `lib/firebase/clock-server.ts`, which also moves the copies of those times on open
+  challenges, a council still voting, an Exile twist and a Faraway Friends link.
 - `evacuate(player, period)` — a dropout, removed with no Exile place and no jury seat.
 
 ### Invites (`invites.ts`, `door.ts`)
