@@ -3,23 +3,74 @@ export * from "./packs";
 export { CATALOGUE, CORE_PACK_ID, getChallenge } from "./catalogue";
 export { anyFailed, anyPending, checksSummary, runAutoChecks, twistOf } from "./checks";
 export type { AutoCheckArgs } from "./checks";
+export { PLAYABLE_FORMATS, hasScreen } from "./formats";
+export type { PlayableFormat } from "./formats";
 export {
+  CIPHER_WRONG_MS,
   FALSE_START_MS,
   ISLAND_SYMBOLS,
+  MARKER_AT_REST,
   PAIRS_MISS_MS,
+  WORD_LEAST,
   barAt,
+  cipherPuzzle,
+  cipherScore,
+  cipherSolved,
   distanceFrom,
+  drift,
   hiddenNumber,
   holdRivals,
+  insideRing,
+  letterGrid,
   lightSequence,
   lightWaits,
   loreRun,
   markPoints,
   markRun,
+  oddRounds,
+  oddSpeed,
   pairsBoard,
   pairsScore,
+  stepMarker,
+  tiltFrom,
+  wordProblem,
 } from "./generate";
-export type { IslandSymbol, LoreQuestion, Mark, PairSymbol } from "./generate";
+export type {
+  CipherPuzzle,
+  IslandSymbol,
+  LoreQuestion,
+  Mark,
+  Marker,
+  OddRound,
+  OddShape,
+  PairSymbol,
+} from "./generate";
+export {
+  CAPTION_MAX_CHARS,
+  CAPTION_SCENES,
+  CROWD_MAX,
+  PLATES,
+  aboutQuestions,
+  asksFor,
+  captionProblem,
+  captionScene,
+  captionStage,
+  captionsShutAt,
+  everybodyIn,
+  leastRanked,
+  numberProblem,
+  rankingProblem,
+  readAnswer,
+  revealTogether,
+  roomList,
+  roomQuestion,
+  scoreTogether,
+  scoredTogether,
+  shotRules,
+  shotsProblem,
+  targetsFor,
+} from "./together";
+export type { AboutQuestion, AnswerArgs, Ask, CaptionScene, Reveal, TogetherFormat } from "./together";
 export {
   FAMILY_COOLDOWN,
   QUICK_FIRE_MINUTES,

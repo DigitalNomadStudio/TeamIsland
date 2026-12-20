@@ -80,6 +80,26 @@ describe("deadline warnings", () => {
   });
 });
 
+describe("captions shutting", () => {
+  const SHUT = "2027-02-04T21:00:00.000Z";
+  const captions = [{ instanceId: "p3-0", shutAt: SHUT, writerIds: ["ana", "cat"] }];
+  const shutNotices = (at: number, list = captions) =>
+    dueNotices(input(at, { captions: list })).filter((n) => n.kind === "captions-shut");
+
+  it("calls back only those who still have a ranking to do, and takes them to it", () => {
+    const [notice, ...more] = shutNotices(ms(SHUT) + 60_000);
+    expect(more).toHaveLength(0);
+    expect(notice).toMatchObject({ key: "captions-p3-0", toIds: ["ana", "cat"], url: "/season/s1/challenges/p3-0" });
+    expect(checkHostLine(notice.body)).toMatchObject({ ok: true });
+  });
+
+  it("waits until they shut, goes stale like the rest, and says nothing to nobody", () => {
+    expect(shutNotices(ms(SHUT) - 1)).toHaveLength(0);
+    expect(shutNotices(ms(SHUT) + STALE_AFTER_MS)).toHaveLength(0);
+    expect(shutNotices(ms(SHUT) + 60_000, [{ ...captions[0], writerIds: [] }])).toHaveLength(0);
+  });
+});
+
 describe("council", () => {
   const CLOSES = "2027-02-08T09:15:00.000Z";
   const council = { id: "p3", period: 3, round: 0, openedAt: COUNCIL, closesAt: CLOSES, voterIds: ["ana", "ben"] };

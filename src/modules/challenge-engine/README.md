@@ -1,8 +1,9 @@
 # Challenge engine
 
-Nine files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
-challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
-surface needs, `entries.ts` the stamp and the window, `checks.ts` what the
+Twelve files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+challenges themselves, `pick.ts` the season draw, `formats.ts` which formats have a
+play screen, `generate.ts` the content a play surface needs, `together.ts` the challenges
+that have no score until everybody has answered, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
 challenges opened on their day and entered on the server.
@@ -44,8 +45,8 @@ the point: a twist readable in advance is a twist somebody has already filmed fo
 
 **Not built yet.** Rally clue chains, escape-room puzzle chains, the in-app camera,
 and the live map. Those are screens and content rather than rules, so they wait until
-there is a screen. The catalogue holds thirteen challenges against the 82 the sweeps
-found keepable — see below.
+there is a screen. The catalogue holds eighteen challenges, thirteen of them from the 82
+the sweeps found keepable — see below.
 
 ## Owns
 
@@ -72,6 +73,15 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   a sequence a player has to tap back has to be the same for everybody in the season
   and replayable when somebody disputes it, and none of that survives being worked out
   in a render.
+- `oddRounds`, `cipherPuzzle`, `letterGrid`, `drift` and the rules that go with each
+  (`oddSpeed`, `cipherSolved`, `cipherScore`, `wordProblem`, `stepMarker`, `insideRing`)
+  — the same for Odd One Out, Break the Code, The Long Word and Steady Hands.
+- `hasScreen(format)` / `PLAYABLE_FORMATS` — what can be played. The draw reads it.
+- `scoredTogether(format)` — true for the five with no number until everybody is in.
+  For those a screen hands over an `Answer`, `readAnswer(args)` checks one straight off
+  a phone, and `scoreTogether(entries, challenge, instance)` puts the scores on after the
+  deadline. `revealTogether` is what gets read out.
+- `captionStage` / `captionsShutAt` / `rankingProblem` — Best Caption's two sittings.
 - `openInstance(args)` — draws the twist, freezes the field, lets entries in.
 - `drawTwist(challenge, seed)` — seeded, so every player in the season gets the same
   one and it can be replayed afterwards.
@@ -120,8 +130,8 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
 
 ## The draw
 
-Seven filters in order, and none of them is a preference: pack (core is always in
-scope), slot, format and season unit, roster, photo consent, not already played, and
+Eight filters in order, and none of them is a preference: a play screen for the format,
+pack (core is always in scope), slot, format and season unit, roster, photo consent, not already played, and
 a family cooldown of three periods. What survives is scored on spread — an unused
 family, an unused format, a ticked pack over core, effort balanced inside a period,
 and the season-aware ones pushed past the merge, since a question about what has
@@ -147,15 +157,24 @@ own seed set:
 
 ## The screens
 
-`/play` lists the catalogue and `/play/[id]` plays one. Seven formats have
-a surface: tap-back (`sequence-memory`), `pairs`, `reaction` (the bar and the light), the
-hold, the quiz, the hidden number and the photo brief. That is nine of the eighteen
-challenges, and every one the return duel can draw.
+`/play` lists the catalogue and `/play/[id]` plays one. All eighteen challenges have a
+surface. One component per `ChallengeFormat` is the bulk of the client work, and it is why
+`format` is a closed union: anything not on the list is not shippable.
 
-**The other nine have none:** `peer-quiz`, `caption`, `allocation`, `group-guess`,
-`spot-the-one`, `cipher`, `word-grid`, `tilt-balance` and `ordering`. The draw does not
-know that, so a live season can still be dealt a challenge nobody can play. One component per `ChallengeFormat` is the bulk of the client work, and it is
-why `format` is a closed union: anything not on the list is not shippable.
+`PLAYABLE_FORMATS` is the list of formats with one. The draw refuses anything that is not
+on it, and `Surface` in `ChallengePlay.tsx` does not compile unless everything on it is
+drawn, so a live season cannot be dealt a challenge nobody can play. A new format goes on
+the list in the same change as its screen.
+
+Two of them have something worth knowing:
+
+- **The Long Word checks words on the phone** against `public/words/english.txt`, which
+  is 110,980 words of three to sixteen letters with no names in it. Only that screen
+  fetches it. It is made from the `wordlist-english` package and the notice beside it,
+  `public/words/COPYRIGHT.txt`, has to stay with it.
+- **Steady Hands works without a tilt sensor.** A phone that will not say which way it is
+  tipped is steered with a finger on the ring instead. Left alone the marker is gone in a
+  few seconds, so nobody wins by putting the phone down on a table.
 
 The screens decide nothing. A surface hands a number to `submitEntry`, `scoreEntry`
 and `settleChallenge` and renders what comes back; it does not know which way its mode
@@ -167,6 +186,24 @@ rejects a bare `Date.now()` anywhere inside a component, event handler or not, b
 it cannot tell the handler will not run during a render. And nothing sets state in an
 effect: the hold's ticker starts from a finger going down, and its effects only clean
 up and listen.
+
+## Scored together
+
+Five challenges have no score until everybody has answered: Who Said What, Best Caption,
+Secret Allocation, Split the Difference and Read the Room. Their entry is stored with an
+`answer` and no score. The score is worked out from everybody's answers each time it is
+read after the deadline, and it is never stored, so there is nothing to keep in step.
+Before the deadline nothing that would give an answer away leaves the server.
+
+- **One pot, two ladders.** Exile Island does the same challenge, so its answers count
+  towards the average, the group's order and the caption ranking. It is still ranked on
+  its own ladder. Shots are the exception: you can only shoot at somebody on yours.
+- **An answer the bunker strikes still counts for everybody else**, and its owner has no
+  score. Taking it out would move everybody's result after it had been read out.
+- **A caption is written, then ranked.** Captions shut halfway through the window and the
+  ranking runs to the deadline. They are shown with no names on, and they go through the
+  same word filter as the chats. You rank at least three, best first, and somebody who
+  wrote one and never ranked goes below everybody who did both.
 
 ## Decisions baked in
 
@@ -189,6 +226,17 @@ up and listen.
   on how far a player beat their own previous mark, so build, age and fitness do not
   decide a season. It applies to `highest` and `longest` and nothing else.
 - A twist the host cannot judge goes to the panel rather than being guessed at.
+- **An entry that was not finished ranks below every one that was**, whatever its number
+  says. Going over in Closest Without Going Over is the plain case.
+- **Who Said What asks inside the challenge.** Eight quick ones about yourself, then your
+  guesses about the others. Nobody has to fill anything in at signup. Les's call,
+  16 December 2026.
+- **Best Caption's captions shut halfway** and the rest of the window is for ranking them.
+  Les's call, 16 December 2026.
+- **Secret Allocation is shooting at each other.** Three plates, three shots, most plates
+  left wins, and the reveal says who shot whom. Les's call, 16 December 2026.
+- **The Long Word's list is a published one** and not our own. Les's call, 16 December
+  2026.
 - The bunker is never one player's: somebody raises it and somebody else backs it.
   Before the merge that is your tribe, and the entry has to be the *other* tribe's.
   After it, any two of the remaining players. Decision, 6 December 2026.
@@ -259,8 +307,9 @@ place to change each when the call is made.
 - **An entry goes to the bunker once.** A second request about an entry that has
   already been ruled on is refused. `checkRequest` has always worked this way; it is
   written down here because the screens now make it visible.
-- **The score is the phone's.** The play surfaces run on the phone and the server
-  takes the number they produce. The bunker is the check on it, which is why every
+- **The score is the phone's**, for everything that is not scored together. The play
+  surfaces run on the phone and the server takes the number they produce. So closing
+  Break the Code and opening it again restarts its clock. The bunker is the check on it, which is why every
   entry carries its own checks and the stamp is the server's clock.
 - **Results are read out at the deadline.** Nobody sees the ladder until then, and
   that is also when an entry can go to the bunker. Requests stop when the period's
@@ -275,7 +324,13 @@ place to change each when the call is made.
 the fairness rule, the tie-break cascade, the three ways immunity can land, the tribe
 roll-up against 10 v 9, the draw (determinism, the filters, the fallbacks and the
 amber warnings), the bunker (the rules, and the ask–back–panel flow in
-`bunker-flow.test.ts`), and a live season's instances and entries.
+`bunker-flow.test.ts`), and a live season's instances and entries. `screens.test.ts`
+covers what the play screens put up and how they score it, and that the draw never deals
+a format with no screen. `together.test.ts` covers the five scored on everybody's answers.
+
+`src/lib/firebase/__tests__/together.emulator.test.ts` runs those five against the
+database emulator: answers in, captions shut and ranked, both ladders, and a bad answer
+turned away.
 
 `src/lib/firebase/__tests__/bunker.emulator.test.ts` runs it against the database
 emulator: a challenge opens on its day, four players enter, an entry goes to the

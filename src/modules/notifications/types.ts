@@ -5,7 +5,7 @@
 import type { HostDutyId } from "@/modules/host";
 import type { PlayerStatus, SeasonPlan } from "@/modules/game-core";
 
-export type NoticeKind = "challenge-drop" | "deadline-warning" | "council-open" | "revote-open" | "reading-soon";
+export type NoticeKind = "challenge-drop" | "deadline-warning" | "council-open" | "revote-open" | "reading-soon" | "captions-shut";
 
 /** One notification, to one or more players. Sent once: `key` is how. */
 export interface Notice {
@@ -49,5 +49,7 @@ export interface NoticeInput {
    * is not in, so with no way to know, it is not sent at all.
    */
   submitted?: Record<string, string[]>;
+  /** Caption challenges under way, and who wrote one and still has the others to rank. */
+  captions?: { instanceId: string; shutAt: string; writerIds: string[] }[];
   nowMs: number;
 }

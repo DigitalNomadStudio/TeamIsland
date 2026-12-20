@@ -46,7 +46,7 @@ const whoSaidWhat: Challenge = {
   copy: {
     drop: "The island wants to know how well you have been listening.",
     brief:
-      "Questions about the other players, drawn from what they have told the island. Answer as many as you can, as fast as you can.",
+      "Eight quick ones about you first. Then guess what the others said about themselves. Answer as many as you can, as fast as you can.",
     proof: "The app keeps the score.",
     recap: "Some of you have been paying attention. Some of you have not.",
   },
@@ -243,7 +243,7 @@ const bestCaption: Challenge = {
   copy: {
     drop: "One picture. Your best line.",
     brief:
-      "Write a caption for the picture. Then you will rank everybody else's, without knowing who wrote what.",
+      "Write a caption for the picture. Captions shut halfway through, and then you come back and rank everybody else's, without knowing who wrote what.",
     proof: "Your caption, and your ranking of the others.",
     recap: "The island has ranked you, blind, so nobody can claim a favour.",
   },
@@ -276,15 +276,15 @@ const secretAllocation: Challenge = {
   players: { min: 6 },
   units: ["week"],
   twists: [
-    { id: "A59-t1", kind: "rule", text: "You cannot put everything on one square." },
-    { id: "A59-t2", kind: "rule", text: "One square has to be left empty." },
+    { id: "A59-t1", kind: "rule", text: "You cannot put all three on one player." },
+    { id: "A59-t2", kind: "rule", text: "One shot has to go unspent." },
   ],
   copy: {
     drop: "Shots to spend, and nobody can see where.",
     brief:
-      "Spread your shots across the board however you like. Nobody sees anybody's until the deadline, and then the whole lot is revealed at once.",
-    proof: "Your board, locked in at the deadline.",
-    recap: "Every board, one at a time. Watch who went where.",
+      "Everybody has three plates and three shots. Spend yours on whoever you like. Nobody sees where they went until the deadline, and then the whole lot is revealed at once. Most plates left wins.",
+    proof: "Your shots, locked in until the deadline.",
+    recap: "Every shot, one at a time. Watch who went where.",
   },
 };
 
@@ -611,8 +611,8 @@ const breakTheCode: Challenge = {
   copy: {
     drop: "A line of nonsense, and the key is in it somewhere.",
     brief:
-      "One sentence, one substitution. Work out the key and type the sentence back. Wrong guesses cost you time, so think before you type.",
-    proof: "The app keeps the time from the drop.",
+      "One sentence, with every letter swapped for another. Work out the key and type the sentence back. Wrong guesses cost you time, so think before you type.",
+    proof: "The app keeps the time, from when you press Start.",
     recap: "Two of you had it in four minutes. The rest of us had a long night.",
   },
 };
@@ -726,8 +726,8 @@ const readTheRoom: Challenge = {
   copy: {
     drop: "Put everybody in order. The island already knows the answer.",
     brief:
-      "Drag the players into the order you think they really come in. You are scored on how far off you are, not on getting it exactly right.",
-    proof: "Your order, locked in at the deadline.",
+      "One question about the people you are playing with. Drag them into the order you think the whole group will put them in. You are scored on how far off you are, not on getting it exactly right.",
+    proof: "Your order, locked in until the deadline.",
     recap: "Some of you know this lot better than they know themselves.",
   },
 };

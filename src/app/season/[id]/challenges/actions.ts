@@ -6,21 +6,28 @@
  */
 import { nowMs, type Player, type Season } from "@/modules/game-core";
 import {
+  captionStage,
+  everybodyIn,
   getChallenge,
   isPastDeadline,
   ladderFor,
   rankEntries,
+  revealTogether,
+  scoreTogether,
   type BunkerCheck,
   type ChallengeInstance,
   type Entry,
+  type Reveal,
 } from "@/modules/challenge-engine";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { isInSeason } from "@/lib/firebase/councils-server";
 import { paths } from "@/lib/firebase/collections";
 import {
+  captionsToRank,
   enterFor,
   instanceEntries,
   openDueChallenges,
+  rankCaptionsFor,
   seasonInstances,
   type EntryInput,
 } from "@/lib/firebase/challenges-server";
@@ -98,6 +105,8 @@ export interface LadderLine {
   value: number | null;
   state: "scored" | "did-not-submit" | "voided";
   mine: boolean;
+  /** Something came in but it was not finished, so it sits below everything that was. */
+  partial: boolean;
   /** Whether you can send this one to the bunker, and why not when you cannot. */
   ask?: BunkerCheck;
 }
@@ -117,6 +126,16 @@ export interface ChallengeBoard {
   /** Who did best on the other ladder of the same challenge. */
   otherBest?: { playerName: string; value: number | null };
   allowance?: { total: number; spent: number; left: number };
+  /** Everybody doing it, for the challenges that are about the other players. */
+  players?: { id: string; name: string }[];
+  /** Best Caption only: whether it is being written or ranked. */
+  captions?: {
+    stage: "writing" | "ranking" | "over";
+    /** Everybody else's, with no names on. Only while you still have them to rank. */
+    toRank?: { id: string; text: string }[];
+  };
+  /** What everybody put, once the deadline has gone. */
+  reveal?: Reveal;
 }
 
 export async function loadChallengeBoard(
@@ -147,10 +166,27 @@ export async function loadChallengeBoard(
   const exileIds = duel ? instance.eligiblePlayerIds : (instance.exilePlayerIds ?? []);
   const week = (seasonSnap.data() as Season).plan.periods.find((p) => p.index === instance.periodIndex)?.label;
 
-  const entries = await instanceEntries(who.db, seasonId, instanceId);
+  const stored = await instanceEntries(who.db, seasonId, instanceId);
+  const at = new Date(now).toISOString();
+  const pastDeadline = isPastDeadline(instance, at);
+  // A challenge that needs everybody's answers has no scores until the deadline.
+  const entries = pastDeadline ? scoreTogether(stored, challenge, instance) : stored;
   const mine = entries.find((e) => e.playerId === who.uid);
-  const pastDeadline = isPastDeadline(instance, new Date(now).toISOString());
-  const base = { ok: true, instance, week, playerName: nameOf(who.uid), mine, pastDeadline, exile };
+  const base: ChallengeBoard = {
+    ok: true,
+    instance,
+    week,
+    playerName: nameOf(who.uid),
+    mine,
+    pastDeadline,
+    exile,
+    players: everybodyIn(instance).map((id) => ({ id, name: nameOf(id) })),
+  };
+  if (challenge.format === "caption") {
+    const stage = captionStage(instance, at);
+    const owing = stage === "ranking" && mine?.answer?.kind === "caption" && !mine.answer.ranking;
+    base.captions = { stage, toRank: owing ? captionsToRank(stored, who.uid) : undefined };
+  }
   // Nobody sees anybody's number until the deadline, and then all at once. That
   // is also when an entry can go to the bunker: the week's politics start there.
   if (!pastDeadline) return base;
@@ -174,6 +210,7 @@ export async function loadChallengeBoard(
   const { checks, allowance } = await askChecksFor(who.db, who.uid, seasonId, mainEntries, instance, now);
   return {
     ...base,
+    reveal: revealTogether(entries, challenge, instance, nameOf) ?? undefined,
     allowance,
     otherBest: best && { playerName: nameOf(best.playerId), value: best.value },
     ladder: standings.map((s) => {
@@ -185,6 +222,7 @@ export async function loadChallengeBoard(
         value: s.value,
         state: s.state,
         mine: s.playerId === who.uid,
+        partial: entry?.partial ?? false,
         ask: entry ? checks[entry.id] : undefined,
       };
     }),
@@ -201,4 +239,15 @@ export async function enterSeasonChallenge(
   if ("error" in who) return { ok: false, message: who.error };
   const answer = await enterFor(who.db, who.uid, seasonId, instanceId, input, nowMs());
   return { ok: answer.ok, message: answer.message };
+}
+
+export async function rankSeasonCaptions(
+  idToken: string,
+  seasonId: string,
+  instanceId: string,
+  ranking: string[],
+): Promise<{ ok: boolean; message?: string }> {
+  const who = await whoIsAsking(idToken, seasonId);
+  if ("error" in who) return { ok: false, message: who.error };
+  return rankCaptionsFor(who.db, who.uid, seasonId, instanceId, ranking, nowMs());
 }

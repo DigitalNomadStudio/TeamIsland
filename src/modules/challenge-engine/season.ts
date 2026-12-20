@@ -11,7 +11,7 @@ import { stampEntry, submitEntry, openInstance } from "./entries";
 import { runAutoChecks } from "./checks";
 import { scoreEntry } from "./score";
 import type { PickedChallenge } from "./pick";
-import type { Challenge, ChallengeInstance, Entry, EntryCheck } from "./types";
+import type { Answer, Challenge, ChallengeInstance, Entry, EntryCheck } from "./types";
 
 /** One name per slot. Two clocks firing together open the same document. */
 export function instanceIdFor(pick: { periodIndex: number; slot: number }): string {
@@ -83,7 +83,10 @@ export interface TakeEntryArgs {
   /** The phone's own date and time, which is what the player is shown. */
   localDate?: string;
   localTime?: string;
-  score: number;
+  /** The surface's number. Left out when the challenge is scored together. */
+  score?: number;
+  /** What the player put, already checked by `readAnswer`. Scored at the deadline. */
+  answer?: Answer;
   secondary?: number;
   partial?: boolean;
   twistMet?: boolean;
@@ -119,6 +122,10 @@ export function takeEntry(args: TakeEntryArgs): { entry?: Entry; check: EntryChe
     partial: args.partial,
   });
   if (!entry) return { check };
-  const scored = scoreEntry(entry, args.score, args.secondary);
+  const scored: Entry = args.answer
+    ? { ...entry, answer: args.answer }
+    : args.score === undefined
+      ? entry
+      : scoreEntry(entry, args.score, args.secondary);
   return { check, entry: { ...scored, autoChecks: runAutoChecks({ entry: scored, instance, challenge }) } };
 }

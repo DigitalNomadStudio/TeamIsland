@@ -11,17 +11,20 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { BUNKER_GROUNDS, getChallenge, ladderFor, type BunkerGround } from "@/modules/challenge-engine";
+import { BUNKER_GROUNDS, captionScene, getChallenge, ladderFor, type BunkerGround } from "@/modules/challenge-engine";
 import { useUser } from "@/lib/firebase/auth";
 import {
   enterSeasonChallenge,
   loadChallengeBoard,
+  rankSeasonCaptions,
   type ChallengeBoard,
   type LadderLine,
 } from "@/app/season/[id]/challenges/actions";
 import { askAboutEntry } from "@/app/season/[id]/bunker/actions";
 import { ChatShell } from "@/components/chat/parts";
-import { ChallengePlay, describeValue, type SurfaceResult } from "./ChallengePlay";
+import { ChallengePlay, describeValue, shortOf, type Handed } from "./ChallengePlay";
+import { RevealPanel } from "./RevealPanel";
+import { RankCaptions } from "./surfaces/BestCaption";
 
 const KIND_WORDS = {
   immunity: "Immunity",
@@ -77,17 +80,20 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   const challenge = getChallenge(instance.challengeId);
   if (!challenge) return null;
   const step = `${board.week ?? ""} · ${KIND_WORDS[instance.kind]}`;
-  const canPlay = !board.mine && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
+  const inField = ladderFor(instance, user.uid) !== null;
+  // Captions shut halfway, and the rest of the window is for ranking them.
+  const captionsShut = board.captions !== undefined && board.captions.stage !== "writing";
+  const canPlay = !board.mine && !board.pastDeadline && !captionsShut && inField;
   const duel = instance.kind === "return-duel";
   // Nothing on Exile Island's ladder goes to the bunker, so nothing here says it does.
   const exile = board.exile === true;
 
   if (canPlay) {
-    async function submit(result: SurfaceResult & { twistMet: boolean }): Promise<string | null> {
+    async function submit(handed: Handed & { twistMet: boolean }): Promise<string | null> {
       if (!user) return "Sign in again.";
       const now = new Date();
       const answer = await enterSeasonChallenge(await user.getIdToken(), seasonId, instanceId, {
-        ...result,
+        ...handed,
         // The phone's own date and time, for the stamp the player is shown.
         localDate: now.toLocaleDateString("en-CA"),
         localTime: now.toTimeString().slice(0, 5),
@@ -99,8 +105,25 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
     return (
       <ChallengePlay
         challenge={challenge}
-        live={{ instance, step, playerName: board.playerName ?? "You", onSubmit: submit }}
+        live={{
+          instance,
+          step,
+          playerName: board.playerName ?? "You",
+          me: user.uid,
+          players: board.players ?? [],
+          onSubmit: submit,
+        }}
       />
+    );
+  }
+
+  const toRank = board.captions?.toRank ?? [];
+  if (toRank.length > 0) {
+    return (
+      <ChatShell step={step} title={challenge.name}>
+        <RankLive seasonId={seasonId} instanceId={instanceId} seed={instance.seed ?? instance.id} captions={toRank} onDone={load} />
+        <BackLink seasonId={seasonId} exile={exile} />
+      </ChatShell>
     );
   }
 
@@ -116,6 +139,11 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
             Stamped {board.mine.stamp.date} at {board.mine.stamp.time}.
             {board.mine.status === "struck" ? " The bunker struck it, so it does not count." : ""}
           </p>
+          {board.captions?.stage === "writing" ? (
+            <p className="mt-2 text-sm text-txt">
+              That is half of it. Come back once captions have shut, and put everybody else&apos;s in order.
+            </p>
+          ) : null}
           {!board.pastDeadline ? (
             <p className="mt-2 text-sm text-mute">
               {duel
@@ -126,7 +154,11 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
         </div>
       ) : (
         <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
-          {board.pastDeadline ? "This one has closed." : "You were not in the season when this one dropped."}
+          {board.pastDeadline
+            ? "This one has closed."
+            : captionsShut && inField
+              ? "Captions have shut, so this one has gone without you."
+              : "You were not in the season when this one dropped."}
         </p>
       )}
 
@@ -154,6 +186,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
                 key={`${line.rank}-${line.playerName}`}
                 line={line}
                 scoring={challenge.scoring}
+                short={line.partial && line.state === "scored" ? shortOf(challenge.format) : null}
                 seasonId={seasonId}
                 onAsked={load}
               />
@@ -162,19 +195,68 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
         </section>
       ) : null}
 
+      {board.reveal ? <RevealPanel reveal={board.reveal} /> : null}
+
       <BackLink seasonId={seasonId} exile={exile} />
     </ChatShell>
+  );
+}
+
+/** The second half of Best Caption, once captions have shut. */
+function RankLive({
+  seasonId,
+  instanceId,
+  seed,
+  captions,
+  onDone,
+}: {
+  seasonId: string;
+  instanceId: string;
+  seed: string;
+  captions: { id: string; text: string }[];
+  onDone: () => Promise<void>;
+}) {
+  const { user } = useUser();
+  const [sending, setSending] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
+
+  async function send(ranking: string[]) {
+    if (!user || sending) return;
+    setSending(true);
+    setRefused(null);
+    try {
+      const answer = await rankSeasonCaptions(await user.getIdToken(), seasonId, instanceId, ranking);
+      if (answer.ok) await onDone();
+      else setRefused(answer.message ?? "That did not go in.");
+    } catch {
+      setRefused("No signal. Your order has not been sent. Try again in a moment.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <RankCaptions
+      scene={captionScene(seed)}
+      captions={captions}
+      sending={sending}
+      refused={refused}
+      onDone={(ranking) => void send(ranking)}
+    />
   );
 }
 
 function LadderRow({
   line,
   scoring,
+  short,
   seasonId,
   onAsked,
 }: {
   line: LadderLine;
   scoring: Parameters<typeof describeValue>[0];
+  /** Why it is below everybody who finished. */
+  short: string | null;
   seasonId: string;
   onAsked: () => Promise<void>;
 }) {
@@ -192,6 +274,7 @@ function LadderRow({
         <span>
           <span className="mr-3 text-mute tabular-nums">{line.rank}</span>
           {line.mine ? "You" : line.playerName}
+          {short ? <span className="ml-2 text-xs text-mute">{short}</span> : null}
         </span>
         <span className="flex items-center gap-3">
           <span className="text-mute tabular-nums">{value}</span>

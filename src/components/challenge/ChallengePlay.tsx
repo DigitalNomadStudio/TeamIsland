@@ -3,35 +3,63 @@
 import { useState } from "react";
 import {
   PAIRS_MISS_MS,
+  WORD_LEAST,
+  aboutQuestions,
+  asksFor,
+  captionScene,
+  captionsShutAt,
   checksSummary,
+  cipherPuzzle,
+  everybodyIn,
+  hasScreen,
   hiddenNumber,
   holdRivals,
+  letterGrid,
   lightSequence,
   lightWaits,
   loreRun,
   markRun,
+  oddRounds,
   openInstance,
   pairsBoard,
   rankEntries,
+  revealTogether,
+  roomList,
+  roomQuestion,
   runAutoChecks,
   scoreEntry,
+  scoreTogether,
+  scoredTogether,
   settleChallenge,
   stampEntry,
   submitEntry,
+  targetsFor,
+  type Answer,
   type AutoCheck,
   type Challenge,
   type ChallengeInstance,
   type Entry,
 } from "@/modules/challenge-engine";
 import { ChallengeShell } from "./ChallengeShell";
+import { DEMO_CAPTIONS, demoCaptionId, rivalAnswer } from "./demoRivals";
+import { RevealPanel } from "./RevealPanel";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
+import { BestCaption, RankCaptions } from "./surfaces/BestCaption";
+import { BreakTheCode } from "./surfaces/BreakTheCode";
+import { CrowdNumber } from "./surfaces/CrowdNumber";
 import { HoldOn } from "./surfaces/HoldOn";
+import { LongWord } from "./surfaces/LongWord";
+import { OddOneOut } from "./surfaces/OddOneOut";
 import { Pairs } from "./surfaces/Pairs";
 import { PhotoBrief } from "./surfaces/PhotoBrief";
 import { OneNumber } from "./surfaces/OneNumber";
+import { ReadTheRoom } from "./surfaces/ReadTheRoom";
+import { SecretShots } from "./surfaces/SecretShots";
+import { SteadyHands } from "./surfaces/SteadyHands";
 import { StopOnMark } from "./surfaces/StopOnMark";
 import { TapBack } from "./surfaces/TapBack";
 import { TrueOrNot } from "./surfaces/TrueOrNot";
+import { WhoSaidWhat } from "./surfaces/WhoSaidWhat";
 
 export interface SurfaceResult {
   score: number;
@@ -43,6 +71,12 @@ export interface SurfaceResult {
 }
 
 /**
+ * What a surface hands back: its number, or the player's answer when there is no
+ * number until everybody has answered.
+ */
+export type Handed = SurfaceResult | { answer: Answer };
+
+/**
  * A real season's challenge rather than the demo. The instance comes from the
  * server and so does the stamp: the screen hands the surface's number over and
  * the server says whether it was accepted.
@@ -52,8 +86,11 @@ export interface LivePlay {
   /** "Week 3 · Immunity". */
   step: string;
   playerName: string;
+  /** Who you are, and everybody doing this one, for the challenges about the other players. */
+  me: string;
+  players: { id: string; name: string }[];
   /** Resolves to a refusal in plain words, or null once the entry is in. */
-  onSubmit: (result: SurfaceResult & { twistMet: boolean }) => Promise<string | null>;
+  onSubmit: (handed: Handed & { twistMet: boolean }) => Promise<string | null>;
 }
 
 /** Standing in for live reads from the other phones. */
@@ -65,7 +102,8 @@ const WINDOW = {
   deadlineAt: "2027-02-08T09:00:00.000Z",
 };
 
-type Stage = "drop" | "brief" | "playing" | "done";
+/** `ranking` is the demo's only: in a live season it happens another day. */
+type Stage = "drop" | "brief" | "playing" | "ranking" | "done";
 
 /**
  * Moves a player through one challenge: the drop, the brief, the surface, the
@@ -107,20 +145,24 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
     ? (startedAt ?? instance.opensAt)
     : new Date((Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2).toISOString();
   const step = live?.step ?? "Week 3 · Immunity";
+  const me = live?.me ?? ME;
+  const players = live?.players ?? instance.eligiblePlayerIds.map((id) => ({ id, name: id === ME ? "You" : id }));
+  // A caption has to be in by halfway, so that is the time the writer is shown.
+  const closesAt = challenge.format === "caption" ? captionsShutAt(instance) : instance.deadlineAt;
 
   function begin() {
     if (live) setStartedAt(new Date().toISOString());
     setStage("playing");
   }
 
-  async function finish(result: SurfaceResult) {
+  async function finish(handed: Handed) {
     if (live) {
       if (sending) return;
       setSending(true);
       setRefused(null);
       try {
         // The parent swaps this screen for the results once the server has it.
-        setRefused(await live.onSubmit({ ...result, twistMet: true }));
+        setRefused(await live.onSubmit({ ...handed, twistMet: true }));
       } catch {
         setRefused("No signal. Your go has not been sent. Try again in a moment.");
       } finally {
@@ -128,6 +170,7 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
       }
       return;
     }
+    const result = "answer" in handed ? null : handed;
     const { entry } = submitEntry({
       id: `demo-entry-${challenge.id}`,
       instance,
@@ -141,14 +184,23 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
       }),
       submittedAt: takenAt,
       twistMet: true,
-      partial: result.partial,
+      partial: result?.partial,
     });
     if (!entry) return;
-    const scored = scoreEntry(entry, result.score, result.secondary);
+    const scored: Entry =
+      "answer" in handed
+        ? { ...entry, answer: handed.answer.kind === "caption" ? { ...handed.answer, id: "mine" } : handed.answer }
+        : scoreEntry(entry, handed.score, handed.secondary);
     setMine({
       ...scored,
       autoChecks: runAutoChecks({ entry: scored, instance, challenge }),
     });
+    setStage(scored.answer?.kind === "caption" ? "ranking" : "done");
+  }
+
+  function rankInDemo(ranking: string[]) {
+    if (mine?.answer?.kind !== "caption") return;
+    setMine({ ...mine, answer: { ...mine.answer, ranking } });
     setStage("done");
   }
 
@@ -157,7 +209,7 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
       <ChallengeShell
         name={challenge.name}
         twist={instance.twist}
-        deadlineAt={instance.deadlineAt}
+        deadlineAt={closesAt}
         step={step}
       >
         <div className="rounded-2xl border border-edge bg-night-2 p-5">
@@ -184,7 +236,7 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
       <ChallengeShell
         name={challenge.name}
         twist={instance.twist}
-        deadlineAt={instance.deadlineAt}
+        deadlineAt={closesAt}
         step={step}
       >
         <p className="text-lg leading-snug text-txt">{challenge.copy.brief}</p>
@@ -214,7 +266,8 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
           Start
         </button>
         <p className="mt-4 text-center text-sm text-mute">
-          One go. Works with no signal once it is open.
+          {challenge.attempts === "one" ? "One go." : "As many goes as you like, and your best one counts."} Works with
+          no signal once it is open.
         </p>
       </ChallengeShell>
     );
@@ -225,22 +278,38 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
       <ChallengeShell
         name={challenge.name}
         twist={instance.twist}
-        deadlineAt={instance.deadlineAt}
+        deadlineAt={closesAt}
         step={step}
       >
         <Surface
           challenge={challenge}
-          seed={seed}
-          twist={instance.twist}
+          instance={instance}
+          me={me}
+          players={players}
           stamp={{
             date: takenAt.slice(0, 10),
             time: takenAt.slice(11, 16),
             playerName: live?.playerName ?? "You",
           }}
-          onDone={(r) => void finish(r)}
+          onDone={(handed) => void finish(handed)}
         />
         {sending ? <p className="mt-4 text-center text-sm text-mute">Sending it in…</p> : null}
         {refused ? <p className="mt-4 rounded-xl border border-fire p-3 text-sm text-fire">{refused}</p> : null}
+      </ChallengeShell>
+    );
+  }
+
+  if (stage === "ranking") {
+    return (
+      <ChallengeShell name={challenge.name} twist={instance.twist} deadlineAt={instance.deadlineAt} step={step}>
+        <p className="mb-4 rounded-xl border border-edge bg-night-2 p-3 text-sm text-mute">
+          In a season you come back for this part, once captions have shut.
+        </p>
+        <RankCaptions
+          scene={captionScene(seed)}
+          captions={DEMO_CAPTIONS.map((text, i) => ({ id: demoCaptionId(i), text }))}
+          onDone={rankInDemo}
+        />
       </ChallengeShell>
     );
   }
@@ -260,25 +329,99 @@ export function ChallengePlay({ challenge, live }: { challenge: Challenge; live?
 /**
  * One component per `ChallengeFormat`. This is the bulk of the client work in
  * the module and it is why `format` is a closed union: anything not on the list
- * is not shippable.
+ * is not shippable. Every format in `PLAYABLE_FORMATS` has to be here or this
+ * does not compile, and the draw deals nothing that is not in it.
  */
 function Surface({
   challenge,
-  seed,
-  twist,
+  instance,
+  me,
+  players,
   stamp,
   onDone,
 }: {
   challenge: Challenge;
-  seed: string;
-  twist?: string;
+  instance: ChallengeInstance;
+  me: string;
+  players: { id: string; name: string }[];
   stamp: { date: string; time: string; playerName: string };
-  onDone: (result: SurfaceResult) => void;
+  onDone: (handed: Handed) => void;
 }) {
-  // The twist reaches the screen as its words. A rule behind one is found by its id.
-  const twistIs = (id: string) => twist !== undefined && challenge.twists.find((t) => t.id === id)?.text === twist;
+  const { format } = challenge;
+  const { twistId } = instance;
+  const seed = instance.seed as string;
+  const twistIs = (id: string) => twistId === id;
+  const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? "A player";
+  const everybody = everybodyIn(instance);
+  const onAnswer = (answer: Answer) => onDone({ answer });
 
-  switch (challenge.format) {
+  if (!hasScreen(format)) {
+    return (
+      <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">This one cannot be played yet.</p>
+    );
+  }
+
+  switch (format) {
+    case "peer-quiz":
+      return (
+        <WhoSaidWhat
+          questions={aboutQuestions(seed)}
+          asks={asksFor(seed, everybody, me)}
+          nameOf={nameOf}
+          noBlanks={twistIs("A09-t2")}
+          onDone={onAnswer}
+        />
+      );
+    case "caption":
+      return (
+        <BestCaption
+          scene={captionScene(seed)}
+          twistId={twistId}
+          otherNames={players.filter((p) => p.id !== me).map((p) => p.name)}
+          onDone={onAnswer}
+        />
+      );
+    case "allocation":
+      return (
+        <SecretShots
+          targets={targetsFor(instance, me).map((id) => ({ id, name: nameOf(id) }))}
+          twistId={twistId}
+          onDone={onAnswer}
+        />
+      );
+    case "group-guess":
+      return <CrowdNumber half={twistIs("A82-t1")} twistId={twistId} onDone={onAnswer} />;
+    case "ordering":
+      return (
+        <ReadTheRoom
+          question={roomQuestion(seed)}
+          start={roomList(seed, everybody, me, twistIs("A87-t1"))}
+          nameOf={nameOf}
+          me={me}
+          onDone={onAnswer}
+        />
+      );
+    case "spot-the-one":
+      return <OddOneOut rounds={oddRounds(seed)} noZoom={twistIs("A83-t1")} onDone={onDone} />;
+    case "cipher":
+      return (
+        <BreakTheCode
+          puzzle={cipherPuzzle(seed)}
+          noNotes={twistIs("A84-t1")}
+          oneGuess={twistIs("A84-t2")}
+          onDone={onDone}
+        />
+      );
+    case "word-grid":
+      return (
+        <LongWord
+          grid={letterGrid(seed)}
+          least={twistIs("A85-t1") ? WORD_LEAST.twist : WORD_LEAST.usual}
+          onDone={onDone}
+        />
+      );
+    case "tilt-balance":
+      return <SteadyHands seed={seed} onDone={onDone} />;
     case "pairs":
       return (
         <Pairs
@@ -305,17 +448,15 @@ function Surface({
       return (
         <PhotoBrief
           checklist={challenge.checklist ?? ["The brief, met"]}
-          twist={twist}
+          twist={instance.twist}
           stamp={stamp}
           onDone={onDone}
         />
       );
-    default:
-      return (
-        <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
-          The {challenge.format} surface is not built yet.
-        </p>
-      );
+    default: {
+      const missing: never = format;
+      return missing;
+    }
   }
 }
 
@@ -339,22 +480,25 @@ function Submitted({
   // ticks short told the engine that nobody had finished and the no-completion
   // ladder fired on every entry.
   const ceiling = challenge.checklist?.length;
+  const { format } = challenge;
   const rivalEntries = holdRivals(seed, RIVALS).map((r, i) => {
+    const theirs = {
+      ...mine,
+      id: `rival-${i}`,
+      playerId: r.name,
+      submittedAt: new Date(Date.parse(instance.opensAt) + (i + 1) * 3_600_000).toISOString(),
+    };
+    if (scoredTogether(format)) return { ...theirs, answer: rivalAnswer(format, instance, r.name, i) };
     const score = rivalScore(challenge.scoring, r.lastsMs, mine.score ?? 0, ceiling);
     return scoreEntry(
-      {
-        ...mine,
-        id: `rival-${i}`,
-        playerId: r.name,
-        partial: ceiling !== undefined && score < ceiling,
-        submittedAt: new Date(Date.parse(instance.opensAt) + (i + 1) * 3_600_000).toISOString(),
-      },
+      { ...theirs, partial: ceiling !== undefined && score < ceiling },
       score,
       r.lastsMs % 50_000,
     );
   });
 
-  const entries = [mine, ...rivalEntries];
+  const entries = scoreTogether([mine, ...rivalEntries], challenge, instance);
+  const reveal = revealTogether(entries, challenge, instance, (id) => (id === ME ? "You" : id));
   const result = settleChallenge({
     instance,
     challenge,
@@ -399,6 +543,9 @@ function Submitted({
               <span>
                 <span className="mr-3 text-mute tabular-nums">{s.rank}</span>
                 {s.playerId === ME ? "You" : s.playerId}
+                {entries.find((e) => e.playerId === s.playerId)?.partial ? (
+                  <span className="ml-2 text-xs font-normal text-mute">{shortOf(format)}</span>
+                ) : null}
               </span>
               <span className="text-mute tabular-nums">
                 {s.state === "scored" ? describeValue(challenge.scoring, s.value) : "no entry"}
@@ -412,6 +559,8 @@ function Submitted({
           </p>
         ) : null}
       </div>
+
+      {reveal ? <RevealPanel reveal={reveal} /> : null}
 
       <div
         className={`mt-5 rounded-2xl border p-5 ${
@@ -491,6 +640,13 @@ function rivalScore(
   }
 }
 
+/** Why an entry sits below everybody who finished, whatever its number says. */
+export function shortOf(format: Challenge["format"]): string {
+  if (format === "caption") return "never ranked the others";
+  if (format === "guess-number") return "went over";
+  return "did not finish";
+}
+
 export function describeValue(mode: Challenge["scoring"], value: number | null): string {
   if (value === null) return "—";
   // A reaction time is over before the first second is.
@@ -500,5 +656,8 @@ export function describeValue(mode: Challenge["scoring"], value: number | null):
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
   }
   if (mode === "closest") return `${value} off`;
+  if (mode === "peerVote") return value === 1 ? "1 point" : `${value} points`;
+  if (mode === "mostCorrect") return `${value} right`;
+  if (mode === "survival") return value === 1 ? "1 round" : `${value} rounds`;
   return String(value);
 }

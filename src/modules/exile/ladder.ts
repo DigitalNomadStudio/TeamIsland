@@ -14,7 +14,7 @@
  * Worked out from the entries every time rather than kept as a running total, so
  * there is no second copy to fall out of step.
  */
-import { getChallenge, isPastDeadline, rankEntries, type ChallengeInstance, type Entry } from "@/modules/challenge-engine";
+import { getChallenge, isPastDeadline, rankEntries, scoreTogether, type ChallengeInstance, type Entry } from "@/modules/challenge-engine";
 import type { ExileResult, LadderRow } from "./types";
 
 /** First, second, third and so on. Anybody further down who had a go gets one. */
@@ -36,7 +36,10 @@ export function exileResults(instances: ChallengeInstance[], entries: Entry[], n
     const challenge = getChallenge(instance.challengeId);
     if (field.length === 0 || !challenge || !isPastDeadline(instance, now)) continue;
     const { standings } = rankEntries(
-      entries.filter((e) => e.instanceId === instance.id && field.includes(e.playerId)),
+      // Scored on everybody's answers, then ranked on Exile Island's alone.
+      scoreTogether(entries.filter((e) => e.instanceId === instance.id), challenge, instance).filter((e) =>
+        field.includes(e.playerId),
+      ),
       {
         mode: challenge.scoring,
         normalise: challenge.normalise,

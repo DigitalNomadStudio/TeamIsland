@@ -199,3 +199,243 @@ export function lightWaits(seed: string, longer = false, rounds = 5): number[] {
   const [least, spread] = longer ? [3_000, 5_000] : [1_200, 2_800];
   return Array.from({ length: rounds }, () => Math.round(least + rand() * spread));
 }
+
+// ---------------------------------------------------------------------------
+// Odd One Out
+// ---------------------------------------------------------------------------
+
+/** Shapes with no symmetry to hide behind: turn one and it looks turned. */
+const ODD_SHAPES = ["arrow", "flag", "fish", "boot"] as const;
+
+export type OddShape = (typeof ODD_SHAPES)[number];
+
+export interface OddRound {
+  shape: OddShape;
+  columns: number;
+  count: number;
+  /** Which one is different, counting from nought. */
+  odd: number;
+  /** Which way the rest of them point, in degrees. */
+  turn: number;
+  /** How the odd one points. */
+  oddTurn: number;
+  /** How big the odd one is beside the rest. */
+  oddScale: number;
+}
+
+/**
+ * Every round, hardest last. The grid grows and the difference shrinks, and it is
+ * always a turn or a size and never a colour, so nobody is out because of how
+ * they see colour.
+ */
+export function oddRounds(seed: string, rounds = 15): OddRound[] {
+  const rand = mulberry32(seedFrom(`odd:${seed}`));
+  return Array.from({ length: rounds }, (_, i) => {
+    const along = rounds === 1 ? 0 : i / (rounds - 1);
+    const columns = Math.min(7, 3 + Math.floor(i / 3));
+    const count = columns * columns;
+    const turn = Math.floor(rand() * 8) * 45;
+    const turned = rand() < 0.6;
+    // Falls away quickly and then slowly, so the middle rounds already bite.
+    const ease = (1 - along) ** 2;
+    const by = Math.round(7 + 83 * ease) * (rand() < 0.5 ? -1 : 1);
+    return {
+      shape: ODD_SHAPES[Math.floor(rand() * ODD_SHAPES.length)],
+      columns,
+      count,
+      odd: Math.floor(rand() * count),
+      turn,
+      oddTurn: turned ? turn + by : turn,
+      oddScale: turned ? 1 : Math.round((0.9 - 0.4 * ease) * 100) / 100,
+    };
+  });
+}
+
+/** What separates two players out in the same round: how quickly they got the last one right. */
+export function oddSpeed(lastRoundMs: number): number {
+  return Math.max(0, 60_000 - Math.round(lastRoundMs));
+}
+
+// ---------------------------------------------------------------------------
+// Break the Code
+// ---------------------------------------------------------------------------
+
+/** The key words. No letter twice in any of them, so the alphabet is easy to build. */
+const CIPHER_KEYS = ["TORCH", "BEACH", "ISLAND", "DRUM", "ROPE", "CRAB", "PALMS", "TIDE", "NIGHT", "FLAME"];
+
+const CIPHER_LINES = [
+  "somebody at this fire is lying to you",
+  "keep your friends close and your torch closer",
+  "the quiet ones always last the longest",
+  "nobody votes the way they said they would",
+  "count the names before you trust the numbers",
+  "the best plan is the one nobody else has heard",
+  "a promise made on sand washes out by morning",
+  "watch who walks to the water alone",
+  "the loudest voice is rarely the one in charge",
+  "every secret here has at least two owners",
+  "sleep with one eye open and both shoes on",
+  "you only need one more vote than they have",
+];
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/** The key word first, then every letter it did not use, in order. */
+export function keyedAlphabet(key: string): string {
+  return [...new Set(key.toUpperCase() + ALPHABET)].join("");
+}
+
+export interface CipherPuzzle {
+  /** What the player sees: the sentence swapped, with the key word left plain in it. */
+  line: string;
+  key: string;
+  /** The sentence itself. Never on the screen before it is solved. */
+  answer: string;
+}
+
+/**
+ * One sentence and one substitution. The key is in the line somewhere: it is the
+ * only real word there, and it is how the swapped alphabet starts.
+ */
+export function cipherPuzzle(seed: string): CipherPuzzle {
+  const rand = mulberry32(seedFrom(`cipher:${seed}`));
+  const key = CIPHER_KEYS[Math.floor(rand() * CIPHER_KEYS.length)];
+  const answer = CIPHER_LINES[Math.floor(rand() * CIPHER_LINES.length)].toUpperCase();
+  const swapped = keyedAlphabet(key);
+  const words = [...answer]
+    .map((ch) => (ch === " " ? ch : swapped[ALPHABET.indexOf(ch)]))
+    .join("")
+    .split(" ");
+  words.splice(1 + Math.floor(rand() * (words.length - 1)), 0, key);
+  return { line: words.join(" "), key, answer };
+}
+
+/**
+ * Right is right, however it was typed. Whatever sits where the key word was does
+ * not matter: it can be the word itself, left out, or half turned into nonsense.
+ */
+export function cipherSolved(guess: string, puzzle: CipherPuzzle): boolean {
+  const letters = (s: string) => s.toUpperCase().replace(/[^A-Z]/g, "");
+  const right = letters(puzzle.answer);
+  if (letters(guess) === right) return true;
+  const key = puzzle.line.split(" ").indexOf(puzzle.key);
+  const rest = guess.trim().split(/\s+/).filter((_, i) => i !== key);
+  return letters(rest.join("")) === right;
+}
+
+/** What a wrong guess adds to the clock in Break the Code. */
+export const CIPHER_WRONG_MS = 30_000;
+
+export function cipherScore(elapsedMs: number, wrong: number): number {
+  return elapsedMs + wrong * CIPHER_WRONG_MS;
+}
+
+// ---------------------------------------------------------------------------
+// The Long Word
+// ---------------------------------------------------------------------------
+
+/** One of these is in every grid, so there is always something long to find. */
+export const PLANTED_WORDS = [
+  "adventurous", "alternative", "blacksmiths", "breathtaking", "celebration", "comfortable",
+  "competition", "confidential", "conversation", "destination", "disappointed", "environment",
+  "expeditions", "handwriting", "hospitality", "imagination", "independent", "information",
+  "investigate", "nightingales", "observation", "outstanding", "permanently", "personality",
+  "possibility", "precautions", "preparation", "relationship", "responsible", "shipwrecked",
+  "storyteller", "temperature", "thunderstorm", "traditional", "transported", "unfortunate",
+  "wilderness", "windsurfing",
+];
+
+/** Roughly how often each letter turns up, with nothing that cannot be used. */
+const FILLER = "EEEEAAAIIOOUTTTNNNRRRSSSLLDDGGMPCHBFWY";
+
+/** Sixteen letters, four by four. */
+export function letterGrid(seed: string): string[] {
+  const rand = mulberry32(seedFrom(`letters:${seed}`));
+  const planted = PLANTED_WORDS[Math.floor(rand() * PLANTED_WORDS.length)].toUpperCase();
+  const fill = Array.from({ length: 16 - planted.length }, () => FILLER[Math.floor(rand() * FILLER.length)]);
+  return shuffle([...planted, ...fill], rand);
+}
+
+/** The shortest word that counts. Longer, when that is the twist. */
+export const WORD_LEAST = { usual: 3, twist: 5 };
+
+/** Each letter on the grid is there to be used once. */
+export function fitsGrid(word: string, grid: string[]): boolean {
+  const left = [...grid];
+  for (const ch of word.toUpperCase()) {
+    const at = left.indexOf(ch);
+    if (at < 0) return false;
+    left.splice(at, 1);
+  }
+  return true;
+}
+
+/** Why a word does not count, in words the player can read, or null when it does. */
+export function wordProblem(word: string, grid: string[], least: number, list: ReadonlySet<string>): string | null {
+  if (word.length < least) return `Nothing shorter than ${least} letters counts.`;
+  if (!fitsGrid(word, grid)) return "Those letters are not all on the grid.";
+  return list.has(word.toLowerCase()) ? null : "That one is not on the island's list.";
+}
+
+// ---------------------------------------------------------------------------
+// Steady Hands
+// ---------------------------------------------------------------------------
+
+/** Where the marker is and how fast it is going. The ring is one across from its middle. */
+export interface Marker {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+}
+
+export const MARKER_AT_REST: Marker = { x: 0, y: 0, vx: 0, vy: 0 };
+
+/**
+ * The push on the marker at a moment, the same for everybody, and stronger all
+ * the time. Most of it is one slow lean that turns, with a wobble on top, so a
+ * phone left flat on a table tips in a few seconds and only a hand can hold it.
+ */
+export function drift(seed: string): (elapsedMs: number) => { x: number; y: number } {
+  const rand = mulberry32(seedFrom(`drift:${seed}`));
+  const wave = () => ({ speed: 0.5 + rand() * 0.9, from: rand() * Math.PI * 2 });
+  const [a, b, c, d] = [wave(), wave(), wave(), wave()];
+  const lean = rand() * Math.PI * 2;
+  return (elapsedMs) => {
+    const t = Math.max(0, elapsedMs) / 1000;
+    const push = 0.6 + t * 0.05;
+    const way = lean + t * 0.35;
+    return {
+      x: push * (0.6 * Math.cos(way) + 0.2 * (Math.sin(t * a.speed + a.from) + Math.sin(t * b.speed + b.from))),
+      y: push * (0.6 * Math.sin(way) + 0.2 * (Math.cos(t * c.speed + c.from) + Math.cos(t * d.speed + d.from))),
+    };
+  };
+}
+
+/** How hard a tilt pulls, beside the drift. */
+const TILT_PULL = 2.4;
+const DRAG = 1.1;
+
+/** One frame. `tilt` runs from minus one to one each way, and level is nought. */
+export function stepMarker(
+  m: Marker,
+  tilt: { x: number; y: number },
+  push: { x: number; y: number },
+  dtMs: number,
+): Marker {
+  // A phone that stalls for a moment does not throw the marker across the ring.
+  const dt = Math.min(50, Math.max(0, dtMs)) / 1000;
+  const vx = m.vx + (tilt.x * TILT_PULL + push.x - m.vx * DRAG) * dt;
+  const vy = m.vy + (tilt.y * TILT_PULL + push.y - m.vy * DRAG) * dt;
+  return { x: m.x + vx * dt, y: m.y + vy * dt, vx, vy };
+}
+
+export function insideRing(m: Marker): boolean {
+  return Math.hypot(m.x, m.y) <= 1;
+}
+
+/** How far the phone is tipped, in degrees, as a share of the most that counts. */
+export function tiltFrom(gamma: number, beta: number): { x: number; y: number } {
+  const share = (deg: number) => Math.max(-1, Math.min(1, deg / 25));
+  return { x: share(gamma), y: share(beta) };
+}

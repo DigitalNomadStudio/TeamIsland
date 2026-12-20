@@ -86,6 +86,15 @@ export function dueNotices(input: NoticeInput): Notice[] {
     });
   }
 
+  // Best Caption is done in two sittings, and nobody comes back for the second
+  // unless they are told it is there.
+  for (const c of input.captions ?? []) {
+    if (!due(Date.parse(c.shutAt), nowMs)) continue;
+    add({ key: `captions-${c.instanceId}`, kind: "captions-shut",
+      body: "The captions are in, with no names on them. Come and put them in order, or yours goes below everybody who did.",
+      url: `/season/${seasonId}/challenges/${c.instanceId}`, toIds: c.writerIds, at: c.shutAt });
+  }
+
   const councilUrl = `/season/${seasonId}/council`;
   for (const c of input.councils) {
     if (due(Date.parse(c.openedAt), nowMs)) {

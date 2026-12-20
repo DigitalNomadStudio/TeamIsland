@@ -19,7 +19,19 @@ import {
   type Season,
   type Tribe,
 } from "@/modules/game-core";
-import { getChallenge, ladderFor, type ChallengeInstance } from "@/modules/challenge-engine";
+import {
+  aboutQuestions,
+  asksFor,
+  everybodyIn,
+  getChallenge,
+  ladderFor,
+  pickChallenges,
+  roomList,
+  scoredTogether,
+  shotRules,
+  targetsFor,
+  type ChallengeInstance,
+} from "@/modules/challenge-engine";
 import { roomId } from "@/modules/messaging";
 import type { ChatCase } from "@/modules/admin";
 import type { LiveCouncil } from "@/modules/voting";
@@ -37,16 +49,65 @@ import { hostSeason } from "../host-server";
 import type { PushMessage, PushSender } from "../notify-server";
 
 const RUN = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
-const S = `x-${Date.now()}`;
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const IDS = Array.from({ length: 20 }, (_, i) => `p${String(i + 1).padStart(2, "0")}`);
+const setup = defaultSetup({ name: "Exile walk", startDate: "2027-02-01", hostId: "vela" });
+
+/**
+ * The challenges are drawn from the season's id. Week two reads a ladder it knows
+ * the answer to, so it wants challenges scored on the spot. The other weeks take
+ * whatever comes.
+ */
+function seasonId(): string {
+  for (let k = 0; ; k += 1) {
+    const id = `x-${Date.now()}-${k}`;
+    const { picks } = pickChallenges({
+      plan: createSeason(setup, "org", { id }).plan,
+      packIds: setup.packIds,
+      playerCount: setup.playerCount,
+      unit: "week",
+      photoConsentComplete: true,
+      pairsPossible: true,
+      seed: id,
+    });
+    if (picks.every((p) => p.periodIndex !== 2 || !scoredTogether(getChallenge(p.challengeId)!.format))) return id;
+  }
+}
+
+const S = seasonId();
 const HOST = roomId(S, "host-channel");
 const ONE_ISLAND = roomId(S, "tribe", MERGED_TRIBE_ID);
 
-const draft = createSeason(defaultSetup({ name: "Exile walk", startDate: "2027-02-01", hostId: "vela" }), "org", { id: S });
+const draft = createSeason(setup, "org", { id: S });
 const { plan } = draft;
 const council = (period: number) => Date.parse(plan.periods[period - 1].council!.at);
+
+/** Something the server will take, for the challenges that want an answer and not a score. */
+function answerFor(i: ChallengeInstance, id: string, n: number): unknown {
+  const seed = i.seed ?? i.id;
+  switch (getChallenge(i.challengeId)!.format) {
+    case "peer-quiz":
+      return {
+        kind: "about",
+        mine: aboutQuestions(seed).map(() => 0),
+        guesses: asksFor(seed, everybodyIn(i), id).map((_, k) => (k < n ? 0 : 1)),
+        ms: 1000,
+      };
+    case "caption":
+      return { kind: "caption", text: `Number ${n}` };
+    case "allocation": {
+      const targets = targetsFor(i, id);
+      return { kind: "shots", at: Array.from({ length: shotRules(i.twistId, targets.length).spend }, (_, k) => targets[k % targets.length]) };
+    }
+    case "group-guess":
+      return { kind: "number", value: 41 + 2 * n };
+    case "ordering":
+      return { kind: "order", order: roomList(seed, everybodyIn(i), id, i.twistId === "A87-t1") };
+    default:
+      return undefined;
+  }
+}
 
 describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_000 }, () => {
   const db = getAdminDb()!;
@@ -76,14 +137,16 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     return did;
   }
 
-  /** Everybody who can enter does. Later ids do better, so the results are known. */
+  /** Everybody who can enter does. Later ids do better at anything with a score. */
   async function everybodyEnters(now: number, skip: (id: string, i: ChallengeInstance) => boolean = () => false) {
     for (const i of await seasonInstances(db, S)) {
       if (Date.parse(i.opensAt) > now || Date.parse(i.deadlineAt) < now) continue;
       const low = ["fastest", "closest", "headToHead"].includes(getChallenge(i.challengeId)!.scoring);
       for (const [n, id] of IDS.entries()) {
         if (ladderFor(i, id) === null || skip(id, i)) continue;
-        await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1 }, now);
+        const taken = await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1, answer: answerFor(i, id, n) }, now);
+        // Two can be open at once, so some were entered the first time round.
+        expect(["in", "You have had your go at this one."]).toContain(taken.message ?? "in");
       }
     }
   }

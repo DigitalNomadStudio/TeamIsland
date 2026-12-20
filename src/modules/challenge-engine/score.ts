@@ -13,6 +13,7 @@
  *
  * Pure. No clock reads, no unseeded randomness.
  */
+import { scoreTogether } from "./together";
 import type {
   Challenge,
   ChallengeInstance,
@@ -45,6 +46,7 @@ const SECONDARY_DIRECTION: Partial<Record<ScoringMode, 1 | -1>> = {
   progress: -1, // less time
   survival: 1, // better score in the last round survived
   headToHead: 1, // better score in the losing round
+  peerVote: 1, // more first places
 };
 
 /** `bid` hands out items and never ranks anybody. */
@@ -153,6 +155,9 @@ export function rankEntries(entries: Entry[], options: RankOptions): RankedLadde
 
   // Primary, then the mode's own secondary. Everything after that is the cascade.
   valued.sort((a, b) => {
+    // Somebody who finished is above somebody who did not, whatever the numbers
+    // say: an unbroken code is not a quick time, and over the number is out of it.
+    if (a.entry.partial !== b.entry.partial) return a.entry.partial ? 1 : -1;
     const primary = lowFirst ? a.value - b.value : b.value - a.value;
     if (primary !== 0) return primary;
     if (secondDir !== undefined) {
@@ -171,6 +176,7 @@ export function rankEntries(entries: Entry[], options: RankOptions): RankedLadde
     const same =
       last &&
       last[0].value === row.value &&
+      last[0].entry.partial === row.entry.partial &&
       (secondDir === undefined || (last[0].entry.secondary ?? 0) === (row.entry.secondary ?? 0));
     if (same) last.push(row);
     else groups.push([row]);
@@ -309,7 +315,7 @@ function describe(result: Omit<ChallengeResult, "summary">, howMany: number): st
  */
 export function settleChallenge(args: SettleArgs): ChallengeResult {
   const { instance, challenge, entries } = args;
-  const mine = entries.filter((e) => e.instanceId === instance.id);
+  const mine = scoreTogether(entries.filter((e) => e.instanceId === instance.id), challenge, instance);
   const tiePolicy: TiePolicy =
     challenge.tiePolicy ?? (instance.awardsImmunity ? "break" : "share");
 

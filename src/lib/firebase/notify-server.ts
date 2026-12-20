@@ -14,6 +14,13 @@
 import type { Firestore } from "firebase-admin/firestore";
 import type { Messaging } from "firebase-admin/messaging";
 import type { Player, Season } from "@/modules/game-core";
+import {
+  captionsShutAt,
+  getChallenge,
+  isPastDeadline,
+  type ChallengeInstance,
+  type Entry,
+} from "@/modules/challenge-engine";
 import { dueNotices, type CouncilMoment, type Notice } from "@/modules/notifications";
 import type { LiveCouncil } from "@/modules/voting";
 import { paths } from "./collections";
@@ -92,6 +99,27 @@ export function councilMoment(live: LiveCouncil): CouncilMoment | null {
   };
 }
 
+/** Caption challenges being ranked now, and who wrote one and has not ranked the rest. */
+async function captionMoments(db: Firestore, seasonId: string, nowMs: number) {
+  const at = new Date(nowMs).toISOString();
+  const instances = (await db.collection(paths.challenges(seasonId)).get()).docs
+    .map((d) => d.data() as ChallengeInstance)
+    .filter((i) => getChallenge(i.challengeId)?.format === "caption" && !isPastDeadline(i, at) && captionsShutAt(i) <= at);
+  return Promise.all(
+    instances.map(async (i) => {
+      const entries = await db.collection(paths.entries(seasonId)).where("instanceId", "==", i.id).get();
+      const written = entries.docs.map((d) => d.data() as Entry).filter((e) => e.answer?.kind === "caption");
+      const owing = written.filter((e) => e.answer?.kind === "caption" && !e.answer.ranking);
+      return {
+        instanceId: i.id,
+        shutAt: captionsShutAt(i),
+        // Nobody is called back to rank a pile of one.
+        writerIds: written.length > 1 ? owing.map((e) => e.playerId) : [],
+      };
+    }),
+  );
+}
+
 export interface NotifyResult {
   /** Notices that were due and had not gone yet. */
   notices: string[];
@@ -136,6 +164,7 @@ export async function notifySeason(
     // Entries are not saved anywhere the server can read yet, so no deadline
     // warnings. See the notifications README.
     submitted: undefined,
+    captions: await captionMoments(db, seasonId, nowMs),
     nowMs,
   });
 

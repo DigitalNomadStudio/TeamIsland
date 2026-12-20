@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CATALOGUE } from "@/modules/challenge-engine";
+import { CATALOGUE, hasScreen } from "@/modules/challenge-engine";
 
 export const metadata: Metadata = {
   title: "The challenges · TeamIsland",
 };
-
-/**
- * Surfaces that exist. One component per `ChallengeFormat` is the bulk of the
- * client work in the module, so the list grows a challenge at a time and this
- * page is honest about which ones you can actually play.
- */
-const PLAYABLE = new Set(["A01", "A42", "A15", "A81", "A37"]);
 
 const MODE_WORDS: Record<string, string> = {
   fastest: "Quickest wins",
   highest: "Highest wins",
   longest: "Longest wins",
   mostCorrect: "Most right, then quickest",
-  closest: "Closest to a hidden number",
+  closest: "Closest wins",
   checklist: "The brief met, then quickest",
   progress: "How far you got",
   peerVote: "Ranked by the other players",
+  survival: "How far you got",
 };
 
 export default function PlayPage() {
@@ -36,16 +30,16 @@ export default function PlayPage() {
       <div className="mx-auto w-full max-w-md px-4 py-8">
         <h1 className="text-4xl text-sand">The challenges</h1>
         <p className="mt-3 text-txt">
-          Thirteen written so far. Nothing here needs equipment, and only one of them needs
+          {CATALOGUE.length} so far. Nothing here needs equipment, and only one of them needs
           the camera.
         </p>
         <p className="mt-2 text-sm text-mute">
-          Four have their play screen built. Tap one to see what a player does.
+          Tap one to see what a player does.
         </p>
 
         <ul className="mt-8 space-y-3">
           {CATALOGUE.map((c) => {
-            const playable = PLAYABLE.has(c.id);
+            const playable = hasScreen(c.format);
             const body = (
               <>
                 <div className="flex items-start justify-between gap-3">

@@ -231,6 +231,21 @@ export type EntryStatus =
   | "struck"
   | "missed";
 
+/**
+ * What a player put, for a challenge that can only be scored once everybody has
+ * answered. See `together.ts`. It stays on the server until the deadline.
+ */
+export type Answer =
+  /** Yours about yourself, then your guesses about the others. A guess left blank is null. */
+  | { kind: "about"; mine: (0 | 1)[]; guesses: (0 | 1 | null)[]; ms: number }
+  /** `ranking` is the ids of other players' captions, best first, added once captions shut. */
+  | { kind: "caption"; id: string; text: string; ranking?: string[] }
+  /** One player id per shot, so two at the same player is their id twice. */
+  | { kind: "shots"; at: string[] }
+  | { kind: "number"; value: number }
+  /** Player ids, best first. */
+  | { kind: "order"; order: string[] };
+
 export interface Entry {
   id: string;
   seasonId: string;
@@ -240,8 +255,12 @@ export interface Entry {
   source: EntrySource;
   stamp: EntryStamp;
   status: EntryStatus;
-  /** The mode's raw comparable number. Null until it is scored. */
+  /**
+   * The mode's raw comparable number. Null until it is scored. An entry with an
+   * `answer` is never scored where it is stored: `scoreTogether` works it out.
+   */
   score: number | null;
+  answer?: Answer;
   /** The mode's secondary, used before the cascade reaches submission time. */
   secondary?: number | null;
   /** After normalising. Equals `score` where normalise is "raw". */

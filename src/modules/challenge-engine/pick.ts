@@ -11,6 +11,7 @@
  */
 import type { ChallengeKind, PeriodUnit, SeasonPlan } from "@/modules/game-core";
 import { CATALOGUE, CORE_PACK_ID } from "./catalogue";
+import { hasScreen } from "./formats";
 import type { Challenge } from "./types";
 
 /** No two challenges sharing a family inside this many periods. */
@@ -134,7 +135,9 @@ function eligible(c: Challenge, ctx: FilterContext): boolean {
     if (c.minutes.typical > QUICK_FIRE_MINUTES) return false;
   }
 
-  // 3. Format.
+  // 3. Format. One with no play screen is never dealt: a season cannot find that
+  // out on the day it drops.
+  if (!hasScreen(c.format)) return false;
   if (c.inPersonOnly) return false;
   if (!c.units.includes(ctx.unit)) return false;
 

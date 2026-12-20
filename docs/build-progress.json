@@ -285,7 +285,7 @@
     "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",
     "mvp": true,
     "milestone": "Play screens",
-    "done": false
+    "done": true
   },
   {
     "component": "challenges",
