@@ -941,7 +941,7 @@ const buriedTreasure: Challenge = {
   oncePerSeason: true,
   copy: {
     drop: "Somebody buried treasure on this island and lost the map. You've all got a shovel.",
-    brief: "Everybody gets three digs: morning, lunch and night. Each dig tells you, and only you, the way to the nearest bag. Somebody else has to dig it, so give them good directions. First tribe to find every bag wins.",
+    brief: "Everybody gets three digs: morning, lunch and night. Each dig shows you, and only you, where the nearest bag is. Somebody else has to dig it, so give them good directions. First tribe to find every bag wins.",
     proof: "The app keeps count of the bags.",
     recap: "Some of you know your east from your west. Some of you were lucky there's a compass.",
   },

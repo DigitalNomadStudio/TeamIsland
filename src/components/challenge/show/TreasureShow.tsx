@@ -6,6 +6,8 @@ import type { Frame } from "./ShowMe";
 
 interface TreasureFrame extends Frame {
   dug: number[];
+  /** The nearest bag, while whoever dug is the one looking. */
+  secret?: number;
   /** What somebody puts in the tribe chat. */
   chat?: { who: string; text: string };
   finger?: number;
@@ -25,13 +27,13 @@ const THEIRS = { who: "Mia", text: `Got one! Now ${directions(TREASURE_SHOW_MAP,
 
 export const TREASURE_FRAMES: TreasureFrame[] = [
   { ms: 1_800, say: "Tap a square to dig.", dug: [], finger: MISS },
-  { ms: 2_800, say: "Missed. But you find out the way to a bag.", dug: [MISS], finger: MISS, press: true },
-  { ms: 2_800, say: "So tell your tribe.", dug: [MISS], chat: YOURS },
+  { ms: 2_800, say: "Missed. But now you can see a bag.", dug: [MISS], secret: FIRST, finger: MISS, press: true },
+  { ms: 3_000, say: "Nobody else can. Tell them the way.", dug: [MISS], secret: FIRST, chat: YOURS },
   { ms: 1_300, say: "Mia counts from the gold square.", dug: [MISS], chat: YOURS, finger: MISS },
   { ms: 900, say: "Mia counts from the gold square.", dug: [MISS], chat: YOURS, finger: HALFWAY },
   { ms: 1_100, say: "Mia counts from the gold square.", dug: [MISS], chat: YOURS, finger: FIRST },
   { ms: 2_400, say: "Up it comes! Now this square is gold.", dug: [MISS, FIRST], finger: FIRST, press: true },
-  { ms: 3_000, say: "And Mia has the next clue to pass on.", dug: [MISS, FIRST], chat: THEIRS },
+  { ms: 3_000, say: "Now Mia can see the next one.", dug: [MISS, FIRST], secret: SECOND, chat: THEIRS },
   { ms: 2_200, say: "First tribe to find every bag wins.", dug: [MISS, FIRST, SECOND], chat: THEIRS, finger: SECOND, press: true },
   { ms: 0, say: "First tribe to find every bag wins.", dug: [MISS, FIRST, SECOND] },
 ];
@@ -48,7 +50,7 @@ export function TreasureShow({ frame }: { frame: TreasureFrame }) {
         <Compass className="w-20 shrink-0" />
       </div>
       <div className="relative">
-        <TreasureGrid map={TREASURE_SHOW_MAP} dug={frame.dug} base={frame.dug[frame.dug.length - 1]} />
+        <TreasureGrid map={TREASURE_SHOW_MAP} dug={frame.dug} base={frame.dug[frame.dug.length - 1]} secret={frame.secret} />
         <Finger
           left={(((at % columns) + 0.5) / columns) * 100}
           top={((Math.floor(at / columns) + 0.65) / rows) * 100}

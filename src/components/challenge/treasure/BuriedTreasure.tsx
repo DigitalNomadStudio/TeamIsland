@@ -40,7 +40,8 @@ function order(names: string[]): Digger[] {
 
 /**
  * Buried Treasure with a pretend tribe and pretend rivals, a whole day in a few minutes.
- * Only you see your clue, so you send a mate, counting from the lit square. They do the same for you.
+ * After you dig, only you can see the nearest bag, so you type the way to it and a mate digs. They
+ * do the same for you.
  */
 export function BuriedTreasure({ seed, names, recap }: { seed: string; names: string[]; recap: string }) {
   const [day] = useState(() => {
@@ -153,7 +154,7 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
   if (now?.how === "asks") chat.push({ who: now.name, text: "Help! Which square is that?" });
 
   const status = telling
-    ? `${ours.bags.includes(base as number) ? "You got one! 💰" : "Nothing there."} But now you know where the nearest bag is. Tell your tribe.`
+    ? `${ours.bags.includes(base as number) ? "You got one! 💰" : "Nothing there."} But you can see the nearest bag, and nobody else can. Tell them the way from the gold square.`
     : waiting
       ? "Everybody's had their dig for now."
       : alone
@@ -179,13 +180,14 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
         <Compass className="w-22 shrink-0" />
       </div>
       <div className="mt-1">
-        <TreasureGrid map={ours} dug={dug} base={base ?? undefined} picked={picked ?? undefined} onTap={tap} />
+        <TreasureGrid map={ours} dug={dug} base={base ?? undefined} picked={picked ?? undefined} secret={telling ? (bag ?? undefined) : undefined} onTap={tap} />
       </div>
       {/* The chat stays on the screen with the map, so nobody has to leave one to look at the other. */}
       <div className="sticky bottom-0 z-10 -mx-4 bg-night px-4 pt-1.5 pb-2">
         <div className="rounded-2xl border border-edge bg-night-2 px-3 py-1.5 text-sm">
           <p className="text-[0.65rem] tracking-[0.16em] text-gold uppercase">Tribe chat · {TIMES[times - 1]}</p>
-          <div aria-live="polite" className="flex h-16 flex-col-reverse gap-0.5 overflow-y-auto leading-5">
+          {/* One line while you type, to leave the map in view above a phone's keyboard. */}
+          <div aria-live="polite" className={`flex flex-col-reverse gap-0.5 overflow-y-auto leading-5 ${telling ? "h-5" : "h-16"}`}>
             {chat
               .map((m, i) => (
                 <p key={i} className="text-txt">
@@ -195,12 +197,9 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
               .reverse()}
           </div>
         </div>
-        {telling && base !== null && bag !== null ? (
-          <form onSubmit={tell} className="mt-1">
-            <p className="text-sm text-mute">
-              Only you can see this: <strong className="text-gold">{directions(ours, base, bag)}</strong>
-            </p>
-            <div className="mt-1 flex gap-2">
+        {telling ? (
+          <form onSubmit={tell} className="mt-1.5">
+            <div className="flex gap-2">
               <input
                 value={typing}
                 onChange={(e) => setTyping(e.target.value)}
@@ -208,7 +207,7 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
                 autoComplete="off"
                 enterKeyHint="send"
                 aria-label="Tell your tribe where it is"
-                placeholder="Tell your tribe where it is"
+                placeholder="Like: 2 north, 1 east"
                 className="min-w-0 flex-1 rounded-full border border-gold bg-night px-4 py-2.5 text-base text-txt placeholder:text-mute"
               />
               <button type="submit" disabled={typing.trim() === ""} className="rounded-full border border-edge px-5 font-semibold text-mute enabled:border-fire enabled:bg-fire enabled:text-night">

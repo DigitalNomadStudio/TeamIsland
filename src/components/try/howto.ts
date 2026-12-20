@@ -176,9 +176,9 @@ export const HOW_TO: Record<string, HowTo> = {
     time: "Runs all day. This try takes about 5 min",
     idea: "Bags are buried under the map. Find them all before the other tribe does.",
     steps: [
-      "Dig a square and it lights up. You find out the way to the nearest bag. Only you know.",
-      "Somebody else has to dig it. Type the way to it in the chat, and they count from the lit square.",
-      "Wherever they dig lights up next, and they get a new clue to pass on.",
+      "Dig a square and it turns gold. Now you can see where the nearest bag is. Nobody else can.",
+      "Somebody else has to dig it. Type the way to it in the chat, counting from the gold square.",
+      "Wherever they dig turns gold next, and they can see the one after that.",
     ],
     win: "First tribe to find every bag. If nobody does, the most bags wins.",
     worthKnowing: "Your tribe and the other tribe are pretend here, and some of yours don't know east from west. In a real season it runs for a full day.",
