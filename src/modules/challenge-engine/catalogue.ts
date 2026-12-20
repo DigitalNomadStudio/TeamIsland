@@ -912,8 +912,8 @@ const farawayFriendsJunior: Challenge = {
 
 /**
  * A107. Les's idea, 20 December 2026, and the first of the big ones where a whole tribe
- * plays on one board. Still being tried out: the Try it page has a pretend tribe, and no
- * season is dealt it until everybody's digs can land on one map.
+ * plays on one board. Les has played it and it's a keeper. The Try it page has a pretend tribe,
+ * and no season is dealt it until everybody's digs can land on one map.
  */
 const buriedTreasure: Challenge = {
   id: "A107",
