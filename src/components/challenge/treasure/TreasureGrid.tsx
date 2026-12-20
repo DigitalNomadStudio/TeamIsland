@@ -1,34 +1,23 @@
-import { squareName, type Clue, type TreasureMap, type Way } from "@/modules/challenge-engine";
+import type { TreasureMap } from "@/modules/challenge-engine";
 
-export const ARROWS: Record<Way, string> = {
-  north: "↑",
-  "north-east": "↗",
-  east: "→",
-  "south-east": "↘",
-  south: "↓",
-  "south-west": "↙",
-  west: "←",
-  "north-west": "↖",
-};
-
-/** The map, drawn. The challenge and its "Show me" both use it. Every square has its name on it, to say in the chat. */
+/**
+ * The map, drawn. The challenge and its "Show me" both use it. Nothing on it gives away where
+ * the directions lead: all it shows is the square they start from.
+ */
 export function TreasureGrid({
   map,
   dug,
-  lit = [],
+  base,
   picked,
-  clue,
   showBags = false,
   onTap,
 }: {
   map: TreasureMap;
   dug: number[];
-  /** Where somebody says a bag could be. */
-  lit?: number[];
-  /** The square about to be dug, or sent to somebody. */
+  /** The last hole, which everybody counts from. */
+  base?: number;
+  /** The square about to be dug. */
   picked?: number;
-  /** What your own hole told you. Nobody else's is on your map. */
-  clue?: { hole: number } & Pick<Clue, "away" | "way">;
   /** Once it's over: where the ones nobody found were. */
   showBags?: boolean;
   onTap?: (square: number) => void;
@@ -38,21 +27,16 @@ export function TreasureGrid({
       {Array.from({ length: map.columns * map.rows }, (_, at) => {
         const open = dug.includes(at);
         const bag = map.bags.includes(at);
-        const name = squareName(map, at);
-        const told = clue?.hole === at ? clue : undefined;
-        const look = open
-          ? bag
-            ? "bg-night ring-2 ring-inset ring-gold text-base"
-            : told
-              ? "bg-night ring-2 ring-inset ring-fire text-sand text-sm"
-              : "bg-night text-mute text-sm"
-          : lit.includes(at)
-            ? "bg-sand ring-2 ring-inset ring-gold text-night text-xs"
-            : "bg-[#6b5836] text-sand/75 text-xs font-normal";
-        const what = !open ? "not dug" : bag ? "a bag" : told ? `nothing, ${told.away} away ${told.way}` : "nothing";
+        const look =
+          at === base
+            ? "z-1 bg-gold text-night ring-3 ring-sand"
+            : open
+              ? `bg-night text-mute ${bag ? "ring-1 ring-inset ring-gold/60" : ""}`
+              : "bg-[#6b5836]";
+        const what = `${!open ? "not dug" : bag ? "a bag" : "nothing"}${at === base ? ", count from here" : ""}`;
         const inside = (
-          <span key={open ? "dug" : "sand"} aria-hidden className={open ? "count-pop" : ""}>
-            {open ? (bag ? "💰" : told ? `${told.away}${ARROWS[told.way]}` : "✕") : showBags && bag ? <span className="text-base opacity-60">💰</span> : name}
+          <span key={open ? "dug" : "sand"} aria-hidden className={open ? "count-pop" : "opacity-60"}>
+            {open ? (bag ? "💰" : "✕") : showBags && bag ? "💰" : ""}
           </span>
         );
         const square = `flex aspect-square items-center justify-center rounded-md font-bold ${look} ${picked === at ? "outline-3 outline-fire" : ""}`;
@@ -62,7 +46,7 @@ export function TreasureGrid({
             type="button"
             onClick={() => onTap(at)}
             className={`touch-manipulation ${square}`}
-            aria-label={`${name}: ${what}${lit.includes(at) ? ", could be here" : ""}`}
+            aria-label={`Row ${Math.floor(at / map.columns) + 1}, column ${(at % map.columns) + 1}: ${what}`}
           >
             {inside}
           </button>

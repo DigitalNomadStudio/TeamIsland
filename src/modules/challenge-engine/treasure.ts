@@ -3,8 +3,8 @@
  *
  * Les's idea, 20 December 2026. Tribe against tribe over a full day. Everybody gets three
  * digs, one each in the morning, at lunch and at night. A dig tells the digger, and nobody
- * else, how far away the nearest bag is and in which direction. They can't dig it themselves,
- * so it only comes up if they tell somebody who can.
+ * else, the way to the nearest bag, and somebody else has to dig it. The last hole dug is the
+ * one everybody counts from, and it's highlighted on the whole tribe's map.
  *
  * Pure and seeded. No clock reads.
  */
@@ -56,80 +56,106 @@ export function treasureMap(seed: string, digs: number): TreasureMap {
 
 export const bagsFound = (map: TreasureMap, dug: number[]): number => map.bags.filter((b) => dug.includes(b)).length;
 
-export type Way = "north" | "north-east" | "east" | "south-east" | "south" | "south-west" | "west" | "north-west";
+const across = (map: Pick<TreasureMap, "columns">, from: number, to: number) => (to % map.columns) - (from % map.columns);
+const down = (map: Pick<TreasureMap, "columns">, from: number, to: number) =>
+  Math.floor(to / map.columns) - Math.floor(from / map.columns);
 
-export interface Clue {
-  away: number;
-  way: Way;
-  /** Every square that far off in that direction and not dug yet. A bag is under at least one. */
-  squares: number[];
-}
+/** Steps between two squares when a step can go corner to corner. */
+const stepsApart = (map: TreasureMap, a: number, b: number) => Math.max(Math.abs(across(map, a, b)), Math.abs(down(map, a, b)));
 
-/** The eight directions are the four plain ones and everything in between them. */
-function wayTo(columns: number, from: number, to: number): Way {
-  const across = Math.sign((to % columns) - (from % columns));
-  const down = Math.sign(Math.floor(to / columns) - Math.floor(from / columns));
-  const upDown = ["north", "", "south"][down + 1];
-  const leftRight = ["west", "", "east"][across + 1];
-  return [upDown, leftRight].filter(Boolean).join("-") as Way;
-}
-
-/** What the digger is told: the nearest bag still in the ground. Null once they are all up. */
-export function clueFrom(map: TreasureMap, hole: number, dug: number[]): Clue | null {
+/** What the digger is pointed to: the nearest bag still in the ground. Null once they are all up. */
+export function nearestBag(map: TreasureMap, hole: number, dug: number[]): number | null {
   const left = map.bags.filter((b) => !dug.includes(b));
-  if (left.length === 0) return null;
-  const nearest = left.reduce((a, b) => (squaresApart(map, hole, b) < squaresApart(map, hole, a) ? b : a));
-  const away = squaresApart(map, hole, nearest);
-  const way = wayTo(map.columns, hole, nearest);
-  return {
-    away,
-    way,
-    squares: squares(map).filter((s) => !dug.includes(s) && squaresApart(map, hole, s) === away && wayTo(map.columns, hole, s) === way),
-  };
+  return left.length === 0 ? null : left.reduce((a, b) => (stepsApart(map, hole, b) < stepsApart(map, hole, a) ? b : a));
 }
-
-/** Squares somebody named, and how many digs had been made when they named them. */
-export interface Tip {
-  squares: number[];
-  after: number;
-}
-
-/** What is left of a tip. Nothing, once a bag has come up from it. */
-export function stillOpen(map: TreasureMap, tip: Tip, dug: number[]): number[] {
-  if (dug.slice(tip.after).some((s) => tip.squares.includes(s) && map.bags.includes(s))) return [];
-  return tip.squares.filter((s) => !dug.includes(s));
-}
-
-const squares = (map: TreasureMap): number[] => Array.from({ length: map.columns * map.rows }, (_, i) => i);
-
-/** What a square is called, the way anybody would type it: D7 is four across and seven down. */
-export const squareName = (map: Pick<TreasureMap, "columns">, at: number): string =>
-  `${String.fromCharCode(65 + (at % map.columns))}${Math.floor(at / map.columns) + 1}`;
 
 /**
- * Where a pretend player digs: a square that as many of their tribe's tips as possible agree
- * on. `heard` is how often they read the messages first, and otherwise they dig anywhere.
+ * The way from one square to another, like an old treasure map: corner to corner as far as that
+ * goes, then straight. It only ever lands on one square, so a wrong one is somebody's own doing.
  */
-export function pretendDig(map: TreasureMap, dug: number[], tips: number[][], seed: string, heard: number): number {
-  const rand = mulberry32(seedFrom(`dig:${seed}:${dug.length}`));
-  const told = rand() < heard ? [...new Set(tips.flat())] : [];
-  const named = (s: number) => tips.filter((t) => t.includes(s)).length;
-  const most = Math.max(0, ...told.map(named));
-  const from = told.length > 0 ? told.filter((s) => named(s) === most) : squares(map).filter((s) => !dug.includes(s));
-  return from[Math.floor(rand() * from.length)];
+export function directions(map: Pick<TreasureMap, "columns">, from: number, to: number): string {
+  const [x, y] = [across(map, from, to), down(map, from, to)];
+  const [upDown, leftRight] = [y < 0 ? "north" : "south", x < 0 ? "west" : "east"];
+  const slanted = Math.min(Math.abs(x), Math.abs(y));
+  const straight = Math.max(Math.abs(x), Math.abs(y)) - slanted;
+  const leg = (n: number, way: string) => `${n} ${n === 1 ? "step" : "steps"} ${way}`;
+  return [
+    slanted > 0 ? leg(slanted, `${upDown}-${leftRight}`) : "",
+    straight > 0 ? leg(straight, Math.abs(x) > Math.abs(y) ? leftRight : upDown) : "",
+  ]
+    .filter(Boolean)
+    .join(", then ");
 }
 
-/** One tribe's day, each player digging in turn: what it had found after each dig. */
-export function pretendTribe(map: TreasureMap, players: number, seed: string, heard: number): number[] {
-  const dug: number[] = [];
-  const tips: Tip[] = [];
-  return Array.from({ length: players * DIGS_EACH }, (_, i) => {
-    if (bagsFound(map, dug) < map.bags.length) {
-      // Nobody digs their own clue.
-      const others = tips.filter((_, d) => d % players !== i % players).map((t) => stillOpen(map, t, dug));
-      dug.push(pretendDig(map, dug, others, seed, heard));
-      tips.push({ squares: clueFrom(map, dug[i], dug)?.squares ?? [], after: i + 1 });
+const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const PLAIN: Record<string, [number, number]> = {
+  n: [0, -1], north: [0, -1], up: [0, -1],
+  s: [0, 1], south: [0, 1], down: [0, 1],
+  e: [1, 0], east: [1, 0], right: [1, 0],
+  w: [-1, 0], west: [-1, 0], left: [-1, 0],
+};
+const WORDS = new RegExp(`\\b(?:\\d+|${NUMBERS.join("|")}|(?:north|south)[\\s-]*(?:east|west)|${Object.keys(PLAIN).join("|")}|[ns][ew])\\b`, "g");
+
+/**
+ * Where typed directions end up, for the pretend mates on the Try it page. It takes "2 steps
+ * north-west, then 1 north", "2 nw 1 n", "north 2" and "up two, left one". "lost" when there's
+ * no direction in it, and "sea" when it runs off the map. In a season a person reads it.
+ */
+export function follow(map: TreasureMap, from: number, text: string): number | "lost" | "sea" {
+  const words = text.toLowerCase().replace(/['\u2019]/g, "").replace(/(\d)([a-z])/g, "$1 $2").match(WORDS) ?? [];
+  const steps = words.map((word) => {
+    const n = /^\d/.test(word) ? Number(word) : NUMBERS.indexOf(word);
+    if (n >= 0) return n;
+    if (PLAIN[word]) return PLAIN[word];
+    const slant = word.replace(/[\s-]/g, "");
+    const [x] = PLAIN[slant.length === 2 ? slant[1] : slant.slice(5)];
+    return [x, PLAIN[slant.length === 2 ? slant[0] : slant.slice(0, 5)][1]] as [number, number];
+  });
+  if (!steps.some((s) => typeof s !== "number")) return "lost";
+  // "North 2" ends on its number and "2 north" doesn't.
+  if (typeof steps[steps.length - 1] === "number") steps.reverse();
+  let [column, row] = [from % map.columns, Math.floor(from / map.columns)];
+  let many = 1;
+  for (const step of steps) {
+    if (typeof step === "number") many = step;
+    else {
+      column += step[0] * many;
+      row += step[1] * many;
+      many = 1;
     }
+  }
+  return column < 0 || column >= map.columns || row < 0 || row >= map.rows ? "sea" : row * map.columns + column;
+}
+
+/**
+ * Where you end up by getting the directions wrong: east for west, north for south, or a step
+ * out. Where they said, if every way of getting it wrong is off the map or dug already.
+ */
+export function muddled(map: TreasureMap, from: number, to: number, dug: number[], seed: string): number {
+  const [x, y] = [across(map, from, to), down(map, from, to)];
+  const [x0, y0] = [from % map.columns, Math.floor(from / map.columns)];
+  const wrong = [[-x, y], [x, -y], [x + Math.sign(x), y], [x, y + Math.sign(y)]]
+    .map(([dx, dy]) => [x0 + dx, y0 + dy])
+    .filter(([c, r]) => c >= 0 && c < map.columns && r >= 0 && r < map.rows)
+    .map(([c, r]) => r * map.columns + c)
+    .filter((s) => s !== to && !dug.includes(s));
+  if (wrong.length === 0) return to;
+  return wrong[Math.floor(mulberry32(seedFrom(`muddled:${seed}:${dug.length}`))() * wrong.length)];
+}
+
+/** Where a pretend player digs when they've been sent somewhere. `right` is how often they get there. */
+export function pretendDig(map: TreasureMap, dug: number[], to: number, seed: string, right: number): number {
+  const rand = mulberry32(seedFrom(`dig:${seed}:${dug.length}`));
+  return rand() < right ? to : muddled(map, dug[dug.length - 1], to, dug, seed);
+}
+
+/** One tribe's day, each digging from the last one's hole: what it had found after each dig. */
+export function pretendTribe(map: TreasureMap, digs: number, seed: string, right: number): number[] {
+  const rand = mulberry32(seedFrom(`first:${seed}`));
+  const dug = [Math.floor(rand() * map.columns * map.rows)];
+  return Array.from({ length: digs }, (_, i) => {
+    const to = i === 0 ? null : nearestBag(map, dug[dug.length - 1], dug);
+    if (to !== null) dug.push(pretendDig(map, dug, to, seed, right));
     return bagsFound(map, dug);
   });
 }

@@ -1,26 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   DIGS_EACH,
   bagsFound,
-  clueFrom,
+  directions,
+  follow,
+  nearestBag,
   pretendDig,
   pretendTribe,
-  squareName,
-  stillOpen,
   treasureMap,
   treasureWinner,
-  type Clue,
-  type Tip,
 } from "@/modules/challenge-engine";
-import { ARROWS, TreasureGrid } from "./TreasureGrid";
+import { Compass } from "./Compass";
+import { TreasureGrid } from "./TreasureGrid";
 
 const TIMES = ["Morning", "Lunch", "Night"];
-/** Long enough to read what the last one said before somebody else digs. */
-const THINK_MS = 3_200;
-/** How often the pretend players read their messages before they dig. */
-const HEARD = { us: 0.9, them: 0.85 };
+/** Long enough to follow the directions yourself before somebody else has a go at them. */
+const THINK_MS = 4_000;
+/** How often the pretend players end up where they were sent. */
+const RIGHT = { us: 0.7, them: 0.8 };
+/** What somebody says when they went the wrong way. Short, so the directions after it stay in view. */
+const OOPS = ["Oops. Left or right?", "Oops. Map's upside down.", "Oops. Which way's east?"];
 
 type Digger = { name: string; how: "you" | "asks" | "alone" };
 
@@ -37,15 +38,9 @@ function order(names: string[]): Digger[] {
   ];
 }
 
-const pointing = (clue: Clue) => `${clue.away} away, ${clue.way} ${ARROWS[clue.way]}`;
-
-function listed(squares: string[]): string {
-  return squares.length < 2 ? squares.join("") : `${squares.slice(0, -1).join(", ")} or ${squares[squares.length - 1]}`;
-}
-
 /**
  * Buried Treasure with a pretend tribe and pretend rivals, a whole day in a few minutes.
- * Only you see your clue, and it's no good to you, so you send a mate. They do the same.
+ * Only you see your clue, so you send a mate, counting from the lit square. They do the same for you.
  */
 export function BuriedTreasure({ seed, names, recap }: { seed: string; names: string[]; recap: string }) {
   const [day] = useState(() => {
@@ -55,7 +50,7 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
       tribe,
       digs,
       ours: treasureMap(`${seed}:us`, digs),
-      theirFinds: pretendTribe(treasureMap(`${seed}:them`, digs), tribe.length, `${seed}:them`, HEARD.them),
+      theirFinds: pretendTribe(treasureMap(`${seed}:them`, digs), digs, `${seed}:them`, RIGHT.them),
     };
   });
   const { tribe, digs, ours, theirFinds } = day;
@@ -63,10 +58,12 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
   const [dug, setDug] = useState<number[]>([]);
   /** The square you sent somebody to, by which of the digs it came from. */
   const [sent, setSent] = useState<Record<number, number>>({});
+  /** What you typed, and anything a mate said back, by the same. */
+  const [said, setSaid] = useState<{ dig: number; who: string; text: string }[]>([]);
+  const [typing, setTyping] = useState("");
   /** How many of morning, lunch and night have come round. */
   const [times, setTimes] = useState(1);
   const [picked, setPicked] = useState<number | null>(null);
-  const [refused, setRefused] = useState<string | null>(null);
 
   const bags = ours.bags.length;
   const at = dug.length;
@@ -75,67 +72,50 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
   const over = found === bags || theirs === bags || at === digs;
   const digger = (dig: number) => tribe[dig % tribe.length];
 
-  const clues = dug.map((hole, i) => clueFrom(ours, hole, dug.slice(0, i + 1)));
-  /** What each digger went on to say. Nothing yet, if it was you and you haven't. */
-  const tips: Tip[] = clues.map((clue, i) => ({
-    squares: digger(i).how === "you" ? (i in sent ? [sent[i]] : []) : (clue?.squares ?? []),
-    after: i + 1,
-  }));
-  const openTips = tips.map((tip) => stillOpen(ours, tip, dug));
-
-  const telling = !over && at > 0 && digger(at - 1).how === "you" && !(at - 1 in sent);
+  /** The last hole, lit up on everybody's map. All the directions start from it. */
+  const base = at > 0 ? dug[at - 1] : null;
+  const bag = base === null ? null : nearestBag(ours, base, dug);
+  const telling = !over && base !== null && digger(at - 1).how === "you" && !(at - 1 in sent);
+  /** Where the last digger has sent everybody. The truth, unless that was you and you typed something else. */
+  const target = sent[at - 1] ?? bag;
   const waiting = !over && !telling && at === times * tribe.length;
   const now = over || telling || waiting ? null : digger(at);
-
-  /** What this player's own digs told them, which is the one thing they can't dig. */
-  const own = now
-    ? clues.flatMap((clue, i) => (clue && digger(i) === now ? stillOpen(ours, { squares: clue.squares, after: i + 1 }, dug) : []))
-    : [];
-  const usable = openTips.map((open, i) => (now && digger(i) === now ? [] : open.filter((s) => !own.includes(s))));
-  const newest = usable.findLast((open) => open.length > 0) ?? [];
-  /** A mate with a choice asks you. With only one square named, they just go and dig it. */
-  const asking = now?.how === "asks" && newest.length > 1;
-  const yourMove = telling || now?.how === "you" || asking;
-  const lit = telling ? (clues[at - 1]?.squares ?? []) : newest;
-  /** One square it could be, so there is nothing to choose and it's picked already. */
-  const choice = picked ?? (telling && lit.length === 1 ? lit[0] : null);
+  const alone = now?.how === "alone";
 
   function dig(square: number) {
     setDug((d) => [...d, square]);
     setPicked(null);
-    setRefused(null);
   }
 
-  // Somebody in the tribe who has been told where, or who doesn't need to be.
+  /** Whoever digs next reads what you typed, and goes there if it makes any sense. */
+  function tell(e: FormEvent) {
+    e.preventDefault();
+    const text = typing.trim();
+    if (!text || base === null) return;
+    const to = follow(ours, base, text);
+    const next = digger(at).name;
+    const reply =
+      to === "lost" ? "Which way, and how many steps?" : to === "sea" ? "That's in the sea!" : dug.includes(to) ? "Somebody's dug that one already." : null;
+    setSaid([...said, { dig: at - 1, who: "You", text }, ...(reply ? [{ dig: at - 1, who: next, text: reply }] : [])]);
+    setTyping("");
+    if (reply === null) setSent({ ...sent, [at - 1]: to as number });
+  }
+
+  // The map and the chat fill a phone between them, so start with the pair of them in view.
+  const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!now || yourMove) return;
-    const timer = setTimeout(() => {
-      const justTold = digger(at - 1).how === "you" ? usable[at - 1] : [];
-      dig(justTold[0] ?? pretendDig(ours, dug, usable, `${seed}:us`, HEARD.us));
-    }, THINK_MS);
+    top.current?.scrollIntoView({ block: "start" });
+  }, []);
+
+  // Somebody in the tribe having a go at the directions by themselves.
+  useEffect(() => {
+    if (!alone || target === null) return;
+    const timer = setTimeout(() => dig(pretendDig(ours, dug, target, `${seed}:us`, RIGHT.us)), THINK_MS);
     return () => clearTimeout(timer);
-    // One timer for each dig: everything else it reads comes from the digs made so far.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [at, yourMove, now?.name]);
+  }, [alone, target, ours, dug, seed]);
 
   function tap(square: number) {
-    if (!yourMove || dug.includes(square)) return;
-    if (own.includes(square)) {
-      setPicked(null);
-      setRefused(now?.how === "you" ? "That's your own clue. Somebody else has to dig that one." : `That's ${now?.name}'s own clue. Somebody else has to dig that one.`);
-      return;
-    }
-    setRefused(null);
-    setPicked(square === picked ? null : square);
-  }
-
-  function go() {
-    if (choice === null) return;
-    if (telling) {
-      setSent({ ...sent, [at - 1]: choice });
-      setPicked(null);
-      setRefused(null);
-    } else dig(choice);
+    if (now && !alone && !dug.includes(square)) setPicked(square === picked ? null : square);
   }
 
   if (over) {
@@ -160,101 +140,100 @@ export function BuriedTreasure({ seed, names, recap }: { seed: string; names: st
     );
   }
 
-  /** What each digger put in the chat, with anything past three squares said as a direction. */
+  /** The tribe's chat: how each dig went and the way to the next one, and whatever you typed. */
   const chat = dug.flatMap((square, i) => {
     const { name, how } = digger(i);
-    const clue = clues[i];
-    if (how === "you" && !(i in sent)) return [];
-    const got = ours.bags.includes(square) ? `Got one at ${squareName(ours, square)}! 💰` : `Nothing at ${squareName(ours, square)}.`;
-    const next =
-      how === "you"
-        ? `Somebody dig ${squareName(ours, sent[i])}!`
-        : clue && clue.squares.length <= 3
-          ? `Somebody dig ${listed(clue.squares.map((s) => squareName(ours, s)))}.`
-          : clue
-            ? `Next one's ${pointing(clue)} of there.`
-            : "";
-    return [{ who: name, text: `${got} ${next}` }];
+    if (how === "you") return said.filter((m) => m.dig === i);
+    const before = dug.slice(0, i);
+    const next = nearestBag(ours, square, dug.slice(0, i + 1));
+    const lost = how === "alone" && (sent[i - 1] ?? nearestBag(ours, before[i - 1], before)) !== square;
+    const went = ours.bags.includes(square) ? "Got one! 💰" : lost ? OOPS[i % OOPS.length] : "Nothing here.";
+    return [{ who: name, text: next === null ? went : `${went} Next one's ${directions(ours, square, next)}.` }];
   });
-  if (asking) chat.push({ who: now.name, text: "Which one should I dig?" });
+  if (now?.how === "asks") chat.push({ who: now.name, text: "Help! Which square is that?" });
 
-  const clue = telling ? clues[at - 1] : null;
-  const latest = chat[chat.length - 1];
-  const button = telling
-    ? choice === null ? "Tap a lit square to tell your tribe" : `Tell your tribe: dig ${squareName(ours, choice)}`
-    : asking
-      ? choice === null ? `Tap a square for ${now.name}` : `Tell ${now.name}: dig ${squareName(ours, choice)}`
-      : choice === null ? "Your dig. Tap a square" : `Dig ${squareName(ours, choice)}`;
+  const status = telling
+    ? `${ours.bags.includes(base as number) ? "You got one! 💰" : "Nothing there."} But now you know where the nearest bag is. Tell your tribe.`
+    : waiting
+      ? "Everybody's had their dig for now."
+      : alone
+        ? `${now?.name} is counting the squares…`
+        : base === null
+          ? `${bags} bags are buried here. Find them before the other tribe does.`
+          : now?.how === "asks"
+            ? `${now.name} needs help. Work it out from the chat, and tap the square.`
+            : "Your dig. Follow the last message, counting from the gold square.";
 
   return (
-    <div>
-      <div className="mb-2 grid grid-cols-2 gap-2 text-center">
-        {[
-          { who: "Your tribe", n: found },
-          { who: "Other tribe", n: theirs },
-        ].map(({ who, n }) => (
-          <p key={who} className="rounded-xl border border-edge bg-night-2 py-2 text-sm text-mute">
-            {who} <span key={n} className="count-pop inline-block font-bold text-gold">💰 {n}</span> of {bags}
+    <div ref={top}>
+      <div className="flex items-center gap-2">
+        <div className="flex-1">
+          <p className="text-sm text-mute">
+            Us <span key={`us${found}`} className="count-pop inline-block font-bold text-gold">💰 {found}</span>
+            <span className="mx-2">Them</span>
+            <span key={`them${theirs}`} className="count-pop inline-block font-bold text-gold">💰 {theirs}</span>
+            <span className="ml-2">of {bags}</span>
           </p>
-        ))}
+          <p role="status" className="mt-1 text-sm font-semibold text-sand">{status}</p>
+        </div>
+        <Compass className="w-22 shrink-0" />
       </div>
-      <div role="status" className="flex min-h-18 flex-col items-center justify-center text-center">
-        {refused ? (
-          <p className="font-semibold text-fire">{refused}</p>
-        ) : clue ? (
-          <>
-            <p className="font-semibold text-sand">
-              {ours.bags.includes(dug[at - 1]) ? "You got one! 💰 The next is " : "Nothing there. The nearest bag is "}
-              <strong className="text-gold">{pointing(clue)}</strong>.
+      <div className="mt-1">
+        <TreasureGrid map={ours} dug={dug} base={base ?? undefined} picked={picked ?? undefined} onTap={tap} />
+      </div>
+      {/* The chat stays on the screen with the map, so nobody has to leave one to look at the other. */}
+      <div className="sticky bottom-0 z-10 -mx-4 bg-night px-4 pt-1.5 pb-2">
+        <div className="rounded-2xl border border-edge bg-night-2 px-3 py-1.5 text-sm">
+          <p className="text-[0.65rem] tracking-[0.16em] text-gold uppercase">Tribe chat · {TIMES[times - 1]}</p>
+          <div aria-live="polite" className="flex h-16 flex-col-reverse gap-0.5 overflow-y-auto leading-5">
+            {chat
+              .map((m, i) => (
+                <p key={i} className="text-txt">
+                  <span className="font-semibold text-sand">{m.who}:</span> {m.text}
+                </p>
+              ))
+              .reverse()}
+          </div>
+        </div>
+        {telling && base !== null && bag !== null ? (
+          <form onSubmit={tell} className="mt-1">
+            <p className="text-sm text-mute">
+              Only you can see this: <strong className="text-gold">{directions(ours, base, bag)}</strong>
             </p>
-            <p className="text-sm text-mute">Only you know, and you can&apos;t dig it. Tell somebody.</p>
-          </>
-        ) : latest ? (
-          <p className="text-txt">
-            <span className="font-semibold text-gold">{latest.who}:</span> {latest.text}
-          </p>
-        ) : (
-          <p className="font-semibold text-sand">{bags} bags are buried here. Find them before the other tribe does.</p>
-        )}
-      </div>
-      <div className="mt-2">
-        <TreasureGrid
-          map={ours}
-          dug={dug}
-          lit={lit}
-          picked={choice ?? undefined}
-          clue={clue ? { hole: dug[at - 1], away: clue.away, way: clue.way } : undefined}
-          onTap={tap}
-        />
-      </div>
-      {/* Stays in reach of a thumb: the map is most of a phone screen by itself. */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-2 bg-night px-4 py-2">
-        {waiting ? (
-          <button type="button" onClick={() => setTimes(times + 1)} className="w-full rounded-full bg-fire py-4 font-semibold text-night">
+            <div className="mt-1 flex gap-2">
+              <input
+                value={typing}
+                onChange={(e) => setTyping(e.target.value)}
+                maxLength={120}
+                autoComplete="off"
+                enterKeyHint="send"
+                aria-label="Tell your tribe where it is"
+                placeholder="Tell your tribe where it is"
+                className="min-w-0 flex-1 rounded-full border border-gold bg-night px-4 py-2.5 text-base text-txt placeholder:text-mute"
+              />
+              <button type="submit" disabled={typing.trim() === ""} className="rounded-full border border-edge px-5 font-semibold text-mute enabled:border-fire enabled:bg-fire enabled:text-night">
+                Send
+              </button>
+            </div>
+          </form>
+        ) : waiting ? (
+          <button type="button" onClick={() => setTimes(times + 1)} className="mt-1.5 w-full rounded-full bg-fire py-3 font-semibold text-night">
             {times === 1 ? "Skip to lunch for more digs" : "Skip to tonight for the last digs"}
           </button>
-        ) : now && !yourMove ? (
-          <p className="py-4 text-center text-mute">{now.name} is digging…</p>
         ) : (
           <button
             type="button"
-            disabled={choice === null}
-            onClick={go}
-            className="w-full rounded-full border border-gold py-4 font-semibold text-gold enabled:border-fire enabled:bg-fire enabled:text-night"
+            disabled={picked === null}
+            onClick={() => picked !== null && dig(picked)}
+            className="mt-1.5 w-full rounded-full border border-gold py-3 font-semibold text-gold enabled:border-fire enabled:bg-fire enabled:text-night"
           >
-            {button}
+            {alone
+              ? `Waiting for ${now?.name}`
+              : now?.how === "asks"
+                ? picked === null ? `Tap the square for ${now.name}` : `Send ${now.name} there`
+                : picked === null ? "Tap a square" : "Dig here"}
           </button>
         )}
-      </div>
-      <div className="mt-2 rounded-2xl border border-edge bg-night-2 p-3 text-sm">
-        <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">Tribe chat · {TIMES[times - 1]}</p>
-        <div className="mt-1 flex min-h-16 flex-col justify-end gap-1">
-          {chat.slice(-4).map((m, i) => (
-            <p key={`${chat.length}-${i}`} className="text-txt">
-              <span className="font-semibold text-sand">{m.who}:</span> {m.text}
-            </p>
-          ))}
-        </div>
       </div>
     </div>
   );
