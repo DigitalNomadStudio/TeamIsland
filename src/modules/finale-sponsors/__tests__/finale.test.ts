@@ -219,7 +219,7 @@ describe("the jury vote", () => {
     expect(crowned).toEqual(["a"]);
   });
 
-  it("lets the island's ladder settle a jury still level after the revote, the higher score winning", () => {
+  it("throws the dice for a jury still level after the revote, the highest number winning", () => {
     const { live } = votingOn();
     const at = NOW + 61_000;
     // j4 and x1 never vote, so it is 2 to 2, twice.
@@ -228,10 +228,19 @@ describe("the jury vote", () => {
     const again = Date.parse(first.closesAt) - 60_000;
     const second = cast(first, [["j1", "a"], ["j2", "a"], ["j3", "b"], ["j4", "b"]], again);
     const { live: done, winners } = readToTheEnd(readVotesNow(first, again), second, again);
-    // b has 30 on the ladder, a has 10.
-    expect(winners).toEqual(["b"]);
-    expect(done.outcome?.tieBreak).toBe("reputation");
-    expect(done.outcome?.summary).toMatch(/ladder settled it/);
+    expect(done.outcome?.tieBreak).toBe("dice");
+    const throws = done.outcome?.dice ?? [];
+    expect(throws.length).toBeGreaterThan(0);
+    // Only the two tied finalists throw, and the last throw has one clear highest.
+    for (const t of throws) expect(t.rolls.map((r) => r.playerId).sort()).toEqual(["a", "b"]);
+    const last = throws.at(-1)!.rolls;
+    const top = Math.max(...last.map((r) => r.roll));
+    expect(last.filter((r) => r.roll === top).map((r) => r.playerId)).toEqual(winners);
+    // Every throw before the last was level.
+    for (const t of throws.slice(0, -1)) expect(t.rolls[0].roll).toBe(t.rolls[1].roll);
+    expect(done.outcome?.summary).toMatch(/threw the dice/);
+    // The ladder plays no part any more.
+    expect(done.outcome?.summary).not.toMatch(/ladder/);
   });
 });
 

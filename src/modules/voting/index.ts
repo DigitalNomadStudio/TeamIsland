@@ -11,6 +11,7 @@ export {
   revealOrder,
   revealSteps,
   settleCouncil,
+  throwDice,
   openRevote,
   closeCouncil,
 } from "./council";
@@ -23,6 +24,7 @@ export {
   settleJury,
   juryTieOptions,
   jurySummary,
+  diceWords,
 } from "./jury";
 export type { JurySeatsArgs, OpenJuryArgs } from "./jury";
 export {

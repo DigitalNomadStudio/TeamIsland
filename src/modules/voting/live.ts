@@ -66,6 +66,8 @@ export interface ReadOutcome {
   tally: TallyLine[];
   tiedIds: string[];
   tieBreak?: CouncilOutcome["tieBreak"];
+  /** Every throw, when the dice settled it. Shown, because everybody wants to see it. */
+  dice?: CouncilOutcome["dice"];
   needsRevote: boolean;
   abstained: number;
   summary: string;
@@ -141,6 +143,7 @@ function readOutcome(outcome: CouncilOutcome): ReadOutcome {
     tally: outcome.tally,
     tiedIds: outcome.tiedIds,
     tieBreak: outcome.tieBreak,
+    ...(outcome.dice ? { dice: outcome.dice } : {}),
     needsRevote: outcome.needsRevote,
     abstained: outcome.abstainedIds.length,
     summary: outcome.summary,

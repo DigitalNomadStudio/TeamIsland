@@ -402,9 +402,6 @@ export const HOST_DUTIES: HostDuty[] = [
       "Say which way a juror leaned before they vote",
     ],
     fallback: "The jury has voted. First vote.",
-    blockedBy:
-      "Les to confirm how a tied jury resolves. The live finale revotes between the " +
-      "tied, then the higher reputation wins. See src/modules/finale-sponsors/README.md",
   },
   {
     id: "winner-reveal",

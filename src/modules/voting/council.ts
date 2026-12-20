@@ -17,6 +17,7 @@ import type {
   CouncilOutcome,
   RevealStep,
   TallyLine,
+  DiceThrow,
   TieBreak,
   TieBreakRule,
 } from "./types";
@@ -45,6 +46,48 @@ function shuffle<T>(items: T[], seed: number): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/** Enough throws that a jam is impossible in practice; past it a seeded draw finishes. */
+const MOST_THROWS = 50;
+
+/**
+ * The tied throw a dice and the highest number is picked. Anybody level at the top
+ * throws again, only them, until one is ahead. Repeated for each place to fill.
+ * Seeded, so the throws can be replayed and checked.
+ */
+export function throwDice(
+  tiedIds: string[],
+  slots: number,
+  seed: number,
+): { picked: string[]; throws: DiceThrow[] } {
+  const rand = mulberry32(seed ^ 0x5eed_d1ce);
+  const throws: DiceThrow[] = [];
+  const picked: string[] = [];
+  let left = [...tiedIds].sort();
+  let throwing = left;
+  while (picked.length < slots && left.length > 0) {
+    if (left.length <= slots - picked.length) {
+      picked.push(...left);
+      break;
+    }
+    if (throws.length >= MOST_THROWS) {
+      picked.push(...shuffle(left, seed).slice(0, slots - picked.length));
+      break;
+    }
+    const rolls = throwing.map((playerId) => ({ playerId, roll: 1 + Math.floor(rand() * 6) }));
+    throws.push({ rolls });
+    const top = Math.max(...rolls.map((r) => r.roll));
+    const leaders = rolls.filter((r) => r.roll === top).map((r) => r.playerId);
+    if (leaders.length === 1) {
+      picked.push(leaders[0]);
+      left = left.filter((id) => id !== leaders[0]);
+      throwing = left;
+    } else {
+      throwing = leaders;
+    }
+  }
+  return { picked, throws };
 }
 
 export const DEFAULT_TIE_BREAK: TieBreakRule = "revote-then-reputation";
@@ -256,8 +299,10 @@ function describe(outIds: string[], lines: TallyLine[], tieBreak?: TieBreak): st
       ? " The count was level, so the ladder settled it."
       : tieBreak === "draw"
         ? " The count was level and so was the ladder, so it went to a draw."
-        : tieBreak === "revote"
-          ? " Settled on the second vote."
+        : tieBreak === "dice"
+          ? " The count was level twice, so it went to the dice."
+          : tieBreak === "revote"
+            ? " Settled on the second vote."
           : "";
   return `${spread}${who}.${how}`;
 }
@@ -305,6 +350,11 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
         summary: "No ballots were cast. The vote runs again.",
       };
     }
+    if (rule === "revote-then-dice") {
+      const { picked, throws } = throwDice(pool, slots, options.seed ?? 7);
+      const outIds = [...alreadyOut, ...picked];
+      return { ...base, outIds, tiedIds: pool, tieBreak: "dice", dice: throws, summary: describe(outIds, lines, "dice") };
+    }
     const { picked, tieBreak } = separateTie(pool, slots, options);
     const outIds = [...alreadyOut, ...picked];
     return { ...base, outIds, tiedIds: pool, tieBreak, summary: describe(outIds, lines, tieBreak) };
@@ -340,6 +390,19 @@ export function settleCouncil(council: Council, options: SettleOptions = {}): Co
         settled.length > 0
           ? "One torch is settled. The count is level on the last place, so everybody not tied votes again."
           : "The count is level. Everybody not tied votes again.",
+    };
+  }
+
+  if (rule === "revote-then-dice") {
+    const { picked, throws } = throwDice(atBoundary, slotsLeft, options.seed ?? 7);
+    const outIds = [...alreadyOut, ...settled, ...picked];
+    return {
+      ...base,
+      outIds,
+      tiedIds: atBoundary,
+      tieBreak: "dice",
+      dice: throws,
+      summary: describe(outIds, lines, "dice"),
     };
   }
 

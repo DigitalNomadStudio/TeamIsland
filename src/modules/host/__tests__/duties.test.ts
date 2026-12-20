@@ -36,9 +36,10 @@ describe("the duty list", () => {
     }
   });
 
-  it("is blocked only on the two questions still open in the PRD", () => {
-    // The recap came off this list on 7 Dec 2026 when chat safety left the host.
-    expect(blockedDuties().map((d) => d.id).sort()).toEqual(["immunity-result", "jury-vote"]);
+  it("is blocked only on the question still open in the PRD", () => {
+    // The recap came off this list on 7 Dec 2026 when chat safety left the host,
+    // and the jury vote on 21 Dec 2026 when Les settled a tied jury.
+    expect(blockedDuties().map((d) => d.id).sort()).toEqual(["immunity-result"]);
   });
 
   it("finds a duty by id", () => {

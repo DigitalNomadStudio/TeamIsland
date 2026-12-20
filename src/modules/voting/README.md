@@ -106,8 +106,9 @@ season whose council closes in a minute so the screen at
 - `settleJury` on one count has no revote and no draw: it reports a tie. The live
   finale, which has to end, goes on: `advanceLive` settles a jury council with
   `juryTieOptions`, so the jurors vote again between the tied finalists and, if
-  still level, the higher reputation wins. Claude's proposal, 21 December 2026,
-  for Les to confirm.
+  still level, the tied finalists throw a dice: the larger number wins, and they
+  keep throwing until somebody is ahead (`throwDice`, seeded, every throw kept on
+  the outcome). Les's call, 21 December 2026.
 
 ## Tie-breaks
 
@@ -139,8 +140,8 @@ carries `settledOutIds` and every outcome includes them.
   vote resolve" on the grounds that the jury is odd. That is true of a head to head
   and not true of three finalists: seven votes split 3-3-1 ties two of them, and
   `finalistCount` is a setup choice of 2 or 3. Found while building this module,
-  10 December 2026. The live finale now revotes between the tied, then lets the
-  ladder decide (see Decisions above); that is a proposal until Les confirms it.
+  10 December 2026. Settled 21 December 2026: the live finale revotes between the
+  tied, then throws the dice (see Decisions above).
 - Whether the tie-break rule should be an organiser choice at setup or fixed for
   everybody. It is a parameter today and nothing reads it from the setup screen yet.
 - **How long council stays open.** Voting runs 15 minutes from the council time,

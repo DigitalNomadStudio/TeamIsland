@@ -11,7 +11,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { WORDS_MAX, wordsOf, type Finale, type FinaleStage, type Readiness } from "@/modules/finale-sponsors";
-import type { BallotCheck, LiveCouncil } from "@/modules/voting";
+import type { BallotCheck, DiceThrow, LiveCouncil } from "@/modules/voting";
 import { Face, FlameTally, HostLine, Note, Shell, VoteCard } from "@/components/council/parts";
 
 export type Answer = { ok: boolean; message?: string };
@@ -307,6 +307,7 @@ export function FinaleView(props: FinaleViewProps) {
           </div>
         ) : null}
         {live.outcome?.summary ? <p className="mt-4 text-mute">{live.outcome.summary}</p> : null}
+        {live.outcome?.dice?.length ? <DiceThrows throws={live.outcome.dice} winnerId={winnerId} nameOf={nameOf} /> : null}
         <ul className="mt-4 space-y-2">
           {tally.map((l) => (
             <li
@@ -448,5 +449,49 @@ export function FinaleView(props: FinaleViewProps) {
       {organiserButton}
       <Problem text={problem} />
     </Shell>
+  );
+}
+
+const DICE_FACES = ["", "\u2680", "\u2681", "\u2682", "\u2683", "\u2684", "\u2685"];
+
+/** Every throw of the dice, in order, the winning number lit on the last one. */
+function DiceThrows({
+  throws,
+  winnerId,
+  nameOf,
+}: {
+  throws: DiceThrow[];
+  winnerId: string;
+  nameOf: (id: string) => string;
+}) {
+  return (
+    <div className="mt-4 rounded-2xl border border-edge bg-night-2 p-5">
+      <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">The dice</p>
+      <ol className="mt-3 space-y-3">
+        {throws.map((t, i) => {
+          const last = i === throws.length - 1;
+          return (
+            <li key={i}>
+              <p className="text-xs text-mute">{last ? (i === 0 ? "One throw" : `Throw ${i + 1}, and it is settled`) : `Throw ${i + 1}, level, so again`}</p>
+              <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+                {t.rolls.map((r) => {
+                  const won = last && r.playerId === winnerId;
+                  return (
+                    <li key={r.playerId} className={`flex items-center gap-2 ${won ? "text-gold" : "text-sand"}`}>
+                      <span aria-hidden className="text-3xl leading-none">
+                        {DICE_FACES[r.roll]}
+                      </span>
+                      <span className={won ? "font-semibold" : ""}>
+                        {nameOf(r.playerId)} {r.roll}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

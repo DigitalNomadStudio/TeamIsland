@@ -122,7 +122,14 @@ export type TieBreak =
   /** The island has been keeping score. Lowest reputation goes. */
   | "reputation"
   /** A seeded draw, replayable and auditable. Last resort only. */
-  | "draw";
+  | "draw"
+  /** The tied throw a dice, highest number taken, thrown again until one is ahead. */
+  | "dice";
+
+/** One throw of the dice: everybody still level throws once. */
+export interface DiceThrow {
+  rolls: { playerId: string; roll: number }[];
+}
 
 /**
  * What a tie-break does, as a season setting rather than a hard rule.
@@ -134,7 +141,13 @@ export type TieBreakRule =
   | "revote-then-reputation"
   /** Skip the revote. Useful for a Blitz season where a council is minutes long. */
   | "reputation"
-  | "revote-then-draw";
+  | "revote-then-draw"
+  /**
+   * The jury's rule, Les's call of 21 December 2026: one revote between the tied,
+   * and if that is level too they throw a dice, the larger number wins, and they
+   * keep throwing until somebody is ahead.
+   */
+  | "revote-then-dice";
 
 export interface CouncilOutcome {
   councilId: string;
@@ -144,6 +157,8 @@ export interface CouncilOutcome {
   /** Candidates the count could not separate. Empty when it was clean. */
   tiedIds: string[];
   tieBreak?: TieBreak;
+  /** Every throw, in order, when the dice settled it. */
+  dice?: DiceThrow[];
   /** True when a revote has to run before anybody is out. */
   needsRevote: boolean;
   /** Voters who cast nothing. A no-show is not a vote. */
