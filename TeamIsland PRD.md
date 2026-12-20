@@ -660,6 +660,7 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 | Photo consent, one flag or two | One flag, with the promise written on it. A second flag was proposed because being photographed and being ranked by nineteen people are different permissions. Settled the other way: one tick, and what it says is that a photo may be used inside this game and never outside it. That scope is what makes one flag honest, so the peer-voted challenges stay available under it. The join screen carries the words. Les's call, 10 December 2026 |
 | Does the Rainy Day pack ship at launch | No, it stays marked for later. The worry raised against that is that Rainy Day holds the cheap, always-playable end of the game — no camera, no location, and the only keepers that still run when photo consent is withheld. What answers it is Core, which does ship: 55 keepers with the same properties, and seventeen of the eighteen seeded so far. So the camera-free end is covered and Rainy Day is extra rather than load-bearing. The launch packs come in under the 24-challenge target and that is accepted. Les's call, 10 December 2026 |
 | A physical challenge scored on personal improvement, for a player with no mark | Where nobody in the field has a mark the whole field is ranked raw, which is the same rule for everyone. Where some have marks and some do not, a player without one counts as having matched their own baseline: an improvement of nothing, neither rewarded nor punished. Ranking them on their raw number instead would put a duration and a proportion on one ladder, which is two units in one column. Where a baseline comes from — signup, or the first time a physical challenge lands — is still open. Les's call, 10 December 2026 |
+| A tied jury | The jurors vote again, between the tied finalists only. If that is level too, the tied finalists throw a dice and the larger number wins. Level throws go again until somebody is ahead. Every throw is shown. Les's call, 21 December 2026 |
 
 ## Open questions
 
@@ -674,13 +675,12 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 - [x] ~~How does a tied jury vote resolve at the finale?~~ It cannot tie: the jury is
       the late exits plus the Exile champion, which is an odd number. Settled
       7 December 2026
-- [ ] **A jury of three finalists can still tie, so the row above only half closes.**
+- [x] **A jury of three finalists can still tie, so the row above only half closes.**
       An odd jury cannot tie in a head to head, which is the reasoning that settled
       it. With three finalists seven votes split 3-3-1 and two of them are level,
       and `finalistCount` is a setup choice of 2 or 3. Found while building the voting
-      module, 10 December 2026. Proposed 21 December 2026, for Les to confirm: the
-      jurors vote again between the tied, and if still level the higher reputation
-      wins. The finale does this now so a season can always end
+      module, 10 December 2026. Settled 21 December 2026: see "A tied jury" in the
+      Decisions table
 - [ ] Which video provider, and what does an hour of twenty-way video actually cost against a $100 game?
 - [ ] Does big-screen mode need a real smart-TV app, or is casting a browser tab enough?
 - [x] ~~A pre-merge evacuation leaves tribes at 10 v 9. Does the short-handed tribe

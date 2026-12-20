@@ -33,10 +33,10 @@ one device, so nothing changes with `finaleMode`.
 ### A tied jury
 
 A jury of three finalists can still tie (seven votes, 3-3-1), and so can a jury with
-a no-show. The jurors vote again between the tied finalists only; if that is level
-too, the island's ladder decides and the higher reputation wins; a draw only if the
-ladder is flat. See `juryTieOptions` in the voting module. **Claude's proposal,
-21 December 2026, for Les to confirm.** The PRD still has the question open.
+a no-show. The jurors vote again between the tied finalists only. If that is level
+too, the tied finalists throw a dice and the larger number wins; level throws go
+again until somebody is ahead. Every throw is shown on the winner screen. See
+`juryTieOptions` and `throwDice` in the voting module. **Les's call, 21 December 2026.**
 
 ## Public interface
 
@@ -77,4 +77,3 @@ Challenge engine, Voting, Game core, Host
 
 ## Still open
 
-- The tied jury rule above, for Les to confirm.

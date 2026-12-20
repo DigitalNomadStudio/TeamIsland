@@ -12,7 +12,7 @@
  * tie. See docs/exile-island.md.
  */
 import { ballotsForRound, tally, type SettleOptions } from "./council";
-import type { Council, CouncilOutcome, JuryOutcome, JurySeat, TallyLine } from "./types";
+import type { Council, CouncilOutcome, DiceThrow, JuryOutcome, JurySeat, TallyLine } from "./types";
 
 export interface JurySeatsArgs {
   /** Everybody in the season. Only the jurors are picked out. */
@@ -121,40 +121,40 @@ function describe(winnerId: string | undefined, lines: TallyLine[]): string {
  * How a live jury vote separates a tie, as the finale runs it.
  *
  * A jury of three finalists can still tie (seven votes, 3-3-1), and so can a
- * jury with somebody who did not vote. A season has to end, so the live finale
- * does what a council does, the other way up: the jurors vote again between the
- * tied finalists only, and if that is level too, the island's ladder decides and
- * the HIGHER reputation wins. A draw only if the ladder is flat as well.
+ * jury with somebody who did not vote. A season has to end. Les's call, 21
+ * December 2026: the jurors vote again between the tied finalists only, and if
+ * that is level too the tied finalists throw a dice. The larger number wins, and
+ * they keep throwing until somebody is ahead.
  *
- * Done by handing `settleCouncil` the reputations negated, so its "lowest goes"
- * crowns the highest. The jurors are never candidates, so on a revote all of them
- * vote again, which is what a jury revote should be.
- *
- * Claude's proposal of 21 December 2026, for Les to confirm. See README.md.
+ * The jurors are never candidates, so on a revote all of them vote again, which
+ * is what a jury revote should be. The dice are seeded from the council, so the
+ * throws can be replayed and checked.
  */
 export function juryTieOptions(options: SettleOptions = {}): SettleOptions {
-  return {
-    ...options,
-    rule: "revote-then-reputation",
-    players: options.players?.map((p) => ({ id: p.id, reputation: -p.reputation })),
-  };
+  return { ...options, rule: "revote-then-dice" };
+}
+
+/** The throws, in words: "Ana 4, Ben 4. Again: Ana 2, Ben 5." */
+export function diceWords(throws: DiceThrow[], nameOf: (id: string) => string): string {
+  return throws
+    .map((t, i) => `${i === 0 ? "" : "Again: "}${t.rolls.map((r) => `${nameOf(r.playerId)} ${r.roll}`).join(", ")}.`)
+    .join(" ");
 }
 
 /** What the screen says about a settled jury count. Never mentions a torch. */
-export function jurySummary(outcome: Pick<CouncilOutcome, "outIds" | "tally" | "needsRevote" | "tieBreak">): string {
+export function jurySummary(outcome: Pick<CouncilOutcome, "outIds" | "tally" | "needsRevote" | "tieBreak" | "dice">): string {
   if (outcome.needsRevote) {
     return "The jury is level. The jurors vote again, between the tied finalists only.";
   }
   if (outcome.outIds.length === 0) return "The jury could not separate them.";
   const counts = outcome.tally.filter((l) => l.votes > 0).map((l) => l.votes);
   const spread = counts.length > 1 ? `${counts[0]} votes to ${counts[1]}. ` : counts.length === 1 ? "Every vote. " : "";
-  const how =
-    outcome.tieBreak === "reputation"
-      ? "The jury was level, so the island's ladder settled it. "
-      : outcome.tieBreak === "draw"
-        ? "The jury was level and so was the ladder, so it went to a draw. "
-        : "";
-  return `${spread}${how}The season belongs to them.`;
+  if (outcome.tieBreak === "dice") {
+    const throws = outcome.dice?.length ?? 1;
+    const how = throws === 1 ? "so the finalists threw the dice" : `so the finalists threw the dice, ${throws} times`;
+    return `${spread}The jury was level twice, ${how}. The highest number wins the season.`;
+  }
+  return `${spread}The season belongs to them.`;
 }
 
 /**

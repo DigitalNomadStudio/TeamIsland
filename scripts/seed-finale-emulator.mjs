@@ -7,6 +7,9 @@
  *   node scripts/seed-finale-emulator.mjs          seed it, finale not open yet
  *   node scripts/seed-finale-emulator.mjs words    Ben and Cal say their word to the jury
  *   node scripts/seed-finale-emulator.mjs jury     four jurors vote, leaving Ned to vote on screen
+ *   node scripts/seed-finale-emulator.mjs tie      four jurors split 2 to 2 between Ana and Ben, in
+ *                                                  whichever round is open; press "Read the votes
+ *                                                  now". Twice, and the dice settle it.
  *
  * Sign in as org@example.test to run it, ana@example.test to be a finalist, or
  * ned@example.test to be the last juror. Emulator only: it refuses to run without
@@ -134,5 +137,24 @@ async function jury() {
   console.log("Four jury votes in. Ned's is the last.");
 }
 
+/** Four jurors split 2 to 2 between Ana and Ben in the round that is open. Ned stays out. */
+async function tie() {
+  const live = (await db.doc(`seasons/${SEASON}/councils/finale`).get()).data();
+  if (!live) throw new Error("Open the jury vote first.");
+  const round = live.council.revoteRound ?? 0;
+  const picks = { jo: "ana", kim: "ana", lee: "ben", max: "ben" };
+  for (const [voterId, candidateId] of Object.entries(picks)) {
+    await db.doc(`seasons/${SEASON}/councils/finale/votes/${round}-${voterId}`).set({
+      councilId: "finale",
+      voterId,
+      candidateId,
+      castAt: new Date().toISOString(),
+      round,
+    });
+  }
+  await db.doc(`seasons/${SEASON}/finale/state`).set({ votesIn: 4 }, { merge: true });
+  console.log(`Round ${round}: 2 to 2 between Ana and Ben. Press "Read the votes now".`);
+}
+
 const step = process.argv[2];
-await (step === "words" ? words() : step === "jury" ? jury() : seed());
+await (step === "words" ? words() : step === "jury" ? jury() : step === "tie" ? tie() : seed());

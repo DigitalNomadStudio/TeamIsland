@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { castBallot, checkBallot } from "../council";
-import { juryIsOdd, jurySeats, juryWarning, openJuryCouncil, settleJury } from "../jury";
+import { castBallot, checkBallot, settleCouncil, throwDice } from "../council";
+import { diceWords, juryIsOdd, jurySeats, juryTieOptions, jurySummary, juryWarning, openJuryCouncil, settleJury } from "../jury";
 import type { Council, JurySeat } from "../types";
 
 const AT = "2027-03-24T20:00:00.000Z";
@@ -338,5 +338,67 @@ describe("three finalists reopen the tie the odd seat was meant to close", () =>
   it("warns nobody about it yet, which is the gap", () => {
     const { players, exileChampionId } = classicSeason();
     expect(juryWarning(jurySeats({ players, exileChampionId }), 3)).toBeNull();
+  });
+});
+
+describe("the dice, for a jury level after its revote", () => {
+  it("only the tied throw, the larger number wins, and level throws go again", () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const { picked, throws } = throwDice(["c", "a", "b"], 1, seed);
+      expect(picked).toHaveLength(1);
+      expect(throws.length).toBeGreaterThan(0);
+      for (const r of throws.flatMap((t) => t.rolls)) {
+        expect(r.roll).toBeGreaterThanOrEqual(1);
+        expect(r.roll).toBeLessThanOrEqual(6);
+      }
+      // Each throw after the first is only those level at the top of the one before.
+      throws.slice(1).forEach((t, i) => {
+        const before = throws[i].rolls;
+        const top = Math.max(...before.map((r) => r.roll));
+        expect(t.rolls.map((r) => r.playerId)).toEqual(before.filter((r) => r.roll === top).map((r) => r.playerId));
+      });
+      const last = throws.at(-1)!.rolls;
+      const top = Math.max(...last.map((r) => r.roll));
+      expect(last.filter((r) => r.roll === top).map((r) => r.playerId)).toEqual(picked);
+    }
+  });
+
+  it("throws the same way every time from the same council, so it can be checked", () => {
+    expect(throwDice(["a", "b"], 1, 42)).toEqual(throwDice(["b", "a"], 1, 42));
+  });
+
+  it("goes again at least sometimes, and nobody wins more than their share", () => {
+    const wins = { a: 0, b: 0 };
+    let again = 0;
+    for (let seed = 1; seed <= 600; seed++) {
+      const { picked, throws } = throwDice(["a", "b"], 1, seed);
+      wins[picked[0] as "a" | "b"]++;
+      if (throws.length > 1) again++;
+    }
+    expect(again).toBeGreaterThan(50);
+    expect(wins.a).toBeGreaterThan(220);
+    expect(wins.b).toBeGreaterThan(220);
+  });
+
+  it("settles a jury revote that is still level, and says so", () => {
+    const council: Council = {
+      ...openJuryCouncil({ id: "finale", seasonId: "s", period: 9, at: "2027-04-01T09:00:00.000Z", finalistIds: ["a", "b"], seats: [{ playerId: "j1" }, { playerId: "j2" }] as JurySeat[] }),
+      status: "revote",
+      revoteRound: 1,
+      revoteCandidateIds: ["a", "b"],
+      revoteSlots: 1,
+      settledOutIds: [],
+      ballots: [
+        { councilId: "finale", voterId: "j1", candidateId: "a", round: 1, castAt: "2027-04-01T09:01:00.000Z" },
+        { councilId: "finale", voterId: "j2", candidateId: "b", round: 1, castAt: "2027-04-01T09:01:00.000Z" },
+      ],
+    };
+    const outcome = settleCouncil(council, juryTieOptions({ seed: 5 }));
+    expect(outcome.tieBreak).toBe("dice");
+    expect(outcome.outIds).toHaveLength(1);
+    expect(jurySummary(outcome)).toMatch(/threw the dice/);
+    expect(diceWords([{ rolls: [{ playerId: "a", roll: 4 }, { playerId: "b", roll: 4 }] }, { rolls: [{ playerId: "a", roll: 2 }, { playerId: "b", roll: 5 }] }], (id) => id.toUpperCase())).toBe(
+      "A 4, B 4. Again: A 2, B 5.",
+    );
   });
 });
