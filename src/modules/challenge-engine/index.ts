@@ -82,6 +82,7 @@ export {
   treasureWinner,
   type TreasureMap,
 } from "./treasure";
+export { SHELL_DIGS, dealBandanas, shellHunt, type BandanaColour, type Find } from "./shells";
 export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";
 export {

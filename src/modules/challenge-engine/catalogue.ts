@@ -947,6 +947,45 @@ const buriedTreasure: Challenge = {
   },
 };
 
+/**
+ * A108. Les's idea, 20 December 2026: the first thing in a season, and how everybody lands in a
+ * tribe. The Try it page has nineteen pretend players. Seasons still split the old ways until
+ * the server can hold the deal.
+ */
+const shellDig: Challenge = {
+  id: "A108",
+  trial: true,
+  opensSeason: true,
+  packIds: [CORE_PACK_ID],
+  familyId: "shell-dig",
+  name: "Shell Dig",
+  type: "social",
+  kinds: [],
+  format: "shell-dig",
+  // Never scored. Every challenge has to say something here.
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "progress",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  openForHours: 24,
+  minutes: { typical: 2 },
+  players: { min: 4 },
+  units: ["week"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  copy: {
+    drop: "Welcome to the island. There's a shell on this beach with your name on it. Find it, and you'll find your tribe.",
+    brief: "Dig around the beach until you find the shell with your name on it. Crack it open. The bandana inside is your tribe.",
+    proof: "Nothing to prove. The bandana is yours.",
+    recap: "Have a good look at your tribe. Now have a good look at the other lot. You'll be seeing plenty of them.",
+  },
+};
+
 /** Held back until a child-safety adviser has approved them. Not in the catalogue, so no season can find one. */
 export const JUNIOR_CHALLENGES: Challenge[] = [farawayFriendsJunior];
 
@@ -974,6 +1013,7 @@ export const CATALOGUE: Challenge[] = [
   readTheRoom,
   farawayFriends,
   buriedTreasure,
+  shellDig,
   ...(JUNIOR_APPROVED ? JUNIOR_CHALLENGES : []),
 ];
 

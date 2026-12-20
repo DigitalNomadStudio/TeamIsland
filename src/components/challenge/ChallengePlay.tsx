@@ -41,6 +41,7 @@ import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
 import { CarryTheFire } from "./surfaces/CarryTheFire";
 import { BuriedTreasure } from "./treasure/BuriedTreasure";
+import { ShellDig } from "./shells/ShellDig";
 import { BuildTheBridges } from "./surfaces/BuildTheBridges";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
@@ -91,7 +92,7 @@ export interface LivePlay {
 /** Standing in for live reads from the other phones. */
 const RIVALS = ["Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf"];
 /** These explain themselves on the next screen, with a picture or by having a go. */
-const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges", "treasure-dig"];
+const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges", "treasure-dig", "shell-dig"];
 /** The harder ones, where each player gets a board of their own and the quickest wins. */
 const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges"];
 const ME = "you";
@@ -144,7 +145,7 @@ export function ChallengePlay({
   const [wall, setWall] = useState<WallResult | null>(null);
   const [rivals, setRivals] = useState<Record<string, number>>({});
 
-  const onCouncilDay = challenge.kinds.length === 0;
+  const onCouncilDay = challenge.kinds.length === 0 && !challenge.opensSeason;
   const instance = live?.instance ?? openInstance({
     id: `demo-${challenge.id}`,
     seasonId: "demo",
@@ -166,7 +167,7 @@ export function ChallengePlay({
   const takenAt = live
     ? (startedAt ?? instance.opensAt)
     : new Date((Date.parse(instance.opensAt) + Date.parse(instance.deadlineAt)) / 2).toISOString();
-  const step = live?.step ?? (onCouncilDay ? "Week 3 · Council day" : "Week 3 · Immunity");
+  const step = live?.step ?? (challenge.opensSeason ? "Day 1 · The first challenge" : onCouncilDay ? "Week 3 · Council day" : "Week 3 · Immunity");
 
   function begin() {
     if (live) setStartedAt(new Date().toISOString());
@@ -394,7 +395,7 @@ function Surface({
   const twistId = challenge.twists.find((t) => t.text === twist)?.id;
 
   // Made of the other players, and only the pretend ones are wired up so far.
-  if (live && ["peer-quiz", "caption", "allocation", "treasure-dig"].includes(challenge.format)) {
+  if (live && ["peer-quiz", "caption", "allocation", "treasure-dig", "shell-dig"].includes(challenge.format)) {
     return (
       <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
         This one needs the whole group, and it isn&apos;t ready for a real season yet.
@@ -461,6 +462,8 @@ function Surface({
       );
     case "treasure-dig":
       return <BuriedTreasure seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
+    case "shell-dig":
+      return <ShellDig seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     case "far-photo":
       return far ? <FarLink far={far} /> : <FarDemo seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     default:

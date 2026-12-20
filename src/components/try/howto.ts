@@ -183,4 +183,15 @@ export const HOW_TO: Record<string, HowTo> = {
     win: "First tribe to find every bag. If nobody does, the most bags wins.",
     worthKnowing: "Your tribe and the other tribe are pretend here, and some of yours don't know east from west. In a real season it runs for a full day.",
   },
+  A108: {
+    time: "About 2 min",
+    idea: "The first thing in a season. There's a shell on the beach with your name on it, and your tribe is inside.",
+    steps: [
+      "Tap the sand to dig. Keep going until you find your shell.",
+      "Somebody else's shell won't open for you.",
+      "Crack yours open. A red or a blue bandana is your tribe. Keep it quiet until everybody has dug.",
+    ],
+    win: "Nobody wins this one. It sorts everybody into two tribes.",
+    worthKnowing: "The other 19 players are pretend here. In a real season you'd have a day to dig, and both tribes would go up on everybody's phone at once.",
+  },
 };

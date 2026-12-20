@@ -11,6 +11,7 @@ import { HUNT_FRAMES, HuntShow } from "./HuntShow";
 import { LIGHTS_FRAMES, LightsShow } from "./LightsShow";
 import { MARK_FRAMES, MarkShow } from "./MarkShow";
 import { ROPE_FRAMES, RopeShow } from "./RopeShow";
+import { SHELL_FRAMES, ShellShow } from "./ShellShow";
 import { STEADY_FRAMES, SteadyShow } from "./SteadyShow";
 import { TARGET_FRAMES, TargetShow } from "./TargetShow";
 import { TREASURE_FRAMES, TreasureShow } from "./TreasureShow";
@@ -47,6 +48,7 @@ const SHOWS: Record<string, Show> = {
   A105: { frames: ROPE_FRAMES, draw: (at) => <RopeShow frame={ROPE_FRAMES[at]} /> },
   A106: { frames: BRIDGE_FRAMES, draw: (at) => <BridgeShow frame={BRIDGE_FRAMES[at]} /> },
   A107: { frames: TREASURE_FRAMES, draw: (at) => <TreasureShow frame={TREASURE_FRAMES[at]} /> },
+  A108: { frames: SHELL_FRAMES, draw: (at) => <ShellShow frame={SHELL_FRAMES[at]} /> },
   A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} />, open: true },
 };
 
