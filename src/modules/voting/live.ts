@@ -23,6 +23,7 @@ import {
   settleCouncil,
   type SettleOptions,
 } from "./council";
+import { juryTieOptions, jurySummary } from "./jury";
 import type {
   Ballot,
   BallotCheck,
@@ -270,8 +271,11 @@ export function advanceLive(
     return { live: next, changed: next !== live };
   }
 
-  const outcome = settleCouncil(council, { ...options, seed: options.seed ?? live.seed });
-  const read = readOutcome(outcome);
+  // The jury crowns somebody, so a tie goes the other way up. See juryTieOptions.
+  const isJury = council.kind === "jury";
+  const settleWith = isJury ? juryTieOptions(options) : options;
+  const outcome = settleCouncil(council, { ...settleWith, seed: options.seed ?? live.seed });
+  const read = isJury ? { ...readOutcome(outcome), summary: jurySummary(outcome) } : readOutcome(outcome);
   const rounds = [...next.rounds, { round, revealed: next.reveal?.revealed ?? [], outcome: read }];
 
   if (outcome.needsRevote) {

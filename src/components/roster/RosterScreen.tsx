@@ -227,6 +227,9 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
         <Link href={`/season/${seasonId}/exile`} className="text-gold underline">
           Exile Island
         </Link>
+        <Link href={`/season/${seasonId}/finale`} className="text-gold underline">
+          The finale
+        </Link>
       </p>
 
       {/* Stuck to the top, because the button that caused it can be a long way down. */}

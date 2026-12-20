@@ -248,6 +248,14 @@ service cloud.firestore {
         }
       }
 
+      match /finale/{docId} {
+        // The finale as it stands: who is in it, their words to the jury, how
+        // many jurors have voted (a count, never who) and, at the end, the
+        // winner. The votes themselves are under councils/finale/votes, above.
+        allow read: if isPlayer(seasonId) || isOrganiser(seasonId);
+        allow write: if false; // The server only.
+      }
+
       match /payments/{paymentId} {
         // Written by Stripe webhooks through a Cloud Function only.
         allow read: if isOrganiser(seasonId) ||

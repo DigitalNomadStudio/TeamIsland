@@ -11,8 +11,8 @@
  * That last seat is not a courtesy — it is what makes the jury odd, so it cannot
  * tie. See docs/exile-island.md.
  */
-import { ballotsForRound, tally } from "./council";
-import type { Council, JuryOutcome, JurySeat, TallyLine } from "./types";
+import { ballotsForRound, tally, type SettleOptions } from "./council";
+import type { Council, CouncilOutcome, JuryOutcome, JurySeat, TallyLine } from "./types";
 
 export interface JurySeatsArgs {
   /** Everybody in the season. Only the jurors are picked out. */
@@ -118,9 +118,48 @@ function describe(winnerId: string | undefined, lines: TallyLine[]): string {
 }
 
 /**
- * Who won. No revote and no draw: a jury that ties is a fault to report, not a
- * thing to resolve with a shuffle, because the seat that stops it tying is a
- * rule somebody can see.
+ * How a live jury vote separates a tie, as the finale runs it.
+ *
+ * A jury of three finalists can still tie (seven votes, 3-3-1), and so can a
+ * jury with somebody who did not vote. A season has to end, so the live finale
+ * does what a council does, the other way up: the jurors vote again between the
+ * tied finalists only, and if that is level too, the island's ladder decides and
+ * the HIGHER reputation wins. A draw only if the ladder is flat as well.
+ *
+ * Done by handing `settleCouncil` the reputations negated, so its "lowest goes"
+ * crowns the highest. The jurors are never candidates, so on a revote all of them
+ * vote again, which is what a jury revote should be.
+ *
+ * Claude's proposal of 21 December 2026, for Les to confirm. See README.md.
+ */
+export function juryTieOptions(options: SettleOptions = {}): SettleOptions {
+  return {
+    ...options,
+    rule: "revote-then-reputation",
+    players: options.players?.map((p) => ({ id: p.id, reputation: -p.reputation })),
+  };
+}
+
+/** What the screen says about a settled jury count. Never mentions a torch. */
+export function jurySummary(outcome: Pick<CouncilOutcome, "outIds" | "tally" | "needsRevote" | "tieBreak">): string {
+  if (outcome.needsRevote) {
+    return "The jury is level. The jurors vote again, between the tied finalists only.";
+  }
+  if (outcome.outIds.length === 0) return "The jury could not separate them.";
+  const counts = outcome.tally.filter((l) => l.votes > 0).map((l) => l.votes);
+  const spread = counts.length > 1 ? `${counts[0]} votes to ${counts[1]}. ` : counts.length === 1 ? "Every vote. " : "";
+  const how =
+    outcome.tieBreak === "reputation"
+      ? "The jury was level, so the island's ladder settled it. "
+      : outcome.tieBreak === "draw"
+        ? "The jury was level and so was the ladder, so it went to a draw. "
+        : "";
+  return `${spread}${how}The season belongs to them.`;
+}
+
+/**
+ * Who won, on one count. No revote and no draw: a jury that ties is reported, not
+ * resolved. The live finale, which has to finish, goes on to `juryTieOptions`.
  */
 export function settleJury(council: Council): JuryOutcome {
   const cast = ballotsForRound(council, 0);

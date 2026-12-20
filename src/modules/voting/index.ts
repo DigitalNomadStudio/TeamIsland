@@ -21,6 +21,8 @@ export {
   juryWarning,
   openJuryCouncil,
   settleJury,
+  juryTieOptions,
+  jurySummary,
 } from "./jury";
 export type { JurySeatsArgs, OpenJuryArgs } from "./jury";
 export {
