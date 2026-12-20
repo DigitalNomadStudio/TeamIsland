@@ -2,8 +2,9 @@
  * Buried Treasure: where the bags are, what a dig tells you, and which tribe won.
  *
  * Les's idea, 20 December 2026. Tribe against tribe over a full day. Everybody gets three
- * digs, one each in the morning, at lunch and at night, and a dig says how far it is to the
- * nearest bag. One tribe's digs all go on one map.
+ * digs, one each in the morning, at lunch and at night. A dig tells the digger, and nobody
+ * else, how far away the nearest bag is and in which direction. They can't dig it themselves,
+ * so it only comes up if they tell somebody who can.
  *
  * Pure and seeded. No clock reads.
  */
@@ -21,9 +22,14 @@ export const DIGS_EACH = 3;
 export const DIG_HOURS = [0, 4, 11];
 export const TREASURE_HOURS = 24;
 
-/** Squares per dig and digs per bag. Set by playing it out: a good tribe gets there on its last few digs. */
-const SQUARES_PER_DIG = 4.4;
-const DIGS_PER_BAG = 2.25;
+/**
+ * Squares per dig and digs per bag. Two bags for every three digs, so a tribe has to find one with
+ * every single dig to be done before the night ones land.
+ */
+const SQUARES_PER_DIG = 3.6;
+const DIGS_PER_BAG = 1.5;
+/** Any more of the map than this and there is nowhere left to bury them apart. */
+const MOST_OF_MAP = 0.3;
 
 /** Moves between two squares, going up, down, left and right. */
 export function squaresApart(map: Pick<TreasureMap, "columns">, a: number, b: number): number {
@@ -35,14 +41,14 @@ export function squaresApart(map: Pick<TreasureMap, "columns">, a: number, b: nu
 export function treasureMap(seed: string, digs: number): TreasureMap {
   const rand = mulberry32(seedFrom(`treasure:${seed}`));
   const side = Math.min(10, Math.max(6, Math.round(Math.sqrt(digs * SQUARES_PER_DIG))));
-  const wanted = Math.max(2, Math.round(digs / DIGS_PER_BAG));
+  const wanted = Math.min(Math.floor(side * side * MOST_OF_MAP), Math.round(digs / DIGS_PER_BAG));
   for (;;) {
     const map: TreasureMap = { columns: side, rows: side, bags: [] };
     // A few tries for each bag, then start the map again, so it can't paint itself into a corner.
     for (let tries = 0; tries < wanted * 20 && map.bags.length < wanted; tries++) {
       const at = Math.floor(rand() * side * side);
-      // Not side by side, so finding one never gives away the next.
-      if (map.bags.every((b) => squaresApart(map, at, b) > 2)) map.bags.push(at);
+      // Not side by side, so the next one always takes a message.
+      if (map.bags.every((b) => squaresApart(map, at, b) > 1)) map.bags.push(at);
     }
     if (map.bags.length === wanted) return map;
   }
@@ -50,49 +56,80 @@ export function treasureMap(seed: string, digs: number): TreasureMap {
 
 export const bagsFound = (map: TreasureMap, dug: number[]): number => map.bags.filter((b) => dug.includes(b)).length;
 
-/**
- * How far a hole is from the nearest bag still in the ground. Nothing at a bag that has been
- * dug up, and null once they all have. It is worked out fresh each time, so when a bag comes
- * up every number on the map moves on to the next one and none of them is ever out of date.
- */
-export function bagIsAway(map: TreasureMap, hole: number, dug: number[]): number | null {
-  if (map.bags.includes(hole)) return 0;
-  const left = map.bags.filter((b) => !dug.includes(b));
-  return left.length === 0 ? null : Math.min(...left.map((b) => squaresApart(map, hole, b)));
+export type Way = "north" | "north-east" | "east" | "south-east" | "south" | "south-west" | "west" | "north-west";
+
+export interface Clue {
+  away: number;
+  way: Way;
+  /** Every square that far off in that direction and not dug yet. A bag is under at least one. */
+  squares: number[];
 }
 
-/** The squares a hole is pointing at: every one that far away and not dug yet. A bag is under at least one. */
-export function pointsAt(map: TreasureMap, hole: number, dug: number[]): number[] {
-  const away = bagIsAway(map, hole, dug);
-  if (!away) return [];
-  return squares(map).filter((s) => !dug.includes(s) && squaresApart(map, hole, s) === away);
+/** The eight directions are the four plain ones and everything in between them. */
+function wayTo(columns: number, from: number, to: number): Way {
+  const across = Math.sign((to % columns) - (from % columns));
+  const down = Math.sign(Math.floor(to / columns) - Math.floor(from / columns));
+  const upDown = ["north", "", "south"][down + 1];
+  const leftRight = ["west", "", "east"][across + 1];
+  return [upDown, leftRight].filter(Boolean).join("-") as Way;
+}
+
+/** What the digger is told: the nearest bag still in the ground. Null once they are all up. */
+export function clueFrom(map: TreasureMap, hole: number, dug: number[]): Clue | null {
+  const left = map.bags.filter((b) => !dug.includes(b));
+  if (left.length === 0) return null;
+  const nearest = left.reduce((a, b) => (squaresApart(map, hole, b) < squaresApart(map, hole, a) ? b : a));
+  const away = squaresApart(map, hole, nearest);
+  const way = wayTo(map.columns, hole, nearest);
+  return {
+    away,
+    way,
+    squares: squares(map).filter((s) => !dug.includes(s) && squaresApart(map, hole, s) === away && wayTo(map.columns, hole, s) === way),
+  };
+}
+
+/** Squares somebody named, and how many digs had been made when they named them. */
+export interface Tip {
+  squares: number[];
+  after: number;
+}
+
+/** What is left of a tip. Nothing, once a bag has come up from it. */
+export function stillOpen(map: TreasureMap, tip: Tip, dug: number[]): number[] {
+  if (dug.slice(tip.after).some((s) => tip.squares.includes(s) && map.bags.includes(s))) return [];
+  return tip.squares.filter((s) => !dug.includes(s));
 }
 
 const squares = (map: TreasureMap): number[] => Array.from({ length: map.columns * map.rows }, (_, i) => i);
 
+/** What a square is called, the way anybody would type it: D7 is four across and seven down. */
+export const squareName = (map: Pick<TreasureMap, "columns">, at: number): string =>
+  `${String.fromCharCode(65 + (at % map.columns))}${Math.floor(at / map.columns) + 1}`;
+
 /**
- * Where a pretend player digs: somewhere the numbers don't rule out, and more often than not
- * somewhere several of them point at. `sense` is how often they stop to work it out.
+ * Where a pretend player digs: a square that as many of their tribe's tips as possible agree
+ * on. `heard` is how often they read the messages first, and otherwise they dig anywhere.
  */
-export function pretendDig(map: TreasureMap, dug: number[], seed: string, sense: number): number {
+export function pretendDig(map: TreasureMap, dug: number[], tips: number[][], seed: string, heard: number): number {
   const rand = mulberry32(seedFrom(`dig:${seed}:${dug.length}`));
-  const holes = dug.map((h) => ({ h, away: bagIsAway(map, h, dug) })).filter((x) => x.away);
-  const open = squares(map).filter((s) => !dug.includes(s));
-  const could = open.filter((s) => holes.every(({ h, away }) => squaresApart(map, h, s) >= (away as number)));
-  const from = could.length > 0 ? could : open;
-  const any = from[Math.floor(rand() * from.length)];
-  if (rand() > sense) return any;
-  const pointed = (s: number) => holes.filter(({ h, away }) => squaresApart(map, h, s) === away).length;
-  const best = Math.max(...from.map(pointed));
-  const top = from.filter((s) => pointed(s) === best);
-  return top[Math.floor(rand() * top.length)];
+  const told = rand() < heard ? [...new Set(tips.flat())] : [];
+  const named = (s: number) => tips.filter((t) => t.includes(s)).length;
+  const most = Math.max(0, ...told.map(named));
+  const from = told.length > 0 ? told.filter((s) => named(s) === most) : squares(map).filter((s) => !dug.includes(s));
+  return from[Math.floor(rand() * from.length)];
 }
 
-/** One tribe's day: what it had found after each dig. */
-export function pretendTribe(map: TreasureMap, digs: number, seed: string, sense: number): number[] {
+/** One tribe's day, each player digging in turn: what it had found after each dig. */
+export function pretendTribe(map: TreasureMap, players: number, seed: string, heard: number): number[] {
   const dug: number[] = [];
-  return Array.from({ length: digs }, () => {
-    if (bagsFound(map, dug) < map.bags.length) dug.push(pretendDig(map, dug, seed, sense));
+  const tips: Tip[] = [];
+  return Array.from({ length: players * DIGS_EACH }, (_, i) => {
+    if (bagsFound(map, dug) < map.bags.length) {
+      // Nobody digs their own clue.
+      const others = tips.filter((_, d) => d % players !== i % players).map((t) => stillOpen(map, t, dug));
+      dug.push(pretendDig(map, dug, others, seed, heard));
+      tips.push({ squares: clueFrom(map, dug[i], dug)?.squares ?? [], after: i + 1 });
+    }
     return bagsFound(map, dug);
   });
 }
