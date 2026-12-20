@@ -698,9 +698,13 @@ const untangleTheRopes: Challenge = {
 /**
  * A106. The third of the harder ones. Les's call, 19 December 2026. The one to think about,
  * where the ropes are the one to drag about. The same terms as the other two.
+ *
+ * Put aside on 20 December 2026. Les played it twice, the second time with practice taps and
+ * numbers that count down, and still couldn't tell what it wanted.
  */
 const buildTheBridges: Challenge = {
   id: "A106",
+  setAside: true,
   packIds: [CORE_PACK_ID],
   familyId: "bridges",
   name: "Build the Bridges",
