@@ -403,9 +403,8 @@ export const HOST_DUTIES: HostDuty[] = [
     ],
     fallback: "The jury has voted. First vote.",
     blockedBy:
-      "How a tied jury vote resolves when there are three finalists. An odd jury " +
-      "cannot tie in a head to head, which is what the PRD settled, but seven votes " +
-      "split 3-3-1 ties two of them. See src/modules/voting/README.md",
+      "Les to confirm how a tied jury resolves. The live finale revotes between the " +
+      "tied, then the higher reputation wins. See src/modules/finale-sponsors/README.md",
   },
   {
     id: "winner-reveal",

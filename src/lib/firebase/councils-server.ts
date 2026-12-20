@@ -25,6 +25,7 @@ import {
   type LiveCouncil,
 } from "@/modules/voting";
 import { getChallenge, isPastDeadline, settleWeek, type PlayedChallenge, type WeekResult } from "@/modules/challenge-engine";
+import { crown, type Finale } from "@/modules/finale-sponsors";
 import { inPlayWithTribes, instanceEntries, seasonInstances } from "./challenges-server";
 import { paths } from "./collections";
 
@@ -139,7 +140,10 @@ export async function tickSeason(
     !(await db.collection(paths.councils(seasonId)).where("council.period", "==", due.index).limit(1).get())
       .empty;
 
-  if (due?.council && due.council.eliminations > 0 && !alreadyOpen) {
+  // Once the finale is open no tribal council opens, whatever the calendar says.
+  const finaleOn = season.status === "final" || season.status === "complete";
+
+  if (due?.council && due.council.eliminations > 0 && !alreadyOpen && !finaleOn) {
     const council = due.council;
     await beforeOpening?.();
     const week = await weekResultFor(db, season, due.index, nowMs);
@@ -196,11 +200,36 @@ async function advanceOne(db: Firestore, season: Season, councilId: string, nowM
     const players = (await tx.get(db.collection(paths.players(season.id)))).docs.map(
       (d) => d.data() as Player,
     );
+    // The jury vote crowns somebody instead of sending them out. Read before any write.
+    const isJury = live.council.kind === "jury";
+    const finaleSnap = isJury ? await tx.get(db.doc(paths.finale(season.id))) : null;
     const result = advanceLive(live, ballots, nowMs, {
       players: players.map((p) => ({ id: p.id, reputation: p.reputation })),
     });
     if (!result.changed) return [];
     tx.set(ref, result.live);
+
+    if (isJury) {
+      if (!finaleSnap?.exists) return [];
+      const finale = finaleSnap.data() as Finale;
+      const winnerId = result.settledOutIds?.[0];
+      if (winnerId) {
+        const crowned = crown(finale, winnerId, nowMs);
+        tx.set(db.doc(paths.finale(season.id)), crowned.finale);
+        for (const { playerId, status } of crowned.statuses) {
+          tx.set(db.doc(paths.player(season.id, playerId)), { status }, { merge: true });
+        }
+        tx.set(
+          db.doc(paths.season(season.id)),
+          { status: "complete", updatedAt: new Date(nowMs).toISOString() },
+          { merge: true },
+        );
+      } else if (result.live.council.revoteRound !== live.council.revoteRound) {
+        // A revote: nobody has voted in it yet.
+        tx.set(db.doc(paths.finale(season.id)), { votesIn: 0 }, { merge: true });
+      }
+      return [];
+    }
 
     if (result.settledOutIds) {
       const period = live.council.period;

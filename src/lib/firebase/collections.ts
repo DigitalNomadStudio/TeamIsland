@@ -17,6 +17,7 @@ export const COLLECTIONS = {
   idols: "idols",
   councils: "councils",
   votes: "votes", // councils/{councilId}/votes
+  finale: "finale", // one document, "state": the finale as everybody may read it
   sponsors: "sponsors",
   prizes: "prizes",
   collages: "collages",
@@ -47,5 +48,6 @@ export const paths = {
   messages: (seasonId: string, chatId: string) => `${paths.chats(seasonId)}/${chatId}/${COLLECTIONS.messages}`,
   councils: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.councils}`,
   votes: (seasonId: string, councilId: string) => `${paths.councils(seasonId)}/${councilId}/${COLLECTIONS.votes}`,
+  finale: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.finale}/state`,
   payments: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.payments}`,
 } as const;

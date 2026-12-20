@@ -501,7 +501,7 @@
     "about": "The winner reveal, in the room or on every phone, and the sponsors' prizes.",
     "mvp": true,
     "milestone": "Winner reveal screen",
-    "done": false
+    "done": true
   },
   {
     "component": "finale",
@@ -509,7 +509,7 @@
     "about": "The winner reveal, in the room or on every phone, and the sponsors' prizes.",
     "mvp": true,
     "milestone": "Remote finale with live jury",
-    "done": false
+    "done": true
   },
   {
     "component": "finale",

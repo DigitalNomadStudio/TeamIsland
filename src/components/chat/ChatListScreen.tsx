@@ -116,6 +116,21 @@ export function ChatListScreen({ seasonId }: { seasonId: string }) {
       <div className="mb-4">
         <NotifyButton uid={uid} />
       </div>
+      {/* The last two or three, a jury, and the finale. */}
+      {season.status === "final" ||
+      season.status === "complete" ||
+      (players.some((p) => p.status === "jury") &&
+        players.filter((p) => p.status === "in" || p.status === "finalist").length <= 3) ? (
+        <Link
+          href={`/season/${seasonId}/finale`}
+          className="mb-4 block rounded-xl border border-gold px-4 py-3 transition hover:bg-gold/10"
+        >
+          <span className="block font-display text-xl text-gold">The finale</span>
+          <span className="block text-sm text-mute">
+            {season.status === "complete" ? "Who won, and the jury's count." : "The last ones standing face the jury."}
+          </span>
+        </Link>
+      ) : null}
       {/* Nobody is out there until the first torch goes out. */}
       {players.some((p) => p.status === "exile") ? (
         <Link

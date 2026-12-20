@@ -502,3 +502,48 @@ h3 {
     transform: translateX(var(--from));
   }
 }
+
+/* The finale: the last torch still burning, and the winner coming up to meet it. */
+.finale-glow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  width: 140px;
+  height: 140px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 193 66 / 0.35), transparent 65%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .finale-glow::after {
+    animation: finale-breathe 2.4s ease-in-out infinite alternate;
+  }
+  .finale-rise {
+    animation: finale-rise 0.9s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
+}
+
+@keyframes finale-breathe {
+  from {
+    opacity: 0.6;
+    transform: translateX(-50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+@keyframes finale-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

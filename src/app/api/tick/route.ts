@@ -24,6 +24,7 @@ import { announceWeek } from "@/lib/firebase/week-server";
 import { settleDueCases } from "@/lib/firebase/bunker-server";
 import { settleDueDoors } from "@/lib/firebase/door-server";
 import { settleExile } from "@/lib/firebase/exile-server";
+import { announceFinale } from "@/lib/firebase/finale-server";
 import { deleteOldPhotos, forgetPlaces } from "@/lib/firebase/far-server";
 import { deleteOldTests } from "@/lib/firebase/far-test-server";
 import { getLineWriter } from "@/lib/host/writer-server";
@@ -84,6 +85,8 @@ async function tick(request: Request) {
       const exile = await settleExile(db, sender, doc.id, now);
       const opened = await openDueChallenges(db, doc.id, now);
       const ruled = await settleDueCases(db, sender, doc.id, now, writer);
+      // The finale moves on buttons, not the clock, but the jury vote settles on a beat.
+      await announceFinale(db, sender, doc.id, now);
       report.push({ season: doc.id, ...sent, host: host.spoken, exile, opened, ruled });
     } catch (error) {
       report.push({ season: doc.id, notices: [], phones: 0, errors: [], error: String(error) });

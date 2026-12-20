@@ -77,7 +77,11 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
   useEffect(() => watchPlayers(seasonId, setPlayers), [seasonId]);
   useEffect(() => watchCouncils(seasonId, setCouncils, () => setRefused(true)), [seasonId]);
 
-  const live = pickCouncil(councils, user?.uid);
+  // The jury vote is the finale's, and has its own screen.
+  const live = pickCouncil(
+    councils.filter((c) => c.council.kind !== "jury"),
+    user?.uid,
+  );
   const beat = beatFor(live, clock);
   const roundKey = live ? `${live.council.id}:${live.council.revoteRound}` : null;
 
@@ -159,6 +163,18 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
       clock === null
         ? undefined
         : season.plan.periods.find((p) => p.council && Date.parse(p.council.at) > clock);
+    if (season.status === "final" || season.status === "complete") {
+      return (
+        <Shell step="Tribal council" title="Councils are over">
+          <Note>The last torch has gone out. What is left is the finale.</Note>
+          <p className="mt-4">
+            <Link href={`/season/${seasonId}/finale`} className="text-gold underline">
+              Go to the finale
+            </Link>
+          </p>
+        </Shell>
+      );
+    }
     return (
       <Shell step="Tribal council" title="No council tonight">
         <Note>

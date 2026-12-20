@@ -103,8 +103,11 @@ season whose council closes in a minute so the screen at
 - A no-show is not a vote. Abstentions are reported, never guessed at.
 - Every random step takes a seed, so a reveal order or a draw can be replayed and
   audited.
-- The jury vote has no revote and no draw. A jury that ties is a fault to report,
-  because the seat that stops it tying is a rule somebody can see.
+- `settleJury` on one count has no revote and no draw: it reports a tie. The live
+  finale, which has to end, goes on: `advanceLive` settles a jury council with
+  `juryTieOptions`, so the jurors vote again between the tied finalists and, if
+  still level, the higher reputation wins. Claude's proposal, 21 December 2026,
+  for Les to confirm.
 
 ## Tie-breaks
 
@@ -135,9 +138,9 @@ carries `settledOutIds` and every outcome includes them.
 - **A jury of three finalists can still tie.** The PRD closed "how does a tied jury
   vote resolve" on the grounds that the jury is odd. That is true of a head to head
   and not true of three finalists: seven votes split 3-3-1 ties two of them, and
-  `finalistCount` is a setup choice of 2 or 3. `settleJury` reports it rather than
-  inventing a winner, and `juryWarning` does not mention it, because the rule is not
-  made. Found while building this module, 10 December 2026.
+  `finalistCount` is a setup choice of 2 or 3. Found while building this module,
+  10 December 2026. The live finale now revotes between the tied, then lets the
+  ladder decide (see Decisions above); that is a proposal until Les confirms it.
 - Whether the tie-break rule should be an organiser choice at setup or fixed for
   everybody. It is a parameter today and nothing reads it from the setup screen yet.
 - **How long council stays open.** Voting runs 15 minutes from the council time,
