@@ -71,15 +71,19 @@ export {
 } from "./bridges";
 export {
   DIGS_EACH,
-  bagIsAway,
   bagsFound,
+  clueFrom,
   digsEach,
-  pointsAt,
   pretendDig,
   pretendTribe,
+  squareName,
+  stillOpen,
   treasureMap,
   treasureWinner,
+  type Clue,
+  type Tip,
   type TreasureMap,
+  type Way,
 } from "./treasure";
 export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";

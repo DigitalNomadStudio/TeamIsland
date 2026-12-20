@@ -1,28 +1,34 @@
-import { bagIsAway, type TreasureMap } from "@/modules/challenge-engine";
+import { squareName, type Clue, type TreasureMap, type Way } from "@/modules/challenge-engine";
 
-/** Hot to cold, so the colour says it too. The number is always there for anybody who can't tell them apart. */
-function heat(away: number): string {
-  if (away === 1) return "bg-fire text-night";
-  if (away === 2) return "bg-gold text-night";
-  if (away === 3) return "bg-[#8a7a4a] text-night";
-  return "bg-[#24506b] text-sand";
-}
+export const ARROWS: Record<Way, string> = {
+  north: "↑",
+  "north-east": "↗",
+  east: "→",
+  "south-east": "↘",
+  south: "↓",
+  "south-west": "↙",
+  west: "←",
+  "north-west": "↖",
+};
 
-/** The map, drawn. The challenge and its "Show me" both use it. */
+/** The map, drawn. The challenge and its "Show me" both use it. Every square has its name on it, to say in the chat. */
 export function TreasureGrid({
   map,
   dug,
   lit = [],
   picked,
+  clue,
   showBags = false,
   onTap,
 }: {
   map: TreasureMap;
   dug: number[];
-  /** Where the hole being looked at says a bag could be. */
+  /** Where somebody says a bag could be. */
   lit?: number[];
-  /** The square about to be dug, or the hole being looked at. */
+  /** The square about to be dug, or sent to somebody. */
   picked?: number;
+  /** What your own hole told you. Nobody else's is on your map. */
+  clue?: { hole: number } & Pick<Clue, "away" | "way">;
   /** Once it's over: where the ones nobody found were. */
   showBags?: boolean;
   onTap?: (square: number) => void;
@@ -31,31 +37,32 @@ export function TreasureGrid({
     <div className="grid gap-0.5 rounded-2xl border border-edge bg-[#24506b]/40 p-1.5" style={{ gridTemplateColumns: `repeat(${map.columns}, minmax(0, 1fr))` }}>
       {Array.from({ length: map.columns * map.rows }, (_, at) => {
         const open = dug.includes(at);
-        const away = open ? bagIsAway(map, at, dug) : null;
         const bag = map.bags.includes(at);
-        const look = !open
-          ? lit.includes(at)
-            ? "bg-sand ring-2 ring-inset ring-gold"
-            : "bg-[#6b5836]"
-          : bag
-            ? "bg-night ring-2 ring-inset ring-gold"
-            : away === null
-              ? "bg-night"
-              : heat(away);
-        const what = !open ? "not dug" : bag ? "a bag" : away === null ? "nothing" : `${away} away`;
+        const name = squareName(map, at);
+        const told = clue?.hole === at ? clue : undefined;
+        const look = open
+          ? bag
+            ? "bg-night ring-2 ring-inset ring-gold text-base"
+            : told
+              ? "bg-night ring-2 ring-inset ring-fire text-sand text-sm"
+              : "bg-night text-mute text-sm"
+          : lit.includes(at)
+            ? "bg-sand ring-2 ring-inset ring-gold text-night text-xs"
+            : "bg-[#6b5836] text-sand/75 text-xs font-normal";
+        const what = !open ? "not dug" : bag ? "a bag" : told ? `nothing, ${told.away} away ${told.way}` : "nothing";
         const inside = (
-          <span key={open ? (away ?? "x") : "sand"} aria-hidden className={open ? "count-pop" : "opacity-40"}>
-            {open ? (bag ? "💰" : away) : showBags && bag ? "💰" : ""}
+          <span key={open ? "dug" : "sand"} aria-hidden className={open ? "count-pop" : ""}>
+            {open ? (bag ? "💰" : told ? `${told.away}${ARROWS[told.way]}` : "✕") : showBags && bag ? <span className="text-base opacity-60">💰</span> : name}
           </span>
         );
-        const square = `flex aspect-square items-center justify-center rounded-md text-base font-bold ${look} ${picked === at ? "outline-3 outline-txt" : ""}`;
+        const square = `flex aspect-square items-center justify-center rounded-md font-bold ${look} ${picked === at ? "outline-3 outline-fire" : ""}`;
         return onTap ? (
           <button
             key={at}
             type="button"
             onClick={() => onTap(at)}
             className={`touch-manipulation ${square}`}
-            aria-label={`Row ${Math.floor(at / map.columns) + 1}, column ${(at % map.columns) + 1}: ${what}${lit.includes(at) ? ", could be here" : ""}`}
+            aria-label={`${name}: ${what}${lit.includes(at) ? ", could be here" : ""}`}
           >
             {inside}
           </button>

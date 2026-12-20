@@ -174,13 +174,13 @@ export const HOW_TO: Record<string, HowTo> = {
   },
   A107: {
     time: "Runs all day. This try takes about 5 min",
-    idea: "Your tribe has one map and a few digs each. Find the buried bags before the other tribe does.",
+    idea: "Bags are buried under the map. Find them all before the other tribe does.",
     steps: [
-      "Tap a square and dig. The number is how many squares away the nearest bag is.",
-      "The lit squares are where it could be. Tap any hole to light its squares again.",
-      "When somebody in your tribe asks where to dig, tap a square for them.",
+      "Tap a square and dig. Miss, and you find out where the nearest bag is. Only you know.",
+      "You can't dig that one yourself. Tell your tribe which square, and somebody else digs it.",
+      "Whoever digs it finds out where the next one is, and passes it on.",
     ],
     win: "First tribe to find every bag. If nobody does, the most bags wins.",
-    worthKnowing: "Your tribe and the other tribe are pretend here. In a real season it runs for a full day and you'd talk it over in the tribe chat.",
+    worthKnowing: "Your tribe and the other tribe are pretend here. In a real season it runs for a full day, and you could always send your tribe to the wrong square.",
   },
 };

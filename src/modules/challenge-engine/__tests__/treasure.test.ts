@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getChallenge, pickChallenges } from "..";
 import {
-  DIGS_EACH, bagIsAway, bagsFound, digsEach, pointsAt, pretendDig, pretendTribe, squaresApart, treasureMap, treasureWinner,
+  DIGS_EACH, clueFrom, digsEach, pretendDig, pretendTribe, squareName, squaresApart, stillOpen, treasureMap, treasureWinner,
   type TreasureMap,
 } from "../treasure";
 import { planSeason, defaultSetup } from "@/modules/game-core";
@@ -13,7 +13,7 @@ const SMALL: TreasureMap = { columns: 3, rows: 3, bags: [0, 8] };
 describe("Buried Treasure", () => {
   it("makes the same map from the same seed, and the same size for both tribes", () => {
     expect(treasureMap("s", 18)).toEqual(treasureMap("s", 18));
-    for (const digs of [9, 12, 18, 24, 30, 45]) {
+    for (const digs of [9, 12, 18, 24, 30, 45, 75]) {
       const maps = SEEDS.slice(0, 20).map((s) => treasureMap(s, digs));
       expect(new Set(maps.map((m) => `${m.columns}x${m.rows}:${m.bags.length}`)).size, String(digs)).toBe(1);
       // Ten across is as many as a thumb can manage on a phone.
@@ -25,41 +25,59 @@ describe("Buried Treasure", () => {
     for (const seed of SEEDS) {
       const m = treasureMap(seed, 18);
       expect(new Set(m.bags).size).toBe(m.bags.length);
-      for (const a of m.bags) for (const b of m.bags) if (a !== b) expect(squaresApart(m, a, b)).toBeGreaterThan(2);
+      for (const a of m.bags) for (const b of m.bags) if (a !== b) expect(squaresApart(m, a, b)).toBeGreaterThan(1);
     }
   });
 
-  it("says how far the nearest bag still buried is, and moves on when one comes up", () => {
-    expect(bagIsAway(SMALL, 1, [1])).toBe(1);
-    expect(bagIsAway(SMALL, 0, [0])).toBe(0);
-    expect(bagIsAway(SMALL, 1, [1, 0])).toBe(3);
-    expect(bagIsAway(SMALL, 1, [1, 0, 8])).toBeNull();
+  it("tells the digger how far and which way, and moves on when a bag comes up", () => {
+    expect(clueFrom(SMALL, 1, [1])).toEqual({ away: 1, way: "west", squares: [0] });
+    expect(clueFrom(SMALL, 1, [1, 0])).toMatchObject({ away: 3, way: "south-east", squares: [8] });
+    expect(clueFrom(SMALL, 1, [1, 0, 8])).toBeNull();
   });
 
-  it("lights squares that always have a bag under one of them, and never one that's been dug", () => {
+  it("always has a bag under one of the squares it names, and only one to choose from up close", () => {
     for (const seed of SEEDS) {
       const m = treasureMap(seed, 18);
-      const dug: number[] = [];
-      for (let i = 0; i < 18 && bagsFound(m, dug) < m.bags.length; i++) {
-        dug.push(pretendDig(m, dug, seed, 0.7));
-        for (const hole of dug.filter((h) => bagIsAway(m, h, dug))) {
-          const lit = pointsAt(m, hole, dug);
-          expect(lit.some((s) => m.bags.includes(s)), seed).toBe(true);
-          expect(lit.some((s) => dug.includes(s))).toBe(false);
-        }
+      for (let hole = 0; hole < m.columns * m.rows; hole++) {
+        const clue = clueFrom(m, hole, [hole])!;
+        expect(clue.squares.some((s) => m.bags.includes(s)), seed).toBe(true);
+        expect(clue.squares).not.toContain(hole);
+        if (clue.away <= 2) expect(clue.squares).toHaveLength(1);
       }
-      expect(new Set(dug).size).toBe(dug.length);
     }
   });
 
-  it("is still open when the last round of digs lands, and can be won with them", () => {
-    for (const digs of [18, 30]) {
-      const days = SEEDS.map((s) => ({ map: treasureMap(s, digs), finds: pretendTribe(treasureMap(s, digs), digs, s, 0.7) }));
+  it("names a square by its column and its row", () => {
+    expect(squareName({ columns: 8 }, 0)).toBe("A1");
+    expect(squareName({ columns: 8 }, 51)).toBe("D7");
+  });
+
+  it("drops a tip once its bag is up, and the squares that turned out empty before that", () => {
+    const tip = { squares: [0, 1, 2], after: 1 };
+    expect(stillOpen(SMALL, tip, [4])).toEqual([0, 1, 2]);
+    expect(stillOpen(SMALL, tip, [4, 1])).toEqual([0, 2]);
+    expect(stillOpen(SMALL, tip, [4, 1, 0])).toEqual([]);
+  });
+
+  it("sends a pretend mate to a square they were told about, and never to one that's been dug", () => {
+    expect(pretendDig(SMALL, [4], [[1, 2], [2, 5]], "s", 1)).toBe(2);
+    for (const seed of SEEDS) expect([4, 5]).not.toContain(pretendDig(SMALL, [4, 5], [], seed, 1));
+  });
+
+  it("is still open when the night digs land, and can be won with them", () => {
+    for (const players of [6, 10]) {
+      const digs = players * DIGS_EACH;
+      const days = SEEDS.map((s) => ({ map: treasureMap(s, digs), finds: pretendTribe(treasureMap(s, digs), players, s, 0.8) }));
       const beforeNight = days.filter(({ map, finds }) => finds[(digs * 2) / 3 - 1] === map.bags.length).length;
       const inTheEnd = days.filter(({ map, finds }) => finds[digs - 1] === map.bags.length).length;
-      expect(beforeNight / days.length, String(digs)).toBeLessThan(0.1);
-      expect(inTheEnd / days.length, String(digs)).toBeGreaterThan(0.6);
+      expect(beforeNight / days.length, String(players)).toBeLessThan(0.05);
+      expect(inTheEnd / days.length, String(players)).toBeGreaterThan(0.7);
     }
+  });
+
+  it("goes worse for a tribe that doesn't read its messages", () => {
+    const total = (heard: number) => SEEDS.reduce((sum, s) => sum + pretendTribe(treasureMap(s, 18), 6, s, heard)[11], 0);
+    expect(total(1)).toBeGreaterThan(total(0.3) * 1.4);
   });
 
   it("gives it to more bags, then to whoever got there first", () => {

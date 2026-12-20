@@ -233,15 +233,17 @@ makes the map and says what a dig tells you.
 - **It's on trial.** `trial: true` keeps it out of every season. The Try it page plays a whole day
   with a pretend tribe and pretend rivals. A real season needs the map kept on the server, where
   no phone can read the bags, and every dig in a tribe landing on the same one.
-- A number is the moves up, down, left and right to the nearest bag still buried. When a bag comes
-  up every number moves on to the next one, so no number on the map is ever out of date.
-- `pointsAt` is the squares a hole could mean. They light up, because a number on its own has to be
-  explained and this doesn't.
+- **Only the digger gets the clue**, and they can't dig it themselves. `clueFrom` is how far away the
+  nearest bag is and in which direction, with every square that could mean. Close by it's one square.
+  Further off it's a few. Les's change, 20 December 2026: the first version put everybody's numbers on the
+  map, and nobody had to say a word to each other.
+- Nothing checks what a player tells their tribe. Sending them to the wrong square is allowed.
+- `squareName` is the name on the square, so "dig D7" means the same thing to everybody.
 - Each tribe gets its own map, the same size with the same number of bags, because players in
   opposite tribes can message each other.
 - `digsEach` gives both tribes the same number of digs however many players each has left.
-- The map grows with the digs. Played out with pretend players who mostly work it out, the last bag
-  comes up about four fifths of the way through, so it's still open when the night digs land.
+- The map grows with the digs, and there are two bags for every three of them. That leaves the last bag
+  for the night digs, even for a tribe that reads every message.
 
 ## Decisions baked in
 
