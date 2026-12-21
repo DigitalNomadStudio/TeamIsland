@@ -173,6 +173,9 @@ council as a double elimination, which may be one surprise too many for one nigh
 **Weeks 6 and 7 — the squeeze.** Two torches a week with five then three left. Very
 few people, very high stakes, and a large jury watching.
 
+> **Settled 22 December 2026.** The finale is now on the weekend after the last council,
+> so this week is gone.
+
 **Week 8 — a dead week.** The final three are set on 17 March and the plan has
 nothing at all until the finale. No challenge, no council, and **no finale date**.
 Seven empty days before the biggest night of the season.

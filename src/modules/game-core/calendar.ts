@@ -99,15 +99,16 @@ function strategyText(period: SeasonPeriod, isFinale: boolean, toCouncil: number
 }
 
 /**
- * Every day from the first to the finale. The finale has no date of its own in
- * the plan, so it goes where the next council night would have been.
+ * Every day from the first to the finale.
  */
 export function seasonCalendar(plan: SeasonPlan, startDate: string): CalendarDay[] {
   const [y, m, d] = startDate.split("-").map(Number);
   const first = new Date(y, m - 1, d, 12);
-  const step = plan.unit === "week" ? 7 : 1;
-  const council1 = new Date(plan.periods[0].council!.at);
-  const lastDays = plan.periods.map((p) => daysOn(council1, (p.index - 1) * step));
+  // The night each period ends on: its council, or the finale.
+  const lastDays = plan.periods.flatMap((p) => {
+    const at = p.council?.at ?? plan.finaleAt;
+    return at ? [midday(new Date(at))] : [];
+  });
   const challenges = plan.periods.flatMap((p) => p.challenges);
 
   return Array.from({ length: daysBetween(first, lastDays[lastDays.length - 1]) + 1 }, (_, i) => {
@@ -135,7 +136,7 @@ export function seasonCalendar(plan: SeasonPlan, startDate: string): CalendarDay
             : on.length > 0
               ? ["challenge", challenge]
               : ["strategy", "Strategy day"];
-    if (kind === "finale") beats.push({ when: null, text: "The jury votes and the winner is named." });
+    if (kind === "finale") beats.push({ when: plan.finaleAt ? new Date(plan.finaleAt) : null, text: "The jury votes and the winner is named." });
     if (kind === "strategy") beats.push({ when: null, text: strategyText(period, isFinalePeriod, toCouncil) });
 
     return {

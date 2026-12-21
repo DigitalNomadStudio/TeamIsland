@@ -146,6 +146,20 @@ export function distributeEliminations(total: number, councils: number, juryFrom
   return out;
 }
 
+/**
+ * The finale night. A weekly season finishes on the weekend after its last
+ * council, so everybody can get together for it, with at least one clear day in
+ * between for the finalists to win over the jury. Les's call, 22 December 2026:
+ * a whole week of strategy days was too long to wait. A nightly season carries
+ * straight on to the next night.
+ */
+export function finaleNight(lastCouncil: Date, unit: PeriodUnit): Date {
+  if (unit === "night") return addDays(lastCouncil, 1);
+  let night = addDays(lastCouncil, 2);
+  while (night.getDay() !== 6 && night.getDay() !== 0) night = addDays(night, 1);
+  return night;
+}
+
 /** A tribe has to have this many left after a council, or the two vote together. */
 const SMALLEST_TRIBE = 2;
 
@@ -369,6 +383,7 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
     mergeAtPeriod,
     exileReturnPeriods,
     finalePeriod,
+    finaleAt: finaleNight(addDays(council0, (councilCount - 1) * step), unit).toISOString(),
     warnings,
   };
 }

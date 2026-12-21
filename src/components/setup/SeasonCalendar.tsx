@@ -94,7 +94,7 @@ function rowsOf(plan: SeasonPlan, days: CalendarDay[]): Row[] {
   if (plan.unit === "week") {
     return plan.periods.map((p) => ({
       key: p.index,
-      title: p.index === plan.finalePeriod ? "Finale week" : p.label,
+      title: p.index === plan.finalePeriod ? "Finale weekend" : p.label,
       left: `${p.playersRemaining} left`,
       days: days.filter((d) => d.period === p.index),
     }));
@@ -146,7 +146,14 @@ export function SeasonCalendar({
   const shown = tally.filter((t) => t.many > 0);
   const words = { challenge: ["challenge day", "challenge days"], strategy: ["strategy day", "strategy days"], council: ["council night", "council nights"] };
   const firstRow = weekly ? rows[0].days : [];
-  const heads = weekly ? rows[rows.length - 1].days : rows[0].days;
+  // The seven days up to a council night. The first row and the last can both be short.
+  const council = days.findLastIndex((d) => d.kind === "council");
+  const heads = weekly
+    ? Array.from({ length: 7 }, (_, i) => {
+        const { date } = days[council];
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() - 6 + i, 12);
+      })
+    : rows[0].days.map((d) => d.date);
 
   return (
     <dialog
@@ -210,7 +217,7 @@ export function SeasonCalendar({
 
         <div aria-hidden="true" className="grid grid-cols-7 gap-1 pt-1 text-center text-[13px] font-semibold text-mute sm:gap-1.5">
           {heads.map((d) => (
-            <span key={d.number}>{weekday(d.date)}</span>
+            <span key={d.getTime()}>{weekday(d)}</span>
           ))}
         </div>
 

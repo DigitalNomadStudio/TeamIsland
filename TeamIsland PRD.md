@@ -619,6 +619,7 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 | What replaced Hold the Rope | Chase the Crab. The finger still stays down, but crabs pop up and it has to slide onto each one in time, faster and faster. Three goes, longest counts. A straight hold was won by whoever had the most patience. Les's call, 17 December 2026 |
 | Who goes to council before the merge | Only the tribe that loses the week's big challenge. Both tribes then play the same quick-fire: on the losing side the best player is safe, on the winning side they get an idol clue. After the merge everybody plays for themselves. Torches are lighter early (2, 2, 3 out of one tribe) and heavier later (3, 3, 3, 2), so a tribe that loses three in a row still has three people. A season too short for that, like a three-week Mini, has everybody voting together. Les's call, 17 December 2026 |
 | When the two tribes cannot be separated | Level on score goes to the tribe more of whom had a go, then to the smaller tribe, then a draw. Somebody always goes to council |
+| When the finale is | On the weekend after the last council, at council time, with at least one clear day in between. A Wednesday council means a Saturday finale. Everybody can get together for it, at the club or a restaurant, and nobody waits a week. A nightly season goes straight on to the next night. Les's call, 22 December 2026 |
 | How big the jury is | Eight jurors and the Exile champion in a Classic season of twenty, so nine. The planner moves a torch between weeks to keep it odd |
 | Harder puzzles on the phone | Built in the app, in our own look, and never a link out to somebody else's game. Carry the Fire: turn the paths until the fire reaches every torch. Untangle the Ropes: drag the knots until no ropes cross. The quickest wins either one. One size each, no twist, and never twice in a season. Stuck? Ask for as many hints as you like: in Carry the Fire one turns a piece the right way and adds 20 seconds, and in Untangle the Ropes one clears at least one more rope and adds 45, because about eight of those undo the lot. Nobody reads the instructions, so a puzzle has to make sense from the first tap. Build the Bridges didn't, even after a second go at it, and was put aside on 20 December 2026. Les's call, 19 December 2026 |
 | Hints in Break the Code | As many as you ask for, in the same order for everybody: two letters, a word, how the code works, then a word at a time. Fewest hints wins and a tie goes to the quicker player. Without them most people had no way in. Les's call, 17 December 2026 |
@@ -707,10 +708,9 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
       one two days, and the Monday deadline cuts the first challenge window to
       eleven hours. Recommend a start day at setup once the council night is
       chosen, or give week one no council
-- [ ] **Week eight is empty.** The finalists are set at the week-seven council and
-      nothing is scheduled until the finale, which has no date. The team collage is
-      the obvious filler: it is the only MVP feature that brings all twenty players
-      back at once
+- [x] ~~The last week is empty.~~ There is no last week. The finale is on the weekend
+      after the last council, so the finalists have a day or two to win over the jury
+      and everybody can get together for the night. Les's call, 22 December 2026
 - [x] ~~No result event is scheduled.~~ The host says which tribe lost the minute
       the big challenge closes on Monday, and who is safe the minute the quick-fire
       closes on Tuesday

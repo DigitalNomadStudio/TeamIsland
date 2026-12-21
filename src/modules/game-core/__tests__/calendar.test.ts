@@ -15,15 +15,16 @@ const count = (list: { kind: string }[], kind: string) => list.filter((d) => d.k
 
 describe("seasonCalendar", () => {
   it("is as long as the season that was picked", () => {
-    for (const n of [2, 3, 4, 6, 8, 26]) expect(weeks(n).days).toHaveLength(n * 7);
+    for (const n of [2, 3, 4, 6, 8, 26]) expect(weeks(n).days).toHaveLength((n - 1) * 7 + 3);
     expect(days({ formatId: "blitz" }).days).toHaveLength(8);
   });
 
   it("walks a six-week season", () => {
     const { days: six } = weeks(6);
-    expect([count(six, "challenge"), count(six, "council"), count(six, "strategy")]).toEqual([23, 5, 12]);
+    expect([count(six, "challenge"), count(six, "council"), count(six, "strategy")]).toEqual([23, 5, 8]);
     expect(six[0].kind).toBe("start");
-    expect(six[41]).toMatchObject({ kind: "finale", number: 42, period: 6 });
+    expect(six[37]).toMatchObject({ kind: "finale", number: 38, period: 6 });
+    expect(six[37].date.getDay()).toBe(6);
   });
 
   it("puts every council on its own night, and nothing after the finale", () => {

@@ -528,7 +528,7 @@ export function SetupWizard() {
         <Section
           step={10}
           title="The finale"
-          blurb="The remote finale is the real system. In person is the same thing on the big screen."
+          blurb="On the weekend after the last council, so everybody can get together. In person or on everybody's own phone, it is run from the app either way."
         >
           <div className="grid gap-2 sm:grid-cols-2">
             {(
@@ -536,7 +536,7 @@ export function SetupWizard() {
                 {
                   id: "in-person",
                   name: "In person",
-                  blurb: "Jury vote and winner reveal at a function, run from the app.",
+                  blurb: "Get together somewhere, like the club or a restaurant, for the jury vote and the winner.",
                 },
                 { id: "remote", name: "Fully remote", blurb: "Everyone on their own phone. For groups spread across cities." },
               ] as { id: FinaleMode; name: string; blurb: string }[]
@@ -550,6 +550,11 @@ export function SetupWizard() {
               />
             ))}
           </div>
+          {!datesProvisional && plan.finaleAt && (
+            <p className="mt-3 text-[13px] text-sand-2">
+              The finale is on <strong className="text-sand">{longDate(plan.finaleAt)}</strong>.
+            </p>
+          )}
         </Section>
 
         <Section step={11} title="The prize" blurb="It has to matter. Cash, a voucher, skipping a recovery session, the captain's armband.">

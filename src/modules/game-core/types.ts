@@ -283,6 +283,8 @@ export interface SeasonPlan {
   mergeAtPeriod: number;
   exileReturnPeriods: number[];
   finalePeriod: number;
+  /** When the finale is meant to be. Seasons launched before 22 December 2026 have none. */
+  finaleAt?: string;
   /** Shown in amber on the setup screen. The organiser can still confirm. */
   warnings: string[];
 }

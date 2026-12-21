@@ -96,6 +96,7 @@ export function pullPlanForward(plan: SeasonPlan, fromMs: number, byMs: number):
   const pull = (iso: string) => pullIso(iso, fromMs, byMs);
   return {
     ...plan,
+    ...(plan.finaleAt ? { finaleAt: pull(plan.finaleAt) } : {}),
     periods: plan.periods.map((p) => ({
       ...p,
       challenges: p.challenges.map((c) => ({ ...c, opensAt: pull(c.opensAt), deadlineAt: pull(c.deadlineAt) })),

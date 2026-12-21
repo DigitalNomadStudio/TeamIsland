@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultSetup } from "../lifecycle";
-import { distributeEliminations, planSeason, SEASON_FORMATS, summarisePlan } from "../season";
+import { distributeEliminations, finaleNight, planSeason, SEASON_FORMATS, summarisePlan } from "../season";
 
 describe("distributeEliminations", () => {
   it("puts the remainder on the last councils, so a losing tribe is not emptied early", () => {
@@ -260,5 +260,28 @@ describe("the first day is the first day", () => {
     // Thursday start, Wednesday council: six clear days.
     const plan = planSeason(defaultSetup({ startDate: "2026-12-03", councilDay: 3 }));
     expect(plan.warnings.join(" ")).not.toContain("Week one");
+  });
+});
+
+describe("the finale night", () => {
+  it("is on the weekend after the last council, with a clear day in between", () => {
+    for (let councilDay = 0; councilDay < 7; councilDay++) {
+      const plan = planSeason(defaultSetup({ startDate: "2027-02-04", councilDay }));
+      const last = new Date(plan.periods[plan.finalePeriod - 2].council!.at);
+      const finale = new Date(plan.finaleAt!);
+      const gap = Math.round((finale.getTime() - last.getTime()) / 86_400_000);
+      expect([0, 6], `council on ${councilDay}`).toContain(finale.getDay());
+      expect(gap).toBeGreaterThanOrEqual(2);
+      expect(gap).toBeLessThanOrEqual(7);
+      expect(finale.getHours()).toBe(20);
+    }
+  });
+
+  it("is a Saturday after a Wednesday council", () => {
+    expect(finaleNight(new Date(2027, 2, 10, 20), "week").toDateString()).toBe("Sat Mar 13 2027");
+  });
+
+  it("is the very next night in a nightly season", () => {
+    expect(finaleNight(new Date(2027, 1, 10, 20), "night").toDateString()).toBe("Thu Feb 11 2027");
   });
 });
