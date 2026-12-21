@@ -160,6 +160,8 @@ export interface Challenge {
   twists: Twist[];
   /** The same game every time it is dealt, with no twist drawn for it. */
   noTwist?: boolean;
+  /** One twist, on every time, because it is part of the game rather than a surprise. */
+  sameTwist?: boolean;
   /** Never dealt twice in a season, even when the pool runs dry. */
   oncePerSeason?: boolean;
   /** What the gold box is headed, when "The twist" isn't what it is. */

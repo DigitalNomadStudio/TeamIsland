@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import type { Challenge } from "@/modules/challenge-engine";
-import { ChallengePlay } from "@/components/challenge/ChallengePlay";
+import { ChallengePlay, opensOnOneScreen } from "@/components/challenge/ChallengePlay";
 import { ShowMe } from "@/components/challenge/show/ShowMe";
 import { FarRealTest } from "@/components/challenge/far/FarRealTest";
-import { HOW_TO } from "./howto";
+import { HOW_TO, type HowTo } from "./howto";
 import { TEN } from "./ten";
 
 /**
@@ -25,6 +25,12 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
     window.scrollTo(0, 0);
   }
 
+  /** Back to the opening screen, with a fresh game behind it. */
+  function again() {
+    setGo((g) => g + 1);
+    explain();
+  }
+
   function explain() {
     setPlaying(false);
     window.scrollTo(0, 0);
@@ -37,6 +43,30 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
         <h1 className="mb-5 text-4xl text-sand">{challenge.name}</h1>
         <FarRealTest />
       </div>
+    );
+  }
+
+  // One opening screen, with all the writing tucked behind "How to play".
+  if (opensOnOneScreen(challenge)) {
+    return (
+      <>
+        {playing ? (
+          <div className="sticky top-0 z-10 border-b border-edge bg-night">
+            <div className="mx-auto w-full max-w-md px-4 py-2">
+              <button type="button" onClick={again} className="min-h-11 w-full rounded-full border border-gold text-sm text-gold">
+                Start again
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <ChallengePlay
+          key={go}
+          challenge={challenge}
+          go={go}
+          howTo={how ? <HowToWords how={how} decidedBy={decidedBy} /> : undefined}
+          onBegin={() => setPlaying(true)}
+        />
+      </>
     );
   }
 
@@ -66,21 +96,7 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
         <>
           <p className="mt-4 text-lg leading-snug text-txt">{how.idea}</p>
           <ShowMe id={challenge.id} />
-          <h2 className="mt-6 text-xl text-gold">What to do</h2>
-          <ol className="mt-2 list-decimal space-y-2 pl-5 text-txt">
-            {how.steps.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-          <h2 className="mt-6 text-xl text-gold">How you win</h2>
-          <p className="mt-2 text-txt">{how.win}</p>
-          <p className="mt-1 text-sm text-mute">{decidedBy}</p>
-          {how.worthKnowing ? (
-            <>
-              <h2 className="mt-6 text-xl text-gold">Worth knowing</h2>
-              <p className="mt-2 text-txt">{how.worthKnowing}</p>
-            </>
-          ) : null}
+          <HowToWords how={how} decidedBy={decidedBy} />
         </>
       ) : (
         <p className="mt-4 text-lg leading-snug text-txt">{challenge.copy.brief}</p>
@@ -96,5 +112,28 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
         You can play it as many times as you like. Every game is different.
       </p>
     </div>
+  );
+}
+
+/** What to do, how you win, and anything worth knowing. */
+function HowToWords({ how, decidedBy }: { how: HowTo; decidedBy?: string }) {
+  return (
+    <>
+      <h2 className="mt-6 text-xl text-gold">What to do</h2>
+      <ol className="mt-2 list-decimal space-y-2 pl-5 text-txt">
+        {how.steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      <h2 className="mt-6 text-xl text-gold">How you win</h2>
+      <p className="mt-2 text-txt">{how.win}</p>
+      <p className="mt-1 text-sm text-mute">{decidedBy}</p>
+      {how.worthKnowing ? (
+        <>
+          <h2 className="mt-6 text-xl text-gold">Worth knowing</h2>
+          <p className="mt-2 text-txt">{how.worthKnowing}</p>
+        </>
+      ) : null}
+    </>
   );
 }

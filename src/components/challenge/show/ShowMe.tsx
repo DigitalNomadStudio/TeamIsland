@@ -15,6 +15,7 @@ import { SHELL_FRAMES, ShellShow } from "./ShellShow";
 import { STEADY_FRAMES, SteadyShow } from "./SteadyShow";
 import { TARGET_FRAMES, TargetShow } from "./TargetShow";
 import { TREASURE_FRAMES, TreasureShow } from "./TreasureShow";
+import { UNIQUE_FRAMES, UniqueShow } from "./UniqueShow";
 import { WHO_FRAMES, WhoShow } from "./WhoShow";
 
 /** One moment of a "Show me": how long it stays up, and what the host would say over it. */
@@ -49,6 +50,7 @@ const SHOWS: Record<string, Show> = {
   A106: { frames: BRIDGE_FRAMES, draw: (at) => <BridgeShow frame={BRIDGE_FRAMES[at]} /> },
   A107: { frames: TREASURE_FRAMES, draw: (at) => <TreasureShow frame={TREASURE_FRAMES[at]} /> },
   A108: { frames: SHELL_FRAMES, draw: (at) => <ShellShow frame={SHELL_FRAMES[at]} /> },
+  A109: { frames: UNIQUE_FRAMES, draw: (at) => <UniqueShow frame={UNIQUE_FRAMES[at]} /> },
   A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} />, open: true },
 };
 
@@ -81,10 +83,10 @@ function RoundAndRound({ show }: { show: Show }) {
   );
 }
 
-export function ShowMe({ id }: { id: string }) {
+export function ShowMe({ id, label = "Show me" }: { id: string; label?: string }) {
   const show = SHOWS[id];
   if (!show) return null;
-  return show.open ? <RoundAndRound show={show} /> : <OnATap show={show} />;
+  return show.open ? <RoundAndRound show={show} /> : <OnATap show={show} label={label} />;
 }
 
 /**
@@ -92,7 +94,7 @@ export function ShowMe({ id }: { id: string }) {
  * Which is everybody. Les's call, 17 December 2026. It is always the same round and
  * never the real one, so watching it gives nothing away.
  */
-function OnATap({ show }: { show: Show }) {
+function OnATap({ show, label }: { show: Show; label: string }) {
   const [at, setAt] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const box = useRef<HTMLDivElement>(null);
@@ -131,7 +133,7 @@ function OnATap({ show }: { show: Show }) {
           onClick={play}
           className="press flex w-full items-center justify-center gap-2 rounded-full border-2 border-gold py-3 text-lg font-semibold text-gold"
         >
-          <span aria-hidden>▶</span> {over ? "Show me again" : "Show me"}
+          <span aria-hidden>▶</span> {over ? `${label} again` : label}
         </button>
       ) : null}
     </div>
