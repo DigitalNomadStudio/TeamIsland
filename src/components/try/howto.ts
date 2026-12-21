@@ -206,4 +206,16 @@ export const HOW_TO: Record<string, HowTo> = {
     win: "Nobody else picked your answer: 100. One other person: 50. Two others: 25. More than that: 10. A wrong answer scores nothing, even if nobody else picked it. Most points over the seven wins.",
     worthKnowing: "The seven other players are pretend here, and they mostly go for the obvious answers. In a real season you'd find out at the deadline, when everybody's answers are read out at once.",
   },
+  A110: {
+    time: "About 7 min",
+    idea: "Twenty picture puzzles. Find the rule, then tap the picture that fits.",
+    steps: [
+      "Look at the pictures at the top. Something changes from one to the next, and there's always a rule to it.",
+      "Tap the picture in the gold box that fits, then \"Next\".",
+      "Not sure? Have a guess. A wrong answer costs you nothing, and you can go back and change it.",
+      "The first six are the easy ones. After that there are six pictures to choose from, and the rules get trickier.",
+    ],
+    win: "Most right out of twenty. If two people get the same number, the quicker one wins.",
+    worthKnowing: "Everybody gets the same twenty, so it's fair. Here you're shown the answers at the end. In a real season you'd only see how many you got, so nobody can pass them on.",
+  },
 };

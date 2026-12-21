@@ -1,9 +1,9 @@
 # Challenge engine
 
-Eighteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Nineteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `pattern.ts` the twenty puzzles for Crack the Pattern, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -166,6 +166,17 @@ Target (`allocation`), Buried Treasure (`treasure-dig`) and Shell Dig (`shell-di
 play with pretend players, and in a real season the screen says they aren't ready.
 One component per `ChallengeFormat` is the bulk of the client work, and it is why
 `format` is a closed union: anything not on the list is not shippable.
+
+## Crack the Pattern
+
+A110, Les's idea, 21 December 2026. Twenty picture puzzles, each with one rule. `ORDER`
+in `pattern.ts` is the difficulty, easiest first, and a puzzle moves by moving its line.
+The first six have four pictures to choose from and are meant to be got by nearly
+everybody; the rest have six. The tests work each answer out again from the board alone,
+so a puzzle with the wrong answer, or two right ones that look the same, fails the build.
+Colour never carries a rule. In a real season a player sees how many they got and not
+which, because everybody has the same twenty and somebody else hasn't played yet. `trial`
+until Les has marked it.
 
 ## Challenges nobody can score alone
 

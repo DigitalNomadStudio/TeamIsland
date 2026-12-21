@@ -259,7 +259,7 @@ function LadderRow({
   const [asking, setAsking] = useState(false);
   const value =
     line.state === "scored"
-      ? describeValue(scoring, line.value, format)
+      ? describeValue(scoring, line.value, format, line.tookMs)
       : line.state === "voided"
         ? "struck"
         : "no entry";
