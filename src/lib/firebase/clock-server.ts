@@ -26,7 +26,7 @@ import {
   type Player,
   type Season,
 } from "@/modules/game-core";
-import type { ChallengeInstance } from "@/modules/challenge-engine";
+import { getChallenge, type ChallengeInstance } from "@/modules/challenge-engine";
 import type { LiveCouncil } from "@/modules/voting";
 import { dealtPlan, openedPlan } from "./challenges-server";
 import { paths } from "./collections";
@@ -66,10 +66,29 @@ function votingEvents(councils: LiveCouncil[], season: Season): CalendarEvent[] 
     }));
 }
 
-/** The season's calendar as it stands: deadlines as dealt and as opened, and any council voting. */
+/** The middle of a challenge in two parts, as a calendar event of its own. */
+function partTwoEvents(instances: ChallengeInstance[], season: Season): CalendarEvent[] {
+  return instances.flatMap((i) =>
+    i.partTwoAt
+      ? [
+          {
+            at: i.partTwoAt,
+            kind: "part-two" as const,
+            periodIndex: i.periodIndex,
+            periodLabel: season.plan.periods.find((p) => p.index === i.periodIndex)?.label ?? `Week ${i.periodIndex}`,
+            challengeName: getChallenge(i.challengeId)?.name,
+          },
+        ]
+      : [],
+  );
+}
+
+/** The season's calendar as it stands: deadlines as dealt and as opened, any council voting, and any part two. */
 function eventsOf(season: Season, players: Player[], instances: ChallengeInstance[], councils: LiveCouncil[]) {
   const plan = openedPlan(dealtPlan(season, season.id, players), instances);
-  return [...calendarEvents(plan), ...votingEvents(councils, season)].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return [...calendarEvents(plan), ...votingEvents(councils, season), ...partTwoEvents(instances, season)].sort(
+    (a, b) => Date.parse(a.at) - Date.parse(b.at),
+  );
 }
 
 function refusal(season: Season | undefined): string | null {
@@ -153,8 +172,14 @@ export async function runNextThingFor(
     );
     for (const doc of instancesSnap.docs) {
       const i = doc.data() as ChallengeInstance;
-      const moved = { opensAt: pull(i.opensAt), deadlineAt: pull(i.deadlineAt) };
-      if (moved.opensAt !== i.opensAt || moved.deadlineAt !== i.deadlineAt) tx.set(doc.ref, moved, { merge: true });
+      const moved = {
+        opensAt: pull(i.opensAt),
+        deadlineAt: pull(i.deadlineAt),
+        ...(i.partTwoAt ? { partTwoAt: pull(i.partTwoAt) } : {}),
+      };
+      if (moved.opensAt !== i.opensAt || moved.deadlineAt !== i.deadlineAt || moved.partTwoAt !== i.partTwoAt) {
+        tx.set(doc.ref, moved, { merge: true });
+      }
     }
     for (const doc of councilsSnap.docs) {
       const c = doc.data() as LiveCouncil;

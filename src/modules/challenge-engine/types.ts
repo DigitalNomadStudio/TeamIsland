@@ -234,6 +234,13 @@ export interface ChallengeInstance {
   exilePlayerIds?: string[];
   /** The twist as the players were shown it, kept for the bunker. */
   twist?: string;
+  /**
+   * For a challenge in two parts, when the second part opens. Best Caption: when
+   * the captions shut and the votes start. Who Said What: when the answers are all
+   * in and everybody says who said what. Halfway to the deadline when it opens,
+   * and moved with everything else by "Run it now".
+   */
+  partTwoAt?: string;
   result?: ChallengeResult;
 }
 
@@ -287,8 +294,28 @@ export interface Entry {
   attempt?: number;
   /** What the server decided on its own. The first thing the bunker reads. */
   autoChecks?: AutoCheck[];
+  /**
+   * For a challenge scored on what everybody did, what this player put in. The
+   * score stays null until the deadline, when it is worked out from all of them.
+   * See `together.ts`.
+   */
+  answer?: GroupAnswer;
   submittedAt: string; // ISO
 }
+
+/**
+ * What a player put into a challenge nobody can score alone. Best Caption and
+ * Who Said What come in two parts, so either half can be missing.
+ */
+export type GroupAnswer =
+  /** Read the Room. Player ids, most likely first. */
+  | { kind: "order"; order: string[] }
+  /** Split the Difference. */
+  | { kind: "number"; value: number }
+  /** Best Caption. `id` is made up when it is written, so it says nothing about whose it is. `picks` are writers' player ids, favourite first. */
+  | { kind: "caption"; id?: string; text?: string; picks?: string[] }
+  /** Who Said What. Part one is `said`; part two is `guesses`, a player id for each question asked, and how long that took. */
+  | { kind: "said"; said?: { questionId: string; said: string }[]; guesses?: string[]; ms?: number };
 
 export type EntryRefusal =
   | "past-deadline"

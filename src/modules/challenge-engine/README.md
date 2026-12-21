@@ -1,9 +1,9 @@
 # Challenge engine
 
-Fourteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Seventeen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -160,15 +160,41 @@ own seed set:
 
 ## The screens
 
-`/play` lists the catalogue and `/play/[id]` plays one. Seven formats have
-a surface: tap-back (`sequence-memory`), `pairs`, `reaction` (the bar and the light), the
-hold, the quiz, the hidden number and the photo brief. That is nine of the eighteen
-challenges, and every one the return duel can draw.
+`/play` lists the catalogue and `/play/[id]` plays one. Every challenge the draw can deal
+has a surface that works in a real season. The three that still don't are Who's the
+Target (`allocation`), Buried Treasure (`treasure-dig`) and Shell Dig (`shell-dig`): they
+play with pretend players, and in a real season the screen says they aren't ready.
+One component per `ChallengeFormat` is the bulk of the client work, and it is why
+`format` is a closed union: anything not on the list is not shippable.
 
-**The other nine have none:** `peer-quiz`, `caption`, `allocation`, `group-guess`,
-`spot-the-one`, `cipher`, `word-grid`, `tilt-balance` and `ordering`. The draw does not
-know that, so a live season can still be dealt a challenge nobody can play. One component per `ChallengeFormat` is the bulk of the client work, and it is
-why `format` is a closed union: anything not on the list is not shippable.
+## Challenges nobody can score alone
+
+Read the Room, Split the Difference, Best Caption and Who Said What depend on what
+everybody else did, so a phone has no number to send. It sends an **answer**
+(`Entry.answer`), which sits on the entry with a null score. `scoreTogether` works the
+scores out from all of them once the deadline has gone, every time they are asked for,
+and nothing keeps them: the board, the week's result and Exile Island's ladder each
+call it (or `scoreClosed`) before ranking. Before the deadline nothing that comes back
+to a phone gives away whose answer is whose. A caption vote is stored against the
+writer, so the board never sends a player their own answer back.
+
+Best Caption and Who Said What come in **two parts**, split at the instance's
+`partTwoAt`, halfway to the deadline. Part one is writing a caption, or answering three
+questions; part two is voting on the captions with no names on, or saying who said what.
+Part two joins the entry part one made, and somebody who missed part one can still do
+part two, but either half missing ranks below everybody who did both. "Run it now"
+treats the start of part two as a step of its own, so a trial game doesn't skip it.
+
+- **Read the Room.** Six of the others in a starting order of your own, taken round a
+  circle so everybody is on the same number of lists. The group's order is everybody's
+  lists averaged; you score how many places out you were, fewest wins.
+- **Split the Difference.** A whole number from nought to a hundred. Closest to two
+  thirds of the average wins (half, with the twist).
+- **Best Caption.** Three, two and one points for your favourites. A vote for your own
+  counts for nothing, and you never see your own in the pile.
+- **Who Said What.** A question somebody already has is struck out. If two people send
+  the same one at once, whoever got there first keeps it and the other's goes in
+  without it. Part two is eight of the others' answers, four names each.
 
 The screens decide nothing. A surface hands a number to `submitEntry`, `scoreEntry`
 and `settleChallenge` and renders what comes back; it does not know which way its mode

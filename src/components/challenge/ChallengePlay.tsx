@@ -5,25 +5,36 @@ import {
   PAIRS_MISS_MS,
   boardSeed,
   checksSummary,
+  crowdMark,
   fireBoard,
   ropeBoard,
   bridgeBoard,
   goesFor,
+  groupOrder,
   hiddenNumber,
   holdRivals,
   huntColour,
   huntExample,
   kmWords,
+  letterGrid,
   lightSequence,
   lightWaits,
   loreRun,
   markRun,
+  oddRounds,
+  oddSlips,
   openInstance,
   pairsBoard,
+  placesOut,
+  pretendScores,
   rankEntries,
+  roomList,
+  roomQuestion,
+  seededOrder,
   runAutoChecks,
   scoreEntry,
   settleChallenge,
+  shortestWord,
   stampEntry,
   strikeEntry,
   submitEntry,
@@ -32,6 +43,7 @@ import {
   type ChallengeInstance,
   type Entry,
 } from "@/modules/challenge-engine";
+import type { GroupView } from "@/app/season/[id]/challenges/actions";
 import { Goes } from "./Goes";
 import { ChallengeShell } from "./ChallengeShell";
 import { DemoWall, type WallResult } from "./DemoWall";
@@ -45,6 +57,12 @@ import { ShellDig } from "./shells/ShellDig";
 import { BuildTheBridges } from "./surfaces/BuildTheBridges";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
+import { CrowdNumber } from "./surfaces/CrowdNumber";
+import { LiveCaption } from "./surfaces/LiveCaption";
+import { LiveWhoSaid } from "./surfaces/LiveWhoSaid";
+import { LongWord } from "./surfaces/LongWord";
+import { ReadTheRoom } from "./surfaces/ReadTheRoom";
+import { OddOneOut } from "./surfaces/OddOneOut";
 import { FarLink, type FarPlay } from "./far/FarLink";
 import { ChaseTheCrab } from "./surfaces/ChaseTheCrab";
 import { BreakTheCode } from "./surfaces/BreakTheCode";
@@ -69,6 +87,8 @@ export interface SurfaceResult {
   rivals?: Record<string, number>;
   /** The stamped picture, small, for a challenge that needs the camera. */
   photo?: string;
+  /** A challenge scored on everybody's answers sends what you put, and the score comes at the deadline. */
+  answer?: Record<string, unknown>;
 }
 
 /**
@@ -87,6 +107,8 @@ export interface LivePlay {
   onSubmit: (result: SurfaceResult & { twistMet: boolean }) => Promise<string | null>;
   /** Faraway Friends only, where somebody else's phone sends the entry in. */
   far?: FarPlay;
+  /** A challenge scored on everybody's answers: what the server says this player can see and do. */
+  group?: GroupView;
 }
 
 /** Standing in for live reads from the other phones. */
@@ -134,7 +156,8 @@ export function ChallengePlay({
   /** Which try this is when somebody plays the demo over, so each one is dealt fresh. */
   go?: number;
 }) {
-  const [stage, setStage] = useState<Stage>(live?.far?.mine.token ? "playing" : "drop");
+  // Part two of a challenge is the same challenge, already explained, so it goes straight in.
+  const [stage, setStage] = useState<Stage>(live?.far?.mine.token || live?.group?.todo === "two" ? "playing" : "drop");
   const [mine, setMine] = useState<Entry | null>(null);
   /** When Start was pressed, for the stamp preview in a live season. Read in the handler, never in render. */
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -312,6 +335,8 @@ export function ChallengePlay({
               twist={instance.twist}
               live={live !== undefined}
               far={live?.far}
+              group={live?.group}
+              playerId={live?.playerId ?? ME}
               stamp={{
                 date: takenAt.slice(0, 10),
                 time: takenAt.slice(11, 16),
@@ -379,6 +404,8 @@ function Surface({
   twist,
   live,
   far,
+  group,
+  playerId,
   stamp,
   onDone,
 }: {
@@ -387,6 +414,8 @@ function Surface({
   twist?: string;
   live: boolean;
   far?: FarPlay;
+  group?: GroupView;
+  playerId: string;
   stamp: { date: string; time: string; playerName: string };
   onDone: (result: SurfaceResult) => void;
 }) {
@@ -395,7 +424,7 @@ function Surface({
   const twistId = challenge.twists.find((t) => t.text === twist)?.id;
 
   // Made of the other players, and only the pretend ones are wired up so far.
-  if (live && ["peer-quiz", "caption", "allocation", "treasure-dig", "shell-dig"].includes(challenge.format)) {
+  if (live && ["allocation", "treasure-dig", "shell-dig"].includes(challenge.format)) {
     return (
       <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
         This one needs the whole group, and it isn&apos;t ready for a real season yet.
@@ -409,7 +438,16 @@ function Surface({
     case "tilt-balance":
       return <SteadyHands seed={seed} names={RIVALS} onDone={onDone} />;
     case "peer-quiz":
-      return (
+      return live ? (
+        <LiveWhoSaid
+          me={playerId}
+          part={group?.todo === "two" ? "two" : "one"}
+          taken={group?.taken ?? []}
+          quiz={group?.quiz ?? []}
+          names={group?.names ?? {}}
+          onDone={onDone}
+        />
+      ) : (
         <WhoSaidWhat
           answers={DEMO_ANSWERS}
           about={DEMO_ABOUT}
@@ -419,7 +457,73 @@ function Surface({
         />
       );
     case "caption":
-      return <BestCaption seed={seed} twistId={twistId} names={RIVALS} onDone={onDone} />;
+      return live ? (
+        <LiveCaption
+          seed={seed}
+          twistId={twistId}
+          part={group?.todo === "two" ? "two" : "one"}
+          captions={group?.captions ?? []}
+          onDone={onDone}
+        />
+      ) : (
+        <BestCaption seed={seed} twistId={twistId} names={RIVALS} onDone={onDone} />
+      );
+    case "ordering": {
+      if (live) {
+        return (
+          <ReadTheRoom
+            question={group?.question ?? roomQuestion(seed)}
+            start={group?.list ?? []}
+            nameOf={(id) => group?.names[id] ?? "A player"}
+            me={playerId}
+            onDone={(order) => onDone({ score: 0, answer: { kind: "order", order } })}
+          />
+        );
+      }
+      // Trying it alone, the pretend players put their lists in at random.
+      const everyone = [ME, ...RIVALS];
+      const withMe = twistIs("A87-t1");
+      return (
+        <ReadTheRoom
+          question={roomQuestion(seed)}
+          start={roomList(seed, everyone, ME, withMe)}
+          nameOf={(id) => id}
+          me={ME}
+          after="The pretend players have put theirs in. The group's order is next."
+          onDone={(order) => {
+            const theirs = RIVALS.map((r) => ({ r, order: seededOrder(roomList(seed, everyone, r, withMe), `${seed}:${r}`) }));
+            const group = groupOrder([order, ...theirs.map((t) => t.order)]);
+            onDone({
+              score: placesOut(order, group),
+              rivals: Object.fromEntries(theirs.map((t) => [t.r, placesOut(t.order, group)])),
+            });
+          }}
+        />
+      );
+    }
+    case "group-guess":
+      return live ? (
+        <CrowdNumber
+          half={twistIs("A82-t1")}
+          twistId={twistId}
+          onDone={(value) => onDone({ score: 0, answer: { kind: "number", value } })}
+        />
+      ) : (
+        <CrowdNumber
+          half={twistIs("A82-t1")}
+          twistId={twistId}
+          after="The pretend players have picked theirs. Where it landed is next."
+          onDone={(value) => {
+            const theirs = pretendScores(`${seed}:crowd`, RIVALS, 5, 60);
+            const mark = crowdMark([value, ...Object.values(theirs)], twistId);
+            const off = (v: number) => Math.round(Math.abs(v - mark) * 10) / 10;
+            onDone({
+              score: off(value),
+              rivals: Object.fromEntries(Object.entries(theirs).map(([r, v]) => [r, off(v)])),
+            });
+          }}
+        />
+      );
     case "allocation":
       return <PickTarget seed={seed} twistId={twistId} names={RIVALS} recap={challenge.copy.recap} />;
     case "pairs":
@@ -464,6 +568,12 @@ function Surface({
       return <BuriedTreasure seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     case "shell-dig":
       return <ShellDig seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
+    case "spot-the-one":
+      return (
+        <OddOneOut rounds={oddRounds(seed)} slips={oddSlips(twistId)} noZoom={twistIs("A83-t1")} onDone={onDone} />
+      );
+    case "word-grid":
+      return <LongWord grid={letterGrid(seed)} least={shortestWord(twistId)} onDone={onDone} />;
     case "far-photo":
       return far ? <FarLink far={far} /> : <FarDemo seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     default:
@@ -577,7 +687,7 @@ function Submitted({
                   ? "turned down"
                   : short.includes(s)
                     ? describeShort(challenge.scoring, s.value)
-                    : describeValue(challenge.scoring, s.value)}
+                    : describeValue(challenge.scoring, s.value, challenge.format)}
               </span>
             </li>
           ))}
@@ -668,7 +778,10 @@ function describeShort(mode: Challenge["scoring"], value: number | null): string
 
 /** One go, said the way the player would say it. */
 function describeGo(challenge: Challenge, score: number): string {
-  if (challenge.format === "sequence-memory") return `${score} ${score === 1 ? "round" : "rounds"}`;
+  if (challenge.format === "sequence-memory" || challenge.format === "spot-the-one") {
+    return `${score} ${score === 1 ? "round" : "rounds"}`;
+  }
+  if (challenge.format === "word-grid") return `${score} letters`;
   if (challenge.format === "tilt-balance" || challenge.format === "hold") return `${(score / 1000).toFixed(1)} seconds`;
   if (challenge.scoring === "highest") return `${score} points`;
   return describeValue(challenge.scoring, score);
@@ -677,6 +790,11 @@ function describeGo(challenge: Challenge, score: number): string {
 export function describeValue(mode: Challenge["scoring"], value: number | null, format?: Challenge["format"]): string {
   if (value === null) return "—";
   if (format === "far-photo") return kmWords(value);
+  if (format === "spot-the-one") return `${value} ${value === 1 ? "round" : "rounds"}`;
+  if (format === "word-grid") return `${value} letters`;
+  if (format === "ordering") return value === 0 ? "spot on" : `${value} ${value === 1 ? "place" : "places"} off`;
+  if (format === "peer-quiz") return `${value} right`;
+  if (format === "caption") return `${value} ${value === 1 ? "point" : "points"}`;
   // A reaction time is over before the first second is.
   if (mode === "fastest" && value < 10_000) return `${(value / 1000).toFixed(2)}s`;
   if (mode === "longest" || mode === "fastest") {

@@ -9,6 +9,7 @@
  *
  * Takes the database as an argument so an emulator test can drive it.
  */
+import { randomUUID } from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
 import { activePlayers, exilePlayers, type Player, type Season, type SeasonPlan } from "@/modules/game-core";
 import {
@@ -18,7 +19,9 @@ import {
   pickChallenges,
   instanceFromPick,
   planAsDealt,
+  scoredTogether,
   slotOf,
+  takeAnswer,
   takeEntry,
   type ChallengeInstance,
   type Entry,
@@ -141,6 +144,8 @@ export interface EntryInput {
   localTime?: string;
   /** A small JPEG, for a challenge that needs the camera. */
   photo?: string;
+  /** For a challenge scored on everybody's answers, what this player put. Checked by `takeAnswer`. */
+  answer?: unknown;
 }
 
 /** One go. The server's clock stamps it, and a second go is refused. */
@@ -158,8 +163,11 @@ export async function enterFor(
       return { ok: false, message: "That photo did not come through. Take it again." };
     }
   }
-  const { inPlay } = await inPlayWithTribes(db, seasonId);
+  const { players, inPlay } = await inPlayWithTribes(db, seasonId);
   const tribeId = inPlay.find((p) => p.id === uid)?.tribeId;
+  const challengeOf = (await instanceDoc(db, seasonId, instanceId).get()).get("challengeId") as string | undefined;
+  const format = challengeOf ? getChallenge(challengeOf)?.format : undefined;
+  if (format && scoredTogether(format)) return answerFor(db, uid, seasonId, instanceId, input, players, tribeId, nowMs);
 
   return db.runTransaction(async (tx) => {
     const instanceSnap = await tx.get(instanceDoc(db, seasonId, instanceId));
@@ -190,5 +198,75 @@ export async function enterFor(
     tx.set(ref, entry);
     if (input.photo) tx.set(proofDoc(db, seasonId, entry.id), { entryId: entry.id, image: input.photo });
     return { ...check, entry };
+  });
+}
+
+/**
+ * A go at a challenge scored on everybody's answers. The answer goes on the
+ * entry with no score; the scores come at the deadline, from all of them.
+ *
+ * Best Caption and Who Said What come in two parts, so the second part joins
+ * the entry the first part made, or makes one for somebody who missed part one.
+ * Everybody's entries are read inside the transaction, because whether you can
+ * have a question depends on whether somebody else just took it.
+ */
+async function answerFor(
+  db: Firestore,
+  uid: string,
+  seasonId: string,
+  instanceId: string,
+  input: EntryInput,
+  players: Player[],
+  tribeId: string | undefined,
+  nowMs: number,
+): Promise<EntryCheck & { entry?: Entry }> {
+  const now = new Date(nowMs).toISOString();
+  const names = Object.fromEntries(players.map((p) => [p.id, p.displayName]));
+  return db.runTransaction(async (tx) => {
+    const instanceSnap = await tx.get(instanceDoc(db, seasonId, instanceId));
+    if (!instanceSnap.exists) return { ok: false, message: "That challenge is not open." };
+    const instance = instanceSnap.data() as ChallengeInstance;
+    const challenge = getChallenge(instance.challengeId);
+    if (!challenge) return { ok: false, message: "That challenge is not open." };
+    if (Date.parse(now) < Date.parse(instance.opensAt)) return { ok: false, message: "That challenge is not open yet." };
+
+    const all = await tx.get(db.collection(paths.entries(seasonId)).where("instanceId", "==", instanceId));
+    const entries = all.docs.map((d) => d.data() as Entry);
+    const had = entries.find((e) => e.playerId === uid);
+    const got = takeAnswer({
+      challenge,
+      instance,
+      playerId: uid,
+      mine: had?.answer,
+      entries,
+      raw: input.answer,
+      names,
+      now,
+      newId: randomUUID().slice(0, 8),
+    });
+    if ("message" in got) return { ok: false, message: got.message };
+
+    const ref = entryDoc(db, seasonId, entryIdFor(instanceId, uid));
+    if (had) {
+      tx.set(ref, { answer: got.answer }, { merge: true });
+      return { ok: true, message: got.note, entry: { ...had, answer: got.answer } };
+    }
+    // The stamp and the checks are the same as any entry's. The score is not
+    // known yet, so it stays empty until the deadline.
+    const { entry, check } = takeEntry({
+      instance,
+      challenge,
+      playerId: uid,
+      tribeId,
+      takenAt: now,
+      localDate: input.localDate,
+      localTime: input.localTime,
+      score: 0,
+      twistMet: true,
+    });
+    if (!entry) return check;
+    const waiting: Entry = { ...entry, score: null, secondary: null, status: "submitted", answer: got.answer };
+    tx.set(ref, waiting);
+    return { ...check, message: got.note ?? check.message, entry: waiting };
   });
 }
