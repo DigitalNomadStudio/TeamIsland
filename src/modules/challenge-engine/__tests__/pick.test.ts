@@ -90,9 +90,10 @@ describe("the catalogue", () => {
     expect(byId("A42").normalise).toBe("personal-best");
   });
 
-  it("gives at least two twists to draw from unless it says it has none, and a check on every media one", () => {
+  it("gives at least two twists to draw from unless it says it has none or always the same one, and a check on every media one", () => {
     for (const c of CATALOGUE) {
       if (c.noTwist) expect(c.twists, c.id).toEqual([]);
+      else if (c.sameTwist) expect(c.twists, c.id).toHaveLength(1);
       else expect(c.twists.length, c.id).toBeGreaterThanOrEqual(2);
       for (const t of c.twists) {
         if (t.kind === "media") expect(t.check, t.id).toBeTruthy();

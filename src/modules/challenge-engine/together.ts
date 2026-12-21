@@ -430,6 +430,7 @@ function scorerFor(format: GroupFormat, field: Entry[], instance: ChallengeInsta
     case "rare-pick": {
       const answers = answersOf(field, "unique");
       const points = uniqueScores(
+        uniqueQuestions(seed),
         Object.fromEntries(answers.map(({ entry, answer }) => [entry.playerId, answer.picks])),
         Object.fromEntries(answers.map(({ entry }) => [entry.playerId, entry.tribeId])),
         instance.twistId,
@@ -525,10 +526,16 @@ export function revealTogether(
           }
           const text = [...by.entries()]
             .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-            .map(([p, who]) => (who.length === 1 ? `${p}: only ${who[0]}` : `${p}: ${who.length}`))
+            .map(([p, who]) => {
+              const said = who.length === 1 ? `${p}: only ${who[0]}` : `${p}: ${who.length}`;
+              return q.wrong.includes(p) ? `${said} (wrong, no points)` : said;
+            })
             .join(" · ");
           const mineAlone = answers.some(
-            ({ entry, answer }) => entry.playerId === me && answer.picks[i] && by.get(answer.picks[i]!)?.length === 1,
+            ({ entry, answer }) => {
+              const p = answer.picks[i];
+              return entry.playerId === me && !!p && !q.wrong.includes(p) && by.get(p)?.length === 1;
+            },
           );
           return { who: q.asks, text: text || "Nobody answered in time.", mine: mineAlone };
         }),

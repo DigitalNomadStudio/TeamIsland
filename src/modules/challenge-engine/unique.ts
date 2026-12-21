@@ -19,13 +19,20 @@ export interface UniqueQuestion {
   /** Kept on the answer, so it must not move. */
   id: string;
   asks: string;
+  /** The right ones. Once a question is dealt, the wrong ones are mixed in with them. */
   answers: string[];
+  /** On the list to catch people out. Picking one scores nothing, even alone. */
+  wrong: string[];
 }
 
 /**
  * Island questions with a few obvious answers that pull people in, which is what
  * makes staying away from them hard. Nothing about sport or work, and fine for a
  * nine-year-old.
+ *
+ * Every list has three wrong answers in it on purpose (Les's call, 21 December 2026).
+ * The twist warns that not all answers are correct, so people take longer to read the
+ * list, and a wrong one scores nothing.
  */
 export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
   {
@@ -34,8 +41,9 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
     answers: [
       "Seaweed", "Shell", "Bottle", "Driftwood", "Jellyfish", "Coconut", "Thong", "Rubbish", "Message in a bottle",
       "Crab", "Starfish", "Rope", "Fishing net", "Buoy", "Cuttlefish bone", "Sea glass", "Pumice", "Plastic duck",
-      "Surfboard", "Shipping container", "Whale", "Treasure chest",
+      "Surfboard", "Shipping container", "Whale",
     ],
+    wrong: ["Treasure chest", "Snowman", "Campfire"],
   },
   {
     id: "island-animal",
@@ -45,6 +53,7 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Goat", "Frog", "Tortoise", "Mongoose", "Hermit crab", "Toucan", "Flamingo", "Pelican", "Komodo dragon",
       "Lemur", "Tree kangaroo",
     ],
+    wrong: ["Polar bear", "Moose", "Yak"],
   },
   {
     id: "take-one",
@@ -54,6 +63,7 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Axe", "Blanket", "Pillow", "Guitar", "Satellite phone", "Boat", "Chocolate", "Toothbrush", "Mirror",
       "Hammock", "Pet dog", "Teddy bear", "Coffee",
     ],
+    wrong: ["Sand", "Seawater", "A parking ticket"],
   },
   {
     id: "island-fruit",
@@ -63,10 +73,11 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Breadfruit", "Dragon fruit", "Star fruit", "Jackfruit", "Lemon", "Avocado", "Fig", "Rambutan", "Durian",
       "Mangosteen", "Custard apple", "Tamarind",
     ],
+    wrong: ["Carrot", "Potato", "Broccoli"],
   },
   {
     id: "any-island",
-    asks: "An island anywhere in the world",
+    asks: "An island, or a group of islands",
     answers: [
       "Tasmania", "Bali", "Hawaii", "Fiji", "New Zealand", "Fraser Island (K'gari)", "Rottnest", "Phillip Island",
       "Kangaroo Island", "Magnetic Island", "Hamilton Island", "Lord Howe", "Norfolk Island", "Thursday Island",
@@ -74,6 +85,7 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Sicily", "Crete", "Santorini", "Tahiti", "Samoa", "Tonga", "Vanuatu", "Galapagos", "Easter Island",
       "Borneo", "Java", "Phuket", "Zanzibar", "Mauritius", "Malta", "Christmas Island", "Tuvalu", "Nauru", "Kiribati",
     ],
+    wrong: ["Switzerland", "Nepal", "Paris"],
   },
   {
     id: "raft",
@@ -81,8 +93,9 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
     answers: [
       "Logs", "Bamboo", "Barrels", "Rope", "Planks", "Driftwood", "Palm trunks", "Empty bottles", "Doors",
       "Pool noodles", "Tyres", "Plastic drums", "Coconuts", "Crates", "Surfboards", "An old bathtub", "Pallets",
-      "A wardrobe", "Lilos", "A trampoline",
+      "A wardrobe", "Lilos",
     ],
+    wrong: ["A trampoline", "Bricks", "Anchors"],
   },
   {
     id: "sea-creature",
@@ -92,15 +105,17 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Clownfish", "Squid", "Lobster", "Seal", "Eel", "Prawn", "Sea urchin", "Manta ray", "Dugong", "Sea cucumber",
       "Pufferfish", "Cuttlefish", "Blue-ringed octopus", "Nudibranch", "Leafy sea dragon", "Narwhal",
     ],
+    wrong: ["Goldfish", "Koala", "Camel"],
   },
   {
     id: "boat",
     asks: "A kind of boat",
     answers: [
       "Canoe", "Kayak", "Yacht", "Raft", "Speedboat", "Ferry", "Sailboat", "Rowboat", "Dinghy", "Cruise ship",
-      "Tinnie", "Pirate ship", "Submarine", "Catamaran", "Jet ski", "Gondola", "Houseboat", "Tugboat", "Trawler",
-      "Paddleboard", "Junk", "Outrigger", "Hovercraft", "Barge",
+      "Tinnie", "Pirate ship", "Submarine", "Catamaran", "Gondola", "Houseboat", "Tugboat", "Trawler",
+      "Junk", "Outrigger", "Barge",
     ],
+    wrong: ["Tractor", "Wheelbarrow", "Helicopter"],
   },
   {
     id: "camp-job",
@@ -110,6 +125,7 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Washing up", "Keeping watch", "Finding food", "Cleaning", "Fixing the roof", "Making rope", "Climbing for coconuts",
       "Telling jokes", "Digging a toilet", "Keeping count of the days", "Waking everybody up", "Making a flag",
     ],
+    wrong: ["Answering the doorbell", "Mowing the carpet", "Fixing the lift"],
   },
   {
     id: "sky",
@@ -119,6 +135,7 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Shooting star", "Pelican", "Drone", "Parachute", "Hot air balloon", "Satellite", "Eagle", "Southern Cross",
       "Fireworks", "Skywriting", "Blimp",
     ],
+    wrong: ["Submarine", "Starfish", "Sandcastle"],
   },
   {
     id: "beach-sound",
@@ -128,6 +145,7 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "A whistle", "A boat engine", "Wind chimes", "Crunching sand", "A frisbee landing", "Rustling palms",
       "A cockatoo", "Somebody snoring", "A conch shell", "A ukulele",
     ],
+    wrong: ["A snowplough", "A ski lift", "A polar bear"],
   },
   {
     id: "lost-luggage",
@@ -136,6 +154,7 @@ export const UNIQUE_QUESTIONS: UniqueQuestion[] = [
       "Phone", "Wallet", "Sunglasses", "Keys", "Hat", "Shoes", "Camera", "Passport", "Watch", "Ring", "Bag",
       "Snacks", "Car keys", "Glasses", "Book", "Lucky charm", "Fishing rod", "Hairbrush", "Diary", "False teeth",
     ],
+    wrong: ["Seaweed", "Sunburn", "Seasickness"],
   },
 ];
 
@@ -151,7 +170,7 @@ export function uniqueSeconds(twistId: string | undefined): number {
 export function uniqueQuestions(seed: string): UniqueQuestion[] {
   return seededOrder(UNIQUE_QUESTIONS, `unique:${seed}`)
     .slice(0, UNIQUE_COUNT)
-    .map((q) => ({ ...q, answers: seededOrder(q.answers, `unique:${seed}:${q.id}`) }));
+    .map((q) => ({ ...q, answers: seededOrder([...q.answers, ...q.wrong], `unique:${seed}:${q.id}`) }));
 }
 
 /** The first letter that counts, ignoring anything that isn't a letter. */
@@ -191,10 +210,11 @@ export function uniquePoints(others: number): number {
 
 /**
  * Everybody's points, question by question. `picks` is each player's seven, null where
- * the clock ran out. With the tribe twist, matching somebody in your own tribe scores
+ * the clock ran out. A wrong answer scores nothing. With the tribe twist, matching somebody in your own tribe scores
  * nothing at all.
  */
 export function uniqueScores(
+  questions: Pick<UniqueQuestion, "wrong">[],
   picks: Record<string, (string | null)[]>,
   tribeOf: Record<string, string | undefined>,
   twistId: string | undefined,
@@ -204,7 +224,7 @@ export function uniqueScores(
     players.map((id) => [
       id,
       picks[id].map((answer, q) => {
-        if (!answer) return 0;
+        if (!answer || questions[q].wrong.includes(answer)) return 0;
         const same = players.filter((other) => other !== id && picks[other][q] === answer);
         if (twistId === "A109-t3" && same.some((other) => tribeOf[other] !== undefined && tribeOf[other] === tribeOf[id])) {
           return 0;

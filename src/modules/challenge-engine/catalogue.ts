@@ -1012,15 +1012,15 @@ const amIUnique: Challenge = {
   minutes: { typical: 4 },
   players: { min: 6 },
   units: ["week", "night"],
-  twists: [
-    { id: "A109-t1", kind: "rule", text: "Every answer has to start with the same letter as your first one." },
-    { id: "A109-t2", kind: "rule", text: "Fifteen seconds a question, not twenty-five." },
-    { id: "A109-t3", kind: "rule", text: "Pick the same answer as somebody in your own tribe and it scores nothing.", tribesOnly: true },
-  ],
+  // Les's call, 21 December 2026: this one, every time. The rules for the three it
+  // replaced (same letter, fifteen seconds, own tribe scores nothing) are still in
+  // unique.ts and tested, so any of them can come back as a line here.
+  sameTwist: true,
+  twists: [{ id: "A109-t4", kind: "rule", text: "Not all answers are correct." }],
   copy: {
-    drop: "Seven questions. Pick the answer nobody else will.",
+    drop: "You'll be given seven questions. Pick the answer you think nobody else will.",
     brief:
-      "Seven questions, twenty-five seconds each. Pick your answer from the list. Nobody else picks it: 100 points. One other person: 50. Two others: 25. More than that: 10. Most points wins.",
+      "Seven questions, twenty-five seconds each. Pick your answer from the list. Nobody else picks it: 100 points. One other person: 50. Two others: 25. More than that: 10. A wrong answer: nothing. Most points wins.",
     proof: "Your seven answers, locked in.",
     recap: "So that's what everybody thinks of first. Here's who stayed away from it.",
   },

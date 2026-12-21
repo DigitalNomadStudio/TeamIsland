@@ -49,10 +49,10 @@ function entry(playerId: string, picks: (string | null)[], tribeId?: string): En
 }
 
 describe("Am I Unique questions", () => {
-  it("are in the catalogue as a group challenge with three twists", () => {
+  it("are in the catalogue as a group challenge that always warns about the answers", () => {
     expect(challenge.name).toBe("Am I Unique");
     expect(challenge.format).toBe("rare-pick");
-    expect(challenge.twists.map((t) => t.id)).toEqual(["A109-t1", "A109-t2", "A109-t3"]);
+    expect(instance().twist).toBe("Not all answers are correct.");
   });
 
   it("deal the same seven to everybody, every list with no doubles", () => {
@@ -61,9 +61,12 @@ describe("Am I Unique questions", () => {
     expect(uniqueQuestions("seed-1")).toEqual(qs);
     expect(new Set(qs.map((q) => q.id)).size).toBe(UNIQUE_COUNT);
     for (const q of UNIQUE_QUESTIONS) {
-      expect(new Set(q.answers).size).toBe(q.answers.length);
+      const all = [...q.answers, ...q.wrong];
+      expect(new Set(all).size, q.id).toBe(all.length);
+      expect(q.wrong, q.id).toHaveLength(3);
       expect(q.answers.length).toBeGreaterThanOrEqual(18);
     }
+    for (const q of qs) expect(q.answers).toEqual(expect.arrayContaining(q.wrong));
   });
 
   it("give fifteen seconds with the twist, twenty-five without", () => {
@@ -79,6 +82,7 @@ describe("scoring", () => {
 
   it("scores each question on its own and nothing for a blank", () => {
     const scores = uniqueScores(
+      [{ wrong: [] }, { wrong: [] }],
       { ana: ["Tuvalu", "Shark"], ben: ["Bali", "Shark"], cal: ["Bali", null] },
       {},
       undefined,
@@ -86,17 +90,38 @@ describe("scoring", () => {
     expect(scores).toEqual({ ana: [100, 50], ben: [50, 50], cal: [50, 0] });
   });
 
+  it("gives nothing for a wrong answer, even one nobody else picked", () => {
+    const picks = { ana: ["Camel"], ben: ["Shark"], cal: ["Camel"], dee: ["Koala"] };
+    expect(uniqueScores([{ wrong: ["Camel", "Koala"] }], picks, {}, undefined)).toEqual({ ana: [0], ben: [100], cal: [0], dee: [0] });
+  });
+
+  it("scores a wrong answer nothing at the deadline, and says so in the reveal", () => {
+    const qs = uniqueQuestions("seed-1");
+    const right = qs.map((q) => q.answers.find((a) => !q.wrong.includes(a))!);
+    const scored = scoreTogether(
+      [entry("ana", [qs[0].wrong[0], ...right.slice(1)]), entry("ben", right)],
+      challenge,
+      instance(),
+    );
+    expect(scored.find((e) => e.playerId === "ana")!.score).toBe(6 * 50);
+    expect(scored.find((e) => e.playerId === "ben")!.score).toBe(100 + 6 * 50);
+    const reveal = revealTogether(scored, challenge, instance(), (id) => id.toUpperCase(), "ana")!;
+    expect(reveal.lines[0].text).toContain(`${qs[0].wrong[0]}: only ANA (wrong, no points)`);
+    expect(reveal.lines[0].mine).toBe(false);
+  });
+
   it("with the tribe twist, matching your own tribe scores nothing, the other tribe as usual", () => {
     const picks = { ana: ["Bali"], ben: ["Bali"], cal: ["Bali"], dee: ["Fiji"] };
     const tribes = { ana: "red", ben: "red", cal: "blue", dee: "blue" };
-    expect(uniqueScores(picks, tribes, "A109-t3")).toEqual({ ana: [0], ben: [0], cal: [25], dee: [100] });
-    expect(uniqueScores(picks, tribes, undefined).ana).toEqual([25]);
+    expect(uniqueScores([{ wrong: [] }], picks, tribes, "A109-t3")).toEqual({ ana: [0], ben: [0], cal: [25], dee: [100] });
+    expect(uniqueScores([{ wrong: [] }], picks, tribes, undefined).ana).toEqual([25]);
   });
 
   it("adds up a whole entry at the deadline, and reads out who picked what", () => {
     const qs = uniqueQuestions("seed-1");
-    const common = qs.map((q) => q.answers[0]);
-    const rare = qs.map((q, i) => (i === 0 ? q.answers[1] : q.answers[0]));
+    const ok = qs.map((q) => q.answers.filter((a) => !q.wrong.includes(a)));
+    const common = ok.map((answers) => answers[0]);
+    const rare = ok.map((answers, i) => (i === 0 ? answers[1] : answers[0]));
     const scored = scoreTogether(
       [entry("ana", rare), entry("ben", common), entry("cal", common)],
       challenge,
@@ -107,13 +132,13 @@ describe("scoring", () => {
     expect(scored.find((e) => e.playerId === "ben")!.score).toBe(50 + 6 * 25);
     const reveal = revealTogether(scored, challenge, instance(), (id) => id.toUpperCase(), "ana")!;
     expect(reveal.lines).toHaveLength(UNIQUE_COUNT);
-    expect(reveal.lines[0].text).toContain(`${qs[0].answers[1]}: only ANA`);
+    expect(reveal.lines[0].text).toContain(`${ok[0][1]}: only ANA`);
     expect(reveal.lines[0].mine).toBe(true);
   });
 });
 
 describe("the same-letter twist", () => {
-  const q = { id: "x", asks: "?", answers: ["Banana", "Mango", "Breadfruit"] };
+  const q = { id: "x", asks: "?", answers: ["Banana", "Mango", "Breadfruit"], wrong: [] };
   it("holds every answer to the first one's letter", () => {
     expect(pickAllowed(q, "Mango", ["Bali"], "A109-t1")).toBe(false);
     expect(pickAllowed(q, "Breadfruit", ["Bali"], "A109-t1")).toBe(true);
@@ -155,11 +180,15 @@ describe("taking an answer", () => {
   });
 });
 
-describe("the tribe twist", () => {
+describe("a twist that needs tribes", () => {
   it("is never drawn once there are no tribes", () => {
+    const withTribes = {
+      ...challenge,
+      twists: [...challenge.twists, { id: "A109-t3", kind: "rule" as const, text: "Own tribe scores nothing.", tribesOnly: true }],
+    };
     for (let i = 0; i < 40; i++) {
       const open = openInstance({
-        id: `i${i}`, seasonId: "s", challenge, periodIndex: 0, kind: "immunity", awardsImmunity: true,
+        id: `i${i}`, seasonId: "s", challenge: withTribes, periodIndex: 0, kind: "immunity", awardsImmunity: true,
         opensAt: "2026-12-21T00:00:00.000Z", deadlineAt: "2026-12-22T00:00:00.000Z",
         scope: "whole-game", eligiblePlayerIds: ["a"], seed: `seed-${i}`,
       });

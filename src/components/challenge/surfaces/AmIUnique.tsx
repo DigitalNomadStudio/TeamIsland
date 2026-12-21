@@ -17,8 +17,9 @@ export interface UniqueOutcome {
  * answer you think nobody else will pick. A long list can be narrowed by typing,
  * and with the letter twist anything that doesn't start right is greyed out.
  *
- * A question only starts when you ask for it, so the clock never runs while
- * somebody is reading the brief or has put the phone down.
+ * The first question is up as soon as they press Start. After that a question only
+ * starts when you ask for it, so the clock never runs while somebody has put the phone
+ * down.
  */
 export function AmIUnique({
   questions,
@@ -37,12 +38,13 @@ export function AmIUnique({
   onDone: (picks: (string | null)[]) => void;
 }) {
   const [at, setAt] = useState(0);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(true);
   const [chosen, setChosen] = useState<string | null>(null);
   const [picks, setPicks] = useState<(string | null)[]>([]);
   const [filter, setFilter] = useState("");
   const [left, setLeft] = useState(seconds * 1000);
-  const startedAt = useRef(0);
+  /** Null until the first question's clock is started, once it is on the screen. */
+  const startedAt = useRef<number | null>(null);
   const chosenRef = useRef<string | null>(null);
 
   const q = questions[at];
@@ -72,8 +74,9 @@ export function AmIUnique({
   // The clock. Its tick sets state from a timer, never from the effect itself.
   useEffect(() => {
     if (!asking) return;
+    const from = (startedAt.current ??= nowMs());
     const timer = window.setInterval(() => {
-      const remaining = seconds * 1000 - (nowMs() - startedAt.current);
+      const remaining = seconds * 1000 - (nowMs() - from);
       if (remaining <= 0) {
         window.clearInterval(timer);
         // Whatever was tapped when the time ran out still counts.
@@ -101,7 +104,7 @@ export function AmIUnique({
                 <p className="text-txt">{picks[i] ?? "Out of time"}</p>
                 {outcome ? (
                   <p className={`shrink-0 text-sm ${outcome.points[i] === 100 ? "text-gold" : "text-mute"}`}>
-                    {picks[i] ? othersWords(outcome.others[i]) : ""} {outcome.points[i]}
+                    {picks[i] ? (question.wrong.includes(picks[i]) ? "wrong answer ·" : othersWords(outcome.others[i])) : ""} {outcome.points[i]}
                   </p>
                 ) : null}
               </div>
@@ -120,13 +123,11 @@ export function AmIUnique({
           Question {at + 1} of {questions.length}
         </p>
         <p className="mt-2 text-txt">
-          {at === 0
-            ? `You get ${seconds} seconds a question. Pick the answer you think nobody else will.`
-            : `${seconds} seconds again. Ready?`}
+          {seconds} seconds again. Ready?
         </p>
         {letter ? <p className="mt-2 text-sm text-gold">Everything has to start with {letter} now.</p> : null}
         <button type="button" onClick={ask} className="mt-5 w-full rounded-full bg-fire py-3 font-semibold text-night">
-          {at === 0 ? "Show me the first question" : "Show me the next question"}
+          Show me the next question
         </button>
       </div>
     );

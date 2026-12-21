@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   PAIRS_MISS_MS,
   boardSeed,
@@ -120,6 +120,15 @@ export interface LivePlay {
 const RIVALS = ["Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf"];
 /** These explain themselves on the next screen, with a picture or by having a go. */
 const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges", "treasure-dig", "shell-dig"];
+/**
+ * One opening screen instead of a drop and then a brief: the twist, the host's line, a
+ * hint and Start, with the writing kept behind "How to play". Les's call, 21 December
+ * 2026, on Am I Unique first and then the rest. The words sit under Start.
+ */
+const ONE_SCREEN: Partial<Record<Challenge["format"], string>> = {
+  "rare-pick": "25 seconds a question. The clock starts when you tap Start.",
+};
+export const opensOnOneScreen = (c: Challenge): boolean => ONE_SCREEN[c.format] !== undefined;
 /** The harder ones, where each player gets a board of their own and the quickest wins. */
 const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges"];
 const ME = "you";
@@ -155,9 +164,15 @@ export function ChallengePlay({
   challenge,
   live,
   go = 0,
+  howTo,
+  onBegin,
 }: {
   challenge: Challenge;
   live?: LivePlay;
+  /** What "How to play" opens up to. The challenge's own brief when it is left off. */
+  howTo?: ReactNode;
+  /** Told when Start is pressed. */
+  onBegin?: () => void;
   /** Which try this is when somebody plays the demo over, so each one is dealt fresh. */
   go?: number;
 }) {
@@ -200,6 +215,8 @@ export function ChallengePlay({
   function begin() {
     if (live) setStartedAt(new Date().toISOString());
     setStage("playing");
+    onBegin?.();
+    if (opensOnOneScreen(challenge)) window.scrollTo(0, 0);
   }
 
   async function finish(result: SurfaceResult) {
@@ -241,6 +258,37 @@ export function ChallengePlay({
       autoChecks: runAutoChecks({ entry: scored, instance, challenge }),
     });
     setStage("done");
+  }
+
+  if (stage === "drop" && opensOnOneScreen(challenge)) {
+    return (
+      <ChallengeShell
+        name={challenge.name}
+        twist={instance.twist}
+        twistName={challenge.twistName}
+        deadlineAt={instance.deadlineAt}
+        step={step}
+      >
+        <div className="rounded-2xl border border-edge bg-night-2 p-5">
+          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">From the host</p>
+          <p className="mt-2 text-xl leading-snug text-txt">{challenge.copy.drop}</p>
+        </div>
+        <ShowMe id={challenge.id} label="Hint" />
+        <button type="button" onClick={begin} className="mt-4 w-full rounded-full bg-fire py-4 font-semibold text-night">
+          Start
+        </button>
+        <p className="mt-3 text-center text-sm text-mute">{ONE_SCREEN[challenge.format]}</p>
+        <details className="group mt-5">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-edge text-sm text-txt [&::-webkit-details-marker]:hidden">
+            How to play
+            <span aria-hidden className="transition group-open:rotate-180">
+              ▾
+            </span>
+          </summary>
+          <div className="mt-4">{howTo ?? <p className="text-txt">{challenge.copy.brief}</p>}</div>
+        </details>
+      </ChallengeShell>
+    );
   }
 
   if (stage === "drop") {
@@ -545,7 +593,7 @@ function Surface({
       // answers, and every other one of them is in your tribe.
       const theirs = pretendPicks(seed, RIVALS);
       const tribeOf = Object.fromEntries([ME, ...RIVALS].map((n, i) => [n, i % 2 === 0 ? "red" : "blue"]));
-      const scoreAll = (picks: (string | null)[]) => uniqueScores({ ...theirs, [ME]: picks }, tribeOf, twistId);
+      const scoreAll = (picks: (string | null)[]) => uniqueScores(questions, { ...theirs, [ME]: picks }, tribeOf, twistId);
       const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
       return (
         <AmIUnique

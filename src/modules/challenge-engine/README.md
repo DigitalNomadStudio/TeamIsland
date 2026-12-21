@@ -194,10 +194,10 @@ treats the start of part two as a step of its own, so a trial game doesn't skip 
   counts for nothing, and you never see your own in the pile.
 - **Am I Unique** (A109, Les's idea, 21 December 2026). Seven island questions, each
   answered from a full list, so there is no spelling to argue about and no making one
-  up. Nobody else picked yours: 100. One other: 50. Two others: 25. More: 10. Twists:
-  every answer starts with your first one's letter; fifteen seconds instead of
-  twenty-five; matching your own tribe scores nothing. That last one is
-  `tribesOnly`, so it is never drawn after the merge.
+  up. Nobody else picked yours: 100. One other: 50. Two others: 25. More: 10. The twist is
+  the same every time (`sameTwist`): not all answers are correct. Three on every
+  list are wrong on purpose, to slow people down, and a wrong one scores nothing. `unique.ts` still knows three other
+  twists that are not being drawn: same letter, fifteen seconds, own tribe scores nothing.
 - **Who Said What.** A question somebody already has is struck out. If two people send
   the same one at once, whoever got there first keeps it and the other's goes in
   without it. Part two is eight of the others' answers, four names each.
