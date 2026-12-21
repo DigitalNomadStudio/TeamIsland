@@ -22,10 +22,13 @@ export default function Home() {
         hosts={HOSTS.filter((h) => h.available)}
         samples={SAMPLES.flatMap((id) => getChallenge(id)?.name ?? [])}
       />
-      <WhatNext />
-      <footer className="border-t border-edge px-4 py-6 text-sm text-mute lg:px-8">
-        <div className="mx-auto max-w-4xl">TeamIsland · Digital Nomad Studio</div>
-      </footer>
+      {/* The end of the trail is one more place for the scroll to come to rest. */}
+      <div className="look-stop">
+        <WhatNext />
+        <footer className="border-t border-edge px-4 py-6 text-sm text-mute lg:px-8">
+          <div className="mx-auto max-w-4xl">TeamIsland · Digital Nomad Studio</div>
+        </footer>
+      </div>
     </main>
   );
 }

@@ -164,9 +164,19 @@ h3 {
 }
 
 /*
- * The look around: the island moves behind, the panels come and go in front.
- * Without motion it all still works, it just changes rather than travels.
+ * The look around: the cards ride up the page, the island slides along behind.
+ * The page rests on one card at a time, and a hard swipe cannot skip any.
  */
+html:has(.look-trail) {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 0;
+}
+
+.look-stop {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
 .look-sea {
   background: radial-gradient(120% 90% at 50% 40%, #1a9fb2, #0f7d98 45%, #0a4d6e 78%, #06263c);
 }
@@ -248,13 +258,13 @@ h3 {
 }
 
 /* Where the lit dot sits on a phone, and the card under it. Higher on a short screen. */
-.look-sea {
+.look-trail {
   --look-dot: 25svh;
   --look-top: calc(var(--look-dot) + 62px);
 }
 
 @media (max-height: 43rem) {
-  .look-sea {
+  .look-trail {
     --look-dot: 92px;
     --look-top: 132px;
   }
@@ -270,43 +280,21 @@ h3 {
   top: var(--look-dot);
   left: 50%;
   width: 960px;
-}
-
-.look-words {
-  max-height: calc(100svh - var(--look-top) - 12px);
+  will-change: transform;
 }
 
 @media (max-width: 47.99rem) {
   .look-under {
-    top: var(--look-top);
+    padding-top: var(--look-top);
   }
-}
-
-.look-panel {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(var(--look-rest, 0px));
-}
-
-.look-panel.is-here {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 @media (min-width: 48rem) {
-  .look-panel {
-    --look-rest: -50%;
-  }
-
   .look-island {
     --look-far: 0.62;
     top: 50%;
     left: 27%;
     width: max(1150px, 105vw);
-  }
-
-  .look-words {
-    max-height: calc(100svh - 140px);
   }
 
   .look-card::before {
@@ -317,26 +305,6 @@ h3 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .look-island {
-    transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .look-panel {
-    transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-
-  .look-panel.is-here {
-    transition-delay: 0.2s;
-  }
-
-  .look-panel.is-coming {
-    transform: translateY(calc(var(--look-rest, 0px) + 48px));
-  }
-
-  .look-panel.is-gone {
-    transform: translateY(calc(var(--look-rest, 0px) - 48px));
-  }
-
   .look-dot.is-here {
     animation: look-pulse 1.8s ease-out infinite;
   }

@@ -9,23 +9,29 @@
  * work out that a dot is a button, and it is the same on a phone and a computer.
  * No Finn here either: he explains the game to people who have joined one.
  *
- * The page really is as long as it looks. The sunset and eleven empty steps do
- * the scrolling, and the island is stuck to the screen behind them; whichever
- * one is across the middle of the screen says which stop is showing.
+ * Decision (22 December 2026): the cards ride on the page itself. They used to
+ * hang on the screen and swap once enough had gone by underneath, so a swipe
+ * moved nothing, then everything. Now a card follows the finger, the page comes
+ * to rest on one card at a time, and one swipe is one card however hard it is.
+ * The island is stuck to the screen behind and slides along in step.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { TOUR_STOPS, type TourStop } from "@/modules/guide";
 import type { Host } from "@/modules/host";
 import { HostAvatar } from "@/components/setup/HostAvatar";
 import { HostIntroButton } from "@/components/setup/HostIntroButton";
 import type { IslandLayout } from "./islandShape";
+import { oneCardASwipe } from "./touch";
+import { oneCardAPush } from "./wheel";
 
 /** A drawing of the island and where its stops are. The picture comes from the server. */
 export interface Backdrop {
   layout: Pick<IslandLayout, "width" | "height" | "spots">;
   scene: React.ReactNode;
 }
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 export function IslandLook({
   hero,
@@ -42,27 +48,50 @@ export function IslandLook({
   // -1 is the whole island, before the first stop.
   const [at, setAt] = useState(-1);
   const steps = useRef<HTMLDivElement>(null);
+  const map = useRef<HTMLDivElement>(null);
+  const dark = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const all = [...(steps.current?.querySelectorAll<HTMLElement>("[data-step]") ?? [])];
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+
+    const draw = () => {
+      frame = 0;
+      const tall = window.innerHeight;
+      // Measure everything first, then move things, so the browser lays out once.
+      const boxes = all.map((step) => step.getBoundingClientRect());
+      // How far along the trail: 2.5 is halfway between the third stop and the fourth.
+      const along = boxes.slice(1).reduce((sum, box) => sum + clamp(1 - box.top / tall), -1);
+      const nearest = Math.round(along);
+
+      if (map.current) map.current.style.transform = islandAt(island.layout, still.matches ? nearest : along);
+      if (dark.current) dark.current.style.opacity = String(clamp(-along));
+      all.forEach((step, i) => {
+        const card = step.firstElementChild as HTMLElement | null;
+        const off = Math.max(0, boxes[i].top, tall - boxes[i].bottom) / tall;
+        if (card) card.style.opacity = String(1 - clamp((off - 0.2) / 0.6));
+      });
+      setAt(nearest);
+    };
+    const soon = () => {
+      frame ||= requestAnimationFrame(draw);
+    };
+
+    draw();
+    window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", soon);
+      window.removeEventListener("resize", soon);
+    };
+  }, [island.layout]);
 
   useEffect(() => {
-    const all = [...(steps.current?.children ?? [])] as HTMLElement[];
-    // Ask which step we are up to, rather than which one just went by: a jump to
-    // the bottom, or a reload down there, goes by none of them.
-    const seen = new IntersectionObserver(
-      () => {
-        const middle = window.innerHeight / 2;
-        const upTo = all.findLast((step) => step.getBoundingClientRect().top <= middle);
-        setAt(Number(upTo?.dataset.step ?? -1));
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    for (const step of all) seen.observe(step);
-    return () => seen.disconnect();
+    const undo = [oneCardAPush(), oneCardASwipe()];
+    return () => undo.forEach((stop) => stop());
   }, []);
-
-  /** Somebody tabbing through lands on a button in a panel they cannot see yet. Take them to it. */
-  const goTo = (i: number) => {
-    if (i !== at) steps.current?.querySelector(`[data-step="${i}"]`)?.scrollIntoView({ block: "center" });
-  };
 
   /**
    * Torchlight: on a computer the edge of the panel glows where the mouse is
@@ -71,7 +100,7 @@ export function IslandLook({
    */
   const carryTorch = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
-    const card = e.currentTarget.querySelector<HTMLElement>(".look-panel.is-here .look-card");
+    const card = e.currentTarget.querySelector<HTMLElement>("[data-here] .look-card");
     if (!card) return;
     const { left, top } = card.getBoundingClientRect();
     card.style.setProperty("--torch-x", `${e.clientX - left}px`);
@@ -84,16 +113,15 @@ export function IslandLook({
   };
 
   return (
-    <div className="relative">
-      <div className="look-sea sticky top-0 h-svh overflow-hidden" onPointerMove={carryTorch}>
-        <Island {...island} at={at} />
+    <div className="look-trail relative" onPointerMove={carryTorch}>
+      <div className="look-sea sticky top-0 h-lvh overflow-hidden">
+        <Island {...island} at={at} ref={map} />
         <div aria-hidden="true" className="look-shade pointer-events-none absolute inset-0" />
         {/* Darker for the first look, whose words sit straight on the island. */}
         <div
+          ref={dark}
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 bg-linear-to-t from-night from-5% via-night/65 via-45% to-transparent to-75% transition-opacity duration-500 md:bg-linear-to-l md:from-5% md:via-night/75 md:via-45% md:to-75% ${
-            at === -1 ? "opacity-100" : "opacity-0"
-          }`}
+          className="pointer-events-none absolute inset-0 bg-linear-to-t from-night from-5% via-night/65 via-45% to-transparent to-75% md:bg-linear-to-l md:from-5% md:via-night/75 md:via-45% md:to-75%"
         />
 
         <nav className="absolute top-0 left-0 z-10 px-4 py-3 lg:px-8">
@@ -101,34 +129,33 @@ export function IslandLook({
             TeamIsland
           </Link>
         </nav>
+      </div>
 
-        <div className={`look-panel absolute inset-x-5 bottom-[12svh] md:inset-x-auto md:right-[6%] md:bottom-auto md:top-1/2 md:w-[min(44%,34rem)] ${at === -1 ? "is-here" : "is-gone"}`}>
-          <h2 className="text-6xl text-sand drop-shadow-[0_3px_0_rgba(0,0,0,0.6)] sm:text-7xl">How a season runs</h2>
-          <p className="mt-4 max-w-[34ch] text-lg leading-snug text-txt">Ten stops, from setting it up to the finale.</p>
+      <div ref={steps} className="pointer-events-none relative -mt-[100lvh]">
+        <div className="pointer-events-auto">{hero}</div>
+
+        <div data-step={-1} className="look-stop flex min-h-svh flex-col justify-end px-5 pb-[12svh] md:justify-center md:pr-[6%] md:pb-0">
+          <div className="md:ml-auto md:w-[min(44%,34rem)]">
+            <h2 className="text-6xl text-sand drop-shadow-[0_3px_0_rgba(0,0,0,0.6)] sm:text-7xl">How a season runs</h2>
+            <p className="mt-4 max-w-[34ch] text-lg leading-snug text-txt">Ten stops, from setting it up to the finale.</p>
+          </div>
         </div>
 
         {TOUR_STOPS.map((stop, i) => (
           <section
             key={stop.id}
+            data-step={i}
+            data-here={i === at || undefined}
             aria-labelledby={`stop-${stop.id}`}
-            onFocusCapture={() => goTo(i)}
-            className={`look-panel look-under absolute inset-x-4 md:inset-x-auto md:top-1/2 md:left-[34%] md:w-[min(56%,34rem)] ${
-              i === at ? "is-here" : i < at ? "is-gone" : "is-coming"
+            // The last one is as tall as the island behind it, so they leave together.
+            className={`look-stop look-under flex flex-col px-4 pb-3 md:justify-center md:px-0 md:py-6 ${
+              i === TOUR_STOPS.length - 1 ? "min-h-lvh" : "min-h-svh"
             }`}
           >
-            <StopPanel stop={stop} number={i + 1} here={i === at} hosts={hosts} samples={samples} />
+            <div className="pointer-events-auto md:ml-[34%] md:w-[min(56%,34rem)]">
+              <StopPanel stop={stop} number={i + 1} here={i === at} hosts={hosts} samples={samples} />
+            </div>
           </section>
-        ))}
-      </div>
-
-      <div ref={steps} className="pointer-events-none relative -mt-[100svh]">
-        <div data-step={-1} className="pointer-events-auto">
-          {hero}
-        </div>
-        {/* A moment with the whole island before the first stop. */}
-        <div data-step={-1} aria-hidden="true" className="h-[40svh]" />
-        {TOUR_STOPS.map((stop, i) => (
-          <div key={stop.id} data-step={i} aria-hidden="true" className={i === TOUR_STOPS.length - 1 ? "h-[135svh]" : "h-[85svh]"} />
         ))}
       </div>
 
@@ -149,14 +176,26 @@ export function IslandLook({
 /**
  * The island, moved so the stop we are at sits under the same point of the
  * screen every time. Percentages of its own size, so nothing has to be measured.
+ * Between two stops it is between the two, easing off as it reaches each.
  */
-function Island({ layout, scene, at }: Backdrop & { at: number }) {
-  const spot = at >= 0 ? layout.spots[TOUR_STOPS[at].id] : null;
-  const transform = spot
-    ? `translate(${(-100 * spot[0]) / layout.width}%, ${(-100 * spot[1]) / layout.height}%) scale(1)`
-    : "translate(-50%, -50%) scale(var(--look-far))";
+function islandAt({ width, height, spots }: Backdrop["layout"], along: number) {
+  const place = (i: number) => {
+    const spot = i >= 0 ? spots[TOUR_STOPS[i].id] : [width / 2, height / 2];
+    return [(-100 * spot[0]) / width, (-100 * spot[1]) / height];
+  };
+  const from = Math.floor(along);
+  const part = along - from;
+  const eased = part * part * (3 - 2 * part);
+  const [x1, y1] = place(from);
+  const [x2, y2] = place(Math.min(from + 1, TOUR_STOPS.length - 1));
+  // The whole island at the start, close up from the first stop on.
+  const near = from >= 0 ? 1 : eased;
+  return `translate(${x1 + (x2 - x1) * eased}%, ${y1 + (y2 - y1) * eased}%) scale(calc(var(--look-far) + (1 - var(--look-far)) * ${near}))`;
+}
+
+function Island({ layout, scene, at, ref }: Backdrop & { at: number; ref: React.Ref<HTMLDivElement> }) {
   return (
-    <div aria-hidden="true" className="look-island absolute" style={{ transform }}>
+    <div ref={ref} aria-hidden="true" className="look-island absolute" style={{ transform: islandAt(layout, -1) }}>
       {scene}
       {TOUR_STOPS.map((stop, i) => {
         const [x, y] = layout.spots[stop.id];
@@ -187,8 +226,7 @@ function StopPanel({
 }) {
   return (
     <div className="look-card relative rounded-3xl">
-      {/* Scrolls by itself only when a screen is too short to hold it. */}
-      <div className="look-words overflow-y-auto rounded-3xl p-5 sm:p-7">
+      <div className="look-words p-5 sm:p-7">
         <p className="text-xs font-semibold tracking-wide text-gold uppercase">
           {number} of {TOUR_STOPS.length} · {stop.when}
         </p>

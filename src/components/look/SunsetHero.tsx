@@ -12,7 +12,7 @@ export function SunsetHero() {
   return (
     // Longer than the screen, so the bottom of it can fade into the map.
     <header className="look-sunset relative h-[124svh] bg-night">
-      <div className="absolute inset-x-0 top-0 flex h-svh items-end overflow-hidden">
+      <div className="look-stop absolute inset-x-0 top-0 flex h-svh items-end overflow-hidden">
         <svg
           className="absolute inset-0 h-full w-full"
           viewBox="0 0 1600 900"
