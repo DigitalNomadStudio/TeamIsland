@@ -70,7 +70,7 @@ describe("when a council night is over", () => {
   });
 
   it("merges on the plan's night, or the last one there is", () => {
-    expect(mergePeriod(plan)).toBe(4);
+    expect(mergePeriod(plan)).toBe(3);
     expect(mergePeriod(planSeason(defaultSetup({ formatId: "custom", customPeriods: 2 })))).toBe(1);
   });
 });

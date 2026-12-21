@@ -40,7 +40,7 @@ export const TOUR_STOPS: TourStop[] = [
     when: "Before it starts",
     headline: "One person sets the season up, and it takes a few minutes.",
     body: [
-      "They pick how long it runs: eight weeks, three weeks, or eight nights straight. Then how many are playing, who hosts, what kind of challenges you get, and what the winner takes home.",
+      "They pick how long it runs: six weeks, three weeks, or eight nights straight, or any length you like. Then how many are playing, who hosts, what kind of challenges you get, and what the winner takes home.",
       "After that the season runs itself, so whoever set it up can play too.",
     ],
   },

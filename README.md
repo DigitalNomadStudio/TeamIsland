@@ -61,8 +61,8 @@ Island → Payments → Guide, finale and sponsors → Gamification.
 
 ## The one bit of maths worth knowing
 
-Twenty players cannot become a final three in eight weeks at one elimination a
-week: that only removes seven. The planner solves for it instead of assuming —
+Twenty players cannot become a final three in six weeks at one elimination a
+week: that only removes five. The planner solves for it instead of assuming —
 `planSeason` works out how many eliminations the season needs, spreads the extras
 across the early councils where two tribes are voting anyway, and warns the
 organiser when a format cannot absorb the player count.

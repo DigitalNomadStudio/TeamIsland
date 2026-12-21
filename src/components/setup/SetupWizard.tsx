@@ -261,7 +261,7 @@ export function SetupWizard() {
                   min={2}
                   max={26}
                   className={inputClass}
-                  value={setup.customPeriods ?? 8}
+                  value={setup.customPeriods ?? SEASON_FORMATS.custom.periods}
                   onChange={(e) => set({ customPeriods: Number(e.target.value) })}
                 />
               </label>

@@ -432,6 +432,6 @@ emulator: a challenge opens on its day, four players enter, an entry goes to the
 bunker, a teammate backs it, the host calls it, the panel rules, and the host's
 lines land in the host channel.
 
-`src/__tests__/season-walk.test.ts` runs a whole eight-week season through the real
+`src/__tests__/season-walk.test.ts` runs a whole six-week season through the real
 draw and the real catalogue: plan, draw, open, submit, score, immunity, council,
 jury, winner.

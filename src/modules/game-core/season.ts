@@ -24,9 +24,9 @@ export const SEASON_FORMATS: Record<SeasonFormatId, SeasonFormat> = {
   classic: {
     id: "classic",
     name: "Classic",
-    tagline: "Eight weeks, the full experience. One tribal council a week.",
+    tagline: "Six weeks, the full experience. One tribal council a week, and a finale on the weekend.",
     unit: "week",
-    periods: 8,
+    periods: 6,
     quickFires: true,
   },
   blitz: {
@@ -50,7 +50,7 @@ export const SEASON_FORMATS: Record<SeasonFormatId, SeasonFormat> = {
     name: "Custom",
     tagline: "Set your own length and frequency.",
     unit: "week",
-    periods: 8,
+    periods: 6,
     quickFires: true,
   },
 };
@@ -333,7 +333,8 @@ export function planSeason(setup: SeasonSetup): SeasonPlan {
 
   // Sanity checks the organiser should see before they confirm.
   const heaviest = Math.max(0, ...perCouncil);
-  if (heaviest > 3) {
+  // Four is a big night and a full Classic season has three of them. Five is too many.
+  if (heaviest > 4) {
     warnings.push(
       `${playerCount} players in ${councilCount} councils means up to ${heaviest} eliminations a night. Add length or start with fewer players.`,
     );

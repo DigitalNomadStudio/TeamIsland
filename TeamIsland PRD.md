@@ -55,7 +55,7 @@ Success for the pilot is a full Newcastle Olympic season finished with most play
 
 ## Game structure
 
-A standard season is 20 players over about eight weeks of pre-season, but season length and challenge frequency are organiser choices made at setup, so the same game runs as an eight-week pre-season campaign or an eight-night blitz. See Game setup options below.
+A standard season is 20 players over about six weeks of pre-season, but season length and challenge frequency are organiser choices made at setup, so the same game runs as a six-week pre-season campaign or an eight-night blitz. See Game setup options below.
 
 1. **Set up.** The organiser creates a game, picks the season format, island, host and challenge packs, sets the council nights, the prize, the payment mode and how the finale runs, then invites players: the people they want first, then everybody else by group link. See Inviting players below.
 2. **Tribe split.** The 20 players become two tribes of 10. The organiser chooses how:
@@ -95,7 +95,7 @@ A standard season is 20 players over about eight weeks of pre-season, but season
       an hour to scheme, one secret pick each, and whoever is picked most starts
       council with one vote already against them.
 5. **Merge.** Around halfway, the tribes merge into one with a new name and bandana colour. Challenges become individual.
-6. **Return.** One Exile Island player wins the return duel and re-enters around week five or six. The duel goes on recent form, not the season ladder, so an early exit cannot win it by having been there longest.
+6. **Return.** One Exile Island player wins the return duel and re-enters around week four, the week after the merge. The duel goes on recent form, not the season ladder, so an early exit cannot win it by having been there longest.
 7. **Finale.** The last two or three face a jury of voted-out players. The organiser chooses at setup whether the last tribal council and the winner reveal happen in person at a function, run from the app, or fully remotely on everyone's phones. The remote flow is the base system; the in-person version is the same flow driven from one device on the big screen.
 
 **Dropouts and evacuation.** Nobody is refunded once a game has started. At $5 a player it isn't worth the admin, and it's stated at signup. If a player quits or goes quiet mid-season the organiser hits evacuate: the host announces they've left the island, and they're removed with no Exile Island place and no jury seat, so it reads as a different event from being voted off. A player who misses two challenges in a row with no chat activity is flagged to the organiser as inactive.
@@ -106,7 +106,7 @@ Setup is the most important screen in the app. Everything the organiser chooses 
 
 | Choice | Options | Notes |
 | --- | --- | --- |
-| Season format | Classic (8 weeks), Blitz (8 nights), Mini (3 weeks), or custom | Picking a format shows a live breakdown before the organiser confirms: total challenges, how many a week or a night, and which nights are tribal council |
+| Season format | Classic (6 weeks), Blitz (8 nights), Mini (3 weeks), or custom | Picking a format shows a live breakdown before the organiser confirms: total challenges, how many a week or a night, and which nights are tribal council |
 | Players | Up to 20 to start | Sets the tribe split and the headcount for a single payment |
 | Island | Tropical at launch, more later | Full themed package: artwork, music, challenge pack, twists |
 | Host | One at launch, three or more later | AI character with its own voice and catchphrases |
@@ -123,7 +123,7 @@ Setup is the most important screen in the app. Everything the organiser chooses 
 
 **The season calendar.** The organiser can open the whole season on a calendar while they set it up, drawn from the same plan as the breakdown, so it changes with the length, the players and the council night. Every day is one of four things: Tribe v Tribe (a Tribe challenge once the tribes merge), a strategy day, council, or the finale. No challenge is named, because the draw is a surprise. A day with nothing on is a strategy day. Les's call, 22 December 2026.
 
-**Season density.** The densest format we allow sets the floor for how deep the challenge library has to be: a Blitz season gets through as many challenges in eight nights as Classic does in eight weeks.
+**Season density.** The densest format we allow sets the floor for how deep the challenge library has to be: a Blitz season gets through as many challenges in eight nights as Classic does in six weeks.
 
 ## Inviting players
 
@@ -612,13 +612,14 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 
 | Question | Decision |
 | --- | --- |
-| Season length and challenge frequency | A setup option, not a fixed rule. Presets (Classic 8 weeks, Blitz 8 nights, Mini 3 weeks) plus custom, with a live breakdown shown before the organiser confirms |
+| Season length and challenge frequency | A setup option, not a fixed rule. Presets (Classic 6 weeks, Blitz 8 nights, Mini 3 weeks) plus custom, with a live breakdown shown before the organiser confirms |
 | Who pays the $5 | A setup option with two modes: pay as you play (a payment link with each invite), or one payment for the game (a single link the organiser pays). Both are MVP |
 | Players who drop out or don't pay | Payment gates entry, so the unpaid never join. No refunds once a game starts. The organiser evacuates a dropout: removed at once, no Exile place, no jury seat |
 | What replaced Secret Allocation | Who's the Target? An hour's scheming on council day, dropped with no warning. One pick each, not a ranked three, and you can change it until the hour is up. The app reads out how many picked each player and never who did. Most picked starts council with one vote against them, and a tie puts one on each. It makes nobody immune, so it runs beside the immunity challenge and not in place of it. Les's call, 17 December 2026 |
 | What replaced Hold the Rope | Chase the Crab. The finger still stays down, but crabs pop up and it has to slide onto each one in time, faster and faster. Three goes, longest counts. A straight hold was won by whoever had the most patience. Les's call, 17 December 2026 |
 | Who goes to council before the merge | Only the tribe that loses the week's big challenge. Both tribes then play the same quick-fire: on the losing side the best player is safe, on the winning side they get an idol clue. After the merge everybody plays for themselves. Torches are lighter early (2, 2, 3 out of one tribe) and heavier later (3, 3, 3, 2), so a tribe that loses three in a row still has three people. A season too short for that, like a three-week Mini, has everybody voting together. Les's call, 17 December 2026 |
 | When the two tribes cannot be separated | Level on score goes to the tribe more of whom had a go, then to the smaller tribe, then a draw. Somebody always goes to council |
+| How long a standard season is | Six weeks: five councils and a finale weekend. Eight was too much to commit to up front. With 20 players that means 3, 3, 4, 4 and 4 torches, so the planner only warns above four a night. Longer is still there under custom. Les's call, 22 December 2026 |
 | When the finale is | On the weekend after the last council, at council time, with at least one clear day in between. A Wednesday council means a Saturday finale. Everybody can get together for it, at the club or a restaurant, and nobody waits a week. A nightly season goes straight on to the next night. Les's call, 22 December 2026 |
 | How big the jury is | Eight jurors and the Exile champion in a Classic season of twenty, so nine. The planner moves a torch between weeks to keep it odd |
 | Harder puzzles on the phone | Built in the app, in our own look, and never a link out to somebody else's game. Carry the Fire: turn the paths until the fire reaches every torch. Untangle the Ropes: drag the knots until no ropes cross. The quickest wins either one. One size each, no twist, and never twice in a season. Stuck? Ask for as many hints as you like: in Carry the Fire one turns a piece the right way and adds 20 seconds, and in Untangle the Ropes one clears at least one more rope and adds 45, because about eight of those undo the lot. Nobody reads the instructions, so a puzzle has to make sense from the first tap. Build the Bridges didn't, even after a second go at it, and was put aside on 20 December 2026. Les's call, 19 December 2026 |

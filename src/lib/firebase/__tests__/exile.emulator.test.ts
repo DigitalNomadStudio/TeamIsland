@@ -46,7 +46,7 @@ const IDS = Array.from({ length: 20 }, (_, i) => `p${String(i + 1).padStart(2, "
 const HOST = roomId(S, "host-channel");
 const ONE_ISLAND = roomId(S, "tribe", MERGED_TRIBE_ID);
 
-const draft = createSeason(defaultSetup({ name: "Exile walk", startDate: "2027-02-01", hostId: "vela" }), "org", { id: S });
+const draft = createSeason(defaultSetup({ name: "Exile walk", startDate: "2027-02-01", hostId: "vela", formatId: "custom", customPeriods: 8, customQuickFires: true }), "org", { id: S });
 const { plan } = draft;
 const council = (period: number) => Date.parse(plan.periods[period - 1].council!.at);
 

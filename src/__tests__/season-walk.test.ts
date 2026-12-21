@@ -182,9 +182,9 @@ describe("a whole Classic season", () => {
     });
     expect(draw.unfilled, "the draw left a slot empty").toBe(0);
 
-    expect(plan.totals.periods).toBe(8);
-    expect(plan.mergeAtPeriod).toBe(4);
-    expect(plan.exileReturnPeriods).toEqual([5]);
+    expect(plan.totals.periods).toBe(6);
+    expect(plan.mergeAtPeriod).toBe(3);
+    expect(plan.exileReturnPeriods).toEqual([4]);
     expect(plan.totals.eliminations).toBe(18);
 
     // Twenty players, split into two tribes of ten.
@@ -263,8 +263,8 @@ describe("a whole Classic season", () => {
           ).not.toContain(id);
         }
 
-        // Exile Island closes after the week-five return duel.
-        const exileStillOpen = period.index < 5;
+        // Exile Island closes after the week-four return duel.
+        const exileStillOpen = period.index < plan.exileReturnPeriods[0];
         for (const id of outcome.outIds) {
           players = players.map((p) => (p.id === id ? voteOut(p, period.index, exileStillOpen) : p));
           outLog.push({ period: period.index, playerId: id, to: exileStillOpen ? "exile" : "jury" });
@@ -349,9 +349,9 @@ describe("a whole Classic season", () => {
     expect(outLog.filter((o) => o.to === "exile")).toHaveLength(10);
     expect(outLog.filter((o) => o.to === "jury")).toHaveLength(8);
     expect(returnedId).toBeDefined();
-    expect(immunityLog).toHaveLength(7);
-    expect(lostLog, "one tribe at council each week before the merge").toHaveLength(3);
-    expect(season.plan.totals.councils).toBe(7);
+    expect(immunityLog).toHaveLength(5);
+    expect(lostLog, "one tribe at council each week before the merge").toHaveLength(2);
+    expect(season.plan.totals.councils).toBe(5);
 
     // ---- And the rule the whole social layer exists to hold ----
     const exiles = exilePlayers(players);

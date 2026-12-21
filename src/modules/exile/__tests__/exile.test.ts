@@ -26,7 +26,8 @@ import {
   type ExileResult,
 } from "..";
 
-const plan = planSeason(defaultSetup({ name: "Test", startDate: "2027-02-01" }));
+// Eight weeks, so there are plain weeks either side of the return duel in week five.
+const plan = planSeason(defaultSetup({ name: "Test", startDate: "2027-02-01", formatId: "custom", customPeriods: 8, customQuickFires: true }));
 const tropical = getIsland("tropical");
 const HOUR = 3_600_000;
 

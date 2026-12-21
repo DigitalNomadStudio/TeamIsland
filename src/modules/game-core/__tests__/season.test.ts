@@ -52,15 +52,21 @@ describe("planSeason", () => {
 
   it("gives every period but the finale an immunity challenge and a council", () => {
     const plan = planSeason(defaultSetup({ formatId: "classic" }));
-    expect(plan.totals.periods).toBe(8);
-    expect(plan.totals.immunityChallenges).toBe(7);
-    expect(plan.totals.councils).toBe(7);
-    expect(plan.periods[7].council).toBeUndefined();
-    expect(plan.periods[7].label).toBe("Finale");
+    expect(plan.totals.periods).toBe(6);
+    expect(plan.totals.immunityChallenges).toBe(5);
+    expect(plan.totals.councils).toBe(5);
+    expect(plan.periods[5].council).toBeUndefined();
+    expect(plan.periods[5].label).toBe("Finale");
+  });
+
+  it("does not grumble about the standard season with a full twenty", () => {
+    const plan = planSeason(defaultSetup());
+    expect(plan.periods.flatMap((p) => p.council?.eliminations ?? [])).toEqual([3, 3, 4, 4, 4]);
+    expect(plan.warnings).toEqual([]);
   });
 
   it("counts quick-fires only when the format has them", () => {
-    expect(planSeason(defaultSetup({ formatId: "classic" })).totals.quickFires).toBe(7);
+    expect(planSeason(defaultSetup({ formatId: "classic" })).totals.quickFires).toBe(5);
     expect(planSeason(defaultSetup({ formatId: "blitz" })).totals.quickFires).toBe(0);
   });
 
@@ -95,7 +101,7 @@ describe("planSeason", () => {
 
   it("is tribe against tribe until the merge, and only the losers go to council", () => {
     const plan = planSeason(defaultSetup({ playerCount: 20 }));
-    expect(plan.periods.filter((p) => p.council?.losingTribeOnly).map((p) => p.index)).toEqual([1, 2, 3]);
+    expect(plan.periods.filter((p) => p.council?.losingTribeOnly).map((p) => p.index)).toEqual([1, 2]);
     for (const period of plan.periods.filter((p) => p.council)) {
       const tribal = period.council!.losingTribeOnly;
       const [big, small] = period.challenges;
@@ -103,7 +109,7 @@ describe("planSeason", () => {
       // Exactly one of them keeps somebody safe, every week.
       expect([big.awardsImmunity, small.awardsImmunity]).toEqual([!tribal, tribal]);
     }
-    expect(plan.periods[0].notes.join(" ")).toContain("The losing tribe votes 2 out");
+    expect(plan.periods[0].notes.join(" ")).toContain("The losing tribe votes 3 out");
   });
 
   it("lets the big challenge keep somebody safe when there is no small one", () => {
@@ -124,22 +130,22 @@ describe("planSeason", () => {
 
   it("plays the small game the day before council while there are two tribes", () => {
     const plan = planSeason(defaultSetup({ startDate: "2027-02-01", councilDay: 3, councilTime: "20:00" }));
-    const small = plan.periods[2].challenges.find((c) => c.kind === "quick-fire")!;
-    const big = plan.periods[2].challenges.find((c) => c.kind === "immunity")!;
+    const small = plan.periods[1].challenges.find((c) => c.kind === "quick-fire")!;
+    const big = plan.periods[1].challenges.find((c) => c.kind === "immunity")!;
     expect([new Date(small.opensAt).getDay(), new Date(small.opensAt).getHours()]).toEqual([2, 12]);
     expect([new Date(small.deadlineAt).getDay(), new Date(small.deadlineAt).getHours()]).toEqual([2, 22]);
     expect(Date.parse(small.opensAt)).toBeGreaterThan(Date.parse(big.deadlineAt));
   });
 
   it("lays the week out so Tuesday is free for the bunker and Wednesday for the scramble", () => {
-    // Settled 7 Dec 2026. Monday start, Wednesday 8pm council. Week 6 is a
+    // Settled 7 Dec 2026. Monday start, Wednesday 8pm council. Week 5 is a
     // steady-state week after the merge.
     const plan = planSeason(
       defaultSetup({ startDate: "2027-02-01", councilDay: 3, councilTime: "20:00" }),
     );
-    const week6 = plan.periods[5];
-    const immunity = week6.challenges.find((c) => c.kind === "immunity")!;
-    const quickFire = week6.challenges.find((c) => c.kind === "quick-fire")!;
+    const week5 = plan.periods[4];
+    const immunity = week5.challenges.find((c) => c.kind === "immunity")!;
+    const quickFire = week5.challenges.find((c) => c.kind === "quick-fire")!;
 
     const day = (iso: string) => new Date(iso).getDay(); // Sunday is 0
     const hour = (iso: string) => new Date(iso).getHours();
@@ -148,16 +154,16 @@ describe("planSeason", () => {
     expect(day(immunity.deadlineAt)).toBe(1); // Monday, not Tuesday
     expect(day(quickFire.opensAt)).toBe(6); // Saturday, the flattest day
     expect(day(quickFire.deadlineAt)).toBe(0); // Sunday
-    expect(day(week6.council!.at)).toBe(3); // Wednesday
+    expect(day(week5.council!.at)).toBe(3); // Wednesday
 
-    for (const iso of [immunity.opensAt, immunity.deadlineAt, week6.council!.at]) {
+    for (const iso of [immunity.opensAt, immunity.deadlineAt, week5.council!.at]) {
       expect(hour(iso)).toBe(20);
     }
 
     // A clear day either side of the deadline: scoring and the bunker on the
     // Tuesday, the scramble on the Wednesday.
     const oneDay = 24 * 60 * 60 * 1000;
-    expect(new Date(week6.council!.at).getTime() - new Date(immunity.deadlineAt).getTime()).toBe(
+    expect(new Date(week5.council!.at).getTime() - new Date(immunity.deadlineAt).getTime()).toBe(
       2 * oneDay,
     );
   });
@@ -175,8 +181,8 @@ describe("planSeason", () => {
 
   it("marks the merge about halfway and notes it", () => {
     const plan = planSeason(defaultSetup({ formatId: "classic" }));
-    expect(plan.mergeAtPeriod).toBe(4);
-    expect(plan.periods[3].notes.join(" ")).toMatch(/merge/i);
+    expect(plan.mergeAtPeriod).toBe(3);
+    expect(plan.periods[2].notes.join(" ")).toMatch(/merge/i);
   });
 
   it("describes the finale in the organiser's chosen mode", () => {
@@ -188,7 +194,7 @@ describe("planSeason", () => {
 
   it("summarises a plan in one line", () => {
     const plan = planSeason(defaultSetup({ formatId: "classic" }));
-    expect(summarisePlan(plan)).toMatch(/8 weeks, 7 immunity challenges and 7 quick-fires/);
+    expect(summarisePlan(plan)).toMatch(/6 weeks, 5 immunity challenges and 5 quick-fires/);
   });
 
   it("counts in singular when there is only one of something", () => {
@@ -222,7 +228,7 @@ describe("planSeason", () => {
 describe("start date fallback", () => {
   it("plans a sane season before the real date is known", () => {
     const plan = planSeason(defaultSetup({ startDate: "" }));
-    expect(plan.periods).toHaveLength(8);
+    expect(plan.periods).toHaveLength(6);
     for (const period of plan.periods) {
       for (const challenge of period.challenges) {
         expect(Number.isNaN(new Date(challenge.opensAt).getTime())).toBe(false);
