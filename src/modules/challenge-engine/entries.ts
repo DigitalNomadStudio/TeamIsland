@@ -12,6 +12,7 @@
 import { PROOF_RULES } from "./packs";
 import type {
   Challenge,
+  ChallengeFormat,
   ChallengeInstance,
   Entry,
   EntryCheck,
@@ -106,7 +107,16 @@ export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
     eligiblePlayerIds: [...new Set(args.eligiblePlayerIds)],
     ...(args.tribeOf ? { tribeOf: args.tribeOf } : {}),
     ...(args.exilePlayerIds?.length ? { exilePlayerIds: [...new Set(args.exilePlayerIds)] } : {}),
+    ...(TWO_PARTS.includes(args.challenge.format) ? { partTwoAt: halfway(args.opensAt, args.deadlineAt) } : {}),
   };
+}
+
+/** The challenges that come in two parts. See `partTwoAt`. */
+const TWO_PARTS: ChallengeFormat[] = ["caption", "peer-quiz"];
+
+function halfway(from: string, to: string): string {
+  const [a, b] = [Date.parse(from), Date.parse(to)];
+  return new Date(a + Math.floor((b - a) / 2)).toISOString();
 }
 
 /** Which ladder of a challenge somebody is on, or null when they are on neither. */

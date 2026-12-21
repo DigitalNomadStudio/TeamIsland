@@ -20,7 +20,9 @@ export type CalendarEventKind =
   /** Tribal council opens. */
   | "council"
   /** Voting at an open council closes and the votes are read. */
-  | "vote-closes";
+  | "vote-closes"
+  /** The second part of a challenge in two parts opens: the voting on Best Caption, the guessing on Who Said What. */
+  | "part-two";
 
 export interface CalendarEvent {
   at: string;
@@ -29,6 +31,8 @@ export interface CalendarEvent {
   periodLabel: string;
   challengeKind?: ChallengeKind;
   perTribe?: boolean;
+  /** The challenge's own name, where the event belongs to one. */
+  challengeName?: string;
 }
 
 const CHALLENGE_NAMES: Record<ChallengeKind, string> = {
@@ -104,6 +108,7 @@ export function pullPlanForward(plan: SeasonPlan, fromMs: number, byMs: number):
 export function eventWords(e: CalendarEvent): string {
   if (e.kind === "council") return "Tribal council opens";
   if (e.kind === "vote-closes") return "Council voting closes and the votes are read";
+  if (e.kind === "part-two") return `Part two of ${e.challengeName ?? "the challenge"} opens`;
   const name =
     e.challengeKind === "immunity" && e.perTribe
       ? "The tribe challenge"

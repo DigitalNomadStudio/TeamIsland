@@ -6,13 +6,28 @@
  */
 import { nowMs, type Player, type Season } from "@/modules/game-core";
 import {
+  captionsFor,
+  everybodyIn,
   getChallenge,
+  groupStage,
+  groupTodo,
   isPastDeadline,
   ladderFor,
+  quizFor,
   rankEntries,
+  revealTogether,
+  roomList,
+  roomQuestion,
+  scoreTogether,
+  scoredTogether,
+  takenQuestions,
   type BunkerCheck,
+  type CaptionShown,
   type ChallengeInstance,
   type Entry,
+  type GroupFormat,
+  type GroupReveal,
+  type QuizShown,
 } from "@/modules/challenge-engine";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { isInSeason } from "@/lib/firebase/councils-server";
@@ -75,7 +90,17 @@ export async function listSeasonChallenges(
     who.db.collection(paths.entries(seasonId)).where("playerId", "==", who.uid).get(),
   ]);
   const plan = (season.data() as Season).plan;
-  const entered = new Set(mine.docs.map((d) => (d.data() as Entry).instanceId));
+  const nowIso = new Date(now).toISOString();
+  const byInstance = new Map(mine.docs.map((d) => [(d.data() as Entry).instanceId, d.data() as Entry]));
+  // Part two of a challenge in two parts is a go of its own, so the list shows it as still to do.
+  const done = (i: ChallengeInstance) => {
+    const answer = byInstance.get(i.id)?.answer;
+    if (!byInstance.has(i.id)) return false;
+    if (groupStage(i, nowIso) !== "two") return true;
+    if (answer?.kind === "caption") return !!answer.picks;
+    if (answer?.kind === "said") return !!answer.guesses;
+    return true;
+  };
   return {
     ok: true,
     items: instances
@@ -88,7 +113,7 @@ export async function listSeasonChallenges(
         kind: i.kind,
         deadlineAt: i.deadlineAt,
         open: !isPastDeadline(i, new Date(now).toISOString()),
-        entered: entered.has(i.id),
+        entered: done(i),
         yours: ladderFor(i, who.uid) !== null,
         exile: ladderFor(i, who.uid) === "exile",
         perTribe: i.scope === "per-tribe",
@@ -129,6 +154,60 @@ export interface ChallengeBoard {
   far?: MyFar;
   /** Faraway Friends, once it has closed: what the host reads out. */
   reveal?: FarReveal;
+  /** A challenge scored on everybody's answers: what this phone needs for the part that is on. */
+  group?: GroupView;
+  /** The same, once it has closed: what everybody put. */
+  groupReveal?: GroupReveal;
+}
+
+/**
+ * What a phone is shown of a group challenge. Never anything that gives away
+ * whose answer is whose before the deadline.
+ */
+export interface GroupView {
+  format: GroupFormat;
+  stage: "one" | "two";
+  /** What this player can do now. Null when they have done it, or are waiting for part two. */
+  todo: "one" | "two" | null;
+  /** Display names, for the players this phone shows. */
+  names: Record<string, string>;
+  /** Read the Room. */
+  question?: string;
+  list?: string[];
+  /** Who Said What, part one: questions somebody already has. */
+  taken?: string[];
+  /** Who Said What, part two. */
+  quiz?: QuizShown[];
+  /** Best Caption, part two: everybody's but yours. */
+  captions?: CaptionShown[];
+}
+
+function groupView(
+  format: GroupFormat,
+  instance: ChallengeInstance,
+  entries: Entry[],
+  me: string,
+  now: string,
+  nameOf: (id: string) => string,
+): GroupView | undefined {
+  const stage = groupStage(instance, now);
+  if (stage === "over") return undefined;
+  const seed = instance.seed ?? instance.id;
+  const todo = groupTodo(format, instance, entries, me, now);
+  const view: GroupView = { format, stage, todo, names: {} };
+  const name = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, nameOf(id)]));
+  if (format === "ordering") {
+    view.question = roomQuestion(seed);
+    view.list = roomList(seed, everybodyIn(instance), me, instance.twistId === "A87-t1");
+    view.names = name(view.list);
+  }
+  if (format === "peer-quiz" && stage === "one") view.taken = takenQuestions(entries, me);
+  if (format === "peer-quiz" && stage === "two" && todo === "two") {
+    view.quiz = quizFor(entries, seed, me);
+    view.names = name([...new Set(view.quiz.flatMap((q) => q.optionIds))]);
+  }
+  if (format === "caption" && stage === "two" && todo === "two") view.captions = captionsFor(entries, seed, me);
+  return view;
 }
 
 export async function loadChallengeBoard(
@@ -159,10 +238,25 @@ export async function loadChallengeBoard(
   const exileIds = duel ? instance.eligiblePlayerIds : (instance.exilePlayerIds ?? []);
   const week = (seasonSnap.data() as Season).plan.periods.find((p) => p.index === instance.periodIndex)?.label;
 
-  const entries = await instanceEntries(who.db, seasonId, instanceId);
-  const mine = entries.find((e) => e.playerId === who.uid);
-  const pastDeadline = isPastDeadline(instance, new Date(now).toISOString());
-  const base = { ok: true, instance, week, playerName: nameOf(who.uid), mine, pastDeadline, exile };
+  const nowIso = new Date(now).toISOString();
+  const pastDeadline = isPastDeadline(instance, nowIso);
+  const together = scoredTogether(challenge.format) ? challenge.format : null;
+  const raw = await instanceEntries(who.db, seasonId, instanceId);
+  // A group challenge's scores only exist once the deadline has gone.
+  const entries = together && pastDeadline ? scoreTogether(raw, challenge, instance) : raw;
+  const found = entries.find((e) => e.playerId === who.uid);
+  // A caption vote is kept against the writer's name, so the answer never goes back to the phone.
+  const mine = found && { ...found, answer: undefined };
+  const base = {
+    ok: true,
+    instance,
+    week,
+    playerName: nameOf(who.uid),
+    mine,
+    pastDeadline,
+    exile,
+    group: together && !pastDeadline ? groupView(together, instance, entries, who.uid, nowIso, nameOf) : undefined,
+  };
   // Nobody sees anybody's number until the deadline, and then all at once. That
   // is also when an entry can go to the bunker: the week's politics start there.
   const farPhoto = challenge.format === "far-photo";
@@ -194,6 +288,7 @@ export async function loadChallengeBoard(
     ...base,
     allowance,
     reveal: farPhoto ? ((await farReveal(who.db, who.uid, seasonId, instance, now)) ?? undefined) : undefined,
+    groupReveal: together ? (revealTogether(entries, challenge, instance, nameOf, who.uid) ?? undefined) : undefined,
     news: exile || !news ? undefined : news,
     otherBest: best && { playerName: nameOf(best.playerId), value: best.value },
     ladder: standings.map((s) => {

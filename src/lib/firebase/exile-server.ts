@@ -28,7 +28,7 @@ import {
   type Season,
   type Tribe,
 } from "@/modules/game-core";
-import type { ChallengeInstance, Entry } from "@/modules/challenge-engine";
+import { scoreClosed, type ChallengeInstance, type Entry } from "@/modules/challenge-engine";
 import {
   chooseTwist,
   closeEarly,
@@ -101,7 +101,11 @@ export async function loadExileResults(
     db.collection(paths.entries(seasonId)).get(),
   ]);
   const instances = instanceSnap.docs.map((d) => d.data() as ChallengeInstance);
-  const entries = entrySnap.docs.map((d) => d.data() as Entry);
+  const entries = scoreClosed(
+    entrySnap.docs.map((d) => d.data() as Entry),
+    instances,
+    new Date(nowMs).toISOString(),
+  );
   return { results: exileResults(instances, entries, nowMs), instances, entries };
 }
 

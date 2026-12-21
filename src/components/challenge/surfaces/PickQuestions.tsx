@@ -22,11 +22,15 @@ export function PickQuestions({
   me,
   others,
   onDone,
+  doneLabel = "Go to part two",
+  doneNote = "In a season, part two opens once everybody has had time to answer.",
 }: {
   me: string;
   /** Everybody else's answers so far. Only which questions are gone is ever shown. */
   others: SaidAnswer[];
   onDone: (mine: SaidAnswer[]) => void;
+  doneLabel?: string;
+  doneNote?: string;
 }) {
   const { leftMs, start, stop } = useCountdown(PICKING_MS);
   const [mine, setMine] = useState<SaidAnswer[]>([]);
@@ -105,9 +109,9 @@ export function PickQuestions({
           onClick={() => onDone(mine)}
           className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night"
         >
-          Go to part two
+          {doneLabel}
         </button>
-        <p className="mt-3 text-center text-sm text-mute">In a season, part two opens once everybody has had time to answer.</p>
+        <p className="mt-3 text-center text-sm text-mute">{doneNote}</p>
       </div>
     );
   }

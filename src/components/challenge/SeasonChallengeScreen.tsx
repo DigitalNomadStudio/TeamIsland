@@ -82,7 +82,9 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   // Faraway Friends stays open after a photo lands, because a longer one can still beat it.
   const farPhoto = challenge.format === "far-photo";
   const overseer = farPhoto && challenge.audience === "juniors" ? <FarOverseer seasonId={seasonId} instanceId={instanceId} /> : null;
-  const canPlay = (!board.mine || farPhoto) && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
+  const group = board.group;
+  const canPlay =
+    (group ? group.todo !== null : !board.mine || farPhoto) && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
   const duel = instance.kind === "return-duel";
   // Nothing on Exile Island's ladder goes to the bunker, so nothing here says it does.
   const exile = board.exile === true;
@@ -104,8 +106,9 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
     return (
       <>
         <ChallengePlay
+          key={group?.todo ?? "go"}
           challenge={challenge}
-          live={{ instance, step, playerName: board.playerName ?? "You", playerId: user.uid, onSubmit: submit, far }}
+          live={{ instance, step, playerName: board.playerName ?? "You", playerId: user.uid, onSubmit: submit, far, group }}
         />
         {overseer}
       </>
@@ -148,6 +151,11 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
             Stamped {board.mine.stamp.date} at {board.mine.stamp.time}.
             {board.mine.status === "struck" ? " The bunker struck it, so it does not count." : ""}
           </p>
+          {!board.pastDeadline && group?.stage === "one" && instance.partTwoAt ? (
+            <p className="mt-2 text-sm text-mute">
+              Part two opens halfway to the deadline. Come back here then: there is more to do.
+            </p>
+          ) : null}
           {!board.pastDeadline ? (
             <p className="mt-2 text-sm text-mute">
               {duel
@@ -166,6 +174,20 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
         <section className="mt-5 rounded-2xl border border-gold bg-gold/10 p-5">
           <h2 className="text-2xl text-gold">{board.news.headline}</h2>
           <p className="mt-2 text-txt">{board.news.body}</p>
+        </section>
+      ) : null}
+
+      {board.groupReveal ? (
+        <section className="mt-5 rounded-2xl border border-gold/50 bg-gold/10 p-5">
+          <h2 className="text-xl text-gold">{board.groupReveal.heading}</h2>
+          <ul className="mt-3 space-y-2">
+            {board.groupReveal.lines.map((line, i) => (
+              <li key={i} className={`rounded-lg px-3 py-2 text-sm ${line.mine ? "bg-gold/15 text-sand" : "text-txt"}`}>
+                <span className="block break-words">{line.text}</span>
+                {line.who ? <span className="text-xs text-mute">{line.who}</span> : null}
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

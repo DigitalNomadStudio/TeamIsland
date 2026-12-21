@@ -24,7 +24,14 @@ import {
   type BallotCheck,
   type LiveCouncil,
 } from "@/modules/voting";
-import { getChallenge, isPastDeadline, settleWeek, type PlayedChallenge, type WeekResult } from "@/modules/challenge-engine";
+import {
+  getChallenge,
+  isPastDeadline,
+  scoreTogether,
+  settleWeek,
+  type PlayedChallenge,
+  type WeekResult,
+} from "@/modules/challenge-engine";
 import { crown, type Finale } from "@/modules/finale-sponsors";
 import { inPlayWithTribes, instanceEntries, seasonInstances } from "./challenges-server";
 import { paths } from "./collections";
@@ -96,7 +103,11 @@ export async function weekResultFor(db: Firestore, season: Season, periodIndex: 
   const played: PlayedChallenge[] = [];
   for (const instance of closed) {
     const challenge = getChallenge(instance.challengeId);
-    if (challenge) played.push({ instance, challenge, entries: await instanceEntries(db, season.id, instance.id) });
+    // A group challenge has no scores until now: they come from everybody's answers.
+    if (challenge) {
+      const entries = scoreTogether(await instanceEntries(db, season.id, instance.id), challenge, instance);
+      played.push({ instance, challenge, entries });
+    }
   }
   const council = season.plan.periods.find((p) => p.index === periodIndex)?.council;
   return settleWeek({
