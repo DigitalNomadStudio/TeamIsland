@@ -26,6 +26,7 @@ import { HostAvatar } from "./HostAvatar";
 import { HostIntroButton } from "./HostIntroButton";
 import { CHALLENGE_PACKS } from "@/modules/challenge-engine";
 import { SeasonBreakdown } from "./SeasonBreakdown";
+import { CalendarButton, SeasonCalendar } from "./SeasonCalendar";
 import { SeasonDrawer } from "./SeasonDrawer";
 import { useUser } from "@/lib/firebase/auth";
 import { launchSeason, NotConfiguredError } from "@/lib/firebase/seasons";
@@ -142,6 +143,7 @@ export function SetupWizard() {
   const router = useRouter();
   const { user } = useUser();
   const [setup, setSetup] = useState<SeasonSetup>(() => defaultSetup());
+  const [calendar, setCalendar] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
   const set = (patch: Partial<SeasonSetup>) => setSetup((s) => ({ ...s, ...patch }));
@@ -149,6 +151,7 @@ export function SetupWizard() {
   const plan = useMemo(() => planSeason(setup), [setup]);
   const datesProvisional = !setup.startDate;
   const firstCouncilAt = plan.periods[0]?.council?.at;
+  const firstChallengeAt = plan.periods[0]?.challenges[0]?.opensAt;
   const priceCents = seasonPriceCents(setup.playerCount);
   const paymentLine =
     setup.paymentMode === "one-payment"
@@ -286,6 +289,7 @@ export function SetupWizard() {
               </label>
             </div>
           )}
+          <CalendarButton onClick={() => setCalendar(true)} className="mt-4" />
         </Section>
 
         <Section
@@ -351,7 +355,7 @@ export function SetupWizard() {
         <Section
           step={4}
           title="When"
-          blurb="Two different dates, and people mix them up. The first day is when the season opens and the first challenge goes live. Council night is the weekday a torch goes out, every week from then on."
+          blurb="Two different dates, and people mix them up. The first day is when the season opens. Council night is the weekday a torch goes out, every week from then on."
         >
           <div className="grid gap-3 sm:grid-cols-3">
             <label>
@@ -411,10 +415,11 @@ export function SetupWizard() {
           )}
           {/* The organiser never saw a single real date before this, which is why
               nobody could tell what "first day" meant. Say it back to them. */}
-          {!datesProvisional && firstCouncilAt && (
+          {!datesProvisional && firstCouncilAt && firstChallengeAt && (
             <p className="mt-3 max-w-prose text-[13px] text-sand-2">
               So: the season opens <strong className="text-sand">{longDate(`${setup.startDate}T12:00:00`)}</strong>{" "}
-              and the first challenge goes live that day. The first torch goes out at council on{" "}
+              and the first challenge starts on{" "}
+              <strong className="text-sand">{longDate(firstChallengeAt)}</strong>. The first torch goes out at council on{" "}
               <strong className="text-sand">{longDate(firstCouncilAt)}</strong>.
             </p>
           )}
@@ -620,6 +625,7 @@ export function SetupWizard() {
           datesProvisional={datesProvisional}
           name={setup.name}
           sponsor={setup.sponsor}
+          onCalendar={() => setCalendar(true)}
         />
       </aside>
 
@@ -630,7 +636,18 @@ export function SetupWizard() {
         datesProvisional={datesProvisional}
         name={setup.name}
         sponsor={setup.sponsor}
+        onCalendar={() => setCalendar(true)}
       />
+
+      {calendar && (
+        <SeasonCalendar
+          plan={plan}
+          startDate={setup.startDate}
+          name={setup.name}
+          sponsor={setup.sponsor}
+          onClose={() => setCalendar(false)}
+        />
+      )}
 
       {/* The glance version, always in view on a phone. The drawer has the detail. */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-night-2/95 px-4 py-2 backdrop-blur lg:hidden">

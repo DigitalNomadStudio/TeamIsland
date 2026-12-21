@@ -121,6 +121,8 @@ Setup is the most important screen in the app. Everything the organiser chooses 
 
 **Presets.** Nobody should have to design a season from scratch. The three named formats fill in frequency, council nights and challenge counts, with full custom underneath for organisers who want it.
 
+**The season calendar.** The organiser can open the whole season on a calendar while they set it up, drawn from the same plan as the breakdown, so it changes with the length, the players and the council night. Every day is one of four things: Tribe v Tribe (a Tribe challenge once the tribes merge), a strategy day, council, or the finale. No challenge is named, because the draw is a surprise. A day with nothing on is a strategy day. Les's call, 22 December 2026.
+
 **Season density.** The densest format we allow sets the floor for how deep the challenge library has to be: a Blitz season gets through as many challenges in eight nights as Classic does in eight weeks.
 
 ## Inviting players

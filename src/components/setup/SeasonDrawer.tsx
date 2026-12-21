@@ -28,6 +28,7 @@ export function SeasonDrawer({
   datesProvisional,
   name,
   sponsor,
+  onCalendar,
 }: {
   plan: SeasonPlan;
   priceCents: number;
@@ -35,6 +36,7 @@ export function SeasonDrawer({
   datesProvisional: boolean;
   name: string;
   sponsor: string;
+  onCalendar: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [dragX, setDragX] = useState(0);
@@ -137,6 +139,7 @@ export function SeasonDrawer({
           datesProvisional={datesProvisional}
           name={name}
           sponsor={sponsor}
+          onCalendar={onCalendar}
         />
       </div>
     </div>

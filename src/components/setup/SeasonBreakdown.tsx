@@ -1,4 +1,5 @@
 import type { SeasonPlan } from "@/modules/game-core";
+import { CalendarButton } from "./SeasonCalendar";
 
 function money(cents: number) {
   return `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
@@ -40,6 +41,7 @@ export function SeasonBreakdown({
   datesProvisional = false,
   name = "",
   sponsor = "",
+  onCalendar,
 }: {
   plan: SeasonPlan;
   priceCents: number;
@@ -47,6 +49,7 @@ export function SeasonBreakdown({
   datesProvisional?: boolean;
   name?: string;
   sponsor?: string;
+  onCalendar: () => void;
 }) {
   const unit = plan.unit === "week" ? "weeks" : "nights";
 
@@ -77,6 +80,8 @@ export function SeasonBreakdown({
         <Stat value={plan.totals.councils} label="Council nights" />
         <Stat value={plan.totals.eliminations} label="Torches out" />
       </div>
+
+      <CalendarButton onClick={onCalendar} className="mt-3 w-full" />
 
       <div className="mt-3 rounded-md border border-edge bg-night px-3 py-2 text-sm">
         <div className="font-display text-3xl text-fire">{money(priceCents)}</div>

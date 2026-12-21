@@ -340,6 +340,15 @@ html:has(.look-trail) {
   }
 }
 
+/* The season calendar: the setup screen behind it stays still and goes dark. */
+html:has(.season-calendar[open]) {
+  overflow: hidden;
+}
+
+.season-calendar::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
 /* Shell Dig: the sand flies, the shell comes up, the sea keeps moving behind it. */
 .sand-grain {
   display: none;

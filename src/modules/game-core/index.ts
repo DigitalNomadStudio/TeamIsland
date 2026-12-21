@@ -9,6 +9,8 @@ export {
   FALLBACK_START_DATE,
   distributeEliminations,
 } from "./season";
+export { seasonCalendar } from "./calendar";
+export type { CalendarDay, CalendarDayKind } from "./calendar";
 export { TRIBE_SEEDS, MERGED_TRIBE, EXILE_COLOURS, splitTribes, bandanaName } from "./tribes";
 export { MERGED_TRIBE_ID, NIGHT_SETTLE_MS, NIGHT_LOST_MS, mergePeriod, nightOver, mergeTribes, comeBack } from "./merge";
 export type { CouncilNight, MergeChange } from "./merge";

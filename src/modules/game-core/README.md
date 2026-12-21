@@ -94,6 +94,9 @@ can read its own invite and nothing it could write would change who is in.
 
 - **Season length and frequency are organiser choices**, not constants. Presets are
   Classic (8 weeks), Blitz (8 nights) and Mini (3 weeks), plus custom.
+- **A day with nothing on is a strategy day** (22 December 2026). `seasonCalendar` reads
+  the plan out one day at a time for the calendar on the setup screen. It never names
+  a challenge: Tribe v Tribe until the merge, Tribe challenge after it.
 - **Eliminations are solved for, not assumed.** 20 players down to a final 3 takes
   more than one elimination a week, so the planner spreads doubles across the early
   councils and warns when a format cannot absorb the player count.
