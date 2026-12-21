@@ -67,6 +67,21 @@ export function newsFor(args: {
   return { tribe: tribeNews(input), safety: safetySettled ? safetyNews(input) : null };
 }
 
+/** Whether one challenge, as the week stands, keeps a player out of the vote. */
+export function safeFrom(
+  args: { kind: ChallengeInstance["kind"]; period: SeasonPeriod; week: WeekResult; players: Player[]; nowMs: number },
+  playerId: string,
+): "self" | "tribe" | null {
+  const { kind, period, week, players, nowMs } = args;
+  const { tribal, big, small, safetySettled } = deadlines(period, nowMs);
+  // With a quick-fire planned, it is that one that makes somebody in the losing tribe
+  // safe, and not the big one.
+  const decidesSafety = safetySettled && (kind === "quick-fire" || !(tribal && small.planned));
+  if (decidesSafety && week.immuneIds.includes(playerId)) return "self";
+  const tribe = players.find((p) => p.id === playerId)?.tribeId;
+  return big.closed && week.losingTribeId && tribe && tribe !== week.losingTribeId ? "tribe" : null;
+}
+
 async function seasonPeople(db: Firestore, seasonId: string): Promise<{ players: Player[]; tribes: Tribe[] }> {
   const [players, tribes] = await Promise.all([
     db.collection(paths.players(seasonId)).get(),
@@ -76,19 +91,28 @@ async function seasonPeople(db: Firestore, seasonId: string): Promise<{ players:
 }
 
 /** What one closed challenge decided, for its own screen. Null when it decided nothing. */
+export interface ChallengeNews {
+  news: WeekNews | null;
+  /** Whether this challenge, as it stands, keeps a player out of the vote, and how. */
+  safe: (playerId: string) => "self" | "tribe" | null;
+}
+
 export async function challengeNews(
   db: Firestore,
   season: Season,
   instance: ChallengeInstance,
   nowMs: number,
-): Promise<WeekNews | null> {
+): Promise<ChallengeNews | null> {
   const period = openedPlan(season.plan, [instance]).periods.find((p) => p.index === instance.periodIndex);
   const live = instance.kind === "immunity" || (instance.kind === "quick-fire" && instance.scope === "per-tribe");
   // Once council has started the votes are the news, and the players have moved on.
   if (!period?.council || !live || !getChallenge(instance.challengeId) || nowMs >= Date.parse(period.council.at)) return null;
   const [week, people] = await Promise.all([weekResultFor(db, season, period.index, nowMs), seasonPeople(db, season.id)]);
   const news = newsFor({ season, period, week, ...people, nowMs });
-  return instance.kind === "immunity" ? (news.tribe ?? news.safety) : news.safety;
+  return {
+    news: instance.kind === "immunity" ? (news.tribe ?? news.safety) : news.safety,
+    safe: (id) => safeFrom({ kind: instance.kind, period, week, players: people.players, nowMs }, id),
+  };
 }
 
 /** Say whatever has been settled since the last look. Returns what it said. */

@@ -26,6 +26,7 @@ import { FarPhoto } from "./far/FarPhoto";
 import { FarReveal } from "./far/FarReveal";
 import { useFarPlay } from "./far/useFarPlay";
 import { kindWords } from "./kindWords";
+import { WinnerFuss } from "./WinnerFuss";
 import { ChallengePlay, describeValue, type SurfaceResult } from "./ChallengePlay";
 
 /** Refusals worth saying once at the top, rather than against every line. */
@@ -169,6 +170,8 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
           {board.pastDeadline ? "This one has closed." : "You were not in the season when this one dropped."}
         </p>
       )}
+
+      {board.won ? <WinnerFuss won={board.won} /> : null}
 
       {board.news ? (
         <section className="mt-5 rounded-2xl border border-gold bg-gold/10 p-5">

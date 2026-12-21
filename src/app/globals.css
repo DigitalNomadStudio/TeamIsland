@@ -547,3 +547,78 @@ h3 {
     transform: none;
   }
 }
+
+/*
+ * The fuss made of whoever won a challenge: rays turning behind a lit torch, confetti
+ * three times over, and the words landing on top. Nothing moves until it is on screen,
+ * and with reduced motion it is the same card standing still, with no confetti.
+ */
+.fuss-rays {
+  position: absolute;
+  left: 50%;
+  top: 92px;
+  width: 720px;
+  height: 720px;
+  margin: -360px 0 0 -360px;
+  background: repeating-conic-gradient(rgb(255 193 66 / 0.16) 0 10deg, transparent 10deg 20deg);
+  mask-image: radial-gradient(circle, #000 10%, transparent 62%);
+}
+
+.fuss-bit {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fuss:not(.fuss-on) .fuss-pop,
+  .fuss:not(.fuss-on) .fuss-safe {
+    opacity: 0;
+  }
+  .fuss-on .fuss-rays {
+    animation: fuss-turn 40s linear infinite;
+  }
+  .fuss-on .fuss-bit {
+    animation-name: fuss-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: 3;
+  }
+  .fuss-on .fuss-pop {
+    animation: fuss-pop 0.7s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+  }
+  .fuss-on .fuss-safe {
+    animation: fuss-pop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) 0.7s both;
+  }
+}
+
+@keyframes fuss-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fuss-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(440px) rotate(720deg);
+  }
+}
+
+@keyframes fuss-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

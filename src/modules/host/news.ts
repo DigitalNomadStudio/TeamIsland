@@ -43,3 +43,28 @@ export function safetyNews({ loser, safe = [] }: WeekNewsInput): WeekNews {
     body: `${spoken(safe)} had the best score${where} and can't be voted out this week.`,
   };
 }
+
+/** What the winner of a challenge is told, just for them. */
+export interface WonNews {
+  headline: string;
+  body: string;
+  /** Left off when winning didn't keep them out of the vote, or it isn't settled yet. */
+  safe?: string;
+}
+
+/**
+ * The fuss made of whoever won. Never says somebody is safe on the strength of a top
+ * score alone: before the merge the best score in the losing tribe can still be voted
+ * out, so `safe` is the week's own answer. "self" is safe by their own score, "tribe"
+ * because their tribe isn't going to council.
+ */
+export function wonNews(input: { challenge: string; top: boolean; safe: "self" | "tribe" | null }): WonNews | null {
+  const { challenge, top, safe } = input;
+  if (!top && safe !== "self") return null;
+  return {
+    headline: top ? "You won!" : "You're safe!",
+    body: top ? `You are the winner of ${challenge}.` : `You had the best score in your tribe in ${challenge}.`,
+    ...(safe === "self" ? { safe: "You can't be voted out at the next council." } : {}),
+    ...(safe === "tribe" ? { safe: "Your tribe isn't going to council, so you can't be voted out." } : {}),
+  };
+}

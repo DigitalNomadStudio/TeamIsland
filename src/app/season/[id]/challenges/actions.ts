@@ -42,7 +42,7 @@ import {
 import { askChecksFor } from "@/lib/firebase/bunker-server";
 import { farReveal, forgetPlaces, myFar, type FarReveal, type MyFar } from "@/lib/firebase/far-server";
 import { challengeNews } from "@/lib/firebase/week-server";
-import type { WeekNews } from "@/modules/host";
+import { wonNews, type WeekNews, type WonNews } from "@/modules/host";
 
 const NOT_RUNNING = "Challenges are not running on this build yet.";
 
@@ -145,6 +145,8 @@ export interface ChallengeBoard {
   ladder?: LadderLine[];
   /** Which tribe is going to council, or who is safe, when this one decided it. */
   news?: WeekNews;
+  /** You won it, or it made you safe. Only ever sent to the winner's own phone. */
+  won?: WonNews;
   /** Your ladder is Exile Island's. */
   exile?: boolean;
   /** Who did best on the other ladder of the same challenge. */
@@ -283,10 +285,22 @@ export async function loadChallengeBoard(
   // The bunker is for the main game's ladder. Exile Island keeps its own.
   const mainEntries = exile ? [] : entries.filter((e) => mainIds.includes(e.playerId));
   const { checks, allowance } = await askChecksFor(who.db, who.uid, seasonId, mainEntries, instance, now);
-  const news = await challengeNews(who.db, { ...(seasonSnap.data() as Season), id: seasonId }, instance, now);
+  const decided = await challengeNews(who.db, { ...(seasonSnap.data() as Season), id: seasonId }, instance, now);
+  const news = decided?.news;
+  const myLine = standings.find((s) => s.playerId === who.uid);
+  const safe = exile ? null : (decided?.safe(who.uid) ?? null);
+  // Who won a duel is kept back until after council, so nothing here gives it away.
+  const won = duel
+    ? null
+    : wonNews({
+        challenge: challenge.name,
+        top: myLine?.rank === 1 && myLine.state === "scored" && (!found?.partial || safe === "self"),
+        safe,
+      });
   return {
     ...base,
     allowance,
+    won: won ?? undefined,
     reveal: farPhoto ? ((await farReveal(who.db, who.uid, seasonId, instance, now)) ?? undefined) : undefined,
     groupReveal: together ? (revealTogether(entries, challenge, instance, nameOf, who.uid) ?? undefined) : undefined,
     news: exile || !news ? undefined : news,

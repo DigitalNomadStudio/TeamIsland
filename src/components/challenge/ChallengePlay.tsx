@@ -48,7 +48,9 @@ import {
   type Entry,
 } from "@/modules/challenge-engine";
 import type { GroupView } from "@/app/season/[id]/challenges/actions";
+import { wonNews } from "@/modules/host";
 import { Goes } from "./Goes";
+import { WinnerFuss } from "./WinnerFuss";
 import { ChallengeShell } from "./ChallengeShell";
 import { DemoWall, type WallResult } from "./DemoWall";
 import { DEMO_ABOUT, DEMO_ANSWERS } from "./demoGroup";
@@ -738,6 +740,8 @@ function Submitted({
   const ladder = rankEntries(entries.filter((e) => !unfinished.includes(e)), options);
   const short = rankEntries(unfinished, options).standings;
   const safe = result.immunePlayerIds.includes(ME);
+  const first = ladder.standings.some((s) => s.playerId === ME && s.rank === 1 && s.state === "scored");
+  const won = wonNews({ challenge: challenge.name, top: first || safe, safe: safe ? "self" : null });
 
   return (
     <div>
@@ -787,14 +791,10 @@ function Submitted({
         ) : null}
       </div>
 
-      <div
-        className={`mt-5 rounded-2xl border p-5 ${
-          safe ? "border-gold bg-gold/10" : "border-edge bg-night-2"
-        }`}
-      >
-        <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-          {safe ? "You cannot be voted out" : "The host's recap"}
-        </p>
+      {won ? <WinnerFuss won={won} bringUp /> : null}
+
+      <div className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">
+        <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">The host&apos;s recap</p>
         <p className="mt-2 text-txt">{challenge.copy.recap}</p>
         <p className="mt-2 text-sm text-mute">{result.summary}</p>
       </div>

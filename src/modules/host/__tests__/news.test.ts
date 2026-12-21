@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkHostLine, safetyNews, tribeNews } from "..";
+import { checkHostLine, safetyNews, tribeNews, wonNews } from "..";
 
 describe("the week's news", () => {
   it("says which tribe is going, and that one of them can still be safe", () => {
@@ -25,5 +25,26 @@ describe("the week's news", () => {
       expect(checkHostLine(n.body).hits).toEqual([]);
       expect(checkHostLine(n.headline).hits).toEqual([]);
     }
+  });
+});
+
+describe("the fuss made of a winner", () => {
+  const challenge = "Am I Unique";
+  it("tells the winner they won and can't be voted out", () => {
+    expect(wonNews({ challenge, top: true, safe: "self" })).toEqual({
+      headline: "You won!",
+      body: "You are the winner of Am I Unique.",
+      safe: "You can't be voted out at the next council.",
+    });
+  });
+  it("never promises safety a top score didn't earn", () => {
+    expect(wonNews({ challenge, top: true, safe: null })).toEqual({ headline: "You won!", body: "You are the winner of Am I Unique." });
+  });
+  it("makes a fuss of the one safe player in the losing tribe, top score or not", () => {
+    expect(wonNews({ challenge, top: false, safe: "self" })?.headline).toBe("You're safe!");
+  });
+  it("says nothing to somebody whose tribe won without them coming top, or who came nowhere", () => {
+    expect(wonNews({ challenge, top: false, safe: "tribe" })).toBeNull();
+    expect(wonNews({ challenge, top: false, safe: null })).toBeNull();
   });
 });
