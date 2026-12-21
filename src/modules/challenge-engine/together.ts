@@ -1,6 +1,6 @@
 /**
  * The challenges nobody can score alone: Read the Room, Split the Difference,
- * Best Caption and Who Said What.
+ * Best Caption, Who Said What and Am I Unique.
  *
  * Each depends on what everybody else did, so a phone has no number to send. It
  * sends an **answer**, which sits on the entry with no score, and the scores are
@@ -22,6 +22,7 @@
 import { getChallenge } from "./catalogue";
 import { captionProblem, captionScores, CAPTION_POINTS } from "./group";
 import { seededOrder } from "./generate";
+import { pickAllowed, uniqueQuestions, uniqueScores, UNIQUE_COUNT } from "./unique";
 import { answerProblem, askedQuestion, peerQuiz, pickProblem, type SaidAnswer } from "./whosaid";
 import type { Challenge, ChallengeFormat, ChallengeInstance, Entry, GroupAnswer } from "./types";
 
@@ -30,6 +31,7 @@ const KIND_OF = {
   "group-guess": "number",
   caption: "caption",
   "peer-quiz": "said",
+  "rare-pick": "unique",
 } as const satisfies Partial<Record<ChallengeFormat, GroupAnswer["kind"]>>;
 
 export type GroupFormat = keyof typeof KIND_OF;
@@ -284,6 +286,19 @@ export function takeAnswer(args: TakeAnswerArgs): TakenAnswer {
       if (picks.length !== need) return { message: `Pick ${need}, favourite first.` };
       return { answer: { ...(had ?? { kind: "caption" }), picks: picks as string[] } };
     }
+    case "rare-pick": {
+      if (mine) return HAD_GO;
+      const sent = raw.picks;
+      if (!Array.isArray(sent) || sent.length !== UNIQUE_COUNT) return LOST;
+      // Anything not on the list, or against the letter twist, can only come from a
+      // phone that has been tampered with. It counts as the clock running out.
+      const picks: (string | null)[] = [];
+      uniqueQuestions(seed).forEach((q, i) => {
+        const p = sent[i];
+        picks.push(typeof p === "string" && pickAllowed(q, p, picks, twistId) ? p : null);
+      });
+      return { answer: { kind: "unique", picks } };
+    }
     case "peer-quiz": {
       const had = mine?.kind === "said" ? mine : undefined;
       if (stage === "one") {
@@ -339,6 +354,7 @@ export function groupTodo(
   switch (format) {
     case "ordering":
     case "group-guess":
+    case "rare-pick":
       return mine ? null : "one";
     case "caption":
       if (stage === "one") return mine?.kind === "caption" && mine.text ? null : "one";
@@ -410,6 +426,18 @@ function scorerFor(format: GroupFormat, field: Entry[], instance: ChallengeInsta
         const half = !e.answer.text || (others > 0 && !e.answer.picks);
         return { score: points[e.playerId] ?? 0, partial: half };
       };
+    }
+    case "rare-pick": {
+      const answers = answersOf(field, "unique");
+      const points = uniqueScores(
+        Object.fromEntries(answers.map(({ entry, answer }) => [entry.playerId, answer.picks])),
+        Object.fromEntries(answers.map(({ entry }) => [entry.playerId, entry.tribeId])),
+        instance.twistId,
+      );
+      return (e) =>
+        e.answer?.kind === "unique"
+          ? { score: (points[e.playerId] ?? []).reduce((a, b) => a + b, 0), partial: false }
+          : null;
     }
     case "peer-quiz": {
       const said = saidOf(field);
@@ -483,6 +511,27 @@ export function revealTogether(
               mine: entry.playerId === me,
             };
           }),
+      };
+    }
+    case "rare-pick": {
+      const answers = answersOf(field, "unique");
+      return {
+        heading: "Who picked what",
+        lines: uniqueQuestions(seed).map((q, i) => {
+          const by = new Map<string, string[]>();
+          for (const { entry, answer } of answers) {
+            const p = answer.picks[i];
+            if (p) by.set(p, [...(by.get(p) ?? []), nameOf(entry.playerId)]);
+          }
+          const text = [...by.entries()]
+            .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+            .map(([p, who]) => (who.length === 1 ? `${p}: only ${who[0]}` : `${p}: ${who.length}`))
+            .join(" · ");
+          const mineAlone = answers.some(
+            ({ entry, answer }) => entry.playerId === me && answer.picks[i] && by.get(answer.picks[i]!)?.length === 1,
+          );
+          return { who: q.asks, text: text || "Nobody answered in time.", mine: mineAlone };
+        }),
       };
     }
     case "peer-quiz":

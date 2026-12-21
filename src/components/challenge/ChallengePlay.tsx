@@ -26,7 +26,11 @@ import {
   openInstance,
   pairsBoard,
   placesOut,
+  pretendPicks,
   pretendScores,
+  uniqueQuestions,
+  uniqueScores,
+  uniqueSeconds,
   rankEntries,
   roomList,
   roomQuestion,
@@ -57,6 +61,7 @@ import { ShellDig } from "./shells/ShellDig";
 import { BuildTheBridges } from "./surfaces/BuildTheBridges";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
+import { AmIUnique } from "./surfaces/AmIUnique";
 import { CrowdNumber } from "./surfaces/CrowdNumber";
 import { LiveCaption } from "./surfaces/LiveCaption";
 import { LiveWhoSaid } from "./surfaces/LiveWhoSaid";
@@ -524,6 +529,41 @@ function Surface({
           }}
         />
       );
+    case "rare-pick": {
+      const questions = uniqueQuestions(seed);
+      if (live) {
+        return (
+          <AmIUnique
+            questions={questions}
+            seconds={uniqueSeconds(twistId)}
+            twistId={twistId}
+            onDone={(picks) => onDone({ score: 0, answer: { kind: "unique", picks } })}
+          />
+        );
+      }
+      // Trying it alone, the pretend players have already picked, mostly the obvious
+      // answers, and every other one of them is in your tribe.
+      const theirs = pretendPicks(seed, RIVALS);
+      const tribeOf = Object.fromEntries([ME, ...RIVALS].map((n, i) => [n, i % 2 === 0 ? "red" : "blue"]));
+      const scoreAll = (picks: (string | null)[]) => uniqueScores({ ...theirs, [ME]: picks }, tribeOf, twistId);
+      const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
+      return (
+        <AmIUnique
+          questions={questions}
+          seconds={uniqueSeconds(twistId)}
+          twistId={twistId}
+          after="The pretend players had picked theirs already. The ladder is next."
+          score={(picks) => ({
+            points: scoreAll(picks)[ME],
+            others: picks.map((p, i) => (p ? RIVALS.filter((r) => theirs[r][i] === p).length : 0)),
+          })}
+          onDone={(picks) => {
+            const all = scoreAll(picks);
+            onDone({ score: sum(all[ME]), rivals: Object.fromEntries(RIVALS.map((r) => [r, sum(all[r])])) });
+          }}
+        />
+      );
+    }
     case "allocation":
       return <PickTarget seed={seed} twistId={twistId} names={RIVALS} recap={challenge.copy.recap} />;
     case "pairs":
@@ -794,7 +834,7 @@ export function describeValue(mode: Challenge["scoring"], value: number | null, 
   if (format === "word-grid") return `${value} letters`;
   if (format === "ordering") return value === 0 ? "spot on" : `${value} ${value === 1 ? "place" : "places"} off`;
   if (format === "peer-quiz") return `${value} right`;
-  if (format === "caption") return `${value} ${value === 1 ? "point" : "points"}`;
+  if (format === "caption" || format === "rare-pick") return `${value} ${value === 1 ? "point" : "points"}`;
   // A reaction time is over before the first second is.
   if (mode === "fastest" && value < 10_000) return `${(value / 1000).toFixed(2)}s`;
   if (mode === "longest" || mode === "fastest") {

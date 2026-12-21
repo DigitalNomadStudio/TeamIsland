@@ -133,6 +133,19 @@ export type { CaptionShown, GroupFormat, GroupReveal, GroupStage, QuizShown, Tak
 export { ODD_ROUNDS, ODD_SHAPES, oddRounds, oddSlips, oddSpeed } from "./odd";
 export type { OddRound, OddShape } from "./odd";
 export {
+  firstLetter,
+  letterRule,
+  pickAllowed,
+  pretendPicks,
+  UNIQUE_COUNT,
+  UNIQUE_QUESTIONS,
+  uniquePoints,
+  uniqueQuestions,
+  uniqueScores,
+  uniqueSeconds,
+} from "./unique";
+export type { UniqueQuestion } from "./unique";
+export {
   GRID_SIZE,
   PLANTED_WORDS,
   WORD_LIST_URL,

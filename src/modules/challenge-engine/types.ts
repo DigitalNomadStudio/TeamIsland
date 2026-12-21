@@ -93,7 +93,7 @@ export type ChallengeFormat =
   | "ordering" | "logic-grid" | "cipher" | "count-and-code" | "maze"
   | "escape-chain" | "spot-the-one" | "spot-the-difference" | "hold"
   | "tilt-balance" | "reaction" | "guided-maze" | "allocation" | "auction"
-  | "sabotage" | "turn-based-board" | "fire-paths" | "rope-tangle" | "island-bridges" | "treasure-dig" | "shell-dig" | "guess-number" | "group-guess"
+  | "sabotage" | "turn-based-board" | "fire-paths" | "rope-tangle" | "island-bridges" | "treasure-dig" | "shell-dig" | "guess-number" | "group-guess" | "rare-pick"
   | "photo-brief" | "photo-list" | "video-brief" | "caption" | "far-photo"
   | "rally-chain" | "organiser-entered";
 
@@ -109,6 +109,8 @@ export interface Twist {
   text: string;
   /** For media twists: what the vision check looks for. */
   check?: string;
+  /** Only makes sense while there are tribes, so never drawn after the merge. */
+  tribesOnly?: boolean;
 }
 
 /**
@@ -314,6 +316,8 @@ export type GroupAnswer =
   | { kind: "number"; value: number }
   /** Best Caption. `id` is made up when it is written, so it says nothing about whose it is. `picks` are writers' player ids, favourite first. */
   | { kind: "caption"; id?: string; text?: string; picks?: string[] }
+  /** Am I Unique: one answer a question, null where the clock ran out. */
+  | { kind: "unique"; picks: (string | null)[] }
   /** Who Said What. Part one is `said`; part two is `guesses`, a player id for each question asked, and how long that took. */
   | { kind: "said"; said?: { questionId: string; said: string }[]; guesses?: string[]; ms?: number };
 

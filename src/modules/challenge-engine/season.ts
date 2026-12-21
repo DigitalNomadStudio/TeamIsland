@@ -72,6 +72,7 @@ export function instanceFromPick(args: InstanceFromPickArgs): ChallengeInstance 
     eligiblePlayerIds: duel ? exileIds : args.inPlay.map((p) => p.id),
     exilePlayerIds: duel ? undefined : exileIds,
     seed: `${args.seasonId}/${pick.periodIndex}/${pick.slot}`,
+    tribes: !args.merged && tribeIds.length > 1,
     tribeOf: perTribe
       ? Object.fromEntries(args.inPlay.flatMap((p) => (p.tribeId ? [[p.id, p.tribeId]] : [])))
       : undefined,
