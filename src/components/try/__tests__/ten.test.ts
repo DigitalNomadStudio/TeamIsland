@@ -7,8 +7,8 @@ import { ROPE_FRAMES, ROPE_SHOW_BOARD } from "@/components/challenge/show/RopeSh
 import { IN_PLAY, TEN, isAside, marksMessage, nextToPlay, spokenTime } from "../ten";
 
 describe("the ten to try", () => {
-  it("is seventeen different challenges from the catalogue", () => {
-    expect(new Set(TEN.map((t) => t.id)).size).toBe(17);
+  it("is eighteen different challenges from the catalogue", () => {
+    expect(new Set(TEN.map((t) => t.id)).size).toBe(18);
     for (const t of TEN) expect(getChallenge(t.id), t.id).toBeDefined();
   });
 
@@ -28,7 +28,7 @@ describe("the ten to try", () => {
 
   it("keeps the ones put aside in the list, and leaves it out of the count", () => {
     expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81", "A106"]);
-    expect(IN_PLAY).toHaveLength(15);
+    expect(IN_PLAY).toHaveLength(16);
   });
 
   it("lights every torch in the Show me for Carry the Fire", () => {

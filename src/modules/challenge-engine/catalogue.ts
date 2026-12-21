@@ -1026,6 +1026,43 @@ const amIUnique: Challenge = {
   },
 };
 
+/**
+ * Les's idea, 21 December 2026, from an online test of picture puzzles. Twenty, easy to
+ * hard, and every one has a rule that can be worked out by looking. Never called a test
+ * of how clever anybody is: it is a game, and the first six are there to be got right.
+ * On trial until Les has played it and the difficulty feels right.
+ */
+const crackThePattern: Challenge = {
+  id: "A110",
+  packIds: [CORE_PACK_ID],
+  familyId: "picture-patterns",
+  name: "Crack the Pattern",
+  type: "brain",
+  kinds: ["immunity"],
+  format: "pattern",
+  scoring: "mostCorrect",
+  normalise: "raw",
+  judging: "auto",
+  result: "score",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 7 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  noTwist: true,
+  trial: true,
+  twists: [],
+  copy: {
+    drop: "Twenty puzzles. The island starts off kind. It doesn't stay that way.",
+    brief:
+      "Twenty picture puzzles, easy ones first. Each has a rule. Work out the rule and tap the picture that fits. A wrong answer costs nothing, so always have a guess. Most right wins, and the quickest breaks a tie.",
+    proof: "Your twenty answers, and how long they took.",
+    recap: "Coconuts, clams and sticks. Who knew they could do that to people.",
+  },
+};
+
 /** Held back until a child-safety adviser has approved them. Not in the catalogue, so no season can find one. */
 export const JUNIOR_CHALLENGES: Challenge[] = [farawayFriendsJunior];
 
@@ -1055,6 +1092,7 @@ export const CATALOGUE: Challenge[] = [
   buriedTreasure,
   shellDig,
   amIUnique,
+  crackThePattern,
   ...(JUNIOR_APPROVED ? JUNIOR_CHALLENGES : []),
 ];
 

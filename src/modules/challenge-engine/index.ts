@@ -146,6 +146,13 @@ export {
 } from "./unique";
 export type { UniqueQuestion } from "./unique";
 export {
+  PATTERN_COUNT,
+  patternPuzzles,
+  patternScore,
+  pictureWords,
+} from "./pattern";
+export type { PatternFrame, PatternPuzzle, PatternThing, Picture, Placed } from "./pattern";
+export {
   GRID_SIZE,
   PLANTED_WORDS,
   WORD_LIST_URL,
