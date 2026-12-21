@@ -85,10 +85,13 @@ function RoundAndRound({ show }: { show: Show }) {
   );
 }
 
-export function ShowMe({ id, label = "Show me" }: { id: string; label?: string }) {
+/** Whether there is anything to watch, for the opening screen. */
+export const hasHint = (id: string): boolean => SHOWS[id] !== undefined;
+
+export function ShowMe({ id }: { id: string }) {
   const show = SHOWS[id];
   if (!show) return null;
-  return show.open ? <RoundAndRound show={show} /> : <OnATap show={show} label={label} />;
+  return show.open ? <RoundAndRound show={show} /> : <OnATap show={show} />;
 }
 
 /**
@@ -96,7 +99,7 @@ export function ShowMe({ id, label = "Show me" }: { id: string; label?: string }
  * Which is everybody. Les's call, 17 December 2026. It is always the same round and
  * never the real one, so watching it gives nothing away.
  */
-function OnATap({ show, label }: { show: Show; label: string }) {
+function OnATap({ show }: { show: Show }) {
   const [at, setAt] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const box = useRef<HTMLDivElement>(null);
@@ -135,7 +138,7 @@ function OnATap({ show, label }: { show: Show; label: string }) {
           onClick={play}
           className="press flex w-full items-center justify-center gap-2 rounded-full border-2 border-gold py-3 text-lg font-semibold text-gold"
         >
-          <span aria-hidden>▶</span> {over ? `${label} again` : label}
+          <span aria-hidden>▶</span> {over ? "Hint again" : "Hint"}
         </button>
       ) : null}
     </div>

@@ -55,7 +55,7 @@ import { WinnerFuss } from "./WinnerFuss";
 import { ChallengeShell } from "./ChallengeShell";
 import { DemoWall, type WallResult } from "./DemoWall";
 import { DEMO_ABOUT, DEMO_ANSWERS } from "./demoGroup";
-import { ShowMe } from "./show/ShowMe";
+import { ShowMe, hasHint } from "./show/ShowMe";
 import { BeatTheLight } from "./surfaces/BeatTheLight";
 import { BestCaption } from "./surfaces/BestCaption";
 import { CarryTheFire } from "./surfaces/CarryTheFire";
@@ -122,18 +122,14 @@ export interface LivePlay {
 
 /** Standing in for live reads from the other phones. */
 const RIVALS = ["Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf"];
-/** These explain themselves on the next screen, with a picture or by having a go. */
-const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges", "treasure-dig", "shell-dig"];
 /**
- * One opening screen instead of a drop and then a brief: the twist, the host's line, a
- * hint and Start, with the writing kept behind "How to play". Les's call, 21 December
- * 2026, on Am I Unique first and then the rest. The words sit under Start.
+ * What sits under Start, where a challenge has something worth knowing first. The rest
+ * say how many goes you get.
  */
-const ONE_SCREEN: Partial<Record<Challenge["format"], string>> = {
+const START_NOTE: Partial<Record<Challenge["format"], string>> = {
   "rare-pick": "25 seconds a question. The clock starts when you tap Start.",
   pattern: "Twenty puzzles, about seven minutes. The clock starts when you tap Start.",
 };
-export const opensOnOneScreen = (c: Challenge): boolean => ONE_SCREEN[c.format] !== undefined;
 /** The harder ones, where each player gets a board of their own and the quickest wins. */
 const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges"];
 const ME = "you";
@@ -154,11 +150,14 @@ const hoursFrom = (opensAt: string, hours: number) => ({
   deadlineAt: new Date(Date.parse(opensAt) + hours * 3_600_000).toISOString(),
 });
 
-type Stage = "drop" | "brief" | "playing" | "done";
+type Stage = "drop" | "playing" | "done";
 
 /**
- * Moves a player through one challenge: the drop, the brief, the surface, the
- * stamp.
+ * Moves a player through one challenge: the drop, the surface, the stamp.
+ *
+ * There is one opening screen: the twist, the host's line, a hint and Start, with the
+ * writing kept behind "How to play". Les's call, 21 December 2026. Anything about
+ * safety is never hidden, and neither is the brief when there is no hint to watch.
  *
  * Every rule on the way is the module's. This component picks which surface to
  * render for the challenge's `format` and then hands the number it gets back to
@@ -221,7 +220,7 @@ export function ChallengePlay({
     if (live) setStartedAt(new Date().toISOString());
     setStage("playing");
     onBegin?.();
-    if (opensOnOneScreen(challenge)) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
 
   async function finish(result: SurfaceResult) {
@@ -265,7 +264,16 @@ export function ChallengePlay({
     setStage("done");
   }
 
-  if (stage === "drop" && opensOnOneScreen(challenge)) {
+  if (stage === "drop") {
+    // Faraway Friends shows itself on the next screen, going round by itself.
+    const nextScreenExplains = challenge.format === "far-photo";
+    const startNote =
+      START_NOTE[challenge.format] ??
+      (onCouncilDay
+        ? "One hour from when it drops, whether you're there or not."
+        : goesFor(challenge) > 1
+          ? "Three goes, and your best one counts."
+          : null);
     return (
       <ChallengeShell
         name={challenge.name}
@@ -277,12 +285,18 @@ export function ChallengePlay({
         <div className="rounded-2xl border border-edge bg-night-2 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">From the host</p>
           <p className="mt-2 text-xl leading-snug text-txt">{challenge.copy.drop}</p>
+          {hasHint(challenge.id) || nextScreenExplains ? null : <p className="mt-3 text-mute">{challenge.copy.brief}</p>}
         </div>
-        <ShowMe id={challenge.id} label="Hint" />
+        {challenge.safetyNote ? (
+          <p className="mt-4 text-sm text-txt">
+            <span className="font-semibold text-gold">Before you start.</span> {challenge.safetyNote}
+          </p>
+        ) : null}
+        {nextScreenExplains ? null : <ShowMe id={challenge.id} />}
         <button type="button" onClick={begin} className="mt-4 w-full rounded-full bg-fire py-4 font-semibold text-night">
           Start
         </button>
-        <p className="mt-3 text-center text-sm text-mute">{ONE_SCREEN[challenge.format]}</p>
+        {startNote ? <p className="mt-3 text-center text-sm text-mute">{startNote}</p> : null}
         <details className="group mt-5">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-edge text-sm text-txt [&::-webkit-details-marker]:hidden">
             How to play
@@ -290,82 +304,16 @@ export function ChallengePlay({
               ▾
             </span>
           </summary>
-          <div className="mt-4">{howTo ?? <p className="text-txt">{challenge.copy.brief}</p>}</div>
-        </details>
-      </ChallengeShell>
-    );
-  }
-
-  if (stage === "drop") {
-    return (
-      <ChallengeShell
-        name={challenge.name}
-        twist={instance.twist}
-        twistName={challenge.twistName}
-        deadlineAt={instance.deadlineAt}
-        step={step}
-      >
-        <div className="rounded-2xl border border-edge bg-night-2 p-5">
-          <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">From the host</p>
-          <p className="mt-2 text-xl leading-snug text-txt">{challenge.copy.drop}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => (NO_BRIEF.includes(challenge.format) ? begin() : setStage("brief"))}
-          className="mt-6 w-full rounded-full bg-fire py-4 font-semibold text-night"
-        >
-          What do I have to do?
-        </button>
-        <p className="mt-4 text-center text-sm text-mute">
-          {onCouncilDay
-            ? "This lands as a notification, with no warning. Nobody knows it's coming, or when."
-            : `This lands as a notification.${instance.twist ? " The twist does not exist anywhere readable until the moment it drops." : ""}`}
-        </p>
-      </ChallengeShell>
-    );
-  }
-
-  if (stage === "brief") {
-    return (
-      <ChallengeShell
-        name={challenge.name}
-        twist={instance.twist}
-        twistName={challenge.twistName}
-        deadlineAt={instance.deadlineAt}
-        step={step}
-      >
-        <p className="text-lg leading-snug text-txt">{challenge.copy.brief}</p>
-        <ShowMe id={challenge.id} />
-
-        <dl className="mt-6 space-y-4">
-          <div>
-            <dt className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-              What counts as proof
-            </dt>
-            <dd className="mt-1 text-txt">{challenge.copy.proof}</dd>
+          <div className="mt-4">
+            {howTo ?? (
+              <>
+                <p className="text-txt">{challenge.copy.brief}</p>
+                <p className="mt-4 text-[0.7rem] tracking-[0.16em] text-gold uppercase">What counts as proof</p>
+                <p className="mt-1 text-txt">{challenge.copy.proof}</p>
+              </>
+            )}
           </div>
-          {challenge.safetyNote ? (
-            <div>
-              <dt className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-                Before you start
-              </dt>
-              <dd className="mt-1 text-txt">{challenge.safetyNote}</dd>
-            </div>
-          ) : null}
-        </dl>
-
-        <button
-          type="button"
-          onClick={begin}
-          className="mt-8 w-full rounded-full bg-fire py-4 font-semibold text-night"
-        >
-          Start
-        </button>
-        <p className="mt-4 text-center text-sm text-mute">
-          {onCouncilDay
-            ? "One hour from when it drops, whether you're there or not."
-            : `${goesFor(challenge) > 1 ? "Three goes, and your best one counts." : "One go."} Works with no signal once it is open.`}
-        </p>
+        </details>
       </ChallengeShell>
     );
   }

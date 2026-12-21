@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import type { Challenge } from "@/modules/challenge-engine";
-import { ChallengePlay, opensOnOneScreen } from "@/components/challenge/ChallengePlay";
-import { ShowMe } from "@/components/challenge/show/ShowMe";
+import { ChallengePlay } from "@/components/challenge/ChallengePlay";
 import { FarRealTest } from "@/components/challenge/far/FarRealTest";
 import { HOW_TO, type HowTo } from "./howto";
 import { TEN } from "./ten";
 
 /**
- * One challenge being tried out, as many times as you like. How to play first, then the
- * challenge as a player sees it, with a way back to either at any point.
+ * One challenge being tried out, as many times as you like. It opens the way a player
+ * sees it, with fuller instructions behind "How to play" and a way to start again.
  */
 export function TryChallenge({ challenge }: { challenge: Challenge }) {
   const [playing, setPlaying] = useState(false);
@@ -19,19 +18,9 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
   const how = HOW_TO[challenge.id];
   const decidedBy = TEN.find((t) => t.id === challenge.id)?.decidedBy;
 
-  function play() {
-    setGo((g) => g + 1);
-    setPlaying(true);
-    window.scrollTo(0, 0);
-  }
-
   /** Back to the opening screen, with a fresh game behind it. */
   function again() {
     setGo((g) => g + 1);
-    explain();
-  }
-
-  function explain() {
     setPlaying(false);
     window.scrollTo(0, 0);
   }
@@ -46,79 +35,34 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
     );
   }
 
-  // One opening screen, with all the writing tucked behind "How to play".
-  if (opensOnOneScreen(challenge)) {
-    return (
-      <>
-        {playing ? (
-          <div className="sticky top-0 z-10 border-b border-edge bg-night">
-            <div className="mx-auto w-full max-w-md px-4 py-2">
-              <button type="button" onClick={again} className="min-h-11 w-full rounded-full border border-gold text-sm text-gold">
-                Start again
-              </button>
-            </div>
-          </div>
-        ) : null}
-        <ChallengePlay
-          key={go}
-          challenge={challenge}
-          go={go}
-          howTo={how ? <HowToWords how={how} decidedBy={decidedBy} /> : undefined}
-          onBegin={() => setPlaying(true)}
-        />
-      </>
-    );
-  }
-
-  if (playing) {
-    return (
-      <>
+  return (
+    <>
+      {playing ? (
         <div className="sticky top-0 z-10 border-b border-edge bg-night">
-          <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2 px-4 py-2">
-            <button type="button" onClick={explain} className="min-h-11 rounded-full border border-edge text-sm text-txt">
-              How to play
-            </button>
-            <button type="button" onClick={play} className="min-h-11 rounded-full border border-gold text-sm text-gold">
+          <div className="mx-auto w-full max-w-md px-4 py-2">
+            <button type="button" onClick={again} className="min-h-11 w-full rounded-full border border-gold text-sm text-gold">
               Start again
             </button>
           </div>
         </div>
-        <ChallengePlay key={go} challenge={challenge} go={go} />
-      </>
-    );
-  }
-
-  return (
-    <div className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
-      <h1 className="text-4xl text-sand">{challenge.name}</h1>
-      <p className="mt-2 text-sm text-mute">{how?.time ?? `Allow about ${challenge.minutes.typical} min`}</p>
-      {how ? (
-        <>
-          <p className="mt-4 text-lg leading-snug text-txt">{how.idea}</p>
-          <ShowMe id={challenge.id} />
-          <HowToWords how={how} decidedBy={decidedBy} />
-        </>
-      ) : (
-        <p className="mt-4 text-lg leading-snug text-txt">{challenge.copy.brief}</p>
-      )}
-      <button
-        type="button"
-        onClick={play}
-        className="mt-8 w-full rounded-full bg-fire py-4 font-semibold text-night"
-      >
-        {go === 0 ? "Try it" : "Try it again"}
-      </button>
-      <p className="mt-3 text-center text-sm text-mute">
-        You can play it as many times as you like. Every game is different.
-      </p>
-    </div>
+      ) : null}
+      <ChallengePlay
+        key={go}
+        challenge={challenge}
+        go={go}
+        howTo={how ? <HowToWords how={how} minutes={challenge.minutes.typical} decidedBy={decidedBy} /> : undefined}
+        onBegin={() => setPlaying(true)}
+      />
+    </>
   );
 }
 
-/** What to do, how you win, and anything worth knowing. */
-function HowToWords({ how, decidedBy }: { how: HowTo; decidedBy?: string }) {
+/** What it is, what to do, how you win, and anything worth knowing. */
+function HowToWords({ how, minutes, decidedBy }: { how: HowTo; minutes: number; decidedBy?: string }) {
   return (
     <>
+      <p className="text-lg leading-snug text-txt">{how.idea}</p>
+      <p className="mt-1 text-sm text-mute">{how.time ?? `Allow about ${minutes} min`}</p>
       <h2 className="mt-6 text-xl text-gold">What to do</h2>
       <ol className="mt-2 list-decimal space-y-2 pl-5 text-txt">
         {how.steps.map((s) => (

@@ -4,7 +4,8 @@ import { HOW_TO } from "../howto";
 import { FIRE_FRAMES, FIRE_SHOW_BOARD } from "@/components/challenge/show/FireShow";
 import { BRIDGE_FRAMES, BRIDGE_SHOW_BOARD } from "@/components/challenge/show/BridgeShow";
 import { ROPE_FRAMES, ROPE_SHOW_BOARD } from "@/components/challenge/show/RopeShow";
-import { IN_PLAY, TEN, isAside, marksMessage, nextToPlay, spokenTime } from "../ten";
+import { hasHint } from "@/components/challenge/show/ShowMe";
+import { IN_PLAY, TEN, isAside } from "../ten";
 
 describe("the ten to try", () => {
   it("is eighteen different challenges from the catalogue", () => {
@@ -17,13 +18,8 @@ describe("the ten to try", () => {
     for (const t of TEN.filter((x) => x.ready && x.id !== "A104")) expect(HOW_TO[t.id]?.steps.length, t.id).toBeGreaterThan(2);
   });
 
-  it("goes on to the next ready one not marked, and stops when there are none", () => {
-    expect(nextToPlay({}, "A01")?.id).toBe("A63");
-    expect(nextToPlay({ A63: { suits: "Both" } }, "A01")?.id).toBe("A37");
-    const last = TEN.filter((t) => t.ready).at(-1)!;
-    expect(nextToPlay({}, last.id)?.id).toBe(TEN.find((t) => t.ready)!.id);
-    const all = Object.fromEntries(TEN.map((t) => [t.id, { suits: "Both" as const }]));
-    expect(nextToPlay(all, "A01")).toBeUndefined();
+  it("has a hint to watch on every one being played", () => {
+    for (const t of IN_PLAY) expect(hasHint(t.id), t.id).toBe(true);
   });
 
   it("keeps the ones put aside in the list, and leaves it out of the count", () => {
@@ -47,12 +43,5 @@ describe("the ten to try", () => {
     const joined = BRIDGE_FRAMES.map((f) => allJoined(BRIDGE_SHOW_BOARD, f.bridges));
     expect(joined.at(-1)).toBe(true);
     expect(joined.filter(Boolean)).toHaveLength(3);
-  });
-
-  it("writes the marks as a message to paste", () => {
-    const text = marksMessage({ A01: { suits: "Junior", seconds: 130, note: " Too easy " }, A63: {} }, (id) => `Name ${id}`);
-    expect(text).toBe("My challenge marks\nName A01 (A01): Junior, 2 minutes. Too easy");
-    expect(spokenTime(20)).toBe("under a minute");
-    expect(spokenTime(62)).toBe("1 minute");
   });
 });

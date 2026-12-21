@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getChallenge } from "@/modules/challenge-engine";
-import { MarkPanel } from "@/components/try/MarkPanel";
 import { TryChallenge } from "@/components/try/TryChallenge";
 import { TEN } from "@/components/try/ten";
 
@@ -17,12 +16,7 @@ async function Try({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const challenge = getChallenge(id);
   if (!challenge || !TEN.some((t) => t.id === id && t.ready)) notFound();
-  return (
-    <>
-      <TryChallenge key={id} challenge={challenge} />
-      <MarkPanel key={`mark-${id}`} id={id} />
-    </>
-  );
+  return <TryChallenge key={id} challenge={challenge} />;
 }
 
 export default function TryChallengePage({ params }: { params: Promise<{ id: string }> }) {

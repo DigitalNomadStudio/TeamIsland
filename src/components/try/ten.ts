@@ -1,11 +1,10 @@
 /**
- * The challenges for Les to play and mark. Ten on 16 December 2026, and the harder ones
+ * The challenges for Les to play. Ten on 16 December 2026, and the harder ones
  * after them as they are built.
  *
- * The ten are as different from each other as the catalogue gets, so the marks say
- * which kinds of challenge suit which groups before any more are built. A working tool
+ * The ten are as different from each other as the catalogue gets. A working tool
  * for us, not part of a season. One that gets put aside stays here as a possible, and
- * is not counted or offered as the next one to play.
+ * is not counted.
  */
 import { getChallenge } from "@/modules/challenge-engine";
 
@@ -42,38 +41,3 @@ export const isAside = (t: TenItem): boolean => getChallenge(t.id)?.setAside ===
 
 /** The ones we are still going through. */
 export const IN_PLAY: TenItem[] = TEN.filter((t) => !isAside(t));
-
-export const SUITS = ["Senior", "Junior", "Both", "Not suitable", "Not needed"] as const;
-export type Suits = (typeof SUITS)[number];
-
-export interface Mark {
-  suits?: Suits;
-  note?: string;
-  /** From opening the challenge to marking it. */
-  seconds?: number;
-}
-
-export type Marks = Record<string, Mark>;
-
-/** The next one to play after this: the first ready one not marked yet, going round once. */
-export function nextToPlay(marks: Marks, afterId?: string): TenItem | undefined {
-  const from = TEN.findIndex((t) => t.id === afterId) + 1;
-  return [...TEN.slice(from), ...TEN.slice(0, from)].find((t) => t.ready && !isAside(t) && t.id !== afterId && !marks[t.id]?.suits);
-}
-
-export function spokenTime(seconds: number): string {
-  if (seconds < 60) return "under a minute";
-  const minutes = Math.round(seconds / 60);
-  return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-}
-
-/** The marks as a message to paste into the chat. */
-export function marksMessage(marks: Marks, nameOf: (id: string) => string): string {
-  const lines = TEN.filter((t) => marks[t.id]?.suits || marks[t.id]?.note?.trim()).map((t) => {
-    const m = marks[t.id];
-    const time = m.seconds === undefined ? "" : `, ${spokenTime(m.seconds)}`;
-    const note = m.note?.trim() ? `. ${m.note.trim()}` : "";
-    return `${nameOf(t.id)} (${t.id}): ${m.suits ?? "no mark yet"}${time}${note}`;
-  });
-  return ["My challenge marks", ...lines].join("\n");
-}
