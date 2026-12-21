@@ -986,6 +986,46 @@ const shellDig: Challenge = {
   },
 };
 
+/**
+ * Les's idea, 21 December 2026, from a game going round online where a rare right
+ * answer scores more than a common one. Ours is rare against your own group, not
+ * against millions of strangers, so it is a game about knowing the people you play
+ * with. Every answer is picked from a list, so there is nothing to misspell and no
+ * making one up. Numbered past the end of the sweeps, like A83 on.
+ */
+const amIUnique: Challenge = {
+  id: "A109",
+  packIds: [CORE_PACK_ID],
+  familyId: "rare-pick",
+  name: "Am I Unique",
+  type: "social",
+  kinds: ["quick-fire", "immunity"],
+  format: "rare-pick",
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "score",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 4 },
+  players: { min: 6 },
+  units: ["week", "night"],
+  twists: [
+    { id: "A109-t1", kind: "rule", text: "Every answer has to start with the same letter as your first one." },
+    { id: "A109-t2", kind: "rule", text: "Fifteen seconds a question, not twenty-five." },
+    { id: "A109-t3", kind: "rule", text: "Pick the same answer as somebody in your own tribe and it scores nothing.", tribesOnly: true },
+  ],
+  copy: {
+    drop: "Seven questions. Pick the answer nobody else will.",
+    brief:
+      "Seven questions, twenty-five seconds each. Pick your answer from the list. Nobody else picks it: 100 points. One other person: 50. Two others: 25. More than that: 10. Most points wins.",
+    proof: "Your seven answers, locked in.",
+    recap: "So that's what everybody thinks of first. Here's who stayed away from it.",
+  },
+};
+
 /** Held back until a child-safety adviser has approved them. Not in the catalogue, so no season can find one. */
 export const JUNIOR_CHALLENGES: Challenge[] = [farawayFriendsJunior];
 
@@ -1014,6 +1054,7 @@ export const CATALOGUE: Challenge[] = [
   farawayFriends,
   buriedTreasure,
   shellDig,
+  amIUnique,
   ...(JUNIOR_APPROVED ? JUNIOR_CHALLENGES : []),
 ];
 

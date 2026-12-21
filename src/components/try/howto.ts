@@ -194,4 +194,16 @@ export const HOW_TO: Record<string, HowTo> = {
     win: "Nobody wins this one. It sorts everybody into two tribes.",
     worthKnowing: "The other 19 players are pretend here. In a real season you'd have a day to dig, and both tribes would go up on everybody's phone at once.",
   },
+  A109: {
+    time: "About 4 min",
+    idea: "Seven island questions. Pick the answer you think nobody else will.",
+    steps: [
+      "Tap \"Show me the first question\". The clock starts: 25 seconds.",
+      "Tap an answer from the list, then \"Lock in\". On a long list you can type to narrow it down.",
+      "Run out of time and whatever you'd tapped still counts. Tapped nothing, and that question scores nothing.",
+      "Do all seven, then send them in.",
+    ],
+    win: "Nobody else picked your answer: 100. One other person: 50. Two others: 25. More than that: 10. Most points over the seven wins.",
+    worthKnowing: "The seven other players are pretend here, and they mostly go for the obvious answers. In a real season you'd find out at the deadline, when everybody's answers are read out at once.",
+  },
 };

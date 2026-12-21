@@ -62,8 +62,9 @@ function hash(text: string): number {
  * Draw the twist for an instance. Seeded, so every player in the season is
  * given the same one and it can be replayed afterwards.
  */
-export function drawTwist(challenge: Challenge, seed: string): Twist {
-  const pool = challenge.twists.length > 0 ? challenge.twists : TWISTS;
+export function drawTwist(challenge: Challenge, seed: string, tribes = false): Twist {
+  const own = challenge.twists.filter((t) => tribes || !t.tribesOnly);
+  const pool = own.length > 0 ? own : TWISTS;
   return pool[hash(`${challenge.id}:${seed}`) % pool.length];
 }
 
@@ -85,11 +86,13 @@ export interface OpenInstanceArgs {
   exilePlayerIds?: string[];
   /** Stable per instance. The season id plus the slot is the usual choice. */
   seed: string;
+  /** Are there tribes yet? A twist about your own tribe is only drawn when there are. */
+  tribes?: boolean;
 }
 
 /** Open it: draw the twist, freeze the field, and let entries in. */
 export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
-  const twist = args.challenge.noTwist ? null : drawTwist(args.challenge, args.seed);
+  const twist = args.challenge.noTwist ? null : drawTwist(args.challenge, args.seed, args.tribes);
   return {
     id: args.id,
     seasonId: args.seasonId,

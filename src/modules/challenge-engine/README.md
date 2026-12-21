@@ -1,9 +1,9 @@
 # Challenge engine
 
-Seventeen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+Eighteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -169,7 +169,7 @@ One component per `ChallengeFormat` is the bulk of the client work, and it is wh
 
 ## Challenges nobody can score alone
 
-Read the Room, Split the Difference, Best Caption and Who Said What depend on what
+Read the Room, Split the Difference, Best Caption, Who Said What and Am I Unique depend on what
 everybody else did, so a phone has no number to send. It sends an **answer**
 (`Entry.answer`), which sits on the entry with a null score. `scoreTogether` works the
 scores out from all of them once the deadline has gone, every time they are asked for,
@@ -192,6 +192,12 @@ treats the start of part two as a step of its own, so a trial game doesn't skip 
   thirds of the average wins (half, with the twist).
 - **Best Caption.** Three, two and one points for your favourites. A vote for your own
   counts for nothing, and you never see your own in the pile.
+- **Am I Unique** (A109, Les's idea, 21 December 2026). Seven island questions, each
+  answered from a full list, so there is no spelling to argue about and no making one
+  up. Nobody else picked yours: 100. One other: 50. Two others: 25. More: 10. Twists:
+  every answer starts with your first one's letter; fifteen seconds instead of
+  twenty-five; matching your own tribe scores nothing. That last one is
+  `tribesOnly`, so it is never drawn after the merge.
 - **Who Said What.** A question somebody already has is struck out. If two people send
   the same one at once, whoever got there first keeps it and the other's goes in
   without it. Part two is eight of the others' answers, four names each.
