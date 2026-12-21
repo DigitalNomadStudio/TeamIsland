@@ -127,6 +127,8 @@ export interface LadderLine {
   playerName: string;
   rank: number;
   value: number | null;
+  /** How long they took, for a challenge where that splits a tie. */
+  tookMs?: number;
   state: "scored" | "did-not-submit" | "voided";
   mine: boolean;
   /** Whether you can send this one to the bunker, and why not when you cannot. */
@@ -312,6 +314,7 @@ export async function loadChallengeBoard(
         playerName: nameOf(s.playerId),
         rank: s.rank,
         value: s.value,
+        tookMs: challenge.format === "pattern" ? (entry?.secondary ?? undefined) : undefined,
         state: s.state,
         mine: s.playerId === who.uid,
         ask: entry ? checks[entry.id] : undefined,

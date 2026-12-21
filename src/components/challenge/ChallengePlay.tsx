@@ -25,6 +25,7 @@ import {
   oddSlips,
   openInstance,
   pairsBoard,
+  patternPuzzles,
   placesOut,
   pretendPicks,
   pretendScores,
@@ -64,6 +65,7 @@ import { BuildTheBridges } from "./surfaces/BuildTheBridges";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
 import { AmIUnique } from "./surfaces/AmIUnique";
+import { CrackThePattern } from "./surfaces/CrackThePattern";
 import { CrowdNumber } from "./surfaces/CrowdNumber";
 import { LiveCaption } from "./surfaces/LiveCaption";
 import { LiveWhoSaid } from "./surfaces/LiveWhoSaid";
@@ -129,6 +131,7 @@ const NO_BRIEF: Challenge["format"][] = ["far-photo", "island-bridges", "treasur
  */
 const ONE_SCREEN: Partial<Record<Challenge["format"], string>> = {
   "rare-pick": "25 seconds a question. The clock starts when you tap Start.",
+  pattern: "Twenty puzzles, about seven minutes. The clock starts when you tap Start.",
 };
 export const opensOnOneScreen = (c: Challenge): boolean => ONE_SCREEN[c.format] !== undefined;
 /** The harder ones, where each player gets a board of their own and the quickest wins. */
@@ -662,6 +665,14 @@ function Surface({
       return (
         <OddOneOut rounds={oddRounds(seed)} slips={oddSlips(twistId)} noZoom={twistIs("A83-t1")} onDone={onDone} />
       );
+    case "pattern":
+      return (
+        <CrackThePattern
+          puzzles={patternPuzzles(seed)}
+          showAnswers={!live}
+          onDone={(result) => onDone(live ? result : { ...result, rivals: pretendScores(`${seed}:pattern`, RIVALS, 8, 17) })}
+        />
+      );
     case "word-grid":
       return <LongWord grid={letterGrid(seed)} least={shortestWord(twistId)} onDone={onDone} />;
     case "far-photo":
@@ -721,7 +732,8 @@ function Submitted({
         submittedAt: new Date(Date.parse(instance.opensAt) + (i + 1) * 3_600_000).toISOString(),
       },
       score,
-      r.lastsMs % 50_000,
+      // Twenty puzzles take minutes, so a pretend player's time has to as well or they'd win every tie.
+      challenge.format === "pattern" ? 240_000 + ((r.lastsMs * 7) % 300_000) : r.lastsMs % 50_000,
     );
     return struck.includes(r.name) ? strikeEntry(entry) : entry;
   });
@@ -779,11 +791,14 @@ function Submitted({
                   ? "turned down"
                   : short.includes(s)
                     ? describeShort(challenge.scoring, s.value)
-                    : describeValue(challenge.scoring, s.value, challenge.format)}
+                    : describeValue(challenge.scoring, s.value, challenge.format, entries.find((e) => e.playerId === s.playerId)?.secondary)}
               </span>
             </li>
           ))}
         </ol>
+        {challenge.format === "pattern" ? (
+          <p className="mt-3 text-xs text-mute">If two people get the same number right, the quicker one goes first.</p>
+        ) : null}
         {ladder.tieBreaks.length > 0 ? (
           <p className="mt-3 text-xs text-mute">
             A dead heat was separated on {ladder.tieBreaks[0].brokenBy.replace(/-/g, " ")}.
@@ -875,19 +890,30 @@ function describeGo(challenge: Challenge, score: number): string {
   return describeValue(challenge.scoring, score);
 }
 
-export function describeValue(mode: Challenge["scoring"], value: number | null, format?: Challenge["format"]): string {
+const minutes = (ms: number) => {
+  const total = Math.floor(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+};
+
+/** `tookMs` is only said where it splits a tie and people would wonder, like Crack the Pattern. */
+export function describeValue(
+  mode: Challenge["scoring"],
+  value: number | null,
+  format?: Challenge["format"],
+  tookMs?: number | null,
+): string {
   if (value === null) return "—";
+  if (format === "pattern" && tookMs) return `${value} right in ${minutes(tookMs)}`;
   if (format === "far-photo") return kmWords(value);
   if (format === "spot-the-one") return `${value} ${value === 1 ? "round" : "rounds"}`;
   if (format === "word-grid") return `${value} letters`;
   if (format === "ordering") return value === 0 ? "spot on" : `${value} ${value === 1 ? "place" : "places"} off`;
-  if (format === "peer-quiz") return `${value} right`;
+  if (format === "peer-quiz" || format === "pattern") return `${value} right`;
   if (format === "caption" || format === "rare-pick") return `${value} ${value === 1 ? "point" : "points"}`;
   // A reaction time is over before the first second is.
   if (mode === "fastest" && value < 10_000) return `${(value / 1000).toFixed(2)}s`;
   if (mode === "longest" || mode === "fastest") {
-    const total = Math.floor(value / 1000);
-    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+    return minutes(value);
   }
   if (mode === "closest") return `${value} off`;
   if (mode === "fewest") return value === 0 ? "no hints" : `${value} ${value === 1 ? "hint" : "hints"}`;
