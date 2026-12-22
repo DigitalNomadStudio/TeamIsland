@@ -27,7 +27,7 @@ describe("distributeEliminations", () => {
 
 describe("planSeason", () => {
   it("lands on the chosen number of finalists", () => {
-    for (const formatId of ["classic", "blitz", "mini"] as const) {
+    for (const formatId of ["classic", "traditional", "blitz", "mini"] as const) {
       for (const finalistCount of [2, 3] as const) {
         const plan = planSeason(defaultSetup({ formatId, finalistCount, playerCount: 20 }));
         const last = plan.periods[plan.periods.length - 1];
@@ -57,6 +57,14 @@ describe("planSeason", () => {
     expect(plan.totals.councils).toBe(5);
     expect(plan.periods[5].council).toBeUndefined();
     expect(plan.periods[5].label).toBe("Finale");
+  });
+
+  it("keeps the eight-week season as Traditional", () => {
+    const plan = planSeason(defaultSetup({ formatId: "traditional" }));
+    expect(plan.totals).toMatchObject({ periods: 8, councils: 7, immunityChallenges: 7, quickFires: 7 });
+    expect(plan.mergeAtPeriod).toBe(4);
+    expect(plan.exileReturnPeriods).toEqual([5]);
+    expect(plan.warnings).toEqual([]);
   });
 
   it("does not grumble about the standard season with a full twenty", () => {
@@ -119,7 +127,7 @@ describe("planSeason", () => {
   });
 
   it("never plans a tribe down to nobody, however often it loses", () => {
-    for (const formatId of ["classic", "blitz", "mini"] as const) {
+    for (const formatId of ["classic", "traditional", "blitz", "mini"] as const) {
       for (let playerCount = 6; playerCount <= 20; playerCount++) {
         const plan = planSeason(defaultSetup({ formatId, playerCount }));
         const lost = plan.periods.filter((p) => p.council?.losingTribeOnly).reduce((n, p) => n + p.council!.eliminations, 0);

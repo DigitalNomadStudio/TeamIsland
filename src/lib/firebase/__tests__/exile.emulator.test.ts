@@ -1,5 +1,5 @@
 /**
- * A whole Classic season of twenty, run on the island's clock against the local
+ * A whole Traditional season of twenty, run on the island's clock against the local
  * database emulator: the real tick steps in the real order, a vote every week,
  * and Exile Island filling up, dividing, choosing, duelling and sending one
  * player back.
@@ -19,7 +19,7 @@ import {
   type Season,
   type Tribe,
 } from "@/modules/game-core";
-import { getChallenge, ladderFor, type ChallengeInstance } from "@/modules/challenge-engine";
+import { getChallenge, ladderFor, scoredTogether, takeEntry, type ChallengeInstance } from "@/modules/challenge-engine";
 import { roomId } from "@/modules/messaging";
 import type { ChatCase } from "@/modules/admin";
 import type { LiveCouncil } from "@/modules/voting";
@@ -39,14 +39,14 @@ import { announceWeek } from "../week-server";
 import type { PushMessage, PushSender } from "../notify-server";
 
 const RUN = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
-const S = `x-${Date.now()}`;
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const IDS = Array.from({ length: 20 }, (_, i) => `p${String(i + 1).padStart(2, "0")}`);
+const S = `x-${Date.now()}`;
 const HOST = roomId(S, "host-channel");
 const ONE_ISLAND = roomId(S, "tribe", MERGED_TRIBE_ID);
 
-const draft = createSeason(defaultSetup({ name: "Exile walk", startDate: "2027-02-01", hostId: "vela", formatId: "custom", customPeriods: 8, customQuickFires: true }), "org", { id: S });
+const draft = createSeason(defaultSetup({ name: "Exile walk", startDate: "2027-02-01", hostId: "vela", formatId: "traditional" }), "org", { id: S });
 const { plan } = draft;
 const council = (period: number) => Date.parse(plan.periods[period - 1].council!.at);
 
@@ -88,6 +88,19 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     if (!got.ok) throw new Error(got.message);
   }
 
+  /**
+   * Some challenges are scored on everybody's answers, and the game rightly refuses a bare
+   * score for one. Which challenges a season draws depends on its name, so this walk writes
+   * the result itself for those. `together.emulator` plays them properly.
+   */
+  async function plainResult(id: string, instance: ChallengeInstance, score: number, now: number) {
+    const tribeId = (await players()).find((p) => p.id === id)?.tribeId;
+    const challenge = getChallenge(instance.challengeId)!;
+    const { entry, check } = takeEntry({ instance, challenge, playerId: id, tribeId, takenAt: new Date(now).toISOString(), score });
+    if (!entry) throw new Error(`${instance.challengeId}: ${check.message}`);
+    await db.doc(`${paths.entries(S)}/${entry.id}`).set(entry);
+  }
+
   /** Everybody who can enter does. Later ids do better, so the results are known. */
   async function everybodyEnters(now: number, skip: (id: string, i: ChallengeInstance) => boolean = () => false) {
     for (const i of await seasonInstances(db, S)) {
@@ -96,7 +109,11 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
       for (const [n, id] of IDS.entries()) {
         if (ladderFor(i, id) === null || skip(id, i)) continue;
         if (getChallenge(i.challengeId)!.format === "far-photo") await photoComesBack(id, n, i.id, now);
-        else await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1 }, now);
+        else if (scoredTogether(getChallenge(i.challengeId)!.format)) await plainResult(id, i, low ? 100 - n : n + 1, now);
+        else {
+          const got = await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1 }, now);
+          if (!got.ok && !got.message?.startsWith("You have had your go")) throw new Error(`${i.challengeId}: ${got.message}`);
+        }
       }
     }
   }

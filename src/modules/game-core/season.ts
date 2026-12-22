@@ -29,6 +29,14 @@ export const SEASON_FORMATS: Record<SeasonFormatId, SeasonFormat> = {
     periods: 6,
     quickFires: true,
   },
+  traditional: {
+    id: "traditional",
+    name: "Traditional",
+    tagline: "Eight weeks, the long game. More time to make friends and break promises.",
+    unit: "week",
+    periods: 8,
+    quickFires: true,
+  },
   blitz: {
     id: "blitz",
     name: "Blitz",

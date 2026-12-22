@@ -4,7 +4,7 @@
  */
 
 /** How long a season runs and how densely challenges land. Chosen at setup. */
-export type SeasonFormatId = "classic" | "blitz" | "mini" | "custom";
+export type SeasonFormatId = "classic" | "traditional" | "blitz" | "mini" | "custom";
 
 /** A period is one week (Classic, Mini) or one night (Blitz). */
 export type PeriodUnit = "week" | "night";

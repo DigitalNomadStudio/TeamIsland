@@ -332,7 +332,7 @@ describe("pickChallenges", () => {
   });
 
   it("always has a challenge ready for the return duel, in every format", () => {
-    for (const formatId of ["classic", "blitz", "mini"] as const) {
+    for (const formatId of ["classic", "traditional", "blitz", "mini"] as const) {
       const plan = planSeason(defaultSetup({ formatId, playerCount: 20, startDate: "2027-02-01" }));
       for (const seed of ["a", "b", "c", "d", "e", "f"]) {
         const { picks } = pickChallenges(args({ plan, unit: plan.unit, seed }));

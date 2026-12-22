@@ -28,7 +28,7 @@ describe("seasonCalendar", () => {
   });
 
   it("puts every council on its own night, and nothing after the finale", () => {
-    for (const formatId of ["classic", "blitz", "mini"] as const) {
+    for (const formatId of ["classic", "traditional", "blitz", "mini"] as const) {
       for (const startDate of ["2027-02-01", "2027-02-03", "2027-02-04", "2027-03-29"]) {
         const { plan, days: all } = days({ formatId, startDate });
         const nights = all.filter((d) => d.kind === "council").map((d) => d.date.toDateString());
