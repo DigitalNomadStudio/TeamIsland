@@ -184,6 +184,8 @@ export interface Season {
   split?: SeasonSplit;
   /** The code on the invite link. Lives on the season so the roster can find it. */
   inviteCode?: string;
+  /** Mostly played by the computer, and moved along by a Next button. See @/modules/test-season. */
+  testSeason?: boolean;
   createdAt: string;
   updatedAt: string;
 }

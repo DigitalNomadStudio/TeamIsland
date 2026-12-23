@@ -15,6 +15,7 @@ import {
   type SplitAnswer,
   type SplitWorld,
 } from "@/modules/game-core";
+import { keepApart } from "@/modules/test-season";
 import { getAdminAuth, getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
 import { runsSeason } from "@/lib/firebase/roster-server";
 import { runSplit, type SplitResult } from "@/lib/firebase/split-server";
@@ -58,7 +59,10 @@ async function run(
 }
 
 export async function startTheSeason(idToken: string, seasonId: string): Promise<SplitResult> {
-  return run(idToken, seasonId, true, (world) => startSeason(world, nowISO()));
+  return run(idToken, seasonId, true, (world) => {
+    const started = startSeason(world, nowISO());
+    return world.season.testSeason ? keepApart(started) : started;
+  });
 }
 
 export async function nameCaptains(idToken: string, seasonId: string, captainIds: string[]): Promise<SplitResult> {
