@@ -8,7 +8,7 @@
  * for. Everybody is packed and listed; the island opens when the organiser
  * says so.
  *
- * Two jobs: get the $5 paid, and make the wait feel like something is coming.
+ * Two jobs: get their share paid, and make the wait feel like something is coming.
  * Decision (5 Dec 2026): payment gates entry, so nobody is in the season proper
  * until the money is there.
  */
@@ -23,6 +23,8 @@ import {
   type Season,
   type Player,
   type SplitStage,
+  formatDollars,
+  playerShareCents,
 } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
 import {
@@ -105,6 +107,7 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
 
   const taken = takenSeats(players);
   const capacity = season.setup.playerCount;
+  const share = formatDollars(playerShareCents(capacity));
   const waitingOn = Math.max(0, capacity - taken);
   const paidCount = players.filter((p) => p.paid).length;
   const owesMoney = me && !me.paid && season.setup.paymentMode === "pay-as-you-play";
@@ -151,7 +154,7 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
 
       {owesMoney && (
         <section className="mt-8 rounded-md border border-fire bg-night-2 p-4">
-          <h2 className="text-2xl text-gold">Your $5</h2>
+          <h2 className="text-2xl text-gold">Your {share}</h2>
           <p className="mt-1 max-w-prose text-sm text-mute">
             Your spot is held but not paid for, and the season cannot start without it. Payment is
             the last thing we are wiring up; for now the organiser can tick you off once you have
@@ -175,7 +178,7 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
             disabled
             className="mt-4 cursor-not-allowed rounded-md bg-fire px-5 py-3 font-display text-xl text-night opacity-60"
           >
-            Pay my $5
+            Pay my {share}
           </button>
           <p className="mt-2 text-xs text-sand-2">The payment link lands here shortly.</p>
         </section>

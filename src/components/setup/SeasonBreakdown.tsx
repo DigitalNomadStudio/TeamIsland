@@ -1,10 +1,6 @@
 import type { SeasonPlan } from "@/modules/game-core";
 import { CalendarButton } from "./SeasonCalendar";
 
-function money(cents: number) {
-  return `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
-}
-
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <div className="rounded-md border border-edge bg-night px-3 py-2">
@@ -36,7 +32,7 @@ function Torch({ progress }: { progress: number }) {
 
 export function SeasonBreakdown({
   plan,
-  priceCents,
+  price,
   paymentLine,
   datesProvisional = false,
   name = "",
@@ -44,7 +40,7 @@ export function SeasonBreakdown({
   onCalendar,
 }: {
   plan: SeasonPlan;
-  priceCents: number;
+  price: string;
   paymentLine: string;
   datesProvisional?: boolean;
   name?: string;
@@ -84,7 +80,7 @@ export function SeasonBreakdown({
       <CalendarButton onClick={onCalendar} className="mt-3 w-full" />
 
       <div className="mt-3 rounded-md border border-edge bg-night px-3 py-2 text-sm">
-        <div className="font-display text-3xl text-fire">{money(priceCents)}</div>
+        <div className="font-display text-3xl text-fire">{price}</div>
         <div className="text-mute">{paymentLine}</div>
       </div>
 

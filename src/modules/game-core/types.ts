@@ -10,7 +10,7 @@ export type SeasonFormatId = "classic" | "traditional" | "blitz" | "mini" | "cus
 export type PeriodUnit = "week" | "night";
 
 /**
- * Who pays the $5 a head. Organiser picks at setup.
+ * Who pays for the season. Organiser picks at setup.
  * Never worded as "the club pays": half the market is businesses.
  */
 export type PaymentMode = "pay-as-you-play" | "one-payment";

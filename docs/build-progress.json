@@ -170,7 +170,7 @@
   {
     "component": "payments",
     "name": "Payments",
-    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "about": "A flat $100 a season: split between the players, or one payment for the game.",
     "mvp": true,
     "milestone": "Stand-in: organiser marks paid",
     "done": true
@@ -178,7 +178,7 @@
   {
     "component": "payments",
     "name": "Payments",
-    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "about": "A flat $100 a season: split between the players, or one payment for the game.",
     "mvp": true,
     "milestone": "Payment link with each invite",
     "done": false
@@ -186,7 +186,7 @@
   {
     "component": "payments",
     "name": "Payments",
-    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "about": "A flat $100 a season: split between the players, or one payment for the game.",
     "mvp": true,
     "milestone": "One payment for the game",
     "done": false
@@ -194,7 +194,7 @@
   {
     "component": "payments",
     "name": "Payments",
-    "about": "Five dollars a player by payment link, or one payment for the game.",
+    "about": "A flat $100 a season: split between the players, or one payment for the game.",
     "mvp": true,
     "milestone": "Top-ups for late joiners",
     "done": false

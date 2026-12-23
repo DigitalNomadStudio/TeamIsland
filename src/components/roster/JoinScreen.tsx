@@ -27,6 +27,8 @@ import {
   type JoinView,
   type Player,
   type Standby,
+  formatDollars,
+  playerShareCents,
 } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
 import { watchInvite, watchMyPlayer, watchMyStandby } from "@/lib/firebase/seasons";
@@ -198,6 +200,7 @@ function AtTheDoor({ code, user }: { code: string; user: User }) {
     </>
   );
   const costs = door?.paymentMode === "pay-as-you-play";
+  const share = formatDollars(playerShareCents(door?.capacity ?? 0));
 
   return (
     <Shell title={door?.seasonName || "A season on the island"}>
@@ -228,7 +231,7 @@ function AtTheDoor({ code, user }: { code: string; user: User }) {
             <>
               <p className="mt-3 max-w-prose text-mute">
                 {costs
-                  ? `It's $5 to play, and you have ${HOURS_TO_PAY} hours to pay once you take your spot.`
+                  ? `It's ${share} to play, and you have ${HOURS_TO_PAY} hours to pay once you take your spot.`
                   : "It's already paid for. All you have to do is turn up."}
                 {view.kind === "open" && door?.role === "offsider" && !personal && (
                   <>

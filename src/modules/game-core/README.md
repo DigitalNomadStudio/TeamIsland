@@ -107,7 +107,9 @@ can read its own invite and nothing it could write would change who is in.
   dropout's tribe and starts fresh. The organiser brings them in from the roster, and
   the invite link stops taking joins at the first council (`invite.joinBy`). See
   `latecomers.ts`.
-- **$5 a player a season** (`PRICE_PER_PLAYER_CENTS`), each season charged separately.
+- **A flat $100 a season** (`SEASON_PRICE_CENTS`), each season charged separately. When
+  everybody pays their own way, `playerShareCents` splits it over the spots set at setup, rounded
+  up to the next 50 cents.
 
 ## Still open
 

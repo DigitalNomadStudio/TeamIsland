@@ -9,7 +9,9 @@ import {
   ISLAND_TIME_ZONE,
   planSeason,
   SEASON_FORMATS,
-  seasonPriceCents,
+  formatDollars,
+  playerShareCents,
+  SEASON_PRICE_CENTS,
   todayISO,
   nextMondayISO,
   summarisePlan,
@@ -152,11 +154,12 @@ export function SetupWizard() {
   const datesProvisional = !setup.startDate;
   const firstCouncilAt = plan.periods[0]?.council?.at;
   const firstChallengeAt = plan.periods[0]?.challenges[0]?.opensAt;
-  const priceCents = seasonPriceCents(setup.playerCount);
+  const price = formatDollars(SEASON_PRICE_CENTS);
+  const share = formatDollars(playerShareCents(setup.playerCount));
   const paymentLine =
     setup.paymentMode === "one-payment"
-      ? `One payment covers all ${setup.playerCount} players. $5 each.`
-      : `$5 each. Every invite carries its own payment link, so all ${setup.playerCount} pay their own way.`;
+      ? `One payment covers all ${setup.playerCount} players.`
+      : `Split ${setup.playerCount} ways, ${share} each. Every invite carries its own payment link.`;
 
   // What is still missing before this can go out to people.
   const blockers: string[] = [];
@@ -497,20 +500,19 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={9} title="Who pays" blurb="$5 a player a season, every season charged separately. No refunds once it starts.">
+        <Section step={9} title="Who pays" blurb={`${price} for the season, however many play and whoever pays. Every season is charged separately. No refunds once it starts.`}>
           <div className="grid gap-2 sm:grid-cols-2">
             {(
               [
                 {
                   id: "pay-as-you-play",
                   name: "Pay as you play",
-                  blurb: "Every invite carries a payment link. Each player pays their own $5 as they join.",
+                  blurb: `The ${price} is split between the players, ${share} each. Every invite carries a payment link.`,
                 },
                 {
                   id: "one-payment",
                   name: "One payment for the season",
-                  blurb:
-                    "The organiser pays for everyone in one go. Late joiners and replacements top up.",
+                  blurb: `The organiser pays the ${price} in one go, and nobody else is asked for money.`,
                 },
               ] as { id: PaymentMode; name: string; blurb: string }[]
             ).map((mode) => (
@@ -625,7 +627,7 @@ export function SetupWizard() {
       <aside className="hidden lg:sticky lg:top-6 lg:block lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
         <SeasonBreakdown
           plan={plan}
-          priceCents={priceCents}
+          price={price}
           paymentLine={paymentLine}
           datesProvisional={datesProvisional}
           name={setup.name}
@@ -636,7 +638,7 @@ export function SetupWizard() {
 
       <SeasonDrawer
         plan={plan}
-        priceCents={priceCents}
+        price={price}
         paymentLine={paymentLine}
         datesProvisional={datesProvisional}
         name={setup.name}
@@ -664,7 +666,7 @@ export function SetupWizard() {
             <strong className="text-gold">{plan.totals.eliminations}</strong> out
           </span>
           <span className="font-display text-xl text-fire">
-            ${(priceCents / 100).toFixed(0)}
+            {price}
           </span>
         </div>
         {plan.warnings.length > 0 && (

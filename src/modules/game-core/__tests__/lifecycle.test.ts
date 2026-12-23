@@ -10,7 +10,9 @@ import {
   newPlayer,
   nextMondayISO,
   todayISO,
-  seasonPriceCents,
+  formatDollars,
+  playerShareCents,
+  SEASON_PRICE_CENTS,
   tribeImbalance,
   VAR_FLAGS_PER_SEASON,
   voteOut,
@@ -35,9 +37,27 @@ describe("createSeason", () => {
 });
 
 describe("pricing", () => {
-  it("charges $5 a head", () => {
-    expect(seasonPriceCents(20)).toBe(10000);
-    expect(seasonPriceCents(1)).toBe(500);
+  it("splits a flat $100 over the spots", () => {
+    expect(formatDollars(SEASON_PRICE_CENTS)).toBe("$100");
+    expect(formatDollars(playerShareCents(20))).toBe("$5");
+    expect(formatDollars(playerShareCents(14))).toBe("$7.50");
+    expect(formatDollars(playerShareCents(12))).toBe("$8.50");
+    expect(formatDollars(playerShareCents(18))).toBe("$6");
+    expect(formatDollars(playerShareCents(8))).toBe("$12.50");
+  });
+
+  it("rounds up to the next 50 cents, so it never comes up short", () => {
+    for (let players = 1; players <= 60; players++) {
+      const share = playerShareCents(players);
+      expect(share % 50).toBe(0);
+      expect(share * players).toBeGreaterThanOrEqual(SEASON_PRICE_CENTS);
+      expect((share - 50) * players).toBeLessThan(SEASON_PRICE_CENTS);
+    }
+  });
+
+  it("copes with the players box being empty", () => {
+    expect(playerShareCents(0)).toBe(SEASON_PRICE_CENTS);
+    expect(playerShareCents(NaN)).toBe(SEASON_PRICE_CENTS);
   });
 });
 

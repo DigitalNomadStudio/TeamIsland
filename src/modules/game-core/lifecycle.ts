@@ -14,8 +14,11 @@ import type { Season, SeasonSetup, Player, PlayerStatus } from "./types";
  */
 export const VAR_FLAGS_PER_SEASON = 2;
 
-/** Decision (5 Dec 2026): $5 a player a season, every season charged separately. */
-export const PRICE_PER_PLAYER_CENTS = 500;
+/**
+ * A season is a flat $100, however many people play and whoever pays. Every season
+ * is charged separately. Les's call, 23 December 2026; it was $5 a player.
+ */
+export const SEASON_PRICE_CENTS = 10_000;
 
 /** "YYYY-MM-DD" in local time. Call it from an event handler, never during render. */
 export function todayISO(now: Date = new Date()): string {
@@ -94,9 +97,22 @@ export function defaultSetup(partial: Partial<SeasonSetup> = {}): SeasonSetup {
   };
 }
 
-/** What the whole season costs: $5 a head, whoever ends up paying it. */
-export function seasonPriceCents(playerCount: number): number {
-  return Math.max(0, Math.round(playerCount)) * PRICE_PER_PLAYER_CENTS;
+/** Shares are rounded up to this, so nobody is asked for an odd amount. */
+const SHARE_STEP_CENTS = 50;
+
+/**
+ * One player's share when everybody pays their own way: the season price split
+ * over the spots, rounded up to the next 50 cents. The shares always cover the
+ * price and usually come to a little more. Les's call, 23 December 2026.
+ */
+export function playerShareCents(playerCount: number): number {
+  const spots = Math.max(1, Math.round(playerCount) || 1);
+  return Math.ceil(SEASON_PRICE_CENTS / spots / SHARE_STEP_CENTS) * SHARE_STEP_CENTS;
+}
+
+/** "$100", "$7.50". Cents only show when there are some. */
+export function formatDollars(cents: number): string {
+  return `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
 }
 
 export function createSeason(

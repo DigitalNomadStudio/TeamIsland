@@ -24,6 +24,8 @@ import {
   type InviteTime,
   type SeasonRole,
   type Standby,
+  formatDollars,
+  playerShareCents,
 } from "@/modules/game-core";
 import type { DoorMove } from "@/app/season/[id]/roster/actions";
 import { setInviteRole } from "@/lib/firebase/seasons";
@@ -313,7 +315,7 @@ export function GroupLinkPanel({
       <p className="mt-1 max-w-prose text-sm text-mute">
         One link for as many groups as you like. First in, best dressed across all of them.
         {door.paymentMode === "pay-as-you-play"
-          ? " Each player pays their own $5."
+          ? ` Each player pays their own share, ${formatDollars(playerShareCents(door.capacity))}.`
           : " You have covered the season in one payment, so nobody is asked for money."}
       </p>
 

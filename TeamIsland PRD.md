@@ -98,7 +98,7 @@ A standard season is 20 players over about six weeks of pre-season, but season l
 6. **Return.** One Exile Island player wins the return duel and re-enters around week four, the week after the merge. The duel goes on recent form, not the season ladder, so an early exit cannot win it by having been there longest.
 7. **Finale.** The last two or three face a jury of voted-out players. The organiser chooses at setup whether the last tribal council and the winner reveal happen in person at a function, run from the app, or fully remotely on everyone's phones. The remote flow is the base system; the in-person version is the same flow driven from one device on the big screen.
 
-**Dropouts and evacuation.** Nobody is refunded once a game has started. At $5 a player it isn't worth the admin, and it's stated at signup. If a player quits or goes quiet mid-season the organiser hits evacuate: the host announces they've left the island, and they're removed with no Exile Island place and no jury seat, so it reads as a different event from being voted off. A player who misses two challenges in a row with no chat activity is flagged to the organiser as inactive.
+**Dropouts and evacuation.** Nobody is refunded once a game has started. It isn't worth the admin, and it's stated at signup. If a player quits or goes quiet mid-season the organiser hits evacuate: the host announces they've left the island, and they're removed with no Exile Island place and no jury seat, so it reads as a different event from being voted off. A player who misses two challenges in a row with no chat activity is flagged to the organiser as inactive.
 
 ## Game setup options
 
@@ -113,7 +113,7 @@ Setup is the most important screen in the app. Everything the organiser chooses 
 | Challenge packs | Sporting Club, Club Ground, Around Town at launch; Workplace, Corporate, Rainy Day, Junior later | Ticked on top of the island's own pack |
 | Tribe split | By challenge, convener picks, random, or AI-balanced | Answers one question: how do we split the players into their initial teams? By challenge gives the most drama |
 | Council nights | Day and time, each week or each night | Drives the schedule, deadlines and push notifications |
-| Payment mode | Pay as you play, or one payment for the game | Pay as you play: every invite carries a payment link and each player pays their own $5. One payment: the organiser gets a single link and pays for everyone. Never worded as "the club pays", since half the market is businesses |
+| Payment mode | Pay as you play, or one payment for the game | Pay as you play: every invite carries a payment link and each player pays an equal share of the $100. One payment: the organiser gets a single link and pays the $100. Never worded as "the club pays", since half the market is businesses |
 | Invite time | 2 hours, 24 hours, 48 hours, a week, or until full | How long an invite lasts before the spot goes back in the pool. The organiser can add time with one tap |
 | Prize | Free text, plus any sponsor prizes | Shown on the winner screen |
 | Sponsor | Optional business name | Shown in the season panel at setup, then on the winner screen and the team collage |
@@ -154,7 +154,7 @@ best dressed across all of them.
   link straight away.
 
 **48 hours to pay.** Under pay as you play, taking a spot holds it for 48 hours. If the
-$5 hasn't been paid by then, the spot is offered to the next in line. The player sees
+share hasn't been paid by then, the spot is offered to the next in line. The player sees
 the time they have left.
 
 **How long an invite lasts** is the organiser's choice: 2 hours, 24 hours, 48 hours,
@@ -389,7 +389,7 @@ same leak as a WhatsApp group chat. If the tribe meets inside the app instead:
 
 **What it costs.** Group video is the one feature here that is not nearly free. It needs
 a provider (LiveKit, Daily, Agora or Twilio are the usual options), it is billed by the
-participant-minute, and at $5 a player a game the margin is thin enough that an hour of
+participant-minute, and at $100 a game the margin is thin enough that an hour of
 twenty-way video could swallow a whole season's fee. It also brings recording consent,
 moderation and junior-safety obligations with it. So: prove people want it, price it
 properly, and consider making it a paid add-on or capping minutes per game.
@@ -472,7 +472,7 @@ MVP is what the Newcastle Olympic pilot needs. Everything else waits until the p
 | Sponsors | Team collage in front of sponsor shop or logo, with photo consent | Collage generated and shareable after each week | MVP |
 | Gamification | Avatars, bandanas, reputation, "mission passed" moments | Every player has an avatar and score | MVP |
 | Gamification | Town map with missions, unlockable gear, season history | Map shows live missions | Later |
-| Payments | $5 per player per game via Stripe, multiple games at once | Player can't join unless they or the organiser has paid | MVP |
+| Payments | A flat $100 per game via Stripe, split between the players or paid in one go, multiple games at once | Player can't join unless they or the organiser has paid | MVP |
 | Payments | One payment for the game: a single link covers everyone, with top-up for late joiners | One payment covers the whole group | MVP |
 | Payments | Comp and promo codes | Pilot group joins at zero price | MVP |
 | Admin | Game master controls, moderation, reporting, usage stats | Organiser can remove a message or player | MVP |
@@ -532,16 +532,16 @@ The app is built as separate modules, each owning its own data and talking to th
 | Finale and sponsors | Sponsors, weekly and grand finale prizes, sponsored challenges, winner screens, team collages, photo consent | Sponsor, Prize, Collage | Challenge engine, Voting, Game core |
 | Gamification | Avatars, bandanas, reputation, unlockable gear, island map, "mission passed" moments, season history | Avatar, Reputation | Game core, Challenge engine, Messaging |
 | Big screen | The paired TV view and, later, in-app video rooms | Screen pairing, Room | Voting, Host, Messaging, Finale and sponsors |
-| Payments | $5 per player per game, pay as you play or one payment for the game, Stripe | Payment | Game core |
+| Payments | A flat $100 per game, pay as you play or one payment for the game, Stripe | Payment | Game core |
 | Admin | Our back office: users, games, usage stats, test-account flag, content management for islands, hosts and packs; the chat-safety case queue | Admin settings, Case | All modules |
 
 **Build order for Claude Code.** Game core first, then Challenge engine, Messaging and Voting (the playable loop), then Host and Island, then Payments, then Guide, finale and sponsors, and Gamification. Each module gets its own folder, data types, tests and a short README describing its interface.
 
 ## Money
 
-Every player pays **$5 per game** they enter. Players can be in more than one game at a time, and each game is charged separately. A 20-player game brings in $100.
+A game is a flat **$100**, however many people play. Players can be in more than one game at a time, and each game is charged separately. Split between the players, each share is rounded up to the next 50 cents: $5 each for 20, $7.50 each for 14. The rounding means the shares can come to a little over $100.
 
-**Who pays is set at setup.** Pay as you play sends a payment link with every invite and each player pays their own $5. One payment for the game gives the organiser a single link covering everyone, which is how most clubs and every business will do it, since chasing 20 five-dollar payments is the most likely thing to stall a season before week one. A single payment needs a headcount at setup and a top-up path for a late joiner or a replacement player. No refunds once a game starts.
+**Who pays is set at setup.** Pay as you play sends a payment link with every invite and each player pays an equal share of the $100. One payment for the game gives the organiser a single link covering everyone, which is how most clubs and every business will do it, since chasing 20 small payments is the most likely thing to stall a season before week one. A single payment needs a headcount at setup and a top-up path for a late joiner or a replacement player. No refunds once a game starts.
 
 Neither mode is ever worded as "the club pays". A business paying for its own staff is the same transaction, and the wording has to fit both.
 
@@ -613,7 +613,8 @@ Settled 5 December 2026, with the 6, 7 and 10 December rows added as they were d
 | Question | Decision |
 | --- | --- |
 | Season length and challenge frequency | A setup option, not a fixed rule. Presets (Classic 6 weeks, Traditional 8 weeks, Blitz 8 nights, Mini 3 weeks) plus custom, with a live breakdown shown before the organiser confirms |
-| Who pays the $5 | A setup option with two modes: pay as you play (a payment link with each invite), or one payment for the game (a single link the organiser pays). Both are MVP |
+| What a season costs | A flat $100, whatever the group size and whoever pays. Paying their own way, each player is charged an equal share, rounded up to the next 50 cents. It was $5 a player. Still open: who covers the gap when a spot goes unfilled or somebody joins late. Les's call, 23 December 2026 |
+| Who pays for it | A setup option with two modes: pay as you play (a payment link with each invite), or one payment for the game (a single link the organiser pays). Both are MVP |
 | Players who drop out or don't pay | Payment gates entry, so the unpaid never join. No refunds once a game starts. The organiser evacuates a dropout: removed at once, no Exile place, no jury seat |
 | What replaced Secret Allocation | Who's the Target? An hour's scheming on council day, dropped with no warning. One pick each, not a ranked three, and you can change it until the hour is up. The app reads out how many picked each player and never who did. Most picked starts council with one vote against them, and a tie puts one on each. It makes nobody immune, so it runs beside the immunity challenge and not in place of it. Les's call, 17 December 2026 |
 | What replaced Hold the Rope | Chase the Crab. The finger still stays down, but crabs pop up and it has to slide onto each one in time, faster and faster. Three goes, longest counts. A straight hold was won by whoever had the most patience. Les's call, 17 December 2026 |

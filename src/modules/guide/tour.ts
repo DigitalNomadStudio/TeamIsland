@@ -51,7 +51,7 @@ export const TOUR_STOPS: TourStop[] = [
     headline: "A link lands on your phone. First in, best dressed.",
     body: [
       "Some people get a spot held in their name. Everybody else goes for what's left on the group link, and you can watch the number drop.",
-      "It's $5 each for the season, or the organiser pays for everyone in one go. If you miss out you can go on standby, and you're offered the next spot that comes up.",
+      "It's $100 for the season, split between everyone playing, or the organiser pays it in one go. If you miss out you can go on standby, and you're offered the next spot that comes up.",
     ],
   },
   {

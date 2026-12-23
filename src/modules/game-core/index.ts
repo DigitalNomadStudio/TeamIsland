@@ -37,14 +37,15 @@ export type { AdmitResult } from "./latecomers";
 export type { SplitCandidate, SplitResult, TribeSeed } from "./tribes";
 export {
   VAR_FLAGS_PER_SEASON,
-  PRICE_PER_PLAYER_CENTS,
+  SEASON_PRICE_CENTS,
   defaultSetup,
   ISLAND_TIME_ZONE,
   nowISO,
   nowMs,
   todayISO,
   nextMondayISO,
-  seasonPriceCents,
+  formatDollars,
+  playerShareCents,
   createSeason,
   newPlayer,
   voteOut,

@@ -23,7 +23,7 @@ function EyeIcon() {
  */
 export function SeasonDrawer({
   plan,
-  priceCents,
+  price,
   paymentLine,
   datesProvisional,
   name,
@@ -31,7 +31,7 @@ export function SeasonDrawer({
   onCalendar,
 }: {
   plan: SeasonPlan;
-  priceCents: number;
+  price: string;
   paymentLine: string;
   datesProvisional: boolean;
   name: string;
@@ -134,7 +134,7 @@ export function SeasonDrawer({
         </div>
         <SeasonBreakdown
           plan={plan}
-          priceCents={priceCents}
+          price={price}
           paymentLine={paymentLine}
           datesProvisional={datesProvisional}
           name={name}

@@ -66,7 +66,7 @@ Keep this window open while the other side joins.
 3. **Make an account.** Any email will do; nothing is sent and there is no
    verification step.
 4. Now you see the season: its name, how long it runs, how many spots
-   are left and the $5. Put in the name the group would know you by, decide
+   are left and your share of the $100. Put in the name the group would know you by, decide
    about photos, and **Take my spot**.
 5. You land in the **departure lounge**. This is where an invitee lives until
    the season starts: what they owe, who else has arrived, what is coming, and
@@ -98,7 +98,7 @@ With both windows up:
   places. That is safe by design: the organiser cannot read the votes, cannot
   read anybody's private chats, does not write the challenges and has no say at
   council. All of that is the host's.
-- **Pay my $5 does nothing.** The payment link is not wired up yet. The
+- **The pay button does nothing.** The payment link is not wired up yet. The
   season organiser ticks people off with **Mark paid** in the meantime.
 
 ## Clearing up
