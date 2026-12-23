@@ -280,7 +280,7 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
   );
 }
 
-function Frame({
+export function Frame({
   seasonId,
   title,
   subtitle,

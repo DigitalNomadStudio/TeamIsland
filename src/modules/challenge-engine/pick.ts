@@ -47,6 +47,8 @@ export interface PickArgs {
   seed: string;
   /** A junior season. Nothing written for adults only, and nothing for juniors until it is approved. */
   junior?: boolean;
+  /** A test season moves on a button and not the clock, so a day-long challenge fits any slot. */
+  anyLength?: boolean;
   catalogue?: Challenge[];
 }
 
@@ -249,7 +251,7 @@ export function pickChallenges(args: PickArgs): PickResult {
         periodIndex: period.index,
         junior: args.junior ?? false,
         perTribe: planned.perTribe ?? false,
-        slotHours: (Date.parse(planned.deadlineAt) - Date.parse(planned.opensAt)) / HOUR_MS,
+        slotHours: args.anyLength ? Infinity : (Date.parse(planned.deadlineAt) - Date.parse(planned.opensAt)) / HOUR_MS,
       };
 
       // When a pack runs dry: relax the family cooldown, then allow a rematch.
@@ -309,7 +311,7 @@ export function pickChallenges(args: PickArgs): PickResult {
         kind: planned.kind,
         opensAt: planned.opensAt,
         deadlineAt: chosen.openForHours
-          ? new Date(Date.parse(planned.opensAt) + chosen.openForHours * HOUR_MS).toISOString()
+          ? new Date(Math.min(Date.parse(planned.opensAt) + chosen.openForHours * HOUR_MS, Date.parse(planned.deadlineAt))).toISOString()
           : planned.deadlineAt,
         awardsImmunity: planned.awardsImmunity,
         perTribe: planned.perTribe,

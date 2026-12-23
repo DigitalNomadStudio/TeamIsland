@@ -10,6 +10,7 @@
  * Worked out from the entries as they stand, so a bunker ruling that strikes one
  * before council changes the answer and nothing has to be put right afterwards.
  */
+import { rankDigs } from "./dig";
 import { settleChallenge } from "./score";
 import { aggregateTribes, type TribeStanding } from "./tribes";
 import type { Challenge, ChallengeInstance, ChallengeResult, Entry } from "./types";
@@ -84,7 +85,9 @@ function rankTribes(args: SettleWeekArgs, big: PlayedChallenge | undefined, trib
     const scored = new Set(result.standings.filter((s) => s.state === "scored").map((s) => s.playerId));
     for (const t of tribeIds) hadAGo.set(t, members(t).filter((id) => scored.has(id)).length);
   }
-  const rank = (t: string) => standings.find((s) => s.tribeId === t)?.rank ?? 1;
+  // Buried Treasure is the tribe's bags on the tribe's map, so nobody's are averaged or left out.
+  const digs = big?.challenge.format === "treasure-dig" ? rankDigs(big.instance, big.entries) : null;
+  const rank = (t: string) => (digs ?? standings).find((s) => s.tribeId === t)?.rank ?? 1;
   return [...tribeIds].sort(
     (a, b) =>
       rank(a) - rank(b) ||

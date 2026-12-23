@@ -192,6 +192,8 @@ export async function postMessage(
   roomId: string,
   body: string,
   nowMs: number,
+  /** Said from the map in Buried Treasure, counting from this hole. */
+  hole?: LineDoc["hole"],
 ): Promise<SendResult> {
   const got = await loadChat(db, seasonId, nowMs);
   const room = got && findRoom(got.state, roomId);
@@ -224,6 +226,7 @@ export async function postMessage(
       sentAt,
       status: "sent",
       attributed: true,
+      ...(hole ? { hole } : {}),
     };
     writes.push(db.doc(`${chatPaths.lines(seasonId, roomId)}/${id}`).set(line));
     writes.push(db.doc(chatPaths.room(seasonId, roomId)).set({ lastMessageAt: sentAt }, { merge: true }));

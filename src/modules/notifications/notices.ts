@@ -89,6 +89,13 @@ export function dueNotices(input: NoticeInput): Notice[] {
     });
   }
 
+  for (const d of input.digs ?? []) {
+    if (!due(Date.parse(d.at), nowMs)) continue;
+    add({ key: `digs-${d.instanceId}-${d.round}`, kind: "more-digs",
+      body: "You've got another dig in Buried Treasure. Read the tribe chat first.",
+      url: `/season/${seasonId}/challenges/${d.instanceId}`, toIds: d.toIds, at: d.at });
+  }
+
   const councilUrl = `/season/${seasonId}/council`;
   for (const c of input.councils) {
     if (due(Date.parse(c.openedAt), nowMs)) {

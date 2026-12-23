@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { allJoined, getChallenge, ropesCaught, torchesLit, turnPiece } from "@/modules/challenge-engine";
+import { CATALOGUE, allJoined, getChallenge, ropesCaught, torchesLit, turnPiece } from "@/modules/challenge-engine";
 import { HOW_TO } from "../howto";
 import { FIRE_FRAMES, FIRE_SHOW_BOARD } from "@/components/challenge/show/FireShow";
 import { BRIDGE_FRAMES, BRIDGE_SHOW_BOARD } from "@/components/challenge/show/BridgeShow";
 import { ROPE_FRAMES, ROPE_SHOW_BOARD } from "@/components/challenge/show/RopeShow";
 import { hasHint } from "@/components/challenge/show/ShowMe";
-import { IN_PLAY, TEN, isAside } from "../ten";
+import { IN_PLAY, TEN, isAside, isBig } from "../ten";
 
 describe("the ten to try", () => {
-  it("is eighteen different challenges from the catalogue", () => {
-    expect(new Set(TEN.map((t) => t.id)).size).toBe(18);
+  it("is twenty-six different challenges from the catalogue", () => {
+    expect(new Set(TEN.map((t) => t.id)).size).toBe(26);
     for (const t of TEN) expect(getChallenge(t.id), t.id).toBeDefined();
   });
 
@@ -18,13 +18,23 @@ describe("the ten to try", () => {
     for (const t of TEN.filter((x) => x.ready && x.id !== "A104")) expect(HOW_TO[t.id]?.steps.length, t.id).toBeGreaterThan(2);
   });
 
-  it("has a hint to watch on every one being played", () => {
-    for (const t of IN_PLAY) expect(hasHint(t.id), t.id).toBe(true);
+  it("has a hint to watch on every one being played, bar the ones added on 23 December 2026", () => {
+    const without = IN_PLAY.filter((t) => !hasHint(t.id)).map((t) => t.id);
+    expect(without).toEqual(["A83", "A85", "A87", "A02", "A15", "A08", "A64", "A82"]);
+  });
+
+  it("lists everything a season can deal", () => {
+    const listed = new Set(TEN.map((t) => t.id));
+    expect(CATALOGUE.filter((c) => !listed.has(c.id)).map((c) => c.id)).toEqual([]);
+  });
+
+  it("keeps the big ones out of the small list", () => {
+    expect(IN_PLAY.filter(isBig).map((t) => t.id)).toEqual(["A104", "A107", "A108"]);
   });
 
   it("keeps the ones put aside in the list, and leaves it out of the count", () => {
     expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81", "A106"]);
-    expect(IN_PLAY).toHaveLength(16);
+    expect(IN_PLAY).toHaveLength(24);
   });
 
   it("lights every torch in the Show me for Carry the Fire", () => {

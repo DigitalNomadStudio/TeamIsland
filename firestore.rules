@@ -168,6 +168,12 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      // Where the bags are in Buried Treasure. No phone reads it: the server says what
+      // each player is allowed to know.
+      match /treasure/{docId} {
+        allow read, write: if false;
+      }
+
       // The town a junior season measures Faraway Friends from. Server only.
       match /farawayFriends/{docId} {
         allow read, write: if false;

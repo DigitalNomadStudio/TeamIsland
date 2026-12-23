@@ -7,6 +7,7 @@
 import { nowMs, type Player, type Season } from "@/modules/game-core";
 import {
   captionsFor,
+  digsWaiting,
   entriesInside,
   everybodyIn,
   fenceFor,
@@ -50,6 +51,7 @@ import {
 } from "@/lib/firebase/challenges-server";
 import { askChecksFor } from "@/lib/firebase/bunker-server";
 import { farReveal, forgetPlaces, myFar, type FarReveal, type MyFar } from "@/lib/firebase/far-server";
+import { treasureRevealFor, type TreasureReveal } from "@/lib/firebase/treasure-server";
 import { challengeNews, playingForWhat } from "@/lib/firebase/week-server";
 import { wonNews, type PlayingFor, type WeekNews, type WonNews } from "@/modules/host";
 
@@ -105,6 +107,8 @@ export async function listSeasonChallenges(
   const done = (i: ChallengeInstance) => {
     const answer = byInstance.get(i.id)?.answer;
     if (!byInstance.has(i.id)) return false;
+    // Buried Treasure is still to do whenever there is a dig to use.
+    if (i.digsAt) return digsWaiting(i, byInstance.get(i.id), who.uid, nowIso) === 0;
     if (groupStage(i, nowIso) !== "two") return true;
     if (answer?.kind === "caption") return !!answer.picks;
     if (answer?.kind === "said") return !!answer.guesses;
@@ -182,6 +186,8 @@ export interface ChallengeBoard {
   far?: MyFar;
   /** Faraway Friends, once it has closed: what the host reads out. */
   reveal?: FarReveal;
+  /** Buried Treasure, once it is over: both maps. */
+  treasure?: TreasureReveal;
   /** A challenge scored on everybody's answers: what this phone needs for the part that is on. */
   group?: GroupView;
   /** The same, once it has closed: what everybody put. */
@@ -339,7 +345,8 @@ export async function loadChallengeBoard(
     ? null
     : wonNews({
         challenge: challenge.name,
-        top: myLine?.rank === 1 && myLine.state === "scored" && (!found?.partial || safe === "self"),
+        // Buried Treasure is won by a tribe. Whoever dug the most bags has not won anything.
+        top: challenge.format !== "treasure-dig" && myLine?.rank === 1 && myLine.state === "scored" && (!found?.partial || safe === "self"),
         safe,
         inside,
       });
@@ -352,6 +359,7 @@ export async function loadChallengeBoard(
     allowance,
     won: won ?? undefined,
     reveal: farPhoto ? ((await farReveal(who.db, who.uid, seasonId, whole, now)) ?? undefined) : undefined,
+    treasure: (await treasureRevealFor(who.db, who.uid, seasonId, whole, now)) ?? undefined,
     groupReveal: together ? (revealTogether(entries, challenge, instance, nameOf, who.uid) ?? undefined) : undefined,
     news: exile || !news ? undefined : news,
     otherBest: best && { playerName: nameOf(best.playerId), value: best.value },

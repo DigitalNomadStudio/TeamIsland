@@ -171,6 +171,8 @@ import { chatStateFrom, roomTitle, whoCanRead, safetyLine } from "@/modules/mess
   putting private messages in front of an organiser who was never asked.
 - `playerMadeRoomId` — a private chat between the same two people is always the
   same room; an alliance group is new every time.
+- `chatSections` — where each of a person's rooms goes on the chat screen: the tribe
+  button, their own chats, the host, the organiser, or closed. Every room lands in one
 - `roomTitle` / `whoCanRead` / `safetyLine` / `ROOM_ORDER` — what the chat screens
   show. `whoCanRead` adds "and whoever runs the season" to a tribe chat in a
   chaperoned season; `safetyLine` is the one exception to "nobody reads the

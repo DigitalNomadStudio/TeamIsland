@@ -13,6 +13,8 @@ import { randomUUID } from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
 import { activePlayers, exilePlayers, type Player, type Season, type SeasonPlan } from "@/modules/game-core";
 import {
+  digsWaiting,
+  digsLanded,
   duePicks,
   entriesInside,
   entryIdFor,
@@ -22,6 +24,7 @@ import {
   groupStage,
   groupTodo,
   insideFence,
+  isOpen,
   isPastDeadline,
   ladderFor,
   letterGrid,
@@ -82,6 +85,7 @@ function seasonPicks(season: Season, seasonId: string, players: Player[]): Picke
     pairsPossible: true,
     seed: seasonId,
     junior: season.setup?.junior,
+    anyLength: season.testSeason,
   }).picks;
 }
 
@@ -139,6 +143,21 @@ export async function seasonInstances(db: Firestore, seasonId: string): Promise<
     .sort((a, b) => a.opensAt.localeCompare(b.opensAt));
 }
 
+/** Whose phones buzz for the digs that land after the first round. Somebody who has left hears nothing. */
+export async function digRounds(db: Firestore, seasonId: string, stillIn: string[], nowMs: number) {
+  const open = (await seasonInstances(db, seasonId)).filter((i) => i.digsAt && isOpen(i, new Date(nowMs).toISOString()));
+  return open.flatMap((i) =>
+    (i.digsAt ?? []).slice(1).flatMap((at, n) => {
+      if (at >= i.deadlineAt) return [];
+      const before = new Date(Date.parse(at) - 1).toISOString();
+      const toIds = [...i.eligiblePlayerIds, ...(i.exilePlayerIds ?? [])].filter(
+        (id) => stillIn.includes(id) && digsLanded(i, id, at) > digsLanded(i, id, before),
+      );
+      return [{ instanceId: i.id, round: n + 1, at, toIds }];
+    }),
+  );
+}
+
 export async function instanceEntries(db: Firestore, seasonId: string, instanceId: string): Promise<Entry[]> {
   const snap = await db.collection(paths.entries(seasonId)).where("instanceId", "==", instanceId).get();
   return snap.docs.map((d) => d.data() as Entry);
@@ -188,6 +207,8 @@ export async function enterFor(
     if (!challenge) return { ok: false, message: "That challenge is not open." };
     // Kilometres only ever come from a photo arriving through a link. See far-server.ts.
     if (challenge.format === "far-photo") return { ok: false, message: "Send your camera link for this one." };
+    // Bags only ever come out of the map on the server. See treasure-server.ts.
+    if (challenge.format === "treasure-dig") return { ok: false, message: "Dig on the map for this one." };
 
     const ref = entryDoc(db, seasonId, entryIdFor(instanceId, uid));
     if ((await tx.get(ref)).exists) return { ok: false, message: "You have had your go at this one." };
@@ -297,7 +318,9 @@ export function stillToDo(i: ChallengeInstance, entries: Entry[], playerId: stri
   if (format && scoredTogether(format)) {
     return groupTodo(format, fenceFor(i, playerId), entriesInside(i, entries, playerId), playerId, new Date(nowMs).toISOString()) !== null;
   }
-  return !entries.some((e) => e.playerId === playerId);
+  const mine = entries.find((e) => e.playerId === playerId);
+  if (format === "treasure-dig") return digsWaiting(i, mine, playerId, new Date(nowMs).toISOString()) > 0;
+  return !mine;
 }
 
 /** What a screen left open on a challenge checks for. When any of it changes, the screen loads again. */

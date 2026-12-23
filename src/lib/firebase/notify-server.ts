@@ -13,10 +13,10 @@
  */
 import type { Firestore } from "firebase-admin/firestore";
 import type { Messaging } from "firebase-admin/messaging";
-import type { Player, Season } from "@/modules/game-core";
+import { activePlayers, exilePlayers, type Player, type Season } from "@/modules/game-core";
 import { dueNotices, type CouncilMoment, type Notice } from "@/modules/notifications";
 import type { LiveCouncil } from "@/modules/voting";
-import { dealtPlan } from "./challenges-server";
+import { dealtPlan, digRounds } from "./challenges-server";
 import { paths } from "./collections";
 
 export interface PushMessage {
@@ -139,6 +139,7 @@ export async function notifySeason(
     // Entries are not saved anywhere the server can read yet, so no deadline
     // warnings. See the notifications README.
     submitted: undefined,
+    digs: await digRounds(db, seasonId, [...activePlayers(players), ...exilePlayers(players)].map((p) => p.id), nowMs),
     nowMs,
   });
 

@@ -131,6 +131,10 @@ export interface LivePlay {
   group?: GroupView;
   /** What winning this one gets you. */
   playingFor?: PlayingFor;
+  /** Buried Treasure: the tribe's map, which keeps itself up to date and takes the digs. */
+  map?: ReactNode;
+  /** They have started already, so there is no opening screen to go through again. */
+  begun?: boolean;
   who?: WhoAgainst;
 }
 
@@ -195,7 +199,7 @@ export function ChallengePlay({
   go?: number;
 }) {
   // Part two of a challenge is the same challenge, already explained, so it goes straight in.
-  const [stage, setStage] = useState<Stage>(live?.far?.mine.token || live?.group?.todo === "two" ? "playing" : "drop");
+  const [stage, setStage] = useState<Stage>(live?.far?.mine.token || live?.group?.todo === "two" || live?.begun ? "playing" : "drop");
   const [mine, setMine] = useState<Entry | null>(null);
   /** When Start was pressed, for the stamp preview in a live season. Read in the handler, never in render. */
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -391,6 +395,7 @@ export function ChallengePlay({
               live={live !== undefined}
               far={live?.far}
               group={live?.group}
+              map={live?.map}
               playerId={live?.playerId ?? ME}
               stamp={stampAt(takenAt, live?.playerName ?? "You")}
               onDone={onDone}
@@ -456,6 +461,7 @@ function Surface({
   live,
   far,
   group,
+  map,
   playerId,
   stamp,
   onDone,
@@ -466,6 +472,7 @@ function Surface({
   live: boolean;
   far?: FarPlay;
   group?: GroupView;
+  map?: ReactNode;
   playerId: string;
   stamp: { date: string; time: string; playerName: string };
   onDone: (result: SurfaceResult) => void;
@@ -475,7 +482,7 @@ function Surface({
   const twistId = challenge.twists.find((t) => t.text === twist)?.id;
 
   // Made of the other players, and only the pretend ones are wired up so far.
-  if (live && ["allocation", "treasure-dig", "shell-dig"].includes(challenge.format)) {
+  if (live && ["allocation", "shell-dig"].includes(challenge.format)) {
     return (
       <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
         This one needs the whole group, and it isn&apos;t ready for a real season yet.
@@ -651,7 +658,7 @@ function Surface({
         />
       );
     case "treasure-dig":
-      return <BuriedTreasure seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
+      return live ? map : <BuriedTreasure seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     case "shell-dig":
       return <ShellDig seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     case "spot-the-one":
@@ -898,6 +905,7 @@ export function describeValue(
   if (value === null) return "—";
   if (format === "pattern" && tookMs) return `${value} right in ${minutes(tookMs)}`;
   if (format === "far-photo") return kmWords(value);
+  if (format === "treasure-dig") return `${value} ${value === 1 ? "bag" : "bags"}`;
   if (format === "spot-the-one") return `${value} ${value === 1 ? "round" : "rounds"}`;
   if (format === "word-grid") return `${value} letters`;
   if (format === "ordering") return value === 0 ? "spot on" : `${value} ${value === 1 ? "place" : "places"} off`;

@@ -20,3 +20,37 @@
 25. (HIGH, updates 24) Fence: a quick-fire before the merge is inside your own tribe. Leaderboard, winner, news and host message show only your own tribe. Nothing about the other tribe.
 26. (HIGH, to confirm) Les: only the tribe that LOST the big challenge should play the quick-fire. The PRD Decisions table and the code have both tribes playing it, the winners for an idol clue that is not built. Needs the PRD row, the opening rule, the week's result, the guide's words and the host's lines changed together.
 26 settled by Les, 23 Dec 2026: BOTH tribes play the quick-fire, for different prizes, and it must be very clear which. Losing tribe: immunity at council. Winning tribe: its winner gets a secret puzzle; solve it and they get a hidden immunity idol, fail and they do not. Nobody else in the tribe is told either way.
+
+## Second test season, 23 December 2026
+
+27. The camera has no way to swap between front and back, so nobody can take a selfie with it. Wants a swap button in the camera test and in the photo challenges.
+28. Tribes screen: on the iPad the two tribes sit side by side and it is confusing. Put your own tribe first, then a clear break and a heading such as "The other tribe" above the other one.
+29. Tribes screen: beside your own tribe, a chat symbol with words like "Chat to your tribe before the first challenge drops".
+30. Chat list: the tribe's row should read "Everyone in your tribe (Tide)", not "Everyone in Tide".
+31. Start a chat: the list of people is the whole game, all 14, not just your tribe. It should be your own tribe. (Goes with item 6, chatting across tribes before the merge, which is a question for Billy.)
+32. Chats: two ways to start one. "Start a chat" lists your own tribe (item 31). A second choice at the bottom, "Chat with anybody in the game", lists everybody. So Les wants chatting across tribes kept, which answers item 6.
+
+### Chat screen, started again (replaces 5, 29, 30, 31 and 32 where they differ)
+
+33. When the players are split into their tribes, an image that says "Chat to your tribe". (Les has more to come.)
+34. Les's chat screen, five choices in this order:
+    1. Open the chat to everybody in your tribe
+    2. Select people from your tribe to make a group
+    3. Select people from both tribes to make a group
+    4. See what the host has to say
+    5. Send a message to the game organiser
+    Added by Claude, agreed by Les 23 Dec 2026: a "Your chats" list for groups already made; picking one person makes a private chat; bandana colours beside names in choice 3; both host chats behind choice 4; choices 2 and 3 become one after the merge.
+
+35. A Camp button at the top of every season screen, always there, like a home button. Camp is where you go back to and hang out with your tribe between things. (Passed to the Camp session, goes with items 9 and 11.)
+
+36. (HIGH) Big challenge and small challenge are two different things. Small games are played inside one tribe, for immunity or the puzzle. The weekly big challenge before the merge must be a real team game, tribe against tribe. Today the season deals small solo games (Best Caption and others) into the big slot, because they are marked as fit for both.
+    Settled by Les, 23 Dec 2026: the three big challenges before the merge are Faraway Friends, Buried Treasure and Letter Hunt. Small games stay out of that spot.
+    What was found:
+    - Eight small games can ONLY be dealt into the big slot today: Chase the Crab, Odd One Out, Break the Code, The Long Word, Steady Hands, Read the Room, Carry the Fire, Untangle the Ropes. They need to be allowed as small ones. Odd One Out and The Long Word also sit just over the ten-minute limit for a small one.
+    - Four can be dealt as either: Who Said What, Lights in Order, Best Caption, Am I Unique. They come out of the big slot before the merge.
+    - After the merge the big slot is everybody for themselves, so all of them can still be used there.
+    - Don't switch the rule on until all three big ones work, or the big slot has only Faraway Friends to draw from.
+    - Faraway Friends and Letter Hunt both use photos, so a season where somebody says no to photos has only Buried Treasure.
+    Buried Treasure works in a season now (23 Dec 2026). Letter Hunt is next, then the small games move.
+    In a real season of 14, week 1's big challenge runs 11 hours, so none of the three day-long games fits it. Les to decide.
+37. "Message the game organiser" reaches nobody when the organiser is also a player, as in the test season.

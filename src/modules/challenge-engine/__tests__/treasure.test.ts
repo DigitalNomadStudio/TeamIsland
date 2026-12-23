@@ -115,13 +115,29 @@ describe("Buried Treasure", () => {
     }
   });
 
-  it("is never dealt to a season while it's on trial", () => {
-    expect(getChallenge("A107")?.trial).toBe(true);
+  it("is dealt to the tribe against tribe challenge and nothing else", () => {
     const plan = planSeason(defaultSetup());
     const picks = pickChallenges({
       plan, packIds: [], playerCount: 20, unit: plan.unit, photoConsentComplete: true, pairsPossible: true, seed: "s",
       catalogue: [getChallenge("A107")!],
     }).picks;
-    expect(picks).toHaveLength(0);
+    expect(picks).toHaveLength(1);
+    expect(picks[0]).toMatchObject({ kind: "immunity", perTribe: true });
+  });
+
+  it("fits a short slot in a test season, and never runs past it", () => {
+    const plan = planSeason(defaultSetup({ playerCount: 14 }));
+    const deal = (anyLength: boolean) =>
+      pickChallenges({
+        plan, packIds: ["around-town"], playerCount: 14, unit: plan.unit, photoConsentComplete: true, pairsPossible: true, seed: "s", anyLength,
+        catalogue: [getChallenge("A104")!, getChallenge("A107")!],
+      }).picks.filter((p) => p.perTribe);
+    expect(deal(false).map((p) => p.periodIndex)).toEqual([2]);
+    const both = deal(true);
+    expect(both.map((p) => p.challengeId).sort()).toEqual(["A104", "A107"]);
+    for (const p of both) {
+      const slot = plan.periods.find((x) => x.index === p.periodIndex)!.challenges[p.slot];
+      expect(Date.parse(p.deadlineAt)).toBeLessThanOrEqual(Date.parse(slot.deadlineAt));
+    }
   });
 });

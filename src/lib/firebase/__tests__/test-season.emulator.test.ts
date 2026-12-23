@@ -19,8 +19,9 @@ import { paths } from "../collections";
 import { changeDoor } from "../door-server";
 import { idolOfferFor, idolViewFor, openPuzzleFor, guessFor } from "../idols-server";
 import { challengeNews, playingForWhat } from "../week-server";
-import { codedLine, isFenced, isPastDeadline } from "@/modules/challenge-engine";
+import { codedLine, isFenced, isPastDeadline, rankDigs } from "@/modules/challenge-engine";
 import type { IdolChance } from "@/modules/idols";
+import { digFor, sayFromMap, treasureViewFor } from "../treasure-server";
 import { makeTestSeason, nextInTestSeason, testSeasonStatusFor } from "../test-season-server";
 
 const RUN = Boolean(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST);
@@ -66,6 +67,18 @@ describe.skipIf(!RUN)("a test season, start to finish", { timeout: 300_000 }, ()
       if (turn % 2 === n % 2) {
         for (const i of await seasonInstances(db, id)) {
           const challenge = getChallenge(i.challengeId)!;
+          if (challenge.format === "treasure-dig") {
+            // Each digs where their tribe was last sent, and says something back.
+            for (const who of [ipad, phone]) {
+              const view = await treasureViewFor(db, who, id, i.id, now);
+              if (view?.turn !== "dig") continue;
+              const undug = Array.from({ length: view.columns * view.rows }, (_, s) => s).filter((s) => !view.holes.some((h) => h.square === s));
+              const dug = await digFor(db, who, id, i.id, undug[0], now);
+              expect(dug.ok).toBe(true);
+              if (dug.ok && !dug.over) expect((await sayFromMap(db, null, who, id, i.id, undug[0], "2 north, 1 east", now)).ok).toBe(true);
+            }
+            continue;
+          }
           if (challenge.format === "far-photo" || scoredTogether(challenge.format)) continue;
           for (const who of [ipad, phone]) {
             if (ladderFor(i, who)) await enterFor(db, who, id, i.id, soloGo(challenge, i, who)!, now);
@@ -152,6 +165,10 @@ describe.skipIf(!RUN)("a test season, start to finish", { timeout: 300_000 }, ()
     expect(tribes.map((t) => t.memberIds.filter((p) => !isComputer(p)).length)).toEqual([1, 1]);
     expect(tribes.map((t) => t.memberIds.length)).toEqual([7, 7]);
 
+    // Both of the big tribe games were played before the merge.
+    const dealt = (await all<ChallengeInstance>(paths.challenges(id))).filter((i) => i.kind === "immunity" && i.scope === "per-tribe");
+    expect(dealt.map((i) => i.challengeId).sort()).toEqual(["A104", "A107"]);
+
     // Every computer player did every challenge it was in, both halves of the ones in two parts.
     for (const i of await all<ChallengeInstance>(paths.challenges(id))) {
       const challenge = getChallenge(i.challengeId)!;
@@ -159,6 +176,11 @@ describe.skipIf(!RUN)("a test season, start to finish", { timeout: 300_000 }, ()
       const inIt = everybodyIn(i).filter(isComputer);
       const done = entries.filter((e: Entry) => isComputer(e.playerId));
       if (challenge.format === "far-photo") expect(done.length).toBeGreaterThan(0);
+      else if (challenge.format === "treasure-dig") {
+        // Closed early by the tribe that found the lot, some may never have needed to.
+        expect(done.length).toBeGreaterThan(inIt.length / 2);
+        if (process.env.TEST_SEASON_SHOW) process.stdout.write(`Buried Treasure, week ${i.periodIndex}: ${JSON.stringify(rankDigs(i, entries))}, exile ${i.exilePlayerIds?.length ?? 0}\n`);
+      }
       else expect(done.length, challenge.name).toBe(inIt.length);
       for (const e of done) {
         if (e.answer?.kind === "caption") expect(e.answer.text && e.answer.picks).toBeTruthy();

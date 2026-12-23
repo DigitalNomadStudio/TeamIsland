@@ -912,13 +912,13 @@ const farawayFriendsJunior: Challenge = {
 
 /**
  * A107. Les's idea, 20 December 2026, and the first of the big ones where a whole tribe
- * plays on one board. Les has played it and it's a keeper. The Try it page has a pretend tribe,
- * and no season is dealt it until everybody's digs can land on one map.
+ * plays on one board. The Try it page has a pretend tribe. In a season the map is on the
+ * server and everybody's digs land on it. See dig.ts.
  */
 const buriedTreasure: Challenge = {
   id: "A107",
-  trial: true,
-  packIds: [CORE_PACK_ID],
+  // The same packs as Faraway Friends as well as core, or that one would always be dealt first.
+  packIds: [CORE_PACK_ID, "around-town", "workplace", "corporate"],
   familyId: "buried-treasure",
   name: "Buried Treasure",
   type: "brain",

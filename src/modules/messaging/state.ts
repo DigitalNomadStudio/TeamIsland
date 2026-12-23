@@ -8,7 +8,7 @@
  */
 import type { Player, Season, Tribe } from "@/modules/game-core";
 import type { ChatOversight } from "./screening";
-import type { ChatRoom, MessagingSeasonState, PlayerMadeRoom, RoomKind } from "./types";
+import type { ChatRoom, MessagingSeasonState, PlayerMadeRoom, RoomKind, RoomMembership, RoomStatus } from "./types";
 import { roomId } from "./rooms";
 
 /** A tribe as stored. Exile Island's two tribes, from the merge, carry `exile`. */
@@ -135,6 +135,39 @@ export const ROOM_ORDER: RoomKind[] = [
   "support",
   "back-room",
 ];
+
+/** A person's rooms, sorted into the places the chat screen puts them. */
+export interface ChatSections<M> {
+  /** The one button for the whole of their own tribe. Missing when their torch is out. */
+  tribe?: M;
+  /** Everything else they talk in: groups, private chats, Exile Island, the jury, a chaperone's tribes. */
+  yours: M[];
+  /** Both of the host's: what everybody hears, and what only they do. */
+  host: M[];
+  /** Them and whoever runs the season. */
+  organiser?: M;
+  /** Read back, not added to. */
+  closed: M[];
+}
+
+/**
+ * Where each room goes on the chat screen (Les, 23 December 2026). Every room lands in
+ * exactly one place, so none can go missing because nobody made a button for it.
+ */
+export function chatSections<M extends Pick<RoomMembership, "kind" | "access"> & { status: RoomStatus; roomPlayerIds: string[] }>(
+  members: M[],
+  viewerId: string,
+): ChatSections<M> {
+  const out: ChatSections<M> = { yours: [], host: [], closed: [] };
+  for (const m of members) {
+    if (m.kind === "host-channel" || m.kind === "host-direct") out.host.push(m);
+    else if (m.status !== "open") out.closed.push(m);
+    else if (m.kind === "tribe" && m.access === "write" && !out.tribe) out.tribe = m;
+    else if (m.kind === "organiser-player" && m.roomPlayerIds.includes(viewerId)) out.organiser = m;
+    else out.yours.push(m);
+  }
+  return out;
+}
 
 function listNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? "";

@@ -9,6 +9,7 @@
  * planner follows. The twist is drawn by `openInstance` and not before, because
  * a twist readable in advance is a twist somebody has already filmed for.
  */
+import { digTimes } from "./dig";
 import { PROOF_RULES } from "./packs";
 import type {
   Challenge,
@@ -111,6 +112,7 @@ export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
     ...(args.tribeOf ? { tribeOf: args.tribeOf } : {}),
     ...(args.exilePlayerIds?.length ? { exilePlayerIds: [...new Set(args.exilePlayerIds)] } : {}),
     ...(TWO_PARTS.includes(args.challenge.format) ? { partTwoAt: halfway(args.opensAt, args.deadlineAt) } : {}),
+    ...(args.challenge.format === "treasure-dig" ? { digsAt: digTimes(args.opensAt, args.deadlineAt) } : {}),
   };
 }
 

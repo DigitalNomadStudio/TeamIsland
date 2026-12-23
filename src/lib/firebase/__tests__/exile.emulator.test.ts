@@ -19,7 +19,7 @@ import {
   type Season,
   type Tribe,
 } from "@/modules/game-core";
-import { getChallenge, ladderFor, scoredTogether, takeEntry, type ChallengeInstance } from "@/modules/challenge-engine";
+import { getChallenge, ladderFor, scoredTogether, takeEntry, type ChallengeFormat, type ChallengeInstance } from "@/modules/challenge-engine";
 import { roomId } from "@/modules/messaging";
 import type { ChatCase } from "@/modules/admin";
 import type { LiveCouncil } from "@/modules/voting";
@@ -94,8 +94,10 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
   /**
    * Some challenges are scored on everybody's answers, and the game rightly refuses a bare
    * score for one. Which challenges a season draws depends on its name, so this walk writes
-   * the result itself for those. `together.emulator` plays them properly.
+   * the result itself for those, for Buried Treasure, which is dug, and for The Long Word, which needs a word.
+   * `together.emulator` and `treasure.emulator` play them properly.
    */
+  const noBareScore = (f: ChallengeFormat) => f === "treasure-dig" || f === "word-grid" || scoredTogether(f);
   async function plainResult(id: string, instance: ChallengeInstance, score: number, now: number) {
     const tribeId = (await players()).find((p) => p.id === id)?.tribeId;
     const challenge = getChallenge(instance.challengeId)!;
@@ -112,7 +114,7 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
       for (const [n, id] of IDS.entries()) {
         if (ladderFor(i, id) === null || skip(id, i)) continue;
         if (getChallenge(i.challengeId)!.format === "far-photo") await photoComesBack(id, n, i.id, now);
-        else if (scoredTogether(getChallenge(i.challengeId)!.format)) await plainResult(id, i, low ? 100 - n : n + 1, now);
+        else if (noBareScore(getChallenge(i.challengeId)!.format)) await plainResult(id, i, low ? 100 - n : n + 1, now);
         else {
           const got = await enterFor(db, id, S, i.id, { score: low ? 100 - n : n + 1 }, now);
           if (!got.ok && !got.message?.startsWith("You have had your go")) throw new Error(`${i.challengeId}: ${got.message}`);

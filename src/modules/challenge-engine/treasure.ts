@@ -18,8 +18,6 @@ export interface TreasureMap {
 }
 
 export const DIGS_EACH = 3;
-/** When each dig is handed out, as hours from when it opens. */
-export const DIG_HOURS = [0, 4, 11];
 export const TREASURE_HOURS = 24;
 
 /**

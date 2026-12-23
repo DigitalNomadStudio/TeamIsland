@@ -27,6 +27,8 @@ import { FarOverseer } from "./far/FarOverseer";
 import { FarPhoto } from "./far/FarPhoto";
 import { FarReveal } from "./far/FarReveal";
 import { useFarPlay } from "./far/useFarPlay";
+import { TreasureResult } from "./treasure/TreasureResult";
+import { TribeTreasure } from "./treasure/TribeTreasure";
 import { kindWords } from "./kindWords";
 import { EntryPhoto } from "./EntryPhoto";
 import { KindBadge, whoAgainst } from "./KindBadge";
@@ -36,6 +38,9 @@ import { ChallengePlay, describeValue, type SurfaceResult } from "./ChallengePla
 
 /** Refusals worth saying once at the top, rather than against every line. */
 const TEAM_WIDE = ["none-left", "too-late", "raiser-not-in-play"];
+
+/** Still going after your first go, so the play screen stays until it closes. */
+const STAYS_OPEN: string[] = ["far-photo", "treasure-dig"];
 
 export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: string; instanceId: string }) {
   const { user, loading, configured } = useUser();
@@ -73,7 +78,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
     !!user &&
     !board.pastDeadline &&
     ladderFor(board.instance, user.uid) !== null &&
-    (board.group ? board.group.todo !== null : !board.mine || getChallenge(board.instance.challengeId)?.format === "far-photo");
+    (board.group ? board.group.todo !== null : !board.mine || STAYS_OPEN.includes(getChallenge(board.instance.challengeId)?.format ?? ""));
   useChallengeBeat({
     user,
     seasonId,
@@ -131,7 +136,10 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
         <ChallengePlay
           key={group?.todo ?? "go"}
           challenge={challenge}
-          live={{ instance, step, playerName: board.playerName ?? "You", playerId: user.uid, onSubmit: submit, far, group, playingFor: board.playingFor, who }}
+          live={{ instance, step, playerName: board.playerName ?? "You", playerId: user.uid, onSubmit: submit, far, group, playingFor: board.playingFor, who,
+            begun: challenge.format === "treasure-dig" && !!board.mine,
+            map: <TribeTreasure user={user} seasonId={seasonId} instanceId={instanceId} onClosed={load} />,
+          }}
         />
         {overseer}
       </>
@@ -167,7 +175,9 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
 
   return (
     <ChatShell step={step} badge={badge} title={challenge.name}>
-      {board.mine ? (
+      {board.treasure ? <TreasureResult result={board.treasure} /> : null}
+
+      {board.mine && !board.treasure ? (
         <div className="rounded-2xl border border-leaf/50 bg-leaf/10 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-leaf uppercase">Your entry is in</p>
           <p className="mt-2 text-txt">
@@ -191,7 +201,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
             </p>
           ) : null}
         </div>
-      ) : (
+      ) : board.treasure ? null : (
         <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
           {board.pastDeadline ? "This one has closed." : "You were not in the season when this one dropped."}
         </p>
@@ -250,7 +260,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
       {ladder.length > 0 ? (
         <section className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-            {duel ? "The duel" : exile ? "Exile Island's ladder" : board.inside ? `Inside ${board.inside.tribe}` : "The ladder"}
+            {duel ? "The duel" : exile ? "Exile Island's ladder" : board.inside ? `Inside ${board.inside.tribe}` : board.treasure ? "Who dug up what" : "The ladder"}
           </p>
           {board.photos ? (
             <p className="mt-3 flex items-center gap-3 text-txt">

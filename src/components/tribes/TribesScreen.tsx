@@ -11,7 +11,7 @@
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { roomId } from "@/modules/messaging";
+import { playerSide, roomId } from "@/modules/messaging";
 import type { User } from "firebase/auth";
 import {
   bandanaName,
@@ -26,6 +26,8 @@ import {
 import { getDuty, getHost, safeHostLine, writtenLine } from "@/modules/host";
 import { useUser } from "@/lib/firebase/auth";
 import { watchMyPlayer, watchPlayers, watchSeason, watchSeasonTribes } from "@/lib/firebase/seasons";
+import { TribeChatButton } from "@/components/chat/TribeChatButton";
+import { useNow } from "@/components/roster/useNow";
 import { HostAvatar } from "@/components/setup/HostAvatar";
 import { nameCaptains, pickPlayer, placeTeams } from "@/app/season/[id]/tribes/actions";
 import { StartSeasonPanel } from "./StartSeasonPanel";
@@ -426,6 +428,11 @@ function TribeReveal({
     (season.merged ? undefined : season.split?.hostLine) ??
     safeHostLine(writtenLine(host, duty, `${season.id}:${duty}`), getDuty(duty)?.fallback ?? "").line;
   const mine = tribeOf(tribes, meId);
+  const me = players.find((p) => p.id === meId);
+  // A torch that is out takes the tribe chat with it.
+  const playing = me !== undefined && playerSide(me) === "in-play";
+  const now = useNow();
+  const firstOpens = Date.parse(season.plan?.periods[0]?.challenges[0]?.opensAt ?? "");
   // The two starting tribes are history once they have merged.
   const others = tribes.filter((t) => t.id !== mine?.id && !t.exile && (season.merged ? t.merged : true));
   const exile = tribes.filter((t) => t.exile && t.id !== mine?.id);
@@ -440,7 +447,7 @@ function TribeReveal({
           <h1 className="text-4xl text-sand sm:text-5xl">You&rsquo;re in {mine.name}</h1>
           <p className="mt-4 flex items-center gap-4 text-lg text-sand">
             <Bandana colour={mine.colour} size="lg" />
-            {bandanaName(mine.colour) ? `A ${bandanaName(mine.colour)} bandana.` : "Your bandana."} That is your side now.
+            {bandanaName(mine.colour) ? `Your bandana is ${bandanaName(mine.colour)}.` : "Your bandana."} That is your side now.
           </p>
         </>
       ) : (
@@ -456,20 +463,38 @@ function TribeReveal({
       </figure>
 
       {mine && (
-        <Link
-          href={`/season/${season.id}/chats/${encodeURIComponent(roomId(season.id, "tribe", mine.id))}`}
-          className="mt-6 block rounded-full bg-fire px-5 py-4 text-center font-display text-2xl text-night transition hover:bg-gold"
-        >
-          Meet your tribe
-        </Link>
+        <>
+          {!mine.exile && playing && (
+            <div className="mt-8 max-w-md">
+              <TribeChatButton
+                href={`/season/${season.id}/chats/${encodeURIComponent(roomId(season.id, "tribe", mine.id))}`}
+                colour={mine.colour}
+                tribe={mine.name}
+                line={now > 0 && firstOpens > now ? "Say hello before the first challenge drops" : undefined}
+              />
+            </div>
+          )}
+          <section className="mt-8">
+            <h2 className="mb-3 text-2xl text-gold">{season.merged || mine.exile ? "Your tribe" : "Who is in your tribe"}</h2>
+            <TribeCard tribe={mine} players={players} meId={meId} />
+          </section>
+        </>
       )}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {mine && <TribeCard tribe={mine} players={players} meId={meId} />}
-        {others.map((t) => (
-          <TribeCard key={t.id} tribe={t} players={players} meId={meId} />
-        ))}
-      </div>
+      {others.length > 0 && (
+        <section className={mine ? "mt-12 border-t-2 border-edge pt-8" : "mt-8"}>
+          {mine && (
+            <h2 className="mb-3 text-2xl text-gold">
+              {mine.exile ? "Still in the game" : "The other tribe"}
+            </h2>
+          )}
+          <div className="space-y-6">
+            {others.map((t) => (
+              <TribeCard key={t.id} tribe={t} players={players} meId={meId} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {exile.length > 0 && (
         <section className="mt-8">

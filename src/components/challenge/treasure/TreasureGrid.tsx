@@ -13,6 +13,7 @@ export function TreasureGrid({
   showBags = false,
   onTap,
 }: {
+  /** In a season a phone only knows the bags that have come up. */
   map: TreasureMap;
   dug: number[];
   /** The last hole, which everybody counts from. */

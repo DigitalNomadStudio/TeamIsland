@@ -218,4 +218,83 @@ export const HOW_TO: Record<string, HowTo> = {
     win: "Most right out of twenty. If two people get the same number, the quicker one wins.",
     worthKnowing: "Everybody gets the same twenty, so it's fair. Here you're shown the answers at the end. In a real season you'd only see how many you got, so nobody can pass them on.",
   },
+  A83: {
+    idea: "A spotting game. Every shape in the grid is the same except one.",
+    steps: [
+      "Tap \"Show me the first one\".",
+      "Find the shape that is turned or sized differently, and tap it.",
+      "The next grid comes up, and it's harder.",
+      "Your first wrong tap is forgiven. The second one ends your go. Some days the first one does.",
+    ],
+    win: "Get through more grids than anybody else. A tie goes to the quicker player.",
+  },
+  A85: {
+    idea: "A word game. Sixteen letters, and you make the longest word you can.",
+    steps: [
+      "Tap letters in any order to build a word. Each letter can be used once.",
+      "Tap \"Try it\" to see if it counts.",
+      "Keep looking for as long as you like. The app keeps your longest.",
+      "Send your best one in. That's your go.",
+    ],
+    win: "The longest word wins.",
+  },
+  A87: {
+    idea: "You get a question about the players, and put everybody in order.",
+    steps: [
+      "Read the question.",
+      "Drag the players into the order you think the whole group will choose. The arrows move them too.",
+      "Lock it in.",
+      "Everybody's lists are put together to make the group's order.",
+    ],
+    win: "Be the closest to the group's order. Every place you are out counts against you.",
+    worthKnowing: "Here the pretend players put their lists in at random, so there's nothing to read. It needs people who know each other.",
+  },
+  A02: {
+    idea: "A memory game. The tiles are face down, and you find the pairs.",
+    steps: [
+      "Tap two tiles to turn them over. The clock starts on your first one.",
+      "If they match, they stay up. If they don't, they turn back over.",
+      "Keep going until every pair is found.",
+    ],
+    win: "The quickest wins. Every pair that doesn't match adds time, so remembering beats guessing.",
+  },
+  A15: {
+    idea: "A quiz about how the island works. Every question is true or not true.",
+    steps: [
+      "Read the line.",
+      "Tap \"True\" or \"Not true\".",
+      "Get it right and the next one comes up. One wrong answer and your run is over.",
+    ],
+    win: "The longest run wins. A tie goes to the quicker player.",
+  },
+  A08: {
+    idea: "The plan is to watch a recap of the week, then answer questions about it.",
+    steps: [
+      "Read the line.",
+      "Tap \"True\" or \"Not true\".",
+      "One wrong answer and your run is over.",
+    ],
+    win: "The longest run wins. A tie goes to the quicker player.",
+    worthKnowing: "There's no recap to watch yet, so for now it plays the same as True or Not.",
+  },
+  A64: {
+    idea: "A test of how quick you are. The screen changes and you tap.",
+    steps: [
+      "Tap when you're ready.",
+      "Wait for the screen to turn gold and say \"Now!\"",
+      "Tap as fast as you can. There are five rounds.",
+      "Tap too early and that round counts as two seconds.",
+    ],
+    win: "Your slowest round is the one that counts. The quickest of those wins.",
+  },
+  A82: {
+    idea: "Everybody picks a number from 0 to 100. The number to hit comes from what everybody picks.",
+    steps: [
+      "Think about what everybody else will pick.",
+      "Slide to your number, or use the plus and minus.",
+      "Tap \"Lock it in\". You get one pick.",
+    ],
+    win: "The app takes the average of all the numbers. Whoever is closest to two thirds of it wins.",
+    worthKnowing: "Say the average is 60. Two thirds of that is 40, so 40 is the number to hit.",
+  },
 };

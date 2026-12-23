@@ -46,6 +46,7 @@ export type {
 } from "./messages";
 export {
   ROOM_ORDER,
+  chatSections,
   chatSettings,
   chatStateFrom,
   exileClosedAt,
@@ -55,7 +56,7 @@ export {
   safetyLine,
   whoCanRead,
 } from "./state";
-export type { ChatStateInput, StoredTribe } from "./state";
+export type { ChatSections, ChatStateInput, StoredTribe } from "./state";
 export {
   scheduleDrop,
   isClaimed,

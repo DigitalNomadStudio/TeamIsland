@@ -62,6 +62,8 @@ export interface LineDoc {
   headline?: string;
   /** The one anonymous message from Exile Island. It can be reported, and nobody is told whose it was. */
   exile?: boolean;
+  /** Said from the map in Buried Treasure: the hole it was counting from. */
+  hole?: { instanceId: string; square: number };
 }
 
 export const chatPaths = {

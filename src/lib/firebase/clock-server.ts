@@ -83,10 +83,26 @@ function partTwoEvents(instances: ChallengeInstance[], season: Season): Calendar
   );
 }
 
-/** The season's calendar as it stands: deadlines as dealt and as opened, any council voting, and any part two. */
+/** Every round of digs still to land in Buried Treasure, each a calendar event of its own. */
+function digEvents(instances: ChallengeInstance[], season: Season): CalendarEvent[] {
+  return instances.flatMap((i) =>
+    (i.digsAt ?? [])
+      // A tribe that has found the lot closes it early, and nothing lands after that.
+      .filter((at) => at > i.opensAt && at < i.deadlineAt)
+      .map((at) => ({
+        at,
+        kind: "more-digs" as const,
+        periodIndex: i.periodIndex,
+        periodLabel: season.plan.periods.find((p) => p.index === i.periodIndex)?.label ?? `Week ${i.periodIndex}`,
+        challengeName: getChallenge(i.challengeId)?.name,
+      })),
+  );
+}
+
+/** The season's calendar as it stands: deadlines as dealt and as opened, any council voting, any part two and any digs. */
 export function eventsOf(season: Season, players: Player[], instances: ChallengeInstance[], councils: LiveCouncil[]) {
   const plan = openedPlan(dealtPlan(season, season.id, players), instances);
-  return [...calendarEvents(plan), ...votingEvents(councils, season), ...partTwoEvents(instances, season)].sort(
+  return [...calendarEvents(plan), ...votingEvents(councils, season), ...partTwoEvents(instances, season), ...digEvents(instances, season)].sort(
     (a, b) => Date.parse(a.at) - Date.parse(b.at),
   );
 }
@@ -176,8 +192,9 @@ export async function runNextThingFor(
         opensAt: pull(i.opensAt),
         deadlineAt: pull(i.deadlineAt),
         ...(i.partTwoAt ? { partTwoAt: pull(i.partTwoAt) } : {}),
+        ...(i.digsAt ? { digsAt: i.digsAt.map(pull) } : {}),
       };
-      if (moved.opensAt !== i.opensAt || moved.deadlineAt !== i.deadlineAt || moved.partTwoAt !== i.partTwoAt) {
+      if (moved.opensAt !== i.opensAt || moved.deadlineAt !== i.deadlineAt || moved.partTwoAt !== i.partTwoAt || String(moved.digsAt) !== String(i.digsAt)) {
         tx.set(doc.ref, moved, { merge: true });
       }
     }

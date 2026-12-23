@@ -1,60 +1,70 @@
 import Link from "next/link";
 import { getChallenge } from "@/modules/challenge-engine";
-import { IN_PLAY, TEN, isAside, type TenItem } from "./ten";
+import { IN_PLAY, TEN, isAside, isBig, type TenItem } from "./ten";
 
-/** One challenge in the list. A number means it's one we're going through. */
-function Card({ item: t, number }: { item: TenItem; number?: number }) {
+/** One challenge: its name, which opens to what it is and a way to play it. */
+function Row({ item: t, number }: { item: TenItem; number?: number }) {
   const challenge = getChallenge(t.id);
   if (!challenge) return null;
-  const body = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-2xl text-sand">
-          {number === undefined ? "" : `${number}. `}
-          {challenge.name}
-        </h2>
-        <span className="mt-1 shrink-0 text-xs text-mute">{challenge.minutes.typical} min</span>
-      </div>
-      <p className="mt-2 text-sm leading-snug text-txt">{challenge.copy.brief}</p>
-      <p className="mt-2 text-sm text-mute">{t.decidedBy}</p>
-      <p className={`mt-3 text-sm font-semibold ${t.ready ? "text-fire" : "text-mute"}`}>
-        {t.ready ? "Play it" : "Being built"}
-      </p>
-    </>
-  );
   return (
-    <li className={number === undefined ? "opacity-70" : ""}>
-      {t.ready ? (
-        <Link href={`/try/${t.id}`} className="block rounded-2xl border border-edge bg-night-2 p-5">
-          {body}
-        </Link>
-      ) : (
-        <div className="rounded-2xl border border-edge/60 bg-night-2/50 p-5 opacity-70">{body}</div>
-      )}
+    <li>
+      {/* The shared name means opening one closes the last. */}
+      <details name="challenge" className="group rounded-2xl border border-edge bg-night-2 open:border-gold">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+          <h3 className="text-xl text-sand">
+            {number === undefined ? "" : `${number}. `}
+            {challenge.name}
+          </h3>
+          <span className="shrink-0 text-gold transition group-open:rotate-180" aria-hidden>
+            ▼
+          </span>
+        </summary>
+        <div className="px-5 pb-5">
+          <p className="leading-snug text-txt">{challenge.copy.brief}</p>
+          <p className="mt-2 text-sm text-mute">{t.decidedBy}</p>
+          {t.ready ? (
+            <Link
+              href={`/try/${t.id}`}
+              className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-fire font-semibold text-night"
+            >
+              Play it
+            </Link>
+          ) : (
+            <p className="mt-3 text-sm text-mute">Being built</p>
+          )}
+        </div>
+      </details>
     </li>
   );
 }
 
-/** All of them in order, then the ones put aside. */
+/** The small ones first, numbered so people can talk about them, then the big ones and the ones put aside. */
 export function TestTen() {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-8">
-      <h1 className="text-4xl text-sand">Challenges to try</h1>
-      <p className="mt-3 text-txt">
-        Play one and see how it was scored. Pretend players fill in for the rest of the group.
-      </p>
+      <h1 className="text-4xl text-sand">The challenges</h1>
+      <p className="mt-3 text-txt">Tap a name to see what it is, then play it. Pretend players fill in for the rest of the group.</p>
 
-      <ol className="mt-6 space-y-3">
-        {IN_PLAY.map((t, i) => (
-          <Card key={t.id} item={t} number={i + 1} />
+      <h2 className="mt-8 text-2xl text-gold">Small challenges</h2>
+      <ol className="mt-4 space-y-2">
+        {IN_PLAY.filter((t) => !isBig(t)).map((t, i) => (
+          <Row key={t.id} item={t} number={i + 1} />
         ))}
       </ol>
 
+      <h2 className="mt-10 text-2xl text-gold">Big challenges</h2>
+      <p className="mt-2 text-sm text-mute">The whole tribe plays together.</p>
+      <ul className="mt-4 space-y-2">
+        {IN_PLAY.filter(isBig).map((t) => (
+          <Row key={t.id} item={t} />
+        ))}
+      </ul>
+
       <h2 className="mt-10 text-2xl text-gold">Put aside for now</h2>
-      <p className="mt-2 text-sm text-mute">Possibles. No season gets these until we bring them back.</p>
-      <ul className="mt-4 space-y-3">
+      <p className="mt-2 text-sm text-mute">No season gets these until we bring them back.</p>
+      <ul className="mt-4 space-y-2">
         {TEN.filter(isAside).map((t) => (
-          <Card key={t.id} item={t} />
+          <Row key={t.id} item={t} />
         ))}
       </ul>
     </div>

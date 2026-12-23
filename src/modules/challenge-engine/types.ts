@@ -245,6 +245,8 @@ export interface ChallengeInstance {
    * and moved with everything else by "Run it now".
    */
   partTwoAt?: string;
+  /** Buried Treasure: when each round of digs lands. Moved with everything else by "Run it now". */
+  digsAt?: string[];
   result?: ChallengeResult;
 }
 
@@ -323,7 +325,9 @@ export type GroupAnswer =
   /** Am I Unique: one answer a question, null where the clock ran out. */
   | { kind: "unique"; picks: (string | null)[] }
   /** Who Said What. Part one is `said`; part two is `guesses`, a player id for each question asked, and how long that took. */
-  | { kind: "said"; said?: { questionId: string; said: string }[]; guesses?: string[]; ms?: number };
+  | { kind: "said"; said?: { questionId: string; said: string }[]; guesses?: string[]; ms?: number }
+  /** Buried Treasure: how many digs they have used. The bags they found are the score. */
+  | { kind: "digs"; used: number };
 
 export type EntryRefusal =
   | "past-deadline"

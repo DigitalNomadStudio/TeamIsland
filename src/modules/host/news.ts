@@ -115,13 +115,17 @@ export function playingFor(input: {
   other: string;
   /** Totals are added up. Everything else is averaged. */
   total?: boolean;
+  /** Buried Treasure: one map for the whole tribe, so there is no score of your own. */
+  bags?: boolean;
 }): PlayingFor {
-  const { kind, mine, other, total } = input;
+  const { kind, mine, other, total, bags } = input;
   switch (kind) {
     case "tribes":
       return {
         heading: `${mine} against ${other}`,
-        body: `Your score counts for ${mine}. ${
+        body: bags
+          ? `You're all on one map. The first tribe to find every bag wins, or the most bags if nobody does. The tribe that loses goes to council.`
+          : `Your score counts for ${mine}. ${
           total ? "Each tribe's best scores are added up." : "Each tribe's best scores are averaged, and somebody who doesn't play can drag that down."
         } The tribe that loses goes to council.`,
       };

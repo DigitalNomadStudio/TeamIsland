@@ -156,7 +156,14 @@ export async function playingForWhat(
   const other = tribes.find((t) => t.id !== tribeId && instance.tribeIds?.includes(t.id))?.name;
   if (!mine || !other) return null;
   if (instance.kind === "immunity") {
-    return playingFor({ kind: "tribes", mine, other, total: !!getChallenge(instance.challengeId)?.aggregate?.startsWith("sum") });
+    const challenge = getChallenge(instance.challengeId);
+    return playingFor({
+      kind: "tribes",
+      mine,
+      other,
+      total: !!challenge?.aggregate?.startsWith("sum"),
+      bags: challenge?.format === "treasure-dig",
+    });
   }
   if (!isFenced(instance)) return null;
   const week = await weekResultFor(db, season, instance.periodIndex, nowMs);

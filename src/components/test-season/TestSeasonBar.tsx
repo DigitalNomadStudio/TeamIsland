@@ -114,7 +114,7 @@ function Bar({ seasonId, version, user }: { seasonId: string; version: string; u
   }
 
   // A chat needs its typing box at the bottom of the screen, so there the bar goes under it.
-  const playing = (status.yourTurn && /\/(challenges\/.+|idol$)/.test(path)) || /\/chats\/.+/.test(path);
+  const playing = path === status.mapAt || (status.yourTurn && /\/(challenges\/.+|idol$)/.test(path)) || /\/chats\/.+/.test(path);
   return (
     <>
       {playing ? null : <div className="h-44" aria-hidden />}

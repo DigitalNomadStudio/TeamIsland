@@ -25,6 +25,8 @@ import {
   type Season,
 } from "@/modules/game-core";
 import {
+  DIGS_EACH,
+  diggersOn,
   entriesInside,
   everybodyIn,
   fenceFor,
@@ -48,6 +50,8 @@ import {
   FINAL_WORDS,
   TEST_SEASON_PLAYERS,
   beatsThePuzzle,
+  computerDig,
+  computerWords,
   councilVote,
   groupGo,
   isComputer,
@@ -72,6 +76,7 @@ import { idolAtCouncilFor, idolOfferFor, offerWaiting, playIdolFor, pretendPuzzl
 import type { PushSender } from "./notify-server";
 import { runsSeason } from "./roster-server";
 import { tickOneSeason } from "./season-tick";
+import { digFor, digScenes, sayFromMap } from "./treasure-server";
 import { runSplit } from "./split-server";
 
 type Writer = ReturnType<typeof getLineWriter>;
@@ -214,11 +219,13 @@ export async function playTheComputers(
   writer: Writer,
   seasonId: string,
   nowMs: number,
+  /** Next has been pressed, so nobody holds back for a person. */
+  hurry = false,
 ): Promise<number> {
   const world = await load(db, seasonId, nowMs);
   if (!world || !["running", "final"].includes(world.season.status)) return 0;
   let did = 0;
-  for (const i of openInstances(world)) did += await playChallenge(db, world, i, nowMs);
+  for (const i of openInstances(world)) did += await playChallenge(db, world, i, nowMs, hurry);
 
   for (const live of world.councils.filter((c) => votingOpen(c, nowMs))) {
     const voted = await votedIn(db, seasonId, live);
@@ -265,9 +272,38 @@ async function offerNow(db: Firestore, world: World, nowMs: number) {
   return idolOfferFor(db, world.season.id, nowMs, world);
 }
 
-async function playChallenge(db: Firestore, world: World, i: ChallengeInstance, nowMs: number): Promise<number> {
+/**
+ * Buried Treasure: one dig on each map each time round, so a person watching sees it happen,
+ * or all of them when Next is pressed. They tell the tribe the way in the tribe's own chat.
+ */
+async function digForComputers(db: Firestore, i: ChallengeInstance, nowMs: number, hurry: boolean): Promise<number> {
+  let did = 0;
+  // Never more rounds than there are digs, so nothing can keep it going.
+  for (let round = 0; round < DIGS_EACH * everybodyIn(i).length; round++) {
+    // A moment apart, so what they say in the chat stays in order.
+    const at = nowMs + round;
+    const goes = (await digScenes(db, i, at)).flatMap((s) => {
+      const go = computerDig({ ...s, players: diggersOn(i, s.side), hurry, seed: `${i.id}:${i.seed ?? ""}:${s.side}` });
+      return go ? [{ ...go, map: s.map }] : [];
+    });
+    const dug = await Promise.all(
+      goes.map(async (go) => {
+        const answer = await digFor(db, go.who, i.seasonId, i.id, go.square, at);
+        if (!answer.ok) return null;
+        await sayFromMap(db, null, go.who, i.seasonId, i.id, go.square, computerWords(go.map, answer.dig), at);
+        return answer;
+      }),
+    );
+    did += dug.filter((a) => a !== null).length;
+    if (!hurry || dug.length === 0 || dug.some((a) => a === null || a.over)) break;
+  }
+  return did;
+}
+
+async function playChallenge(db: Firestore, world: World, i: ChallengeInstance, nowMs: number, hurry: boolean): Promise<number> {
   const challenge = getChallenge(i.challengeId);
   if (!challenge) return 0;
+  if (challenge.format === "treasure-dig") return digForComputers(db, i, nowMs, hurry);
   const seasonId = world.season.id;
   const entries = [...(world.entries.get(i.id) ?? [])];
   const waiting = everybodyIn(i).filter((id) => isComputer(id) && stillToDo(i, entries, id, nowMs));
@@ -388,6 +424,8 @@ export interface TestSeasonStatus {
   href: string;
   /** Whether the person asking still has something to do here. */
   yourTurn: boolean;
+  /** A map of theirs that is still open. They stay on it between digs, so the bar keeps out of the way. */
+  mapAt?: string;
   /** People, not computer players, who still have something to do. */
   waitingFor: string[];
   /** What pressing Next does. Missing when there is nothing to press for. */
@@ -468,13 +506,15 @@ async function statusOf(db: Firestore, world: World, uid: string, nowMs: number)
       const part = groupStage(i, iso(nowMs)) === "two" ? ", part two" : "";
       return `${getChallenge(i.challengeId)?.name ?? "A challenge"}${part}`;
     });
-    return say(
+    const map = open.find((i) => i.digsAt && ladderFor(i, uid) !== null);
+    const at = say(
       `${weekOf(open[0].periodIndex)}: ${names.join(" and ")} ${names.length > 1 ? "are" : "is"} open`,
       mine ? `/challenges/${mine.id}` : "/challenges",
       step,
       waiting,
       nextWords,
     );
+    return map ? { ...at, mapAt: `${base}/challenges/${map.id}` } : at;
   }
 
   const offer = await offerNow(db, world, nowMs);
@@ -572,11 +612,15 @@ export async function nextInTestSeason(
   nowMs: number,
 ): Promise<Answer> {
   if (!(await runsSeason(db, uid, seasonId))) return { ok: false, message: "Only whoever runs the season can do that." };
+  const before = await load(db, seasonId, nowMs);
+  const shown = before && (await statusOf(db, before, uid, nowMs)).step === step;
   // Anybody the computer plays goes first, so nothing closes on them.
-  await playTheComputers(db, sender, writer, seasonId, nowMs);
+  await playTheComputers(db, sender, writer, seasonId, nowMs, true);
   const world = await load(db, seasonId, nowMs);
   if (!world) return { ok: false, message: "That is not a test season." };
   const at = await statusOf(db, world, uid, nowMs);
+  // The last bag coming up closes Buried Treasure there and then, so that was the next thing.
+  if (shown && at.step !== step) return { ok: true };
   if (at.step !== step) return { ok: false, message: "It has already moved on. Here is where it is up to." };
   if (!at.next) return { ok: false, message: "Nothing to move on to just yet." };
 

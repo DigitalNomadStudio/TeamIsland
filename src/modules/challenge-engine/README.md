@@ -3,7 +3,7 @@
 Nineteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `pattern.ts` the twenty puzzles for Crack the Pattern, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `pattern.ts` the twenty puzzles for Crack the Pattern, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `dig.ts` a whole tribe digging on it in a season, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
 best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -162,7 +162,7 @@ own seed set:
 
 `/play` lists the catalogue and `/play/[id]` plays one. Every challenge the draw can deal
 has a surface that works in a real season. The three that still don't are Who's the
-Target (`allocation`), Buried Treasure (`treasure-dig`) and Shell Dig (`shell-dig`): they
+Target (`allocation`) and Shell Dig (`shell-dig`): they
 play with pretend players, and in a real season the screen says they aren't ready.
 One component per `ChallengeFormat` is the bulk of the client work, and it is why
 `format` is a closed union: anything not on the list is not shippable.
@@ -273,12 +273,18 @@ location and the camera, and the rest is folded under "What happens to my photo?
 A107, tribe against tribe, and the first challenge where a tribe plays on one board. `treasure.ts`
 makes the map and says what a dig tells you.
 
-- **Kept, and not in a season yet.** Les played it and liked it, 20 December 2026. `trial: true` holds it
-  out of every season until these are done:
-  - the map lives on the server, where no phone can read where the bags are, and a whole tribe digs on it;
-  - digs are handed out morning, lunch and night, with a buzz when they land;
-  - two people digging at once, and which gold square a message was counting from;
-  - digs shared out evenly when one tribe is bigger. `digsEach` has the rule.
+- **In a season** the rules are `dig.ts` and the server is `src/lib/firebase/treasure-server.ts`:
+  - each tribe's map is on the server, made from a secret written nowhere else, and no phone reads it. A phone
+    gets the holes, both counts, and the nearest bag from a hole that player dug. Exile Island has its own map;
+  - `digTimes` lands one dig when it opens and the others at the next of 8 am, noon and 7 pm, at least three
+    hours apart, with a buzz. Unused digs keep;
+  - whoever just dug can't dig next, because they can see the bag. That is let go when nobody else has a dig,
+    or more have landed since, so a tribe is never stuck behind somebody who isn't there (`digTurn`);
+  - two people digging at once both count. On the same square the second keeps their dig;
+  - a message sent from the map keeps the hole it was counting from. Tapping it turns that hole gold, and the
+    gold square stays put while somebody has a square picked;
+  - the first tribe to find every bag closes it for both, there and then. Otherwise `rankDigs` gives it to more
+    bags, then to whoever got there first. An entry's score is the bags that player dug.
 - **Only the digger sees the nearest bag**, on their own map, and somebody else has to dig it. They put the
   way there into words themselves. `directions` does that for the pretend mates, like an old treasure map:
   "2 steps north-west, then 1 step north".

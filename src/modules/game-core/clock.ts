@@ -22,7 +22,9 @@ export type CalendarEventKind =
   /** Voting at an open council closes and the votes are read. */
   | "vote-closes"
   /** The second part of a challenge in two parts opens: the voting on Best Caption, the guessing on Who Said What. */
-  | "part-two";
+  | "part-two"
+  /** Another round of digs lands in Buried Treasure. */
+  | "more-digs";
 
 export interface CalendarEvent {
   at: string;
@@ -110,6 +112,7 @@ export function eventWords(e: CalendarEvent): string {
   if (e.kind === "council") return "Tribal council opens";
   if (e.kind === "vote-closes") return "Council voting closes and the votes are read";
   if (e.kind === "part-two") return `Part two of ${e.challengeName ?? "the challenge"} opens`;
+  if (e.kind === "more-digs") return `More digs land in ${e.challengeName ?? "the challenge"}`;
   const name =
     e.challengeKind === "immunity" && e.perTribe
       ? "The tribe challenge"

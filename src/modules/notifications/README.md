@@ -38,6 +38,7 @@ import { dueNotices } from "@/modules/notifications";
 | --- | --- | --- |
 | A challenge drops | Players still in and Exile Island, who do the same one; Exile Island alone for the return duel | When it opens |
 | An hour left on a challenge | Only those whose proof is not in | An hour before the deadline. **Not sent yet**, see below |
+| More digs land in Buried Treasure | Everybody still digging on a map | When they land, but not the first ones, which come with the drop |
 | Council opens | That council's voters | When voting opens |
 | A revote | The voters who are not tied | When it opens |
 | The votes are about to be read | Everybody still following: still in, Exile Island, the jury | Five minutes before voting closes. On a revote, everybody who is not voting in it |

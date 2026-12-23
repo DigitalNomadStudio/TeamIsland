@@ -75,6 +75,7 @@ export {
   digsEach,
   directions,
   follow,
+  muddled,
   nearestBag,
   pretendDig,
   pretendTribe,
@@ -82,6 +83,23 @@ export {
   treasureWinner,
   type TreasureMap,
 } from "./treasure";
+export {
+  EXILE_SIDE,
+  allFound,
+  digSideOf,
+  digSquare,
+  digTimes,
+  digTribes,
+  digTurn,
+  diggersOn,
+  digsLanded,
+  digsReady,
+  digsWaiting,
+  rankDigs,
+  sideMap,
+  type Dig,
+  type DigTurn,
+} from "./dig";
 export { SHELL_DIGS, dealBandanas, shellHunt, type BandanaColour, type Find } from "./shells";
 export { bestGo, goSeed, goesFor } from "./goes";
 export type { Go } from "./goes";
