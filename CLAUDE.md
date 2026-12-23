@@ -56,6 +56,10 @@ When a piece lands, tick it in the same commit, then upload the file to the dash
 again and point its `datasets/milestones` at the new upload with a fresh `updated.at`.
 Tick a piece only when it works, not when it is started.
 
+The same file drives `/progress` on the website, for people helping who do not have Claude.
+It needs no upload: it is right as soon as the commit is live. A new part of the game needs a
+place on the map in `src/components/progress/spots.ts`, and a test fails until it has one.
+
 ## Before you call something done
 
 ```bash
