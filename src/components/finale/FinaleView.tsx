@@ -12,7 +12,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { WORDS_MAX, wordsOf, type Finale, type FinaleStage, type Readiness } from "@/modules/finale-sponsors";
 import type { BallotCheck, DiceThrow, LiveCouncil } from "@/modules/voting";
-import { Face, FlameTally, HostLine, Note, Shell, VoteCard } from "@/components/council/parts";
+import { Face } from "@/components/faces/Face";
+import { FlameTally, HostLine, Note, Shell, VoteCard } from "@/components/council/parts";
 
 export type Answer = { ok: boolean; message?: string };
 
@@ -83,11 +84,11 @@ function Problem({ text }: { text: string | null }) {
 }
 
 /** A finalist, with what they said to the jury underneath. */
-function FinalistCard({ name, words, you }: { name: string; words?: string; you: boolean }) {
+function FinalistCard({ id, name, words, you }: { id: string; name: string; words?: string; you: boolean }) {
   return (
     <li className="rounded-2xl border border-edge bg-night-2 p-4">
       <p className="flex items-center gap-3">
-        <Face name={name} />
+        <Face id={id} name={name} />
         <span className="font-semibold text-sand">{name}</span>
         {you ? <span className="text-[11px] tracking-wide text-mute uppercase">That&rsquo;s you</span> : null}
       </p>
@@ -171,7 +172,7 @@ export function FinaleView(props: FinaleViewProps) {
         <ul className="grid grid-cols-1 gap-3">
           {readiness.finalistIds.map((id) => (
             <li key={id} className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-gold/10 p-4">
-              <Face name={nameOf(id)} />
+              <Face id={id} name={nameOf(id)} />
               <span className="text-xl text-sand">{nameOf(id)}</span>
             </li>
           ))}
@@ -231,7 +232,7 @@ export function FinaleView(props: FinaleViewProps) {
         ) : null}
         <ul className="mt-6 space-y-3">
           {finale.finalistIds.map((id) => (
-            <FinalistCard key={id} name={nameOf(id)} words={wordsOf(finale, id)?.body} you={id === me} />
+            <FinalistCard key={id} id={id} name={nameOf(id)} words={wordsOf(finale, id)?.body} you={id === me} />
           ))}
         </ul>
         <JuryList ids={juryIds} nameOf={nameOf} championId={props.exileChampionId} />
@@ -317,7 +318,7 @@ export function FinaleView(props: FinaleViewProps) {
               }`}
             >
               <span className="flex items-center gap-3">
-                <Face name={nameOf(l.candidateId)} />
+                <Face id={l.candidateId} name={nameOf(l.candidateId)} />
                 <span className="font-semibold text-sand">{nameOf(l.candidateId)}</span>
               </span>
               <span className="text-sm text-mute">
@@ -428,7 +429,7 @@ export function FinaleView(props: FinaleViewProps) {
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Face name={nameOf(id)} />
+                  <Face id={id} name={nameOf(id)} />
                   <span className="font-semibold text-sand">{nameOf(id)}</span>
                   {selected ? <span className="text-[11px] tracking-wide text-gold uppercase">Your pick</span> : null}
                 </span>

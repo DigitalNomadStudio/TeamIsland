@@ -133,6 +133,7 @@ export async function listSeasonChallenges(
 
 export interface LadderLine {
   entryId?: string;
+  playerId: string;
   playerName: string;
   rank: number;
   value: number | null;
@@ -358,6 +359,7 @@ export async function loadChallengeBoard(
       const entry = entries.find((e) => e.playerId === s.playerId);
       return {
         entryId: entry?.id,
+        playerId: s.playerId,
         playerName: nameOf(s.playerId),
         rank: s.rank,
         value: s.value,

@@ -10,7 +10,7 @@ import { CameraView, takePicture, useCamera, type PhotoStamp } from "./camera";
  * coming up by itself after Start, it was taken for the challenge.
  */
 export function CameraPractice({ stamp, onReady }: { stamp: PhotoStamp; onReady: () => void }) {
-  const { videoRef, live, error, start, stop } = useCamera();
+  const { videoRef, live, error, facing, start, stop, flip } = useCamera();
   const [shot, setShot] = useState<string | null>(null);
 
   function shoot() {
@@ -42,7 +42,7 @@ export function CameraPractice({ stamp, onReady }: { stamp: PhotoStamp; onReady:
       <p className="mt-1 mb-4 text-txt">
         This is only a test. Nothing you take here is sent or kept, and no clock is running.
       </p>
-      <CameraView videoRef={videoRef} live={live} stamp={stamp} note="Practice">
+      <CameraView videoRef={videoRef} live={live} stamp={stamp} note="Practice" mirrored={facing === "user"} onSwap={() => void flip()}>
         {error ? (
           <p role="alert" className="text-txt">
             {error}

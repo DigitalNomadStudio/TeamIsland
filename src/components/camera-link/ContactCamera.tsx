@@ -143,22 +143,11 @@ function Steps({ link, practice = false, before, onSend, toTop }: ContactCameraP
   if (place) {
     return (
       <div>
-        <div className="relative">
-          <CameraView videoRef={videoRef} live={live} stamp={stamp} mirrored={facing === "user"}>
-            <p role={error ? "alert" : undefined} className="text-lg text-txt">
-              {error ?? "Opening the camera…"}
-            </p>
-          </CameraView>
-          {live ? (
-            <button
-              type="button"
-              onClick={() => void flip()}
-              className="absolute top-3 right-3 min-h-11 rounded-full border border-sand/60 bg-night/80 px-4 text-sm font-semibold text-sand"
-            >
-              <span aria-hidden>🔄</span> Flip
-            </button>
-          ) : null}
-        </div>
+        <CameraView videoRef={videoRef} live={live} stamp={stamp} mirrored={facing === "user"} onSwap={() => void flip()}>
+          <p role={error ? "alert" : undefined} className="text-lg text-txt">
+            {error ?? "Opening the camera…"}
+          </p>
+        </CameraView>
         {live ? (
           <button type="button" onClick={shoot} className={big}>
             Take photo

@@ -14,7 +14,8 @@ import {
 } from "@/modules/voting";
 import { DEFAULT_HOST, hostLines } from "@/modules/host";
 import { COUNCIL_AT, ME, PLAYERS, castOtherBallots, openDemoCouncil, playerName } from "./demo";
-import { CountList, Face, FlameTally, HostLine, Note, OutTorch, Shell, VoteCard } from "./parts";
+import { Face } from "@/components/faces/Face";
+import { CountList, FlameTally, HostLine, Note, OutTorch, Shell, VoteCard } from "./parts";
 
 type Stage = "vote" | "reveal" | "count" | "out";
 
@@ -155,7 +156,7 @@ export function CouncilPlay() {
                         selected ? "border-fire bg-fire/15" : "border-edge bg-night-2 hover:border-mute"
                       } ${check.ok ? "cursor-pointer" : "cursor-not-allowed opacity-45"}`}
                     >
-                      <Face name={playerName(id)} />
+                      <Face id={id} name={playerName(id)} />
                       <span className="min-w-0">
                         <span className="block font-semibold text-sand">{playerName(id)}</span>
                         <span className="block text-[11px] tracking-wide text-mute uppercase">

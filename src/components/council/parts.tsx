@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { TallyLine } from "@/modules/voting";
+import { Face } from "@/components/faces/Face";
 
 /**
  * The look of council, shared by the demo on one phone and the live council
@@ -29,22 +30,18 @@ export function HostLine({ name, children }: { name: string; children: ReactNode
   );
 }
 
-/** A player's initial in a circle. Placeholder until avatars land. */
-export function Face({ name }: { name: string }) {
-  return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-edge bg-night font-display text-lg text-gold">
-      {name.slice(0, 1)}
-    </span>
-  );
-}
-
 /** The vote just read, turning over. Give it a key per vote so it turns each time. */
-export function VoteCard({ index, total, name }: { index: number; total: number; name: string }) {
+export function VoteCard({ index, total, name, id }: { index: number; total: number; name: string; id?: string }) {
   return (
     <div className="council-card">
       <p className="text-[0.7rem] tracking-[0.16em] text-mute uppercase">
         Vote {index} of {total}
       </p>
+      {id ? (
+        <div className="mt-3 flex justify-center">
+          <Face id={id} name={name} size="lg" />
+        </div>
+      ) : null}
       <p className="mt-2 font-display text-5xl text-sand">{name}</p>
     </div>
   );
@@ -95,7 +92,7 @@ export function CountList({
             }`}
           >
             <span className="flex items-center gap-3">
-              <Face name={nameOf(l.candidateId)} />
+              <Face id={l.candidateId} name={nameOf(l.candidateId)} />
               <span className="font-semibold text-sand">{nameOf(l.candidateId)}</span>
             </span>
             <span className="text-sm text-mute">

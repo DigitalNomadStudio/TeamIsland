@@ -236,6 +236,12 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      // Players' selfies. They go out through the server, which leaves out anybody who
+      // hasn't agreed to photos, or who has changed their mind.
+      match /selfies/{playerId} {
+        allow read, write: if false;
+      }
+
       // Council is the host's, start to finish. The organiser can watch it
       // like everybody else and cannot touch it: no moving a council, no
       // changing how many torches go out, no reaching into a vote.

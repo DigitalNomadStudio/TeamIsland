@@ -22,6 +22,7 @@ import {
 } from "@/app/season/[id]/challenges/actions";
 import { askAboutEntry } from "@/app/season/[id]/bunker/actions";
 import { ChatShell } from "@/components/chat/parts";
+import { Face } from "@/components/faces/Face";
 import { FarOverseer } from "./far/FarOverseer";
 import { FarPhoto } from "./far/FarPhoto";
 import { FarReveal } from "./far/FarReveal";
@@ -338,10 +339,11 @@ function LadderRow({
   return (
     <li className={`rounded-lg px-3 py-2 text-sm ${line.mine ? "bg-gold/15 text-sand" : "text-txt"}`}>
       <div className="flex items-center justify-between gap-3">
-        <span>
-          <span className="mr-3 text-mute tabular-nums">{line.rank}</span>
-          {line.mine ? "You" : line.playerName}
-          {line.word ? <strong className="ml-3 tracking-wide text-sand">{line.word}</strong> : null}
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="w-5 shrink-0 text-mute tabular-nums">{line.rank}</span>
+          <Face id={line.playerId} name={line.playerName} size="sm" />
+          <span className="min-w-0 break-words">{line.mine ? "You" : line.playerName}</span>
+          {line.word ? <strong className="tracking-wide text-sand">{line.word}</strong> : null}
         </span>
         <span className="flex items-center gap-3">
           <span className="text-mute tabular-nums">{value}</span>

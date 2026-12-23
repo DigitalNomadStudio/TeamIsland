@@ -1,6 +1,14 @@
 # Gamification
 
-Not built yet. This README is the module's contract.
+Selfies are built (`faces.ts`). The rest of this README is the module's contract.
+
+## Built so far
+
+- The selfie a player takes on joining: who is asked, what is accepted, and who may be shown.
+  Without photo consent a player is never asked, and their initial stands in.
+- Selfies are kept in `seasons/{id}/selfies`, which no phone reads. They go out through
+  `src/lib/firebase/selfies-server.ts`, which checks consent on every read. The look, with
+  the tribe's bandana, is `src/components/faces`.
 
 ## Responsible for
 

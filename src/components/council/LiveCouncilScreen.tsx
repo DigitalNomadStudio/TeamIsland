@@ -22,7 +22,8 @@ import { watchPlayers, watchSeason } from "@/lib/firebase/seasons";
 import { watchCouncils } from "@/lib/firebase/councils";
 import { castVote, myVote, tickCouncils } from "@/app/season/[id]/council/actions";
 import { IdolPlay } from "./IdolPlay";
-import { CountList, Face, FlameTally, HostLine, Note, OutTorch, Shell, VoteCard } from "./parts";
+import { Face } from "@/components/faces/Face";
+import { CountList, FlameTally, HostLine, Note, OutTorch, Shell, VoteCard } from "./parts";
 
 /** How often a phone nudges the council along. */
 const BEAT = {
@@ -277,7 +278,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
         {isRevote ? null : idols}
         <div className="mt-6 flex min-h-[170px] flex-col items-center justify-center rounded-2xl border border-edge bg-night-2 p-6 text-center">
           {current ? (
-            <VoteCard key={current.index} index={current.index} total={live.reveal.total} name={nameOf(current.candidateId)} />
+            <VoteCard key={current.index} index={current.index} total={live.reveal.total} name={nameOf(current.candidateId)} id={current.candidateId} />
           ) : (
             <p className="text-mute">
               {live.reveal.total === 0 ? "Nobody voted." : `${live.reveal.total} votes. The first is coming.`}
@@ -345,7 +346,10 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
         {opening}
         <div className="mt-6 rounded-2xl border border-gold/40 bg-gold/10 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">Your vote is in</p>
-          <p className="mt-2 text-2xl text-sand">{nameOf(myCurrent)}</p>
+          <p className="mt-2 flex items-center gap-3 text-2xl text-sand">
+            <Face id={myCurrent} name={nameOf(myCurrent)} />
+            {nameOf(myCurrent)}
+          </p>
           <p className="mt-2 text-sm text-mute">
             Nobody can see it, the organiser included. You can change it until council closes.
           </p>
@@ -390,7 +394,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
                   selected ? "border-fire bg-fire/15" : "border-edge bg-night-2 hover:border-mute"
                 } ${check.ok ? "cursor-pointer" : "cursor-not-allowed opacity-45"}`}
               >
-                <Face name={nameOf(id)} />
+                <Face id={id} name={nameOf(id)} />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-sand">{nameOf(id)}</span>
                   <span className="block text-[11px] tracking-wide text-mute uppercase">

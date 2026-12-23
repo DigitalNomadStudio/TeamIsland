@@ -18,6 +18,7 @@ import { useUser } from "@/lib/firebase/auth";
 import { watchPlayers, watchSeason } from "@/lib/firebase/seasons";
 import { watchLines, watchMyMembership, watchRoom, watchTribes } from "@/lib/firebase/chats";
 import type { LineDoc, MemberDoc, RoomDoc } from "@/lib/firebase/chat-docs";
+import { Face } from "@/components/faces/Face";
 import { reportChat, seenChat, sendChat } from "@/app/season/[id]/chats/actions";
 
 /** How often an open room tells the server it is being read, at most. */
@@ -164,7 +165,11 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
           const reportable = !mine && line.status === "sent" && (line.exile || (line.attributed && !NOT_A_PLAYER.includes(line.authorId)));
           return (
             <li key={line.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-              <p className="text-[0.7rem] tracking-[0.08em] text-mute">
+              <p className="flex items-center gap-2 text-[0.7rem] tracking-[0.08em] text-mute">
+                {/* Never on the anonymous message from Exile Island: a face would name them. */}
+                {!line.exile && line.attributed && !NOT_A_PLAYER.includes(line.authorId) ? (
+                  <Face id={line.authorId} name={line.authorName} size="sm" />
+                ) : null}
                 {mine ? "You" : line.authorName} · {timeOf(line.sentAt)}
               </p>
               <div

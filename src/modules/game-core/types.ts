@@ -213,6 +213,8 @@ export interface Player {
   /** On a replacement: whose place they took. */
   replaces?: string;
   photoConsent: boolean;
+  /** When they last took their selfie. The picture is kept apart: see selfies-server.ts. */
+  selfieAt?: string;
   paid: boolean;
   /** Under pay as you play: after this an unpaid spot can go to the next in line. See door.ts. */
   payBy?: string;

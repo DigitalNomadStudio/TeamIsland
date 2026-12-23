@@ -35,8 +35,10 @@ import {
 } from "@/lib/firebase/seasons";
 import { NotifyButton } from "@/components/account/NotifyButton";
 import { StartSeasonPanel } from "@/components/tribes/StartSeasonPanel";
+import { Face } from "@/components/faces/Face";
 import { FillBar } from "./FillBar";
 import { LoungeCamera } from "./LoungeCamera";
+import { LoungeSelfie } from "./LoungeSelfie";
 import { useNow } from "./useNow";
 
 export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
@@ -195,6 +197,8 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
         </section>
       )}
 
+      {me && <LoungeSelfie me={me} />}
+
       <section className="mt-8">
         <h2 className="text-2xl text-gold">Who&rsquo;s in the lounge</h2>
         <p className="mt-1 text-mute">
@@ -225,10 +229,11 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
             .map((p) => (
               <li
                 key={p.id}
-                className={`rounded-full border px-3 py-1 text-sm ${
+                className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm ${
                   p.paid ? "border-leaf text-sand" : "border-edge text-mute"
                 }`}
               >
+                <Face id={p.id} name={p.displayName} size="sm" />
                 {p.displayName}
                 {p.id === user.uid && " (you)"}
               </li>

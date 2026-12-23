@@ -23,5 +23,6 @@ Things worth knowing:
   a person is as fair game as anybody.
 - They don't chat. For a photo challenge they send a drawing, and about one in four is the
   wrong colour, so there is something to dispute. In the word game they send a real word.
+- Each has a drawn face where a person has a selfie.
 - They play the secret puzzle and solve it a little over half the time. One holding an idol
   plays it at about half its councils.

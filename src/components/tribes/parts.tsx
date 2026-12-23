@@ -2,6 +2,7 @@
  * Small pieces the tribe screens share: the bandana, and a tribe with its people.
  */
 import { bandanaName, type Player, type Tribe } from "@/modules/game-core";
+import { Face } from "@/components/faces/Face";
 
 /** The tribe colour as a bandana swatch, with the colour in words for anybody who cannot see it. */
 export function Bandana({ colour, size = "md" }: { colour: string; size?: "md" | "lg" }) {
@@ -51,13 +52,19 @@ export function TribeCard({
       {tribe.memberIds.length === 0 ? (
         <p className="mt-2 text-sm text-mute">Nobody yet.</p>
       ) : (
-        <ol className="mt-3 space-y-1">
+        <ol className="mt-3 space-y-2">
           {tribe.memberIds.map((id) => (
-            <li key={id} className={id === meId ? "text-gold" : isOut(id) ? "text-mute" : "text-sand"}>
-              {name(id)}
-              {id === captainId && <span className="text-mute"> · captain</span>}
-              {id === meId && <span className="text-mute"> (you)</span>}
-              {isOut(id) && <span className="text-mute"> · torch out</span>}
+            <li
+              key={id}
+              className={`flex items-center gap-3 ${id === meId ? "text-gold" : isOut(id) ? "text-mute" : "text-sand"}`}
+            >
+              <Face id={id} name={name(id)} colour={tribe.colour} dim={isOut(id)} />
+              <span className="min-w-0">
+                {name(id)}
+                {id === captainId && <span className="text-mute"> · captain</span>}
+                {id === meId && <span className="text-mute"> (you)</span>}
+                {isOut(id) && <span className="text-mute"> · torch out</span>}
+              </span>
             </li>
           ))}
         </ol>

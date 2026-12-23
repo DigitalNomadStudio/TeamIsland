@@ -1,4 +1,6 @@
 /**
+ * What the computer players send where a person sends a photo.
+ *
  * A computer player's "photo": a drawing of a thing in a colour. About one in four is the
  * wrong colour on purpose, so there is something on the ladder worth sending to the bunker.
  */
@@ -29,5 +31,29 @@ export function pretendPhoto(args: { seed: string; me: string; name: string; col
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" fill="#d9cdb8"/>` +
     `<rect y="225" width="320" height="95" fill="#b59d7a"/><g fill="${colour.swatch}">${THINGS[thing].replace('"C"', `"${colour.swatch}"`)}</g>` +
     `<rect y="284" width="320" height="36" fill="#000a"/><text x="12" y="308" font-family="sans-serif" font-size="16" fill="#fff">${safe} · stand-in photo</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const SKIN = ["#f2cda9", "#e0ac7e", "#c68642", "#9a6238", "#6f4427"];
+const HAIR = ["#1d1712", "#4a2e1b", "#8a5a2b", "#d9a441", "#a8442a", "#8f8f8f"];
+const BACKDROP = ["#7fb7a8", "#e3b266", "#8fa9cf", "#d98c6a", "#a7b56b"];
+const HAIRCUT = [
+  '<path d="M66 118q-6-72 62-72t62 72q-14-34-62-34t-62 34z"/>',
+  '<path d="M60 176q-14-132 68-132t68 132h-22q8-86-46-92-54 6-46 92z"/>',
+  '<circle cx="128" cy="44" r="22"/><path d="M66 112q0-62 62-62t62 62q-24-30-62-30t-62 30z"/>',
+  '<circle cx="78" cy="84" r="26"/><circle cx="108" cy="62" r="28"/><circle cx="148" cy="62" r="28"/><circle cx="178" cy="84" r="26"/>',
+];
+const MOUTH = ["M104 160q24 24 48 0", "M106 164q22 10 44 0", "M108 162q26 18 44-6"];
+
+/** A computer player's "selfie": a drawn face, the same one every time. */
+export function pretendFace(playerId: string): string {
+  const pick = <T,>(from: T[], what: string) => seededOrder(from, `face:${what}:${playerId}`)[0];
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="${pick(BACKDROP, "back")}"/>` +
+    `<g fill="${pick(SKIN, "skin")}"><rect x="104" y="176" width="48" height="60"/><path d="M40 256q8-40 88-40t88 40z"/>` +
+    `<circle cx="64" cy="128" r="12"/><circle cx="192" cy="128" r="12"/><ellipse cx="128" cy="126" rx="62" ry="72"/></g>` +
+    `<g fill="${pick(HAIR, "hair")}">${pick(HAIRCUT, "cut")}</g>` +
+    `<circle cx="104" cy="122" r="7" fill="#1d1712"/><circle cx="152" cy="122" r="7" fill="#1d1712"/>` +
+    `<path d="${pick(MOUTH, "mouth")}" fill="none" stroke="#1d1712" stroke-width="6" stroke-linecap="round"/></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

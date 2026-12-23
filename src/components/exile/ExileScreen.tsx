@@ -16,6 +16,7 @@ import type { ExileDuelView, ExileLadderLine, ExileTwistView, ExileView } from "
 import { chooseExileTwist, loadExile, sendExileMessage } from "@/app/season/[id]/exile/actions";
 import { ChatShell } from "@/components/chat/parts";
 import { Bandana } from "@/components/tribes/parts";
+import { Face } from "@/components/faces/Face";
 
 type Ask = (send: (token: string) => Promise<{ ok: boolean; message?: string }>) => Promise<{ ok: boolean; message?: string }>;
 
@@ -385,6 +386,7 @@ function Ladder({ rows, meId, latestLabel }: { rows: ExileLadderLine[]; meId?: s
                 }`}
               >
                 <span className="w-5 text-mute tabular-nums">{r.rank}</span>
+                <Face id={r.playerId} name={r.name} size="sm" />
                 <span className="min-w-0 flex-1 truncate">{r.playerId === meId ? "You" : r.name}</span>
                 {latestLabel && r.latest > 0 ? <span className="text-xs text-leaf tabular-nums">+{r.latest}</span> : null}
                 <span className="w-8 text-right text-sand tabular-nums">{r.total}</span>
@@ -412,7 +414,8 @@ function Tribes({ view }: { view: ExileView }) {
             </p>
             <ul className="mt-2 space-y-1 text-sm">
               {t.members.map((m) => (
-                <li key={m.id} className={m.id === view.meId ? "text-gold" : "text-txt"}>
+                <li key={m.id} className={`flex items-center gap-2 ${m.id === view.meId ? "text-gold" : "text-txt"}`}>
+                  <Face id={m.id} name={m.name} size="sm" />
                   {m.id === view.meId ? "You" : m.name}
                 </li>
               ))}

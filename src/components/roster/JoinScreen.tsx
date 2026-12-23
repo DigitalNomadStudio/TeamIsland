@@ -163,9 +163,9 @@ function AtTheDoor({ code, user }: { code: string; user: User }) {
   const take = () =>
     ask(
       async () => takeASpot(await token(), code, name, photoConsent),
-      // Finn first: a new player hears the rules before the lounge, and the
-      // guide hands them on to the lounge when it is done.
-      () => router.push(`/season/${invite?.seasonId}/guide`),
+      // A selfie, for anybody who agreed to photos and nobody else. Then Finn: a new
+      // player hears the rules before the lounge, and the guide hands them on to it.
+      () => router.push(`/season/${invite?.seasonId}/${photoConsent ? "selfie?from=join" : "guide"}`),
     );
 
   if (view.kind === "dead-end") {

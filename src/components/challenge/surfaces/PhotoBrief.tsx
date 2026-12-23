@@ -37,7 +37,7 @@ export function PhotoBrief({
   stamp: PhotoStamp;
   onDone: (result: SurfaceResult) => void;
 }) {
-  const { videoRef, live, error, start, stop } = useCamera();
+  const { videoRef, live, error, facing, start, stop, flip } = useCamera();
   const [shot, setShot] = useState<string | null>(null);
   /** A smaller copy of the stamped picture, which is what is sent in and what the bunker shows. */
   const [proof, setProof] = useState<string | null>(null);
@@ -140,7 +140,7 @@ export function PhotoBrief({
         <p className="ml-auto font-display text-3xl text-gold tabular-nums">{clock(leftMs)}</p>
       </div>
 
-      <CameraView videoRef={videoRef} live={live} stamp={stamp} note={twist}>
+      <CameraView videoRef={videoRef} live={live} stamp={stamp} note={twist} mirrored={facing === "user"} onSwap={() => void flip()}>
         <span className="h-14 w-14 rounded-full border-2 border-mute" />
         <p className="text-mute">{error ?? "Find it first, then open the camera."}</p>
       </CameraView>
