@@ -60,7 +60,7 @@ import {
 } from "@/modules/test-season";
 import type { getLineWriter } from "@/lib/host/writer-server";
 import { backFor, voteFor, type StoredCase } from "./bunker-server";
-import { enterFor, entryDoc, instanceEntries, proofDoc } from "./challenges-server";
+import { enterFor, entryDoc, instanceEntries, proofDoc, stillToDo } from "./challenges-server";
 import { runNextThingFor, whatIsNextFor } from "./clock-server";
 import { COLLECTIONS, paths } from "./collections";
 import { castVoteFor } from "./councils-server";
@@ -184,16 +184,6 @@ async function load(db: Firestore, seasonId: string, nowMs: number): Promise<Wor
 }
 
 const openInstances = (w: World) => w.instances.filter((i) => w.entries.has(i.id));
-
-/** Whether somebody still has something to do in an open challenge. */
-function stillToDo(i: ChallengeInstance, entries: Entry[], playerId: string, nowMs: number): boolean {
-  if (ladderFor(i, playerId) === null) return false;
-  const format = getChallenge(i.challengeId)?.format;
-  if (format && scoredTogether(format)) {
-    return groupTodo(format, fenceFor(i, playerId), entriesInside(i, entries, playerId), playerId, iso(nowMs)) !== null;
-  }
-  return !entries.some((e) => e.playerId === playerId);
-}
 
 /** Who can vote in a council this round. */
 function votersIn(live: LiveCouncil): string[] {

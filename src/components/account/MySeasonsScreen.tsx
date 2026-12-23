@@ -82,6 +82,12 @@ export function MySeasonsScreen() {
                   <p className="text-sm text-mute">{ROLE_WORDS[m.role]}</p>
                 </div>
                 <Link
+                  href={`/season/${m.seasonId}`}
+                  className="rounded-md bg-fire px-4 py-2 text-sm font-semibold text-night transition hover:bg-gold"
+                >
+                  Camp
+                </Link>
+                <Link
                   href={`/season/${m.seasonId}/chats`}
                   className="rounded-md border border-edge px-4 py-2 text-sm text-sand transition hover:border-gold"
                 >

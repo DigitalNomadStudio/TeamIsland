@@ -36,6 +36,8 @@ export interface MemberDoc extends RoomMembership {
   roomPlayerIds: string[];
   /** When they last had the room open. Written by the server when the phone says so. */
   seenAt?: string;
+  /** When they were last at Camp with this as their tribe's room. Only the server reads it. */
+  atCampAt?: string;
   /** When this room last buzzed their phone. */
   alertedAt?: string;
 }

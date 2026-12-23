@@ -20,8 +20,10 @@ import {
   fitsGrid,
   getChallenge,
   groupStage,
+  groupTodo,
   insideFence,
   isPastDeadline,
+  ladderFor,
   letterGrid,
   pickChallenges,
   instanceFromPick,
@@ -286,6 +288,16 @@ async function answerFor(
     tx.set(ref, waiting);
     return { ...check, message: got.note ?? check.message, entry: waiting };
   });
+}
+
+/** Whether somebody still has something to do in an open challenge. */
+export function stillToDo(i: ChallengeInstance, entries: Entry[], playerId: string, nowMs: number): boolean {
+  if (ladderFor(i, playerId) === null) return false;
+  const format = getChallenge(i.challengeId)?.format;
+  if (format && scoredTogether(format)) {
+    return groupTodo(format, fenceFor(i, playerId), entriesInside(i, entries, playerId), playerId, new Date(nowMs).toISOString()) !== null;
+  }
+  return !entries.some((e) => e.playerId === playerId);
 }
 
 /** What a screen left open on a challenge checks for. When any of it changes, the screen loads again. */

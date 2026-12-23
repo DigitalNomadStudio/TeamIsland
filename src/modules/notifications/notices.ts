@@ -66,6 +66,8 @@ export function dueNotices(input: NoticeInput): Notice[] {
     if (n.toIds.length > 0 && n.body) out.push({ ...n, title });
   };
 
+  // Camp is where a new challenge is announced, so that is where the buzz goes.
+  const campUrl = `/season/${seasonId}`;
   for (const period of input.plan.periods) {
     period.challenges.forEach((c, i) => {
       const ref = `p${period.index}-c${i}`;
@@ -74,7 +76,7 @@ export function dueNotices(input: NoticeInput): Notice[] {
       if (due(opens, nowMs)) {
         const key = `drop-${ref}`;
         add({ key, kind: "challenge-drop", duty: "challenge-drop", body: hostSays(input.hostId, "challenge-drop", key),
-          url: "/seasons", toIds: audience, at: c.opensAt });
+          url: campUrl, toIds: audience, at: c.opensAt });
       }
       const warnAt = Date.parse(c.deadlineAt) - DEADLINE_WARNING_MS;
       const submitted = input.submitted?.[ref];
@@ -82,7 +84,7 @@ export function dueNotices(input: NoticeInput): Notice[] {
       if (submitted && warnAt > opens && due(warnAt, nowMs) && nowMs < Date.parse(c.deadlineAt)) {
         const key = `deadline-${ref}`;
         add({ key, kind: "deadline-warning", duty: "deadline-warning", body: hostSays(input.hostId, "deadline-warning", key),
-          url: "/seasons", toIds: audience.filter((id) => !submitted.includes(id)), at: new Date(warnAt).toISOString() });
+          url: campUrl, toIds: audience.filter((id) => !submitted.includes(id)), at: new Date(warnAt).toISOString() });
       }
     });
   }

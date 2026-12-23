@@ -84,7 +84,7 @@ function partTwoEvents(instances: ChallengeInstance[], season: Season): Calendar
 }
 
 /** The season's calendar as it stands: deadlines as dealt and as opened, any council voting, and any part two. */
-function eventsOf(season: Season, players: Player[], instances: ChallengeInstance[], councils: LiveCouncil[]) {
+export function eventsOf(season: Season, players: Player[], instances: ChallengeInstance[], councils: LiveCouncil[]) {
   const plan = openedPlan(dealtPlan(season, season.id, players), instances);
   return [...calendarEvents(plan), ...votingEvents(councils, season), ...partTwoEvents(instances, season)].sort(
     (a, b) => Date.parse(a.at) - Date.parse(b.at),

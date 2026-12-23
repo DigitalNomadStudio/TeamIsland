@@ -264,6 +264,30 @@
     "done": true
   },
   {
+    "component": "tribes",
+    "name": "Tribe split",
+    "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
+    "mvp": true,
+    "milestone": "Camp home screen",
+    "done": true
+  },
+  {
+    "component": "tribes",
+    "name": "Tribe split",
+    "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
+    "mvp": true,
+    "milestone": "Camp button on every screen",
+    "done": true
+  },
+  {
+    "component": "tribes",
+    "name": "Tribe split",
+    "about": "Two tribes, picked by challenge, by the organiser, at random or balanced.",
+    "mvp": true,
+    "milestone": "Round the fire with your tribe",
+    "done": true
+  },
+  {
     "component": "challenges",
     "name": "Challenges",
     "about": "Real-world challenges with stamped proof, twists, scoring and immunity.",

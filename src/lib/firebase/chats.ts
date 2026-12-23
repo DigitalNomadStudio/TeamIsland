@@ -47,11 +47,12 @@ export function watchLines(
   roomId: string,
   onChange: (lines: LineDoc[]) => void,
   onError?: (error: Error) => void,
+  howMany = LINES_SHOWN,
 ): () => void {
   const d = getDb();
   if (!d) return () => {};
   return onSnapshot(
-    query(collection(d, chatPaths.lines(seasonId, roomId)), orderBy("sentAt"), limitToLast(LINES_SHOWN)),
+    query(collection(d, chatPaths.lines(seasonId, roomId)), orderBy("sentAt"), limitToLast(howMany)),
     (snap) => onChange(snap.docs.map((s) => s.data() as LineDoc)),
     onError,
   );

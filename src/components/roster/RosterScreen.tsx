@@ -243,7 +243,7 @@ export function RosterScreen({ seasonId }: { seasonId: string }) {
       {(problem || arrived) && (
         <p
           role={problem ? "alert" : "status"}
-          className={`sticky top-2 z-10 mt-4 rounded-md border bg-night px-4 py-3 text-sm text-sand ${
+          className={`sticky top-16 z-10 mt-4 rounded-md border bg-night px-4 py-3 text-sm text-sand ${
             problem ? "border-fire" : "border-leaf"
           }`}
         >
