@@ -602,18 +602,20 @@ export async function hostAnnounce(
 /**
  * Put a line the host has already said into the host channel. The words are
  * decided elsewhere and have been through the guardrails; this only writes.
+ * `tribeId` puts it in one tribe's own chat instead, for what only they should hear.
  * `buzz` is false when a notification has already told the phones.
  */
 export async function postHostLine(
   db: Firestore,
   sender: PushSender | null,
   season: Season,
-  line: { body: string; subject?: string; headline?: string; exile?: boolean; id?: string; buzz: boolean },
+  line: { body: string; subject?: string; headline?: string; exile?: boolean; id?: string; tribeId?: string; buzz: boolean },
   nowMs: number,
 ): Promise<void> {
   const at = iso(nowMs);
   const host = getHost(season.setup?.hostId ?? "");
-  const hostRoom = roomIdFor(season.id, "host-channel");
+  const kind = line.tribeId ? "tribe" : "host-channel";
+  const hostRoom = roomIdFor(season.id, kind, line.tribeId);
   const lineId = line.id ?? db.collection(chatPaths.lines(season.id, hostRoom)).doc().id;
   const announcement: LineDoc = {
     id: lineId,
@@ -631,7 +633,7 @@ export async function postHostLine(
   };
   await db.doc(`${chatPaths.lines(season.id, hostRoom)}/${lineId}`).set(announcement);
   await db.doc(chatPaths.room(season.id, hostRoom)).set({ lastMessageAt: at }, { merge: true });
-  if (line.buzz) await alertRoom(db, sender, season, { id: hostRoom, kind: "host-channel" }, "host", nowMs);
+  if (line.buzz) await alertRoom(db, sender, season, { id: hostRoom, kind }, "host", nowMs);
 }
 
 /**

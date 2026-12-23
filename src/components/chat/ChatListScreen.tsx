@@ -94,7 +94,9 @@ export function ChatListScreen({ seasonId }: { seasonId: string }) {
   const nameOf = (id: string) => players.find((p) => p.id === id)?.displayName ?? "A player";
   const tribeName = (id: string) => tribes.find((t) => t.id === id)?.name || undefined;
   const titleOf = (m: MemberDoc) =>
-    roomTitle({ kind: m.kind, playerIds: m.roomPlayerIds, tribeId: m.tribeId }, uid, {
+    m.kind === "tribe" && tribeName(m.tribeId ?? "")
+      ? `Everyone in ${tribeName(m.tribeId ?? "")}`
+      : roomTitle({ kind: m.kind, playerIds: m.roomPlayerIds, tribeId: m.tribeId }, uid, {
       nameOf,
       tribeName,
       hostName: host.name,
@@ -227,7 +229,9 @@ function RoomRow({
     <li>
       <Link
         href={`/season/${seasonId}/chats/${encodeURIComponent(member.roomId)}`}
-        className="flex items-center gap-3 rounded-xl border border-edge bg-night-2 px-4 py-3 transition hover:border-gold"
+        className={`flex items-center gap-3 rounded-xl border bg-night-2 px-4 transition hover:border-gold ${
+          member.kind === "tribe" && member.status === "open" ? "border-gold py-5" : "border-edge py-3"
+        }`}
       >
         <span className="min-w-0 flex-1">
           <span className={`block truncate text-lg ${unread ? "font-semibold text-sand" : "text-sand"}`}>{title}</span>
@@ -281,7 +285,7 @@ function StartChat({
     <section className="mt-5 rounded-2xl border border-gold bg-night-2 p-4">
       <h2 className="text-2xl text-gold">Who with?</h2>
       <p className="mt-1 text-sm text-mute">
-        One person makes a private chat. Two or more makes an alliance group. Nobody else can see either.
+        To talk to your whole tribe, go back and tap Everyone. One person here makes a private chat. Two or more makes an alliance group. Nobody else can see either.
       </p>
       <ul className="mt-3 space-y-1">
         {others.map((p) => (

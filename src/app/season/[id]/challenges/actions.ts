@@ -7,10 +7,16 @@
 import { nowMs, type Player, type Season } from "@/modules/game-core";
 import {
   captionsFor,
+  entriesInside,
   everybodyIn,
+  fenceFor,
   getChallenge,
   groupStage,
   groupTodo,
+  groundsFor,
+  huntColour,
+  insideFence,
+  isFenced,
   isPastDeadline,
   ladderFor,
   quizFor,
@@ -22,6 +28,7 @@ import {
   scoredTogether,
   takenQuestions,
   type BunkerCheck,
+  type BunkerGround,
   type CaptionShown,
   type ChallengeInstance,
   type Entry,
@@ -31,9 +38,11 @@ import {
 } from "@/modules/challenge-engine";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { isInSeason } from "@/lib/firebase/councils-server";
+import type { Firestore } from "firebase-admin/firestore";
 import { paths } from "@/lib/firebase/collections";
 import {
   enterFor,
+  entryPhotoFor,
   instanceEntries,
   openDueChallenges,
   seasonInstances,
@@ -41,8 +50,8 @@ import {
 } from "@/lib/firebase/challenges-server";
 import { askChecksFor } from "@/lib/firebase/bunker-server";
 import { farReveal, forgetPlaces, myFar, type FarReveal, type MyFar } from "@/lib/firebase/far-server";
-import { challengeNews } from "@/lib/firebase/week-server";
-import { wonNews, type WeekNews, type WonNews } from "@/modules/host";
+import { challengeNews, playingForWhat } from "@/lib/firebase/week-server";
+import { wonNews, type PlayingFor, type WeekNews, type WonNews } from "@/modules/host";
 
 const NOT_RUNNING = "Challenges are not running on this build yet.";
 
@@ -129,6 +138,8 @@ export interface LadderLine {
   value: number | null;
   /** How long they took, for a challenge where that splits a tie. */
   tookMs?: number;
+  /** The Long Word: the word they found. */
+  word?: string;
   state: "scored" | "did-not-submit" | "voided";
   mine: boolean;
   /** Whether you can send this one to the bunker, and why not when you cannot. */
@@ -149,6 +160,18 @@ export interface ChallengeBoard {
   news?: WeekNews;
   /** You won it, or it made you safe. Only ever sent to the winner's own phone. */
   won?: WonNews;
+  /** Played inside each tribe, so everything here is your own tribe's and nobody else's. */
+  inside?: { tribe: string };
+  /** They won the go at the secret puzzle. Only ever sent to them. */
+  puzzle?: boolean;
+  /** What winning this one gets you, before you play it. */
+  playingFor?: PlayingFor;
+  /** Who has had their go and who hasn't, while it is open. Never how they went. */
+  field?: { done: string[]; waiting: string[] };
+  /** What can be said against an entry in this challenge. None where the app kept the score. */
+  grounds?: BunkerGround[];
+  /** Entries here have a photo to look at, and this is the colour that was asked for. */
+  photos?: { colour: string; swatch: string };
   /** Your ladder is Exile Island's. */
   exile?: boolean;
   /** Who did best on the other ladder of the same challenge. */
@@ -228,16 +251,18 @@ export async function loadChallengeBoard(
     who.db.collection(paths.players(seasonId)).get(),
   ]);
   if (!instanceSnap.exists) return { ok: false, message: "That challenge has not opened." };
-  const instance = instanceSnap.data() as ChallengeInstance;
+  const whole = instanceSnap.data() as ChallengeInstance;
+  // Inside a fence, from here on the other tribe was never in it.
+  const instance = fenceFor(whole, who.uid);
   const challenge = getChallenge(instance.challengeId);
   if (!challenge) return { ok: false, message: "That challenge has not opened." };
   const players = playerSnap.docs.map((d) => d.data() as Player);
   const nameOf = (id: string) => players.find((p) => p.id === id)?.displayName ?? "A player";
   const duel = instance.kind === "return-duel";
-  const side = ladderFor(instance, who.uid);
-  if (duel && side === null) return { ok: false, message: "That challenge has not opened." };
+  const ladderSide = ladderFor(instance, who.uid);
+  if (duel && ladderSide === null) return { ok: false, message: "That challenge has not opened." };
   // Two ladders off one challenge. Anybody on neither is shown the main game's.
-  const exile = side === "exile";
+  const exile = ladderSide === "exile";
   const mainIds = duel ? [] : instance.eligiblePlayerIds;
   const exileIds = duel ? instance.eligiblePlayerIds : (instance.exilePlayerIds ?? []);
   const week = (seasonSnap.data() as Season).plan.periods.find((p) => p.index === instance.periodIndex)?.label;
@@ -245,15 +270,22 @@ export async function loadChallengeBoard(
   const nowIso = new Date(now).toISOString();
   const pastDeadline = isPastDeadline(instance, nowIso);
   const together = scoredTogether(challenge.format) ? challenge.format : null;
-  const raw = await instanceEntries(who.db, seasonId, instanceId);
+  const raw = entriesInside(whole, await instanceEntries(who.db, seasonId, instanceId), who.uid);
   // A group challenge's scores only exist once the deadline has gone.
   const entries = together && pastDeadline ? scoreTogether(raw, challenge, instance) : raw;
   const found = entries.find((e) => e.playerId === who.uid);
   // A caption vote is kept against the writer's name, so the answer never goes back to the phone.
   const mine = found && { ...found, answer: undefined };
+  const season = { ...(seasonSnap.data() as Season), id: seasonId };
+  const fenced = isFenced(whole);
+  const side = insideFence(whole, who.uid);
+  const had = new Set(entries.map((e) => e.playerId));
+  const colour =
+    challenge.format === "photo-brief" ? huntColour(instance.seed ?? instance.id, instance.twistId) : undefined;
   const base = {
     ok: true,
-    instance,
+    // Which tribe everybody is in is nobody's business but the server's.
+    instance: { ...instance, tribeOf: undefined },
     week,
     playerName: nameOf(who.uid),
     mine,
@@ -265,7 +297,15 @@ export async function loadChallengeBoard(
   // is also when an entry can go to the bunker: the week's politics start there.
   const farPhoto = challenge.format === "far-photo";
   if (!pastDeadline) {
-    return farPhoto ? { ...base, far: await myFar(who.db, who.uid, seasonId, instanceId) } : base;
+    const open = {
+      ...base,
+      playingFor: (await playingForWhat(who.db, season, whole, who.uid, now)) ?? undefined,
+      field: {
+        done: side.filter((id) => had.has(id)).map(nameOf),
+        waiting: side.filter((id) => !had.has(id)).map(nameOf),
+      },
+    };
+    return farPhoto ? { ...open, far: await myFar(who.db, who.uid, seasonId, instanceId) } : open;
   }
   // The clock does this too. Whoever looks first does it if the clock hasn't got there.
   if (farPhoto) await forgetPlaces(who.db, now);
@@ -283,12 +323,14 @@ export async function loadChallengeBoard(
     ).standings;
   // Level players share the points on Exile Island, so they share the place too.
   const standings = exile ? rank(exileIds, !duel) : rank(mainIds, false);
-  const best = (exile ? rank(mainIds, false) : rank(exileIds, true)).find((s) => s.state === "scored");
+  // Nobody looks over the fence, Exile Island included.
+  const best = fenced ? undefined : (exile ? rank(mainIds, false) : rank(exileIds, true)).find((s) => s.state === "scored");
   // The bunker is for the main game's ladder. Exile Island keeps its own.
   const mainEntries = exile ? [] : entries.filter((e) => mainIds.includes(e.playerId));
-  const { checks, allowance } = await askChecksFor(who.db, who.uid, seasonId, mainEntries, instance, now);
-  const decided = await challengeNews(who.db, { ...(seasonSnap.data() as Season), id: seasonId }, instance, now);
-  const news = decided?.news;
+  const { checks, allowance } = await askChecksFor(who.db, who.uid, seasonId, mainEntries, whole, now);
+  const decided = await challengeNews(who.db, season, whole, now);
+  const news = decided?.news(who.uid);
+  const inside = exile ? undefined : decided?.inside(who.uid);
   const myLine = standings.find((s) => s.playerId === who.uid);
   const safe = exile ? null : (decided?.safe(who.uid) ?? null);
   // Who won a duel is kept back until after council, so nothing here gives it away.
@@ -298,12 +340,17 @@ export async function loadChallengeBoard(
         challenge: challenge.name,
         top: myLine?.rank === 1 && myLine.state === "scored" && (!found?.partial || safe === "self"),
         safe,
+        inside,
       });
   return {
     ...base,
+    inside: fenced && !exile ? await myTribe(who.db, seasonId, whole.tribeOf?.[who.uid]) : undefined,
+    puzzle: inside?.puzzle || undefined,
+    grounds: groundsFor(challenge.format),
+    photos: colour && { colour: colour.name, swatch: colour.swatch },
     allowance,
     won: won ?? undefined,
-    reveal: farPhoto ? ((await farReveal(who.db, who.uid, seasonId, instance, now)) ?? undefined) : undefined,
+    reveal: farPhoto ? ((await farReveal(who.db, who.uid, seasonId, whole, now)) ?? undefined) : undefined,
     groupReveal: together ? (revealTogether(entries, challenge, instance, nameOf, who.uid) ?? undefined) : undefined,
     news: exile || !news ? undefined : news,
     otherBest: best && { playerName: nameOf(best.playerId), value: best.value },
@@ -315,6 +362,7 @@ export async function loadChallengeBoard(
         rank: s.rank,
         value: s.value,
         tookMs: challenge.format === "pattern" ? (entry?.secondary ?? undefined) : undefined,
+        word: entry?.word,
         state: s.state,
         mine: s.playerId === who.uid,
         ask: entry ? checks[entry.id] : undefined,
@@ -333,4 +381,17 @@ export async function enterSeasonChallenge(
   if ("error" in who) return { ok: false, message: who.error };
   const answer = await enterFor(who.db, who.uid, seasonId, instanceId, input, nowMs());
   return { ok: answer.ok, message: answer.message };
+}
+
+/** One entry's photo, for the ladder. Fetched one at a time, because they are big. */
+export async function loadEntryPhoto(idToken: string, seasonId: string, entryId: string): Promise<string | null> {
+  const who = await whoIsAsking(idToken, seasonId);
+  return "error" in who ? null : entryPhotoFor(who.db, who.uid, seasonId, entryId, nowMs());
+}
+
+/** The tribe a fenced ladder belongs to. Asked for by itself, so it still says so once council is over. */
+async function myTribe(db: Firestore, seasonId: string, tribeId?: string): Promise<{ tribe: string } | undefined> {
+  if (!tribeId) return undefined;
+  const name = (await db.doc(`${paths.tribes(seasonId)}/${tribeId}`).get()).data()?.name as string | undefined;
+  return name ? { tribe: name } : undefined;
 }

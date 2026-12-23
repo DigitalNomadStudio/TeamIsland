@@ -21,6 +21,7 @@ import { useUser } from "@/lib/firebase/auth";
 import { watchPlayers, watchSeason } from "@/lib/firebase/seasons";
 import { watchCouncils } from "@/lib/firebase/councils";
 import { castVote, myVote, tickCouncils } from "@/app/season/[id]/council/actions";
+import { IdolPlay } from "./IdolPlay";
 import { CountList, Face, FlameTally, HostLine, Note, OutTorch, Shell, VoteCard } from "./parts";
 
 /** How often a phone nudges the council along. */
@@ -215,6 +216,18 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
     }
   }
 
+  // Said the moment voting closes and not before, so nobody votes around it.
+  const idols = (live.idols ?? []).map((i) => (
+    <section key={i.playerId} className="mt-5 rounded-2xl border-2 border-gold bg-gold/10 p-5 text-center">
+      <h2 className="text-2xl text-gold">{i.playerId === uid ? "You" : nameOf(i.playerId)} played a hidden idol</h2>
+      <p className="mt-1 text-txt">
+        {i.votes === 0
+          ? `Nobody voted for ${i.playerId === uid ? "you" : nameOf(i.playerId)} anyway.`
+          : `${i.votes} ${i.votes === 1 ? "vote" : "votes"} against ${i.playerId === uid ? "you" : nameOf(i.playerId)} ${i.votes === 1 ? "doesn't" : "don't"} count.`}
+      </p>
+    </section>
+  ));
+
   // ---------- Settled: the torch goes out ----------
   if (c.status === "settled" && live.outcome) {
     const outIds = live.outcome.outIds;
@@ -230,6 +243,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
         </div>
         <HostLine name={meOut ? host.name : `${host.name}, to ${names}`}>{hostLines(host, "torch-out", exileClosed)[0]}</HostLine>
         <p className="mt-4 text-mute">{live.outcome.summary}</p>
+        {idols}
         <CountList tally={live.outcome.tally} outIds={outIds} tiedIds={[]} nameOf={nameOf} />
         {meOut && players.find((p) => p.id === uid)?.status === "exile" ? (
           <p className="mt-6">
@@ -260,6 +274,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
         ) : (
           <Note>Voting is closed. The votes are read one at a time, in a random order.</Note>
         )}
+        {isRevote ? null : idols}
         <div className="mt-6 flex min-h-[170px] flex-col items-center justify-center rounded-2xl border border-edge bg-night-2 p-6 text-center">
           {current ? (
             <VoteCard key={current.index} index={current.index} total={live.reveal.total} name={nameOf(current.candidateId)} />
@@ -290,6 +305,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
       <div className="mt-6">
         <Note>The count is level. Everybody not tied votes again, and only the tied can be named.</Note>
       </div>
+      {idols}
     </>
   ) : (
     <HostLine name={host.name}>{hostLines(host, "council-open")[0]}</HostLine>
@@ -344,6 +360,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
             Change my vote
           </button>
         </div>
+        {isRevote ? null : <IdolPlay user={user} seasonId={seasonId} councilId={c.id} />}
         {closes}
         <p className="mt-2 text-sm text-mute">Keep this open. The votes are read here the moment it closes.</p>
       </Shell>
@@ -355,6 +372,7 @@ export function LiveCouncilScreen({ seasonId }: { seasonId: string }) {
     <Shell step={step} title={isRevote ? "Vote again" : "Tribal council"}>
       {opening}
       {closes}
+      {isRevote ? null : <IdolPlay user={user} seasonId={seasonId} councilId={c.id} />}
       <p className="mt-6 text-sm text-mute">Tap the player you want to vote out.</p>
       <ul className="mt-3 grid grid-cols-2 gap-3">
         {names.map((id) => {

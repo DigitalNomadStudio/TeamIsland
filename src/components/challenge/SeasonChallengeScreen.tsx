@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import type { User } from "firebase/auth";
 import { BUNKER_GROUNDS, getChallenge, ladderFor, type BunkerGround } from "@/modules/challenge-engine";
 import { useUser } from "@/lib/firebase/auth";
 import {
@@ -26,6 +27,9 @@ import { FarPhoto } from "./far/FarPhoto";
 import { FarReveal } from "./far/FarReveal";
 import { useFarPlay } from "./far/useFarPlay";
 import { kindWords } from "./kindWords";
+import { EntryPhoto } from "./EntryPhoto";
+import { KindBadge, whoAgainst } from "./KindBadge";
+import { useChallengeBeat } from "./useChallengeBeat";
 import { WinnerFuss } from "./WinnerFuss";
 import { ChallengePlay, describeValue, type SurfaceResult } from "./ChallengePlay";
 
@@ -63,6 +67,23 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
 
   const far = useFarPlay({ user, seasonId, instanceId, board, setBoard, reload: load });
 
+  const canPlay =
+    !!board?.instance &&
+    !!user &&
+    !board.pastDeadline &&
+    ladderFor(board.instance, user.uid) !== null &&
+    (board.group ? board.group.todo !== null : !board.mine || getChallenge(board.instance.challengeId)?.format === "far-photo");
+  useChallengeBeat({
+    user,
+    seasonId,
+    instanceId,
+    on: board?.ok === true && !board.pastDeadline,
+    playing: canPlay,
+    shownIn: board?.field?.done.length ?? 0,
+    inPartOne: board?.group?.stage === "one",
+    reload: load,
+  });
+
   if (!configured) return <ChatShell step="Challenge" title="No database behind this build">{null}</ChatShell>;
   if (loading || (user && board === null && !problem)) {
     return <ChatShell step="Challenge" title="One moment">{null}</ChatShell>;
@@ -82,10 +103,10 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   const step = `${board.week ?? ""} · ${kindWords(instance.kind, instance.scope === "per-tribe")}`;
   // Faraway Friends stays open after a photo lands, because a longer one can still beat it.
   const farPhoto = challenge.format === "far-photo";
+  const who = whoAgainst(instance.kind, instance.scope === "per-tribe" && board.exile !== true);
+  const badge = <KindBadge who={who} />;
   const overseer = farPhoto && challenge.audience === "juniors" ? <FarOverseer seasonId={seasonId} instanceId={instanceId} /> : null;
   const group = board.group;
-  const canPlay =
-    (group ? group.todo !== null : !board.mine || farPhoto) && !board.pastDeadline && ladderFor(instance, user.uid) !== null;
   const duel = instance.kind === "return-duel";
   // Nothing on Exile Island's ladder goes to the bunker, so nothing here says it does.
   const exile = board.exile === true;
@@ -109,7 +130,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
         <ChallengePlay
           key={group?.todo ?? "go"}
           challenge={challenge}
-          live={{ instance, step, playerName: board.playerName ?? "You", playerId: user.uid, onSubmit: submit, far, group }}
+          live={{ instance, step, playerName: board.playerName ?? "You", playerId: user.uid, onSubmit: submit, far, group, playingFor: board.playingFor, who }}
         />
         {overseer}
       </>
@@ -118,7 +139,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
 
   if (board.reveal && !revealed) {
     return (
-      <ChatShell step={step} title={challenge.name}>
+      <ChatShell step={step} badge={badge} title={challenge.name}>
         <FarReveal
           reveal={board.reveal}
           picture={(line) => (
@@ -144,7 +165,7 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
   const teamWide = ladder.map((l) => l.ask).find((a) => a && !a.ok && TEAM_WIDE.includes(a.reason ?? ""));
 
   return (
-    <ChatShell step={step} title={challenge.name}>
+    <ChatShell step={step} badge={badge} title={challenge.name}>
       {board.mine ? (
         <div className="rounded-2xl border border-leaf/50 bg-leaf/10 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-leaf uppercase">Your entry is in</p>
@@ -152,6 +173,10 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
             Stamped {board.mine.stamp.date} at {board.mine.stamp.time}.
             {board.mine.status === "struck" ? " The bunker struck it, so it does not count." : ""}
           </p>
+          {board.mine.word ? <p className="mt-3 font-display text-4xl text-sand">{board.mine.word}</p> : null}
+          {!board.pastDeadline && challenge.format === "photo-brief" ? (
+            <EntryPhoto user={user} seasonId={seasonId} entryId={board.mine.id} alt="The photo you sent in" />
+          ) : null}
           {!board.pastDeadline && group?.stage === "one" && instance.partTwoAt ? (
             <p className="mt-2 text-sm text-mute">
               Part two opens halfway to the deadline. Come back here then: there is more to do.
@@ -171,9 +196,36 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
         </p>
       )}
 
-      {board.won ? <WinnerFuss won={board.won} /> : null}
+      {!board.pastDeadline && board.field && !duel ? (
+        <section className="mt-5 rounded-2xl border border-gold/50 bg-night-2 p-5" aria-live="polite">
+          <h2 className="text-2xl text-gold">
+            {board.field.waiting.length > 0 ? "Waiting for everybody else" : "Everybody is in"}
+          </h2>
+          <p className="mt-1 text-sm text-mute">
+            {board.field.waiting.length > 0
+              ? `${board.field.done.length} of ${board.field.done.length + board.field.waiting.length} are in. This moves to the results by itself.`
+              : "This moves to the results by itself when it closes."}
+          </p>
+          {board.field.waiting.length > 0 ? (
+            <p className="mt-3 text-txt">
+              <span className="text-mute">Still to go: </span>
+              {board.field.waiting.join(", ")}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
-      {board.news ? (
+      {board.won ? <WinnerFuss won={board.won} /> : null}
+      {board.puzzle ? (
+        <Link
+          href={`/season/${seasonId}/idol`}
+          className="mt-4 block rounded-full bg-fire py-4 text-center font-semibold text-night"
+        >
+          Open the secret puzzle
+        </Link>
+      ) : null}
+
+      {board.news && !(board.inside && board.won) ? (
         <section className="mt-5 rounded-2xl border border-gold bg-gold/10 p-5">
           <h2 className="text-2xl text-gold">{board.news.headline}</h2>
           <p className="mt-2 text-txt">{board.news.body}</p>
@@ -197,15 +249,24 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
       {ladder.length > 0 ? (
         <section className="mt-5 rounded-2xl border border-edge bg-night-2 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-            {duel ? "The duel" : exile ? "Exile Island's ladder" : "The ladder"}
+            {duel ? "The duel" : exile ? "Exile Island's ladder" : board.inside ? `Inside ${board.inside.tribe}` : "The ladder"}
           </p>
+          {board.photos ? (
+            <p className="mt-3 flex items-center gap-3 text-txt">
+              <span aria-hidden className="size-8 shrink-0 rounded-lg border border-edge" style={{ backgroundColor: board.photos.swatch }} />
+              <span>
+                The colour was <strong className="text-sand">{board.photos.colour}</strong>
+                {instance.twist ? `. ${instance.twist}` : "."}
+              </span>
+            </p>
+          ) : null}
           {board.otherBest ? (
             <p className="mt-2 text-sm text-mute">
               Best {exile ? "in the main game" : "on Exile Island"}: {board.otherBest.playerName},{" "}
               {describeValue(challenge.scoring, board.otherBest.value, challenge.format)}.
             </p>
           ) : null}
-          {board.allowance && !exile ? (
+          {board.allowance && !exile && board.grounds?.length ? (
             <p className="mt-2 text-sm text-mute">
               Your team has {board.allowance.left} of {board.allowance.total} bunker requests left this season.
               One that is upheld comes back.
@@ -219,6 +280,8 @@ export function SeasonChallengeScreen({ seasonId, instanceId }: { seasonId: stri
                 line={line}
                 scoring={challenge.scoring}
                 format={challenge.format}
+                grounds={board.grounds ?? []}
+                photoFor={board.photos ? user : undefined}
                 seasonId={seasonId}
                 onAsked={load}
               />
@@ -250,10 +313,15 @@ function LadderRow({
   line,
   scoring,
   format,
+  grounds,
+  photoFor,
   seasonId,
   onAsked,
 }: {
   line: LadderLine;
+  grounds: BunkerGround[];
+  /** Show the photo under the name, signed in as this person. */
+  photoFor?: User;
   scoring: Parameters<typeof describeValue>[0];
   format: Parameters<typeof describeValue>[2];
   seasonId: string;
@@ -273,25 +341,31 @@ function LadderRow({
         <span>
           <span className="mr-3 text-mute tabular-nums">{line.rank}</span>
           {line.mine ? "You" : line.playerName}
+          {line.word ? <strong className="ml-3 tracking-wide text-sand">{line.word}</strong> : null}
         </span>
         <span className="flex items-center gap-3">
           <span className="text-mute tabular-nums">{value}</span>
-          {line.ask?.ok && !asking ? (
-            <button
-              type="button"
-              onClick={() => setAsking(true)}
-              className="rounded-full border border-fire px-3 py-1 text-xs text-fire"
-            >
-              Bunker
-            </button>
-          ) : null}
         </span>
       </div>
+      {photoFor && line.entryId ? (
+        <EntryPhoto user={photoFor} seasonId={seasonId} entryId={line.entryId} alt={`${line.mine ? "Your" : `${line.playerName}'s`} photo`} />
+      ) : null}
+      {line.ask?.ok && !asking ? (
+        <button
+          type="button"
+          onClick={() => setAsking(true)}
+          className="mt-2 rounded-full border border-fire px-4 py-1.5 text-xs text-fire"
+        >
+          {format === "word-grid" ? "Dispute this word" : "Send to the bunker"}
+        </button>
+      ) : null}
       {asking && line.entryId ? (
         <AskForm
           seasonId={seasonId}
           entryId={line.entryId}
           playerName={line.playerName}
+          word={line.word}
+          grounds={grounds}
           onCancel={() => setAsking(false)}
           onAsked={onAsked}
         />
@@ -304,9 +378,13 @@ function AskForm({
   seasonId,
   entryId,
   playerName,
+  word,
+  grounds,
   onCancel,
   onAsked,
 }: {
+  word?: string;
+  grounds: BunkerGround[];
   seasonId: string;
   entryId: string;
   playerName: string;
@@ -314,7 +392,7 @@ function AskForm({
   onAsked: () => Promise<void>;
 }) {
   const { user } = useUser();
-  const [ground, setGround] = useState<BunkerGround | null>(null);
+  const [ground, setGround] = useState<BunkerGround | null>(grounds.length === 1 ? grounds[0] : null);
   const [words, setWords] = useState("");
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<{ ok: boolean; message: string } | null>(null);
@@ -350,10 +428,12 @@ function AskForm({
 
   return (
     <div className="mt-3 rounded-xl border border-edge bg-night p-4">
-      <p className="text-sand">Send {playerName}&apos;s entry to the bunker</p>
-      <p className="mt-1 text-xs text-mute">Which rule does it break?</p>
-      <ul className="mt-3 space-y-2">
-        {(Object.keys(BUNKER_GROUNDS) as BunkerGround[]).map((g) => (
+      <p className="text-lg text-sand">
+        {word ? `Do you dispute ${word}? If so, send it to the bunker.` : `Send ${playerName}'s entry to the bunker`}
+      </p>
+      <p className="mt-1 text-xs text-mute">{grounds.length === 1 ? BUNKER_GROUNDS[grounds[0]].rule : "What's wrong with it?"}</p>
+      <ul className={grounds.length === 1 ? "hidden" : "mt-3 space-y-2"}>
+        {grounds.map((g) => (
           <li key={g}>
             <label className="flex items-start gap-3 text-sm text-txt">
               <input

@@ -26,7 +26,10 @@ import {
   castPanelVote,
   checkAsk,
   getChallenge,
+  groundsFor,
   hostCallFor,
+  insideFence,
+  isFenced,
   ladderFor,
   panelIsOpen,
   panelMembers,
@@ -131,6 +134,9 @@ export async function askFor(
     if (ladderFor(instance, entry.playerId) === "exile") {
       return { ok: false, message: "Exile Island keeps its own ladder. The bunker is for the main game." };
     }
+    if (!groundsFor(getChallenge(instance.challengeId)?.format).includes(ground)) {
+      return { ok: false, message: "That isn't something you can question in this challenge." };
+    }
     const { request, check } = askBunker({
       id: ref.id,
       seasonId,
@@ -144,6 +150,7 @@ export async function askFor(
       merged: season.merged,
       existing: teamCases(cases, me?.tribeId, season.merged),
       closesAt: bunkerClosesAt(season.plan.periods, instance.periodIndex),
+      insideTribe: isFenced(instance),
     });
     if (!request) return check;
     tx.set(ref, request);
@@ -202,6 +209,7 @@ export async function backFor(
       existing: teamCases(cases, asked.tribeId, season.merged),
       backedAt: at,
       closesAt: bunkerClosesAt(season.plan.periods, instance.periodIndex),
+      insideTribe: isFenced(instance),
     });
     if (!request) return { check };
 
@@ -338,7 +346,11 @@ async function announce(
     duty === "bunker-verdict" ? { verdictLine: said.line } : { firstCallLine: said.line },
     { merge: true },
   );
-  await postHostLine(db, sender, season, { body, subject: "The bunker", buzz: duty === "bunker-verdict" }, nowMs);
+  // About a challenge played inside one tribe, only that tribe hears it.
+  const entry = (await entryDoc(db, season.id, request.entryId).get()).data() as Entry | undefined;
+  const instance = entry && ((await instanceDoc(db, season.id, entry.instanceId).get()).data() as ChallengeInstance);
+  const tribeId = instance && isFenced(instance) ? instance.tribeOf?.[entry.playerId] : undefined;
+  await postHostLine(db, sender, season, { body, subject: "The bunker", tribeId, buzz: duty === "bunker-verdict" }, nowMs);
 }
 
 // ---------------------------------------------------------------------------
@@ -431,6 +443,9 @@ export async function bunkerBoardFor(
     const instanceSnap = await instanceDoc(db, seasonId, entry.instanceId).get();
     const instance = instanceSnap.data() as ChallengeInstance | undefined;
     const challenge = instance ? getChallenge(instance.challengeId) : undefined;
+    // The panel sees everything. Somebody still playing sees nothing over the fence.
+    const inside = instance !== undefined && isFenced(instance);
+    if (inside && !panel.includes(uid) && !insideFence(instance, uid).includes(entry.playerId)) continue;
     const period = season.plan.periods.find((p) => p.index === c.period);
     const role = me
       ? caseRole(c, entry, me, panel)
@@ -448,6 +463,7 @@ export async function bunkerBoardFor(
             existing: teamCases(cases, c.tribeId, season.merged),
             backedAt: iso(nowMs),
             closesAt,
+            insideTribe: inside,
           }).check
         : undefined;
     const ground = BUNKER_GROUNDS[c.ground ?? "stamp"];
@@ -460,7 +476,7 @@ export async function bunkerBoardFor(
       ruleLabel: ground.label,
       rule: ground.rule,
       grounds: c.grounds,
-      raisedBy: c.tribeId ? (tribeNames.get(c.tribeId) ?? "The other tribe") : "Two players",
+      raisedBy: inside ? `Somebody in ${tribeNames.get(c.tribeId ?? "") ?? "their own tribe"}` : c.tribeId ? (tribeNames.get(c.tribeId) ?? "The other tribe") : "Two players",
       askedByName: role !== "raising" ? undefined : c.raisedById === uid ? "you" : nameOf(c.raisedById),
       entry: {
         playerName: nameOf(entry.playerId),
@@ -521,6 +537,8 @@ export async function askChecksFor(
   if (!me) return { checks: {} };
   const existing = teamCases(cases, me.tribeId, season.merged);
   const checks: Record<string, BunkerCheck> = {};
+  // Nothing to argue about where the app kept the score.
+  if (groundsFor(getChallenge(instance.challengeId)?.format).length === 0) return { checks };
   for (const entry of entries) {
     checks[entry.id] = checkAsk({
       id: "preview",
@@ -535,6 +553,7 @@ export async function askChecksFor(
       merged: season.merged,
       existing,
       closesAt: bunkerClosesAt(season.plan.periods, instance.periodIndex),
+      insideTribe: isFenced(instance),
     });
   }
   return { checks, allowance: bunkerAllowance(existing) };

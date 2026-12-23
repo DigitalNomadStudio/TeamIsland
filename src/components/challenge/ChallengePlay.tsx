@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { todayISO } from "@/modules/game-core";
 import {
   PAIRS_MISS_MS,
   boardSeed,
@@ -49,7 +50,7 @@ import {
   type Entry,
 } from "@/modules/challenge-engine";
 import type { GroupView } from "@/app/season/[id]/challenges/actions";
-import { wonNews } from "@/modules/host";
+import { wonNews, type PlayingFor } from "@/modules/host";
 import { Goes } from "./Goes";
 import { WinnerFuss } from "./WinnerFuss";
 import { ChallengeShell } from "./ChallengeShell";
@@ -76,7 +77,9 @@ import { FarLink, type FarPlay } from "./far/FarLink";
 import { ChaseTheCrab } from "./surfaces/ChaseTheCrab";
 import { BreakTheCode } from "./surfaces/BreakTheCode";
 import { Pairs } from "./surfaces/Pairs";
+import { CameraPractice } from "./surfaces/CameraPractice";
 import { PhotoBrief } from "./surfaces/PhotoBrief";
+import type { WhoAgainst } from "./KindBadge";
 import { OneNumber } from "./surfaces/OneNumber";
 import { PickTarget } from "./surfaces/PickTarget";
 import { SteadyHands } from "./surfaces/SteadyHands";
@@ -96,8 +99,16 @@ export interface SurfaceResult {
   rivals?: Record<string, number>;
   /** The stamped picture, small, for a challenge that needs the camera. */
   photo?: string;
+  /** The Long Word: the word itself. */
+  word?: string;
   /** A challenge scored on everybody's answers sends what you put, and the score comes at the deadline. */
   answer?: Record<string, unknown>;
+}
+
+/** The date and time on the photo, by the player's own clock and not the world's. */
+function stampAt(iso: string, playerName: string) {
+  const at = new Date(iso);
+  return { date: todayISO(at), time: at.toTimeString().slice(0, 5), playerName };
 }
 
 /**
@@ -118,6 +129,9 @@ export interface LivePlay {
   far?: FarPlay;
   /** A challenge scored on everybody's answers: what the server says this player can see and do. */
   group?: GroupView;
+  /** What winning this one gets you. */
+  playingFor?: PlayingFor;
+  who?: WhoAgainst;
 }
 
 /** Standing in for live reads from the other phones. */
@@ -150,7 +164,7 @@ const hoursFrom = (opensAt: string, hours: number) => ({
   deadlineAt: new Date(Date.parse(opensAt) + hours * 3_600_000).toISOString(),
 });
 
-type Stage = "drop" | "playing" | "done";
+type Stage = "drop" | "camera" | "playing" | "done";
 
 /**
  * Moves a player through one challenge: the drop, the surface, the stamp.
@@ -264,6 +278,20 @@ export function ChallengePlay({
     setStage("done");
   }
 
+  if (stage === "camera") {
+    return (
+      <ChallengeShell name={challenge.name} step={step} who={live?.who}>
+        <CameraPractice
+          stamp={stampAt(takenAt, live?.playerName ?? "You")}
+          onReady={() => {
+            setStage("drop");
+            window.scrollTo(0, 0);
+          }}
+        />
+      </ChallengeShell>
+    );
+  }
+
   if (stage === "drop") {
     // Faraway Friends shows itself on the next screen, going round by itself.
     const nextScreenExplains = challenge.format === "far-photo";
@@ -281,7 +309,14 @@ export function ChallengePlay({
         twistName={challenge.twistName}
         deadlineAt={instance.deadlineAt}
         step={step}
+        who={live?.who}
       >
+        {live?.playingFor ? (
+          <section className="mb-4 rounded-2xl border-2 border-gold bg-gold/10 p-5">
+            <h2 className="text-2xl leading-tight text-balance text-gold">{live.playingFor.heading}</h2>
+            <p className="mt-2 text-txt">{live.playingFor.body}</p>
+          </section>
+        ) : null}
         <div className="rounded-2xl border border-edge bg-night-2 p-5">
           <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">From the host</p>
           <p className="mt-2 text-xl leading-snug text-txt">{challenge.copy.drop}</p>
@@ -293,6 +328,19 @@ export function ChallengePlay({
           </p>
         ) : null}
         {nextScreenExplains ? null : <ShowMe id={challenge.id} />}
+        {challenge.format === "photo-brief" ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (live) setStartedAt(new Date().toISOString());
+              setStage("camera");
+              window.scrollTo(0, 0);
+            }}
+            className="mt-3 w-full rounded-full border border-edge py-3 text-txt"
+          >
+            Test your camera first
+          </button>
+        ) : null}
         <button type="button" onClick={begin} className="mt-4 w-full rounded-full bg-fire py-4 font-semibold text-night">
           Start
         </button>
@@ -326,6 +374,7 @@ export function ChallengePlay({
         twistName={challenge.twistName}
         deadlineAt={instance.deadlineAt}
         step={step}
+        who={live?.who}
       >
         <Goes
           count={goesFor(challenge)}
@@ -343,11 +392,7 @@ export function ChallengePlay({
               far={live?.far}
               group={live?.group}
               playerId={live?.playerId ?? ME}
-              stamp={{
-                date: takenAt.slice(0, 10),
-                time: takenAt.slice(11, 16),
-                playerName: live?.playerName ?? "You",
-              }}
+              stamp={stampAt(takenAt, live?.playerName ?? "You")}
               onDone={onDone}
             />
           )}

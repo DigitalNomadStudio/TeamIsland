@@ -18,6 +18,7 @@ import {
   quizFor,
   roomList,
   seededOrder,
+  shortestWord,
   takenQuestions,
   type Challenge,
   type ChallengeInstance,
@@ -25,6 +26,8 @@ import {
 } from "@/modules/challenge-engine";
 import type { LiveCouncil } from "@/modules/voting";
 import { ANSWERS, CAPTIONS, isComputer } from "./people";
+import { WRONG_COLOUR_PERCENT } from "./pictures";
+import { computerWord } from "./words";
 
 /** A whole number between two ends, always the same one for the same seed. */
 const between = (seed: string, low: number, high: number) => pretendScores(seed, ["n"], low, high).n;
@@ -33,7 +36,20 @@ export interface ComputerGo {
   score: number;
   secondary?: number;
   answer?: unknown;
+  word?: string;
 }
+
+/** Whether a computer player beats the secret puzzle when it wins the go at it. */
+export const beatsThePuzzle = (seasonId: string, period: number, me: string) =>
+  between(`${seasonId}:idol:${period}:${me}`, 1, 100) <= 55;
+
+/** Whether one with a hidden idol plays it tonight. */
+export const playsItsIdol = (seasonId: string, councilId: string, me: string) =>
+  between(`${seasonId}:play:${councilId}:${me}`, 1, 100) <= 50;
+
+/** Whether its photo is the wrong colour, for somebody to notice. */
+export const wrongColour = (instance: Pick<ChallengeInstance, "id" | "seed">, me: string) =>
+  between(`${instance.id}:${instance.seed ?? ""}:${me}:wrong`, 1, 100) <= WRONG_COLOUR_PERCENT;
 
 /** Computer players who come back with no photo in Faraway Friends: it needs a real friend, and not everybody finds one. */
 const NO_FRIEND_PERCENT = 30;
@@ -75,8 +91,10 @@ export function soloGo(challenge: Pick<Challenge, "format" | "scoring">, instanc
       return { score: n("score", 14_000, 70_000) };
     case "cipher":
       return { score: n("score", 1, 7), secondary: n("time", 60_000, 300_000) };
-    case "word-grid":
-      return { score: n("score", 4, 8) };
+    case "word-grid": {
+      const word = computerWord(instance.seed ?? instance.id, shortestWord(instance.twistId), me);
+      return word ? { score: word.length, word } : null;
+    }
     case "photo-brief":
       return { score: n("score", 60_000, 540_000), secondary: 0 };
     case "pattern":

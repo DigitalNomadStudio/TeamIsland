@@ -32,6 +32,7 @@ export function SignInPanel({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<Mode>("choose");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -127,16 +128,37 @@ export function SignInPanel({ onDone }: { onDone: () => void }) {
               onChange={(e) => setEmail(e.target.value)}
             />
           </label>
-          <label className="block">
-            <Label>Password</Label>
-            <input
-              className={inputClass}
-              type="password"
-              autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
+          <div>
+            <label htmlFor="password" className="block">
+              <Label>Password</Label>
+            </label>
+            <div className="relative">
+              <input
+                id="password"
+                className={`${inputClass} pr-12`}
+                type={showPassword ? "text" : "password"}
+                autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide the password" : "Show the password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-mute hover:text-sand"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {showPassword ? <path d="M4 4l16 16" /> : null}
+                </svg>
+              </button>
+            </div>
+          </div>
 
           <button
             type="button"

@@ -6,7 +6,8 @@ import { CameraView, takePicture, useCamera, type PhotoStamp } from "./camera";
 /**
  * A go with the camera before any clock starts. Les's call, 17 December 2026: the first
  * time a phone asks about the camera shouldn't be with ten minutes ticking away. The
- * practice picture is never sent or kept.
+ * practice picture is never sent or kept. Behind a button of its own since 23 December:
+ * coming up by itself after Start, it was taken for the challenge.
  */
 export function CameraPractice({ stamp, onReady }: { stamp: PhotoStamp; onReady: () => void }) {
   const { videoRef, live, error, start, stop } = useCamera();
@@ -29,7 +30,7 @@ export function CameraPractice({ stamp, onReady }: { stamp: PhotoStamp; onReady:
           <p className="mt-2 text-txt">See the stamp at the bottom? It goes on every photo by itself. This one was only practice, so it&apos;s gone.</p>
         </div>
         <button type="button" onClick={onReady} className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night">
-          I&apos;m ready
+          Done
         </button>
       </div>
     );
@@ -37,9 +38,9 @@ export function CameraPractice({ stamp, onReady }: { stamp: PhotoStamp; onReady:
 
   return (
     <div>
-      <h2 className="text-2xl text-gold">First, try your camera</h2>
+      <h2 className="text-2xl text-gold">Test your camera</h2>
       <p className="mt-1 mb-4 text-txt">
-        No clock yet. You have to take your photo in here. A photo that&apos;s already on your phone can&apos;t be used.
+        This is only a test. Nothing you take here is sent or kept, and no clock is running.
       </p>
       <CameraView videoRef={videoRef} live={live} stamp={stamp} note="Practice">
         {error ? (
@@ -69,7 +70,7 @@ export function CameraPractice({ stamp, onReady }: { stamp: PhotoStamp; onReady:
       </button>
       {live ? null : (
         <button type="button" onClick={onReady} className="mt-3 w-full rounded-full border border-edge py-3 text-txt">
-          Skip this, I&apos;ve done it before
+          Back
         </button>
       )}
     </div>

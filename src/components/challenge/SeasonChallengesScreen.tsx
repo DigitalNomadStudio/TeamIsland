@@ -11,6 +11,7 @@ import { ISLAND_TIME_ZONE } from "@/modules/game-core";
 import { useUser } from "@/lib/firebase/auth";
 import { listSeasonChallenges, type ChallengeListItem } from "@/app/season/[id]/challenges/actions";
 import { ChatShell } from "@/components/chat/parts";
+import { KindBadge, whoAgainst } from "./KindBadge";
 import { kindWords } from "./kindWords";
 
 function closes(iso: string): string {
@@ -90,10 +91,12 @@ export function SeasonChallengesScreen({ seasonId }: { seasonId: string }) {
                   i.open && !i.entered && i.yours ? "border-fire" : "border-edge"
                 }`}
               >
-                <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
-                  {i.week} · {kindWords(i.kind, i.perTribe)}
-                  {i.exile && i.kind !== "return-duel" ? " · on Exile Island" : ""}
-                </p>
+                <div className="flex items-center gap-3">
+                  <KindBadge who={whoAgainst(i.kind, i.perTribe && !i.exile)} />
+                  <p className="text-[0.7rem] tracking-[0.16em] text-gold uppercase">
+                    {i.week} · {i.exile ? "Exile Island" : kindWords(i.kind, i.perTribe)}
+                  </p>
+                </div>
                 <h2 className="mt-1 text-2xl text-sand">{i.name}</h2>
                 <p className="mt-2 text-sm text-mute">
                   {i.entered

@@ -85,6 +85,8 @@ describe.skipIf(!RUN)("a challenge and the bunker, end to end", () => {
     instanceId = instance.id;
     expect(instance.eligiblePlayerIds.sort()).toEqual(["ana", "bo", "cas", "zoe"]);
     expect(instance.scope).toBe("per-tribe");
+    // Whichever one was dealt, this is about photos: only some challenges can be disputed.
+    await db.doc(`${paths.challenges(SEASON)}/${instanceId}`).set({ challengeId: "A37" }, { merge: true });
   });
 
   it("takes one entry each, stamped with the server's clock", async () => {
@@ -108,13 +110,35 @@ describe.skipIf(!RUN)("a challenge and the bunker, end to end", () => {
     expect((await enterFor(db, "bo", SEASON, instanceId, { score: 6, twistMet: true }, opensAt + 3 * HOUR)).ok).toBe(true);
   });
 
+  it("only takes a reason that fits the challenge", async () => {
+    const odd = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "zoe"), "word", "", after);
+    expect(odd.ok).toBe(false);
+    await db.doc(`${paths.challenges(SEASON)}/${instanceId}`).set({ challengeId: "A02" }, { merge: true });
+    expect((await askFor(db, "ana", SEASON, entryIdFor(instanceId, "zoe"), "colour", "", after)).ok).toBe(false);
+    await db.doc(`${paths.challenges(SEASON)}/${instanceId}`).set({ challengeId: "A37" }, { merge: true });
+  });
+
+  it("stays inside the tribe when the challenge did, and the other tribe never sees it", async () => {
+    const ref = db.doc(`${paths.challenges(SEASON)}/${instanceId}`);
+    await ref.set({ kind: "quick-fire" }, { merge: true });
+    expect((await askFor(db, "ana", SEASON, entryIdFor(instanceId, "zoe"), "colour", "", after)).message).toMatch(/inside each tribe/);
+    const asked = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "bo"), "colour", "", after);
+    expect(asked.ok).toBe(true);
+    const seenBy = async (id: string) => (await bunkerBoardFor(db, id, SEASON, after)).cases.find((c) => c.id === asked.caseId);
+    expect(await seenBy("bo")).toMatchObject({ role: "answering", canBack: false });
+    expect(await seenBy("cas")).toBeUndefined();
+    expect(await seenBy("xi")).toBeDefined();
+    expect((await withdrawFor(db, "ana", SEASON, asked.caseId!)).ok).toBe(true);
+    await ref.set({ kind: "immunity" }, { merge: true });
+  });
+
   let first = "";
   it("lets one player ask and refuses their own tribe's entry", async () => {
-    const own = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "bo"), "stamp", "", after);
+    const own = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "bo"), "colour", "", after);
     expect(own.ok).toBe(false);
     expect(own.message).toMatch(/your own tribe/);
 
-    const asked = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "zoe"), "brief", "That is not what the brief asked.", after);
+    const asked = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "zoe"), "colour", "That is not pink.", after);
     expect(asked.ok).toBe(true);
     first = asked.caseId!;
     expect((await caseOf(first)).status).toBe("awaiting-backer");
@@ -156,7 +180,7 @@ describe.skipIf(!RUN)("a challenge and the bunker, end to end", () => {
   let second = "";
   it("sends the next one to the panel once three are out", async () => {
     await db.doc(paths.player(SEASON, "uma")).set(player("uma", "t2", "jury"));
-    const asked = await askFor(db, "bo", SEASON, entryIdFor(instanceId, "cas"), "brief", "", after + 2 * HOUR);
+    const asked = await askFor(db, "bo", SEASON, entryIdFor(instanceId, "cas"), "question", "", after + 2 * HOUR);
     second = asked.caseId!;
     const withdrawnByOther = await withdrawFor(db, "ana", SEASON, second);
     expect(withdrawnByOther.ok).toBe(false);
@@ -194,7 +218,7 @@ describe.skipIf(!RUN)("a challenge and the bunker, end to end", () => {
   });
 
   it("does not hear the same entry twice", async () => {
-    const again = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "zoe"), "twist", "", after + 5 * HOUR);
+    const again = await askFor(db, "ana", SEASON, entryIdFor(instanceId, "zoe"), "colour", "", after + 5 * HOUR);
     expect(again.ok).toBe(false);
     expect(again.message).toMatch(/not heard twice/);
   });

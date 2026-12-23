@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { roomId } from "@/modules/messaging";
 import type { User } from "firebase/auth";
 import {
   bandanaName,
@@ -454,6 +455,15 @@ function TribeReveal({
         </div>
       </figure>
 
+      {mine && (
+        <Link
+          href={`/season/${season.id}/chats/${encodeURIComponent(roomId(season.id, "tribe", mine.id))}`}
+          className="mt-6 block rounded-full bg-fire px-5 py-4 text-center font-display text-2xl text-night transition hover:bg-gold"
+        >
+          Meet your tribe
+        </Link>
+      )}
+
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {mine && <TribeCard tribe={mine} players={players} meId={meId} />}
         {others.map((t) => (
@@ -474,7 +484,7 @@ function TribeReveal({
 
       <p className="mt-8 text-sm">
         <Link href={`/season/${season.id}/chats`} className="text-gold underline hover:text-sand">
-          {mine ? `Meet ${mine.name} in your tribe chat` : "The chats"}
+          {mine ? "All your chats" : "The chats"}
         </Link>
       </p>
     </div>

@@ -25,10 +25,13 @@ import {
   type Season,
 } from "@/modules/game-core";
 import {
+  entriesInside,
   everybodyIn,
+  fenceFor,
   getChallenge,
   groupStage,
   groupTodo,
+  huntColour,
   isOpen,
   ladderFor,
   scoredTogether,
@@ -44,16 +47,20 @@ import {
   COMPUTER_PLAYERS,
   FINAL_WORDS,
   TEST_SEASON_PLAYERS,
+  beatsThePuzzle,
   councilVote,
   groupGo,
   isComputer,
   juryVote,
   keepApart,
+  playsItsIdol,
+  pretendPhoto,
   soloGo,
+  wrongColour,
 } from "@/modules/test-season";
 import type { getLineWriter } from "@/lib/host/writer-server";
 import { backFor, voteFor, type StoredCase } from "./bunker-server";
-import { enterFor, entryDoc, instanceEntries } from "./challenges-server";
+import { enterFor, entryDoc, instanceEntries, proofDoc } from "./challenges-server";
 import { runNextThingFor, whatIsNextFor } from "./clock-server";
 import { COLLECTIONS, paths } from "./collections";
 import { castVoteFor } from "./councils-server";
@@ -61,6 +68,7 @@ import { changeDoor } from "./door-server";
 import { exilePaths, type ExileDoc } from "./exile-docs";
 import { chooseTwistFor } from "./exile-server";
 import { castJuryVoteFor, openFinaleFor, openJuryVoteFor, readVotesNowFor, sayToJuryFor } from "./finale-server";
+import { idolAtCouncilFor, idolOfferFor, offerWaiting, playIdolFor, pretendPuzzleFor } from "./idols-server";
 import type { PushSender } from "./notify-server";
 import { runsSeason } from "./roster-server";
 import { tickOneSeason } from "./season-tick";
@@ -181,7 +189,9 @@ const openInstances = (w: World) => w.instances.filter((i) => w.entries.has(i.id
 function stillToDo(i: ChallengeInstance, entries: Entry[], playerId: string, nowMs: number): boolean {
   if (ladderFor(i, playerId) === null) return false;
   const format = getChallenge(i.challengeId)?.format;
-  if (format && scoredTogether(format)) return groupTodo(format, i, entries, playerId, iso(nowMs)) !== null;
+  if (format && scoredTogether(format)) {
+    return groupTodo(format, fenceFor(i, playerId), entriesInside(i, entries, playerId), playerId, iso(nowMs)) !== null;
+  }
   return !entries.some((e) => e.playerId === playerId);
 }
 
@@ -224,6 +234,12 @@ export async function playTheComputers(
     const voted = await votedIn(db, seasonId, live);
     const waiting = votersIn(live).filter((id) => isComputer(id) && !voted.has(id));
     const jury = live.council.kind === "jury";
+    if (!jury && live.council.revoteRound === 0) {
+      for (const id of waiting.filter((p) => playsItsIdol(seasonId, live.council.id, p))) {
+        if ((await idolAtCouncilFor(db, id, seasonId, live.council.id)).held === 0) continue;
+        if ((await playIdolFor(db, id, seasonId, live.council.id, nowMs)).ok) did += 1;
+      }
+    }
     const votes = waiting.flatMap((id) => {
       const pick = jury ? juryVote(live, id) : councilVote(live, id);
       return pick ? [{ id, pick }] : [];
@@ -232,6 +248,12 @@ export async function playTheComputers(
     // The jury's votes are counted on one document, so they go in one at a time.
     if (jury) for (const v of votes) await castJuryVoteFor(db, v.id, seasonId, v.pick, nowMs);
     else await Promise.all(votes.map((v) => castVoteFor(db, v.id, seasonId, live.council.id, v.pick, nowMs)));
+  }
+
+  const offer = await offerNow(db, world, nowMs);
+  if (offer && !offer.chance && isComputer(offer.playerId)) {
+    await pretendPuzzleFor(db, offer.playerId, seasonId, beatsThePuzzle(seasonId, offer.period, offer.playerId), nowMs);
+    did += 1;
   }
 
   const { finale } = world;
@@ -247,6 +269,12 @@ export async function playTheComputers(
   return did;
 }
 
+/** Who has the secret puzzle this week. Only looked for in the gap where there can be one. */
+async function offerNow(db: Firestore, world: World, nowMs: number) {
+  if (world.season.status !== "running" || openInstances(world).length > 0) return null;
+  return idolOfferFor(db, world.season.id, nowMs, world);
+}
+
 async function playChallenge(db: Firestore, world: World, i: ChallengeInstance, nowMs: number): Promise<number> {
   const challenge = getChallenge(i.challengeId);
   if (!challenge) return 0;
@@ -258,8 +286,10 @@ async function playChallenge(db: Firestore, world: World, i: ChallengeInstance, 
     // One at a time: what is left for the next player depends on what this one took.
     let did = 0;
     for (const id of waiting) {
-      const todo = groupTodo(challenge.format, i, entries, id, iso(nowMs));
-      const go = groupGo(challenge, i, entries, id, todo);
+      const inside = fenceFor(i, id);
+      const theirs = entriesInside(i, entries, id);
+      const todo = groupTodo(challenge.format, inside, theirs, id, iso(nowMs));
+      const go = groupGo(challenge, inside, theirs, id, todo);
       if (!go) continue;
       const answer = await enterFor(db, id, seasonId, i.id, go, nowMs);
       if (!answer.ok || !answer.entry) {
@@ -283,6 +313,17 @@ async function playChallenge(db: Firestore, world: World, i: ChallengeInstance, 
       if (challenge.format === "far-photo") return bankFar(db, world, i, id, go.score, nowMs);
       const answer = await enterFor(db, id, seasonId, i.id, go, nowMs);
       if (!answer.ok) console.error(`A computer player's go at ${challenge.name} was refused.`, answer.message);
+      if (answer.entry && challenge.format === "photo-brief") {
+        const seed = i.seed ?? i.id;
+        const image = pretendPhoto({
+          seed,
+          me: id,
+          name: world.players.find((p) => p.id === id)?.displayName ?? "",
+          colour: huntColour(seed, i.twistId),
+          wrong: wrongColour(i, id),
+        });
+        await proofDoc(db, seasonId, answer.entry.id).set({ entryId: answer.entry.id, image });
+      }
     }),
   );
   return goes.length;
@@ -446,8 +487,25 @@ async function statusOf(db: Firestore, world: World, uid: string, nowMs: number)
     );
   }
 
-  // Nothing is on, so say how the last thing went.
+  const offer = await offerNow(db, world, nowMs);
   const closed = [...world.instances].sort((a, b) => b.deadlineAt.localeCompare(a.deadlineAt))[0];
+  if (offerWaiting(offer, nowMs) && !isComputer(offer.playerId)) {
+    const mine = offer.playerId === uid;
+    const tribeOf = (id: string) => players.find((p) => p.id === id)?.tribeId;
+    const name = (closed && getChallenge(closed.challengeId)?.name) ?? "The challenge";
+    // The results come first, and the puzzle's own button is on them. Once it is started, straight to it.
+    const at = say(
+      `${weekOf(offer.period)}: ${mine ? "you have the secret puzzle" : `${name} has closed`}`,
+      mine && offer.chance ? "/idol" : closed ? `/challenges/${closed.id}` : "/challenges",
+      step,
+      [offer.playerId],
+      nextWords,
+    );
+    // Who has it is their own tribe's business. The other tribe only hears that somebody isn't done.
+    return mine || tribeOf(offer.playerId) === tribeOf(uid) ? at : { ...at, waitingFor: ["one more player"] };
+  }
+
+  // Nothing is on, so say how the last thing went.
   const settled = councils
     .filter((c) => c.settledAt)
     .sort((a, b) => (b.settledAt ?? "").localeCompare(a.settledAt ?? ""))[0];

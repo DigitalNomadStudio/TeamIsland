@@ -19,6 +19,7 @@ import type {
   BunkerRequest,
   BunkerVerdict,
   BunkerVote,
+  ChallengeFormat,
   ChallengeInstance,
   Entry,
   HostCall,
@@ -69,7 +70,40 @@ export const BUNKER_GROUNDS: Record<BunkerGround, { label: string; rule: string 
     label: "It does not do what the brief asks",
     rule: "An entry does what the challenge's brief asks, as written.",
   },
+  colour: {
+    label: "It's the wrong colour",
+    rule: "The thing in the photo is the colour that was asked for.",
+  },
+  question: {
+    label: "It doesn't answer the question",
+    rule: "The thing in the photo answers the question that was asked.",
+  },
+  word: {
+    label: "That word doesn't count",
+    rule: "It has to be a real word, spelt right, and not a name.",
+  },
 };
+
+/** Reasons only people can judge. A sound stamp says nothing about them, so they go to the panel. */
+const FOR_THE_PANEL: BunkerGround[] = ["brief", "colour", "question", "word"];
+
+/**
+ * What can be said against an entry in each kind of challenge. Les's call, 23 December
+ * 2026: only reasons that make sense for that one. Where the app kept the score itself
+ * there is nothing to argue about, so there are none.
+ */
+export function groundsFor(format: ChallengeFormat | undefined): BunkerGround[] {
+  switch (format) {
+    case "photo-brief":
+      return ["colour", "question"];
+    case "word-grid":
+      return ["word"];
+    case "far-photo":
+      return ["location", "brief"];
+    default:
+      return [];
+  }
+}
 
 const REFUSAL_MESSAGES: Record<BunkerRefusal, string> = {
   "no-seconder": "Somebody else has to back this before it goes up. It is the team's call, not one player's.",
@@ -79,6 +113,7 @@ const REFUSAL_MESSAGES: Record<BunkerRefusal, string> = {
   "seconder-not-in-play": "The player backing this is out of the season.",
   "own-entry": "You cannot send your own entry to the bunker.",
   "own-tribe-entry": "That entry is your own tribe's. The bunker is for the other team's.",
+  "other-tribe-entry": "This one is played inside each tribe. You can only question somebody in your own.",
   "none-left": "Your team has no bunker requests left this season.",
   "already-raised": "That entry has already gone to the bunker. It is not heard twice.",
   "entry-not-scorable": "That entry is not standing, so there is nothing to rule on.",
@@ -129,6 +164,8 @@ export interface RaiseArgs {
   /** Requests this team has already raised this season. */
   existing?: BunkerRequest[];
   total?: number;
+  /** Played inside each tribe, so it is your own tribe's entries you can question. See `isFenced`. */
+  insideTribe?: boolean;
   /** When requests about this challenge stop: its period's council. See `bunkerClosesAt`. */
   closesAt?: string;
 }
@@ -163,8 +200,10 @@ function checkAll(args: RaiseArgs, needSeconder: boolean): BunkerCheck {
   if (args.entry.playerId === args.raisedById || args.entry.playerId === args.secondedById) {
     return refuse("own-entry");
   }
-  if (!args.merged && args.entry.tribeId && args.entry.tribeId === raiser.tribeId) {
-    return refuse("own-tribe-entry");
+  if (!args.merged && args.entry.tribeId) {
+    const own = args.entry.tribeId === raiser.tribeId;
+    if (own && !args.insideTribe) return refuse("own-tribe-entry");
+    if (!own && args.insideTribe) return refuse("other-tribe-entry");
   }
 
   if (args.entry.status === "struck" || args.entry.status === "missed") {
@@ -251,6 +290,7 @@ export interface BackArgs {
   total?: number;
   backedAt: string;
   closesAt?: string;
+  insideTribe?: boolean;
 }
 
 /**
@@ -278,6 +318,7 @@ export function backRequest(
     existing: args.existing,
     total: args.total,
     closesAt: args.closesAt,
+    insideTribe: args.insideTribe,
   });
   if (!check.ok) return { check };
   return {
@@ -345,7 +386,7 @@ export function hostCallFor(
   const twist = entry.autoChecks?.find((c) => c.name === "twist")?.verdict;
   const twistMet = twist === "pass" ? true : twist === "fail" ? false : undefined;
   const call = hostFirstCall(entry, instance, { gpsExpected: options.gpsExpected, twistMet });
-  if (call === "stands" && request.ground === "brief") return "unclear";
+  if (call === "stands" && request.ground && FOR_THE_PANEL.includes(request.ground)) return "unclear";
   return call;
 }
 
@@ -481,6 +522,8 @@ export function caseRole(
 ): CaseRole {
   if (panel.includes(viewer.id)) return "panel";
   if (request.tribeId) {
+    // Played inside one tribe, both sides of it are in the same tribe.
+    if (viewer.id === entry.playerId) return "answering";
     if (viewer.tribeId === request.tribeId) return "raising";
     if (entry.tribeId && viewer.tribeId === entry.tribeId) return "answering";
     return "onlooker";

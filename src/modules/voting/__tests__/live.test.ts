@@ -4,6 +4,7 @@ import {
   ballotKey,
   castLiveBallot,
   councilsTonight,
+  idolRefusal,
   openLive,
   needsAdvance,
   votesDue,
@@ -240,5 +241,54 @@ describe("which councils a night opens", () => {
   it("passes immunity through", () => {
     const [made] = councilsTonight({ ...base, eliminations: 1, immuneIds: ["a2"] });
     expect(made.immuneIds).toEqual(["a2"]);
+  });
+});
+
+describe("a hidden idol at council", () => {
+  /** The same clock, with the idols that were played. */
+  function run(live: LiveCouncil, ballots: Ballot[], idols: string[], untilMs: number) {
+    let current = live;
+    let out: string[] | undefined;
+    for (let t = OPEN_AT; t <= untilMs; t += 500) {
+      const r = advanceLive(current, ballots, t, {}, idols);
+      current = r.live;
+      out = r.settledOutIds ?? out;
+    }
+    return { live: current, out };
+  }
+
+  it("cancels every vote against its owner, and the next one down goes", () => {
+    const live = council(FIVE);
+    const ballots = cast(live, [["ana", "ben"], ["cal", "ben"], ["dee", "ben"], ["ben", "cal"], ["eli", "cal"]]);
+    const got = run(live, ballots, ["ben"], CLOSE + 60_000);
+    expect(got.out).toEqual(["cal"]);
+    expect(got.live.idols).toEqual([{ playerId: "ben", votes: 3 }]);
+    expect(got.live.rounds[0].revealed.map((v) => v.candidateId)).toEqual(["cal", "cal"]);
+    expect(got.live.outcome?.abstained).toBe(0);
+  });
+
+  it("says nothing at all until voting closes", () => {
+    const live = council(FIVE);
+    expect(advanceLive(live, [], CLOSE - 1, {}, ["ben"]).live).toEqual(live);
+  });
+
+  it("votes again when the idol cancelled everything", () => {
+    const live = council(FIVE);
+    const ballots = cast(live, [["ana", "ben"], ["cal", "ben"]]);
+    const got = run(live, ballots, ["ben"], CLOSE + 3_000);
+    expect(got.live.council.status).toBe("revote");
+    expect(got.live.council.revoteCandidateIds).not.toContain("ben");
+    expect(got.live.rounds[0].outcome.summary).toContain("cancelled every vote");
+  });
+
+  it("can only be played while the first vote is open, by somebody who needs it", () => {
+    const live = council(FIVE, ["cal"], 2);
+    expect(idolRefusal(live, "ben", [], OPEN_AT)).toBeNull();
+    expect(idolRefusal(live, "ben", [], CLOSE)).toContain("too late");
+    expect(idolRefusal(live, "cal", [], OPEN_AT)).toContain("already safe");
+    expect(idolRefusal(live, "ben", ["ben"], OPEN_AT)).toContain("already played");
+    expect(idolRefusal(live, "zed", [], OPEN_AT)).toContain("not at this council");
+    // Two torches to go out: once only two people are left who can go, nobody else gets to hide.
+    expect(idolRefusal(live, "ben", ["ana", "dee"], OPEN_AT)).toContain("aren't enough people");
   });
 });

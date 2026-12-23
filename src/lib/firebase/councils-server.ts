@@ -32,6 +32,7 @@ import {
   type PlayedChallenge,
   type WeekResult,
 } from "@/modules/challenge-engine";
+import type { IdolChance } from "@/modules/idols";
 import { crown, type Finale } from "@/modules/finale-sponsors";
 import { inPlayWithTribes, instanceEntries, seasonInstances } from "./challenges-server";
 import { paths } from "./collections";
@@ -214,9 +215,16 @@ async function advanceOne(db: Firestore, season: Season, councilId: string, nowM
     // The jury vote crowns somebody instead of sending them out. Read before any write.
     const isJury = live.council.kind === "jury";
     const finaleSnap = isJury ? await tx.get(db.doc(paths.finale(season.id))) : null;
-    const result = advanceLive(live, ballots, nowMs, {
-      players: players.map((p) => ({ id: p.id, reputation: p.reputation })),
-    });
+    const idols = (await tx.get(db.collection(paths.idols(season.id)).where("playedAt", "==", councilId))).docs.map(
+      (d) => (d.data() as IdolChance).playerId,
+    );
+    const result = advanceLive(
+      live,
+      ballots,
+      nowMs,
+      { players: players.map((p) => ({ id: p.id, reputation: p.reputation })) },
+      idols,
+    );
     if (!result.changed) return [];
     tx.set(ref, result.live);
 

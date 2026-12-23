@@ -19,6 +19,7 @@
  *
  * Pure and seeded. No clock reads: the time comes in as an argument.
  */
+import { entriesInside, fenceFor, isFenced } from "./fence";
 import { getChallenge } from "./catalogue";
 import { captionProblem, captionScores, CAPTION_POINTS } from "./group";
 import { seededOrder } from "./generate";
@@ -375,6 +376,8 @@ type Scored = { score: number; secondary?: number | null; partial: boolean };
  * Put the scores on, from everybody's answers. Entries with no answer come back
  * untouched, so this is safe to call on any challenge.
  *
+ * Played inside each tribe, each side of the fence is scored on its own answers alone.
+ *
  * Only for after the deadline: before it, the scores give the answers away.
  * An answer the bunker struck still counts towards everybody else's score, and
  * its owner still has none, so striking one never moves anybody else.
@@ -382,7 +385,15 @@ type Scored = { score: number; secondary?: number | null; partial: boolean };
 export function scoreTogether(entries: Entry[], challenge: Pick<Challenge, "format">, instance: ChallengeInstance): Entry[] {
   if (!scoredTogether(challenge.format)) return entries;
   const field = entries.filter((e) => e.instanceId === instance.id);
-  const score = scorerFor(challenge.format, field, instance);
+  const { format } = challenge;
+  const sides = new Map<string, (e: Entry) => Scored | null>();
+  const score = (e: Entry) => {
+    const key = !isFenced(instance) ? "all" : (instance.tribeOf?.[e.playerId] ?? "exile");
+    const scorer =
+      sides.get(key) ?? scorerFor(format, entriesInside(instance, field, e.playerId), fenceFor(instance, e.playerId));
+    sides.set(key, scorer);
+    return scorer(e);
+  };
   return entries.map((e) => {
     if (e.instanceId !== instance.id || !e.answer || e.status === "struck" || e.status === "missed") return e;
     const got = score(e);

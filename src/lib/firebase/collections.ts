@@ -49,5 +49,6 @@ export const paths = {
   councils: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.councils}`,
   votes: (seasonId: string, councilId: string) => `${paths.councils(seasonId)}/${councilId}/${COLLECTIONS.votes}`,
   finale: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.finale}/state`,
+  idols: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.idols}`,
   payments: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.payments}`,
 } as const;

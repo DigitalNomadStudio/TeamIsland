@@ -36,6 +36,7 @@ import {
 import { NotifyButton } from "@/components/account/NotifyButton";
 import { StartSeasonPanel } from "@/components/tribes/StartSeasonPanel";
 import { FillBar } from "./FillBar";
+import { LoungeCamera } from "./LoungeCamera";
 import { useNow } from "./useNow";
 
 export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
@@ -319,6 +320,7 @@ export function DepartureLoungeScreen({ seasonId }: { seasonId: string }) {
       </p>
       <div className="mt-3">
         <NotifyButton uid={user.uid} />
+        {me && <LoungeCamera name={me.displayName} />}
       </div>
     </Shell>
   );

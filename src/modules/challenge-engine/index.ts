@@ -199,11 +199,13 @@ export { settleWeek } from "./week";
 export type { PlayedChallenge, SettleWeekArgs, WeekResult } from "./week";
 export { DEFAULT_AGGREGATE, aggregateTribes, winningTribe } from "./tribes";
 export type { AggregateArgs, TribeStanding } from "./tribes";
+export { entriesInside, fenceFor, insideFence, isFenced, sameSide } from "./fence";
 export {
   PANEL_OPENS_AT,
   PANEL_HOURS,
   BUNKER_GROUNDS,
   DEFAULT_REQUESTS_PER_TEAM,
+  groundsFor,
   askBunker,
   backRequest,
   withdrawRequest,

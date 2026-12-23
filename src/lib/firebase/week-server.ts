@@ -10,8 +10,8 @@
  */
 import type { Firestore } from "firebase-admin/firestore";
 import type { Player, Season, SeasonPeriod, Tribe } from "@/modules/game-core";
-import { getChallenge, type ChallengeInstance, type WeekResult } from "@/modules/challenge-engine";
-import { islandTime, safetyNews, tribeNews, type WeekNews } from "@/modules/host";
+import { getChallenge, isFenced, type ChallengeInstance, type WeekResult } from "@/modules/challenge-engine";
+import { islandTime, playingFor, puzzleNews, safetyNews, tribeNews, type PlayingFor, type WeekNews } from "@/modules/host";
 import { openedPlan, seasonInstances } from "./challenges-server";
 import { postHostLine } from "./chats-server";
 import { paths } from "./collections";
@@ -28,6 +28,7 @@ interface WeekNewsDoc {
   closed: number;
   losingTribeId?: string;
   safeIds?: string[];
+  puzzleIds?: string[];
 }
 
 /** The period's deadlines, as far as the news goes: the big one, then the small one. */
@@ -44,7 +45,10 @@ function deadlines(period: SeasonPeriod, nowMs: number) {
   return { tribal, big, small, safetySettled: big.closed && safety.closed };
 }
 
-/** The news, in names. Tribe first, then who is safe. Either is null until it is settled. */
+/**
+ * The news, in names. Tribe first, then who is safe, then who in the other tribe has the
+ * secret puzzle. Each is null until it is settled.
+ */
 export function newsFor(args: {
   season: Season;
   period: SeasonPeriod;
@@ -52,10 +56,10 @@ export function newsFor(args: {
   players: Player[];
   tribes: Tribe[];
   nowMs: number;
-}): { tribe: WeekNews | null; safety: WeekNews | null } {
+}): { tribe: WeekNews | null; safety: WeekNews | null; puzzle: WeekNews | null } {
   const { period, week, nowMs } = args;
-  const { big, small, safetySettled } = deadlines(period, nowMs);
-  if (!big.closed) return { tribe: null, safety: null };
+  const { tribal, big, small, safetySettled } = deadlines(period, nowMs);
+  if (!big.closed) return { tribe: null, safety: null, puzzle: null };
   const tribeName = (id?: string) => args.tribes.find((t) => t.id === id)?.name;
   const nameOf = (id: string) => args.players.find((p) => p.id === id)?.displayName ?? "A player";
   const input = {
@@ -64,7 +68,14 @@ export function newsFor(args: {
     safe: safetySettled ? week.immuneIds.map(nameOf) : undefined,
     safetyOpens: small.planned ? islandTime(small.planned.opensAt) : undefined,
   };
-  return { tribe: tribeNews(input), safety: safetySettled ? safetyNews(input) : null };
+  return {
+    tribe: tribeNews(input),
+    safety: safetySettled ? safetyNews(input) : null,
+    puzzle:
+      tribal && small.closed && input.winner
+        ? puzzleNews({ tribe: input.winner, name: week.clueIds[0] ? nameOf(week.clueIds[0]) : undefined })
+        : null,
+  };
 }
 
 /** Whether one challenge, as the week stands, keeps a player out of the vote. */
@@ -92,7 +103,10 @@ async function seasonPeople(db: Firestore, seasonId: string): Promise<{ players:
 
 /** What one closed challenge decided, for its own screen. Null when it decided nothing. */
 export interface ChallengeNews {
-  news: WeekNews | null;
+  /** What this player is told. A challenge inside each tribe has different news for each. */
+  news: (playerId: string) => WeekNews | null;
+  /** Played inside each tribe, and this player's tribe is known: its name, and whether they won the puzzle. */
+  inside: (playerId: string) => { tribe: string; puzzle: boolean } | undefined;
   /** Whether this challenge, as it stands, keeps a player out of the vote, and how. */
   safe: (playerId: string) => "self" | "tribe" | null;
 }
@@ -109,10 +123,45 @@ export async function challengeNews(
   if (!period?.council || !live || !getChallenge(instance.challengeId) || nowMs >= Date.parse(period.council.at)) return null;
   const [week, people] = await Promise.all([weekResultFor(db, season, period.index, nowMs), seasonPeople(db, season.id)]);
   const news = newsFor({ season, period, week, ...people, nowMs });
+  const fenced = isFenced(instance);
+  const tribeIdOf = (id: string) => instance.tribeOf?.[id];
   return {
-    news: instance.kind === "immunity" ? (news.tribe ?? news.safety) : news.safety,
+    news: (id) => {
+      if (instance.kind === "immunity") return news.tribe ?? news.safety;
+      if (!fenced) return news.safety;
+      const tribe = tribeIdOf(id);
+      if (!tribe) return null;
+      return tribe === week.losingTribeId ? news.safety : news.puzzle;
+    },
+    inside: (id) => {
+      const tribe = fenced ? people.tribes.find((t) => t.id === tribeIdOf(id)) : undefined;
+      return tribe && { tribe: tribe.name, puzzle: week.clueIds.includes(id) };
+    },
     safe: (id) => safeFrom({ kind: instance.kind, period, week, players: people.players, nowMs }, id),
   };
+}
+
+/** What one player is in an open challenge for. Null where there is nothing particular to say. */
+export async function playingForWhat(
+  db: Firestore,
+  season: Season,
+  instance: ChallengeInstance,
+  playerId: string,
+  nowMs: number,
+): Promise<PlayingFor | null> {
+  const tribeId = instance.scope === "per-tribe" ? instance.tribeOf?.[playerId] : undefined;
+  if (!tribeId) return null;
+  const { tribes } = await seasonPeople(db, season.id);
+  const mine = tribes.find((t) => t.id === tribeId)?.name;
+  const other = tribes.find((t) => t.id !== tribeId && instance.tribeIds?.includes(t.id))?.name;
+  if (!mine || !other) return null;
+  if (instance.kind === "immunity") {
+    return playingFor({ kind: "tribes", mine, other, total: !!getChallenge(instance.challengeId)?.aggregate?.startsWith("sum") });
+  }
+  if (!isFenced(instance)) return null;
+  const week = await weekResultFor(db, season, instance.periodIndex, nowMs);
+  if (!week.losingTribeId) return null;
+  return playingFor({ kind: week.losingTribeId === tribeId ? "safety" : "puzzle", mine, other });
 }
 
 /** Say whatever has been settled since the last look. Returns what it said. */
@@ -144,6 +193,7 @@ export async function announceWeek(
     closed,
     ...(week.losingTribeId ? { losingTribeId: week.losingTribeId } : {}),
     ...(safetySettled ? { safeIds: week.immuneIds } : {}),
+    ...(tribal && small.closed ? { puzzleIds: week.clueIds } : {}),
   };
   // Claimed on what it last said, so two clocks firing together say it once.
   const mine = await db.runTransaction(async (tx) => {
@@ -154,16 +204,23 @@ export async function announceWeek(
   });
   if (!mine) return [];
 
-  const { tribe, safety } = newsFor({ season, period, week, ...(await seasonPeople(db, seasonId)), nowMs });
+  const { tribe, safety, puzzle } = newsFor({ season, period, week, ...(await seasonPeople(db, seasonId)), nowMs });
   const newTribe = tribal && next.losingTribeId !== before?.losingTribeId ? tribe : null;
   const newSafety = safety && JSON.stringify(next.safeIds) !== JSON.stringify(before?.safeIds) ? safety : null;
   // With no quick-fire both settle at once, and the tribe's news already names who is safe.
   const toSay = [newTribe, newTribe && !small.planned ? null : newSafety].filter((n): n is WeekNews => n !== null);
 
+  // What a quick-fire inside each tribe decided is that tribe's business, so it goes in
+  // that tribe's own chat and the other one never hears it.
+  const inside = tribal && !!small.planned;
+  const newPuzzle = puzzle && JSON.stringify(next.puzzleIds) !== JSON.stringify(before?.puzzleIds) ? puzzle : null;
+  if (newPuzzle) toSay.push(newPuzzle);
+
   for (const news of toSay) {
-    const changed = news === tribe ? before?.losingTribeId : before?.safeIds;
+    const changed = news === tribe ? before?.losingTribeId : news === puzzle ? before?.puzzleIds : before?.safeIds;
+    const tribeId = !inside || news === tribe ? undefined : news === puzzle ? week.winningTribeId : week.losingTribeId;
     const body = changed ? `A bunker ruling changed the result. ${news.body}` : news.body;
-    await postHostLine(db, sender, season, { headline: news.headline, body, buzz: true }, nowMs);
+    await postHostLine(db, sender, season, { headline: news.headline, body, tribeId, buzz: true }, nowMs);
   }
   return toSay.map((n) => n.headline);
 }

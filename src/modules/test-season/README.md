@@ -21,4 +21,7 @@ Things worth knowing:
 - Everything is seeded. Asking a computer player twice gives the same answer.
 - They will not vote for a person at the first two councils (`SAFE_COUNCILS`). After that
   a person is as fair game as anybody.
-- They don't chat, and they send no photos, so a photo challenge shows their result without a picture.
+- They don't chat. For a photo challenge they send a drawing, and about one in four is the
+  wrong colour, so there is something to dispute. In the word game they send a real word.
+- They play the secret puzzle and solve it a little over half the time. One holding an idol
+  plays it at about half its councils.

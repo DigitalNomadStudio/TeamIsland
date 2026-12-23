@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { HUNT_MS, type HuntColour } from "@/modules/challenge-engine";
 import type { SurfaceResult } from "../ChallengePlay";
-import { CameraPractice } from "./CameraPractice";
 import { CameraView, smallCopy, takePicture, useCamera, type PhotoStamp } from "./camera";
 import { clock, useCountdown } from "./countdown";
 import { SurfaceDone } from "./SurfaceDone";
@@ -39,8 +38,6 @@ export function PhotoBrief({
   onDone: (result: SurfaceResult) => void;
 }) {
   const { videoRef, live, error, start, stop } = useCamera();
-  /** They have tried the camera, or said they don't need to. */
-  const [practised, setPractised] = useState(false);
   const [shot, setShot] = useState<string | null>(null);
   /** A smaller copy of the stamped picture, which is what is sent in and what the bunker shows. */
   const [proof, setProof] = useState<string | null>(null);
@@ -96,18 +93,6 @@ export function PhotoBrief({
           </button>
         ) : null}
       </div>
-    );
-  }
-
-  if (!practised) {
-    return (
-      <CameraPractice
-        stamp={stamp}
-        onReady={() => {
-          setPractised(true);
-          window.scrollTo(0, 0);
-        }}
-      />
     );
   }
 

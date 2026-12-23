@@ -148,12 +148,28 @@ export function LongWord({
       <button
         type="button"
         disabled={!best}
-        onClick={() => onDone({ score: best.length })}
+        onClick={() => onDone({ score: best.length, word: best })}
         className="mt-5 w-full rounded-full bg-fire py-4 font-semibold text-night disabled:opacity-40"
       >
         {best ? `Send in ${best}` : "Find a word to send in"}
       </button>
-      {best ? <p className="mt-3 text-center text-sm text-mute">Once it is sent, that is your go.</p> : null}
+      {best ? (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              change([]);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="mt-3 w-full rounded-full border border-gold py-4 font-semibold text-gold"
+          >
+            Try another word
+          </button>
+          <p className="mt-3 text-center text-sm text-mute">
+            Look for as long as you like. Once you send one in, that is your go.
+          </p>
+        </>
+      ) : null}
     </div>
   );
 }

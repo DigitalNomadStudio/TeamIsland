@@ -102,6 +102,11 @@ export interface LiveCouncil {
   openedAt?: string;
   readingAt?: string;
   settledAt?: string;
+  /**
+   * Hidden idols that were played, and how many votes each one cancelled. Only here
+   * once voting has closed: until then nobody is told one has been played.
+   */
+  idols?: { playerId: string; votes: number }[];
 }
 
 export interface OpenLiveArgs {
@@ -148,6 +153,24 @@ function readOutcome(outcome: CouncilOutcome): ReadOutcome {
     abstained: outcome.abstainedIds.length,
     summary: outcome.summary,
   };
+}
+
+/**
+ * Why somebody cannot play a hidden idol right now, or null when they can. Whether they
+ * have one is the caller's to know. `playedIds` are the ones already in tonight.
+ *
+ * An idol takes its owner off the list of who can go, so one that would leave fewer
+ * people than there are torches to put out is refused.
+ */
+export function idolRefusal(live: LiveCouncil, playerId: string, playedIds: string[], nowMs: number): string | null {
+  const { council } = live;
+  if (council.kind !== "tribal" || !council.voterIds.includes(playerId)) return "You're not at this council, so keep it for one you are at.";
+  if (!votingOpen(live, nowMs) || council.revoteRound > 0) return "It's too late to play it tonight. You still have it.";
+  if (council.immuneIds.includes(playerId)) return "You're already safe tonight. Keep it for another council.";
+  if (playedIds.includes(playerId)) return "It's already played. You're safe tonight.";
+  const safe = new Set([...council.immuneIds, ...playedIds, playerId]);
+  const left = council.candidateIds.filter((id) => !safe.has(id)).length;
+  return left < council.eliminations ? "There aren't enough people here tonight for an idol to work. You still have it." : null;
 }
 
 /** Voting is open: not past the close, and the reading has not begun. */
@@ -239,13 +262,30 @@ export function advanceLive(
   ballots: Ballot[],
   nowMs: number,
   options: SettleOptions = {},
+  /** Who has played a hidden idol tonight. It counts from the moment voting closes. */
+  idolIds: string[] = [],
 ): AdvanceResult {
   const status = live.council.status;
   if (status !== "open" && status !== "revote") return { live, changed: false };
 
   let next = live;
-  const council = withBallots(live, ballots);
-  const round = council.revoteRound;
+  const round = live.council.revoteRound;
+  if (!live.reveal && round === 0 && idolIds.length > 0 && nowMs >= Date.parse(live.closesAt)) {
+    next = {
+      ...live,
+      council: { ...live.council, immuneIds: [...new Set([...live.council.immuneIds, ...idolIds])] },
+      idols: idolIds.map((playerId) => ({
+        playerId,
+        votes: ballots.filter((b) => b.round === 0 && b.candidateId === playerId).length,
+      })),
+    };
+  }
+  // A vote against somebody who played an idol was never cast, as far as the count goes.
+  const cancelled = new Set((next.idols ?? []).map((i) => i.playerId));
+  const council = withBallots(
+    next,
+    ballots.filter((b) => !cancelled.has(b.candidateId)),
+  );
   const seed = live.seed + round;
 
   if (!next.reveal) {
@@ -278,7 +318,7 @@ export function advanceLive(
   const isJury = council.kind === "jury";
   const settleWith = isJury ? juryTieOptions(options) : options;
   const outcome = settleCouncil(council, { ...settleWith, seed: options.seed ?? live.seed });
-  const read = isJury ? { ...readOutcome(outcome), summary: jurySummary(outcome) } : readOutcome(outcome);
+  const read = withIdols(next, outcome, isJury ? { ...readOutcome(outcome), summary: jurySummary(outcome) } : readOutcome(outcome));
   const rounds = [...next.rounds, { round, revealed: next.reveal?.revealed ?? [], outcome: read }];
 
   if (outcome.needsRevote) {
@@ -308,6 +348,18 @@ export function advanceLive(
     },
     changed: true,
     settledOutIds: outcome.outIds,
+  };
+}
+
+/** The count, put right for votes an idol cancelled: those people did vote. */
+function withIdols(live: LiveCouncil, outcome: CouncilOutcome, read: ReadOutcome): ReadOutcome {
+  const votes = (live.idols ?? []).reduce((sum, i) => sum + i.votes, 0);
+  if (votes === 0 || live.council.revoteRound > 0) return read;
+  const nothingLeft = outcome.needsRevote && outcome.tally.every((l) => l.votes === 0);
+  return {
+    ...read,
+    abstained: Math.max(0, read.abstained - votes),
+    ...(nothingLeft ? { summary: "The idol cancelled every vote. The vote runs again." } : {}),
   };
 }
 

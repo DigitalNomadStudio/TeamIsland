@@ -120,6 +120,7 @@ export interface TakeEntryArgs {
   secondary?: number;
   partial?: boolean;
   twistMet?: boolean;
+  word?: string;
 }
 
 /**
@@ -153,5 +154,9 @@ export function takeEntry(args: TakeEntryArgs): { entry?: Entry; check: EntryChe
   });
   if (!entry) return { check };
   const scored = scoreEntry(entry, args.score, args.secondary);
-  return { check, entry: { ...scored, autoChecks: runAutoChecks({ entry: scored, instance, challenge }) } };
+  return { check, entry: {
+      ...scored,
+      ...(args.word ? { word: args.word } : {}),
+      autoChecks: runAutoChecks({ entry: scored, instance, challenge }),
+    } };
 }

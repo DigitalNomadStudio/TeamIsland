@@ -14,8 +14,15 @@ import type { Firestore } from "firebase-admin/firestore";
 import { activePlayers, exilePlayers, type Player, type Season, type SeasonPlan } from "@/modules/game-core";
 import {
   duePicks,
+  entriesInside,
   entryIdFor,
+  fenceFor,
+  fitsGrid,
   getChallenge,
+  groupStage,
+  insideFence,
+  isPastDeadline,
+  letterGrid,
   pickChallenges,
   instanceFromPick,
   planAsDealt,
@@ -146,6 +153,8 @@ export interface EntryInput {
   photo?: string;
   /** For a challenge scored on everybody's answers, what this player put. Checked by `takeAnswer`. */
   answer?: unknown;
+  /** The Long Word: the word the score came from. */
+  word?: string;
 }
 
 /** One go. The server's clock stamps it, and a second go is refused. */
@@ -181,11 +190,18 @@ export async function enterFor(
     const ref = entryDoc(db, seasonId, entryIdFor(instanceId, uid));
     if ((await tx.get(ref)).exists) return { ok: false, message: "You have had your go at this one." };
 
+    // The ladder shows the word, so it has to be one the letters make and the score fits.
+    const word = challenge.format === "word-grid" ? input.word?.toUpperCase() : undefined;
+    if (challenge.format === "word-grid" && (!word || word.length !== input.score || !fitsGrid(word, letterGrid(instance.seed ?? instance.id)))) {
+      return { ok: false, message: "That word did not come through. Send it again." };
+    }
+
     const { entry, check } = takeEntry({
       instance,
       challenge,
       playerId: uid,
       tribeId,
+      word,
       takenAt: new Date(nowMs).toISOString(),
       localDate: input.localDate,
       localTime: input.localTime,
@@ -231,11 +247,12 @@ async function answerFor(
     if (Date.parse(now) < Date.parse(instance.opensAt)) return { ok: false, message: "That challenge is not open yet." };
 
     const all = await tx.get(db.collection(paths.entries(seasonId)).where("instanceId", "==", instanceId));
-    const entries = all.docs.map((d) => d.data() as Entry);
+    // Inside a fence, the other tribe's answers were never there.
+    const entries = entriesInside(instance, all.docs.map((d) => d.data() as Entry), uid);
     const had = entries.find((e) => e.playerId === uid);
     const got = takeAnswer({
       challenge,
-      instance,
+      instance: fenceFor(instance, uid),
       playerId: uid,
       mine: had?.answer,
       entries,
@@ -269,4 +286,55 @@ async function answerFor(
     tx.set(ref, waiting);
     return { ...check, message: got.note ?? check.message, entry: waiting };
   });
+}
+
+/** What a screen left open on a challenge checks for. When any of it changes, the screen loads again. */
+export interface ChallengeBeat {
+  closed: boolean;
+  /** How many on your side of the fence have had their go. */
+  in: number;
+  /** Part two is on, for a challenge that has one. */
+  partTwo: boolean;
+}
+
+export async function challengeBeatFor(
+  db: Firestore,
+  uid: string,
+  seasonId: string,
+  instanceId: string,
+  nowMs: number,
+): Promise<ChallengeBeat | null> {
+  const instance = (await instanceDoc(db, seasonId, instanceId).get()).data() as ChallengeInstance | undefined;
+  if (!instance) return null;
+  const side = insideFence(instance, uid);
+  if (!side.includes(uid)) return null;
+  const entries = await db.collection(paths.entries(seasonId)).where("instanceId", "==", instanceId).select("playerId").get();
+  return {
+    closed: isPastDeadline(instance, new Date(nowMs).toISOString()),
+    partTwo: groupStage(instance, new Date(nowMs).toISOString()) === "two",
+    in: entries.docs.filter((d) => side.includes(d.get("playerId") as string)).length,
+  };
+}
+
+/**
+ * The photo behind one entry. Your own any time; anybody else's once it has closed, and
+ * only on your side of the fence.
+ */
+export async function entryPhotoFor(
+  db: Firestore,
+  uid: string,
+  seasonId: string,
+  entryId: string,
+  nowMs: number,
+): Promise<string | null> {
+  const entry = (await entryDoc(db, seasonId, entryId).get()).data() as Entry | undefined;
+  if (!entry) return null;
+  if (entry.playerId !== uid) {
+    const instance = (await instanceDoc(db, seasonId, entry.instanceId).get()).data() as ChallengeInstance | undefined;
+    if (!instance || !isPastDeadline(instance, new Date(nowMs).toISOString())) return null;
+    if (!insideFence(instance, uid).includes(entry.playerId)) return null;
+  }
+  const proof = await proofDoc(db, seasonId, entryId).get();
+  // One still waiting on whoever runs the season is for nobody else's eyes.
+  return proof.get("held") || proof.get("gone") ? null : ((proof.get("image") as string | undefined) ?? null);
 }

@@ -153,3 +153,10 @@ carries `settledOutIds` and every outcome includes them.
 - **Nobody is nudged to the screen.** Council moves along while a phone has it
   open. If nobody opens it, it opens and settles the next time somebody does.
   A notification at council time is what fixes that.
+
+## Hidden idols
+
+Who holds one is the `idols` module's business. This one only knows what a played idol does:
+`idolRefusal` says whether it can be played now (first vote open, not already safe, enough
+people left who can go), and `advanceLive` drops the votes against its owner the moment voting
+closes. Nobody is told before that. If an idol cancels every vote, the council votes again.

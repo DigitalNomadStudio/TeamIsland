@@ -66,6 +66,9 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
   const ids = async (status: Player["status"]) => (await players()).filter((p) => p.status === status).map((p) => p.id);
   const hostLines = async () =>
     (await db.collection(chatPaths.lines(S, HOST)).orderBy("sentAt").get()).docs.map((d) => d.data() as LineDoc);
+  /** What the host has said in one tribe's own chat. */
+  const heardIn = async (tribeId: string) =>
+    (await db.collection(chatPaths.lines(S, `${S}:tribe:${tribeId}`)).orderBy("sentAt").get()).docs.flatMap((d) => (d.data() as LineDoc).headline ?? []);
   const week = async (p: number) => (await db.doc(exilePaths.week(S, p)).get()).data() as ExileWeekDoc | undefined;
 
   /** The clock, in the order the real one runs. */
@@ -178,10 +181,14 @@ describe.skipIf(!RUN)("a season of Exile Island on the clock", { timeout: 120_00
     const small = plan.periods[0].challenges[1];
     await tick(Date.parse(small.deadlineAt) + MIN);
     const said = (await hostLines()).map((l) => l.headline).filter(Boolean);
-    expect(said).toEqual(["Ember goes to council", "Player p19 is safe"]);
+    // Everybody hears who is going. Who is safe is Ember's business, and the puzzle is Tide's.
+    expect(said).toEqual(["Ember goes to council"]);
+    expect(await heardIn("tribe-1")).toEqual(["Player p19 is safe"]);
+    expect(await heardIn("tribe-2")).toEqual(["Player p20 gets the secret puzzle"]);
     // Looking again with nothing changed says nothing.
     await tick(Date.parse(small.deadlineAt) + 2 * HOUR);
-    expect((await hostLines()).map((l) => l.headline).filter(Boolean)).toHaveLength(2);
+    expect((await hostLines()).map((l) => l.headline).filter(Boolean)).toHaveLength(1);
+    expect([...(await heardIn("tribe-1")), ...(await heardIn("tribe-2"))]).toHaveLength(2);
 
     expect(await councilNight(1)).toEqual([]);
     const docs = (await db.collection(paths.councils(S)).where("council.period", "==", 1).get()).docs.map((d) => d.data() as LiveCouncil);

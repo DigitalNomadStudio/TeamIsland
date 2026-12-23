@@ -17,6 +17,10 @@ import { enterFor, instanceEntries, seasonInstances } from "../challenges-server
 import { castVoteFor } from "../councils-server";
 import { paths } from "../collections";
 import { changeDoor } from "../door-server";
+import { idolOfferFor, idolViewFor, openPuzzleFor, guessFor } from "../idols-server";
+import { challengeNews, playingForWhat } from "../week-server";
+import { codedLine, isFenced, isPastDeadline } from "@/modules/challenge-engine";
+import type { IdolChance } from "@/modules/idols";
 import { makeTestSeason, nextInTestSeason, testSeasonStatusFor } from "../test-season-server";
 
 const RUN = Boolean(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST);
@@ -48,6 +52,7 @@ describe.skipIf(!RUN)("a test season, start to finish", { timeout: 300_000 }, ()
     expect(joined.ok).toBe(true);
 
     let presses = 0;
+    let fenced = 0;
     const said: string[] = [];
     for (let turn = 0; turn < 160; turn++) {
       now += MINUTE;
@@ -74,6 +79,41 @@ describe.skipIf(!RUN)("a test season, start to finish", { timeout: 300_000 }, ()
         }
       }
 
+      // Everything a quick-fire inside each tribe says to somebody is about their own tribe.
+      const people = await all<Player>(paths.players(id));
+      const camps = (await all<Tribe>(paths.tribes(id))).filter((t) => !t.exile && !t.merged);
+      for (const i of (await seasonInstances(db, id)).filter(isFenced)) {
+        const over = isPastDeadline(i, new Date(now).toISOString());
+        const decided = over ? await challengeNews(db, { ...season, id }, i, now) : null;
+        for (const who of [ipad, phone]) {
+          const mine = i.tribeOf?.[who];
+          if (!mine) continue;
+          const others = people.filter((p) => i.tribeOf?.[p.id] && i.tribeOf[p.id] !== mine).map((p) => p.displayName);
+          const other = camps.find((t) => t.id !== mine)!.name;
+          const words = over
+            ? JSON.stringify(decided?.news(who) ?? "")
+            : JSON.stringify((await playingForWhat(db, { ...season, id }, i, who, now)) ?? "");
+          for (const name of [...others, other]) expect(words).not.toMatch(new RegExp(`\\b${name}\\b`));
+          fenced += words.length > 2 ? 1 : 0;
+        }
+      }
+      // A person who wins the secret puzzle solves it, and nobody else is told anything.
+      const offer = await idolOfferFor(db, id, now);
+      if (offer && !isComputer(offer.playerId) && !offer.chance) {
+        const other = offer.playerId === ipad ? phone : ipad;
+        expect((await status(offer.playerId))!).toMatchObject({ yourTurn: true, href: expect.stringContaining("/challenges/") });
+        // The two people are in different tribes, so the other one is not told who it is.
+        expect((await status(other))!.waitingFor).toEqual(["one more player"]);
+        expect(await openPuzzleFor(db, other, id, now)).toMatchObject({ stage: "nothing" });
+        const open = await openPuzzleFor(db, offer.playerId, id, now);
+        expect((await status(offer.playerId))!.href).toBe(`/season/${id}/idol`);
+        expect(JSON.stringify(open)).not.toContain("seed");
+        expect((await guessFor(db, offer.playerId, id, "no idea", now)).wrong).toBe(true);
+        const { seed } = (await all<IdolChance>(paths.idols(id))).find((c) => c.period === offer.period)!;
+        expect(await guessFor(db, offer.playerId, id, codedLine(seed).plain, now)).toMatchObject({ stage: "found", held: 1 });
+        expect(await idolViewFor(db, other, id, now)).toMatchObject({ stage: "nothing" });
+      }
+
       if (!at.next) {
         expect(at.now).toMatch(/being read/);
         continue;
@@ -93,6 +133,18 @@ describe.skipIf(!RUN)("a test season, start to finish", { timeout: 300_000 }, ()
     expect(season.exileChampionId).toBeTruthy();
     expect(players.filter((p) => p.status === "winner")).toHaveLength(1);
     expect(players.filter((p) => p.returnedAtPeriod)).toHaveLength(1);
+
+    // The fence was up, and every tribe quick-fire's winner had their go at the puzzle.
+    expect(fenced).toBeGreaterThan(0);
+    const chances = await all<IdolChance>(paths.idols(id));
+    expect(chances.length).toBeGreaterThan(0);
+    const played = chances.filter((c) => c.playedAt);
+    for (const c of played) {
+      const at = (await all<LiveCouncil>(paths.councils(id))).find((x) => x.council.id === c.playedAt)!;
+      expect(at.idols?.map((x) => x.playerId)).toContain(c.playerId);
+      expect(at.outcome?.outIds).not.toContain(c.playerId);
+    }
+    if (process.env.TEST_SEASON_SHOW) process.stdout.write(`${chances.length} puzzles, ${chances.filter((c) => c.result === "found").length} idols, ${played.length} played\n`);
 
     // The two people started in different tribes.
     const tribes = (await all<Tribe>(paths.tribes(id))).filter((t) => !t.merged && !t.exile);

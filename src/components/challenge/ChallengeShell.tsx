@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { KindBadge, type WhoAgainst } from "./KindBadge";
 import { ISLAND_TIME_ZONE } from "@/modules/game-core";
 
 /**
@@ -16,6 +17,7 @@ export function ChallengeShell({
   twistName = "The twist",
   deadlineAt,
   step,
+  who,
   children,
 }: {
   name: string;
@@ -25,11 +27,16 @@ export function ChallengeShell({
   deadlineAt?: string;
   /** "Week 3 · Immunity" and the like. */
   step: string;
+  /** The picture of who it is between. */
+  who?: WhoAgainst;
   children: ReactNode;
 }) {
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-16">
-      <p className="pt-6 text-xs tracking-[0.18em] text-mute uppercase">{step}</p>
+      <div className="flex items-center gap-3 pt-6">
+        {who ? <KindBadge who={who} /> : null}
+        <p className="text-xs tracking-[0.18em] text-mute uppercase">{step}</p>
+      </div>
       <h1 className="mt-1 text-4xl text-sand">{name}</h1>
 
       {twist ? (

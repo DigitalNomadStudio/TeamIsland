@@ -80,7 +80,7 @@ export function GuideWalkthrough({
             type="button"
             onClick={toggleVoice}
             aria-pressed={voiceOn}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide transition ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs whitespace-nowrap font-semibold uppercase tracking-wide transition ${
               voiceOn ? "border-gold text-gold" : "border-edge text-mute hover:border-mute hover:text-sand"
             }`}
           >
@@ -149,7 +149,7 @@ export function GuideWalkthrough({
         </div>
 
         <p className="mt-4 flex items-start gap-2 text-sm text-sand-2">
-          <span className="mt-0.5 rounded-full border border-gold/50 px-2 py-0.5 text-[0.65rem] font-semibold tracking-wider text-gold uppercase">
+          <span className="mt-0.5 shrink-0 rounded-full border border-gold/50 px-2 py-0.5 text-[0.65rem] font-semibold tracking-wider whitespace-nowrap text-gold uppercase">
             In short
           </span>
           <span>{beat.takeaway}</span>

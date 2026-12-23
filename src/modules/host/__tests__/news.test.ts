@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkHostLine, safetyNews, tribeNews, wonNews } from "..";
+import { checkHostLine, playingFor, puzzleNews, safetyNews, tribeNews, wonNews } from "..";
 
 describe("the week's news", () => {
   it("says which tribe is going, and that one of them can still be safe", () => {
@@ -46,5 +46,33 @@ describe("the fuss made of a winner", () => {
   it("says nothing to somebody whose tribe won without them coming top, or who came nowhere", () => {
     expect(wonNews({ challenge, top: false, safe: "tribe" })).toBeNull();
     expect(wonNews({ challenge, top: false, safe: null })).toBeNull();
+  });
+});
+
+describe("the same quick-fire for two prizes", () => {
+  it("tells each tribe what it is playing for", () => {
+    expect(playingFor({ kind: "safety", mine: "Tide", other: "Ember" }).body).toContain("Tide is going to council");
+    expect(playingFor({ kind: "puzzle", mine: "Ember", other: "Tide" }).heading).toContain("hidden immunity idol");
+    // Nothing about the other tribe on either side of the fence.
+    expect(playingFor({ kind: "puzzle", mine: "Ember", other: "Tide" }).body).not.toContain("Tide");
+  });
+
+  it("names who got the puzzle and never how it went", () => {
+    const { headline, body } = puzzleNews({ tribe: "Ember", name: "Pip" });
+    expect(headline).toBe("Pip gets the secret puzzle");
+    expect(body).toContain("Only Pip will ever know");
+  });
+
+  it("tells one winner they are safe and the other they have the puzzle, and nobody else anything", () => {
+    const base = { challenge: "The Long Word", top: true };
+    expect(wonNews({ ...base, safe: "self", inside: { tribe: "Tide", puzzle: false } })?.headline).toBe("You're safe!");
+    expect(wonNews({ ...base, safe: "tribe", inside: { tribe: "Ember", puzzle: true } })?.safe).toContain("secret puzzle");
+    expect(wonNews({ ...base, safe: null, inside: { tribe: "Tide", puzzle: false } })).toBeNull();
+  });
+
+  it("keeps to the host's own rules", () => {
+    for (const n of [puzzleNews({ tribe: "Ember", name: "Pip" }), puzzleNews({ tribe: "Ember" })]) {
+      expect(checkHostLine(`${n.headline} ${n.body}`).hits).toEqual([]);
+    }
   });
 });

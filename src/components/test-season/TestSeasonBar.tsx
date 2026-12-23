@@ -113,7 +113,8 @@ function Bar({ seasonId, version, user }: { seasonId: string; version: string; u
     }
   }
 
-  const playing = status.yourTurn && /\/challenges\/.+/.test(path);
+  // A chat needs its typing box at the bottom of the screen, so there the bar goes under it.
+  const playing = (status.yourTurn && /\/(challenges\/.+|idol$)/.test(path)) || /\/chats\/.+/.test(path);
   return (
     <>
       {playing ? null : <div className="h-44" aria-hidden />}
@@ -132,7 +133,9 @@ function Bar({ seasonId, version, user }: { seasonId: string; version: string; u
                   ? `Waiting for ${waiting.join(" and ")}.`
                   : status.runs && status.next
                     ? "Ready when you are."
-                    : "Nothing for you to do right now."}
+                    : status.next
+                      ? `Next up: ${lowerFirst(status.next)}.`
+                      : "Nothing for you to do right now."}
               </p>
             </div>
             {status.yourTurn && path === status.href && arrivedAt === status.step ? null : (

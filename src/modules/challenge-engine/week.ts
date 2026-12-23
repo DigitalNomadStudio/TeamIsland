@@ -4,7 +4,7 @@
  * Les's call, 17 December 2026. Before the merge the big challenge is tribe against
  * tribe, and only the tribe that loses goes to council. Both tribes then play the same
  * small game. On the losing side it keeps its best player safe; on the winning side it
- * pays an idol clue. After the merge the best in the big challenge is safe and there is
+ * pays a go at a secret puzzle for a hidden idol (Les, 23 December 2026). After the merge the best in the big challenge is safe and there is
  * no tribe to lose.
  *
  * Worked out from the entries as they stand, so a bunker ruling that strikes one
@@ -37,7 +37,7 @@ export interface WeekResult {
   winningTribeId?: string;
   /** Cannot be named at council. */
   immuneIds: string[];
-  /** Won the small game on the side with nothing to fear. They get an idol clue. */
+  /** Won the small game on the side with nothing to fear. They get the secret puzzle for a hidden idol. */
   clueIds: string[];
 }
 

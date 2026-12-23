@@ -7,5 +7,7 @@ export {
   isComputer,
   keepApart,
 } from "./people";
-export { SAFE_COUNCILS, councilVote, groupGo, juryVote, soloGo } from "./play";
+export { SAFE_COUNCILS, beatsThePuzzle, councilVote, groupGo, juryVote, playsItsIdol, soloGo, wrongColour } from "./play";
+export { WRONG_COLOUR_PERCENT, pretendPhoto } from "./pictures";
+export { COMPUTER_WORDS, computerWord } from "./words";
 export type { ComputerGo } from "./play";

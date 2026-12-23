@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Rubik_Dirt } from "next/font/google";
 import "./globals.css";
+import { OpenInBrowser } from "@/components/OpenInBrowser";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const display = Rubik_Dirt({
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-AU" className={`${display.variable} ${sans.variable}`}>
       <body className="antialiased">
+        <OpenInBrowser />
         {children}
         <ServiceWorkerRegister />
       </body>

@@ -28,7 +28,7 @@ export function tribeNews(input: WeekNewsInput): WeekNews | null {
   if (safe) return { headline: `${loser} goes to council`, body: `${won} ${safetyNews(input).body}` };
   return {
     headline: `${loser} goes to council`,
-    body: `${won} ${loser}, one of you can still be safe. Win the quick-fire${safetyOpens ? ` on ${safetyOpens}` : ""} and nobody can name you.`,
+    body: `${won} ${loser}, one of you can still be safe. Win the quick-fire${safetyOpens ? ` on ${safetyOpens}` : ""} and nobody can name you. ${winner}, you play it too, for a chance at a hidden immunity idol.`,
   };
 }
 
@@ -58,8 +58,25 @@ export interface WonNews {
  * out, so `safe` is the week's own answer. "self" is safe by their own score, "tribe"
  * because their tribe isn't going to council.
  */
-export function wonNews(input: { challenge: string; top: boolean; safe: "self" | "tribe" | null }): WonNews | null {
-  const { challenge, top, safe } = input;
+export function wonNews(input: {
+  challenge: string;
+  top: boolean;
+  safe: "self" | "tribe" | null;
+  /** Played inside a tribe, so what they won is their own tribe's prize and nothing wider. */
+  inside?: { tribe: string; puzzle: boolean };
+}): WonNews | null {
+  const { challenge, top, safe, inside } = input;
+  if (inside) {
+    if (safe !== "self" && !inside.puzzle) return null;
+    return {
+      headline: safe === "self" ? "You're safe!" : "You get the secret puzzle!",
+      body: `You had the best score in ${inside.tribe} in ${challenge}.`,
+      safe:
+        safe === "self"
+          ? "You can't be voted out at the next council."
+          : "You get one go at a secret puzzle. Solve it and you have a hidden immunity idol.",
+    };
+  }
   if (!top && safe !== "self") return null;
   return {
     headline: top ? "You won!" : "You're safe!",
@@ -67,4 +84,56 @@ export function wonNews(input: { challenge: string; top: boolean; safe: "self" |
     ...(safe === "self" ? { safe: "You can't be voted out at the next council." } : {}),
     ...(safe === "tribe" ? { safe: "Your tribe isn't going to council, so you can't be voted out." } : {}),
   };
+}
+
+/**
+ * Who got the go at the secret puzzle, for the winning tribe's own chat. It says there is
+ * a puzzle and who has it. It can't say how it went, because nobody but them finds out.
+ */
+export function puzzleNews(input: { tribe: string; name?: string }): WeekNews {
+  const { tribe, name } = input;
+  if (!name) return { headline: "Nobody gets the puzzle", body: `Nobody in ${tribe} got a score in, so there is no secret puzzle this week.` };
+  return {
+    headline: `${name} gets the secret puzzle`,
+    body: `${name} had the best score in ${tribe}, and gets one go at a secret puzzle. Solve it and there's a hidden immunity idol in it. Only ${name} will ever know how it went.`,
+  };
+}
+
+/** What a challenge is for, said on its opening screen before anybody starts. */
+export interface PlayingFor {
+  heading: string;
+  body: string;
+}
+
+/**
+ * The same quick-fire is played by both tribes for two different prizes, so it always says
+ * which one this player is in it for. Les's call, 23 December 2026.
+ */
+export function playingFor(input: {
+  kind: "tribes" | "safety" | "puzzle";
+  mine: string;
+  other: string;
+  /** Totals are added up. Everything else is averaged. */
+  total?: boolean;
+}): PlayingFor {
+  const { kind, mine, other, total } = input;
+  switch (kind) {
+    case "tribes":
+      return {
+        heading: `${mine} against ${other}`,
+        body: `Your score counts for ${mine}. ${
+          total ? "Each tribe's best scores are added up." : "Each tribe's best scores are averaged, and somebody who doesn't play can drag that down."
+        } The tribe that loses goes to council.`,
+      };
+    case "safety":
+      return {
+        heading: "You're playing to be safe at council",
+        body: `${mine} is going to council. This one is only between you and the rest of ${mine}. The best score can't be voted out.`,
+      };
+    case "puzzle":
+      return {
+        heading: "You're playing for a chance at a hidden immunity idol",
+        body: `${mine} is safe this week. This one is only between you and the rest of ${mine}. The best score gets a secret puzzle, and solving it wins the idol.`,
+      };
+  }
 }

@@ -158,7 +158,7 @@ export function hostBeats(input: HostWeekInput): HostBeat[] {
         ...(c.perTribe && c.kind === "immunity"
           ? { "What it decides": "Tribe against tribe. The tribe that loses goes to council" }
           : c.perTribe
-            ? { "What it decides": "Who is safe in the tribe going to council. The other tribe plays for an idol clue" }
+            ? { "What it decides": "Who is safe in the tribe going to council. The other tribe plays for a chance at a hidden immunity idol" }
             : {}),
       },
     });

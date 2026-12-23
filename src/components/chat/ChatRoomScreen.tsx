@@ -49,7 +49,7 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
   const [notice, setNotice] = useState<{ text: string; tone: "fire" | "gold" } | null>(null);
   const [reporting, setReporting] = useState<string | null>(null);
   const [reported, setReported] = useState<Record<string, string>>({});
-  const bottom = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   const lastSeen = useRef(0);
 
   useEffect(() => watchSeason(seasonId, setSeason), [seasonId]);
@@ -74,7 +74,8 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
   // so it does not buzz the phone for what is already on screen.
   const lastLineId = lines[lines.length - 1]?.id;
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    // The list scrolls and the page does not, so the typing box never leaves the screen.
+    list.current?.scrollTo({ top: list.current.scrollHeight });
     if (!user || !isMember || document.visibilityState !== "visible") return;
     const now = Date.now();
     if (now - lastSeen.current < SEEN_EVERY_MS && lastSeen.current !== 0) return;
@@ -154,7 +155,7 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
 
   return (
     <Frame seasonId={seasonId} title={title} subtitle={`Who can read this: ${whoCanRead(member, oversight)}`}>
-      <ol className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+      <ol ref={list} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
         {lines.length === 0 ? (
           <li className="text-center text-sm text-mute">Nothing said here yet.</li>
         ) : null}
@@ -225,10 +226,9 @@ export function ChatRoomScreen({ seasonId, roomId }: { seasonId: string; roomId:
             </li>
           );
         })}
-        <div ref={bottom} />
       </ol>
 
-      <div className="sticky bottom-0 border-t border-edge bg-night px-4 pt-3 pb-4">
+      <div className="shrink-0 border-t border-edge bg-night px-4 pt-3 pb-4">
         {notice ? (
           <p className={`mb-2 text-sm ${notice.tone === "fire" ? "text-fire" : "text-gold"}`}>{notice.text}</p>
         ) : null}
@@ -287,7 +287,7 @@ function Frame({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-3.25rem)] w-full max-w-md flex-col">
+    <div className="mx-auto flex h-[calc(100dvh-3.25rem)] w-full max-w-md flex-col">
       <header className="border-b border-edge px-4 py-3">
         <Link href={`/season/${seasonId}/chats`} className="text-sm text-mute hover:text-gold">
           ← All chats

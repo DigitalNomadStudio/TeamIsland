@@ -304,6 +304,8 @@ export interface Entry {
    * See `together.ts`.
    */
   answer?: GroupAnswer;
+  /** The Long Word: the word itself, so everybody can see it on the ladder and argue about it. */
+  word?: string;
   submittedAt: string; // ISO
 }
 
@@ -406,7 +408,7 @@ export type BunkerStatus = "awaiting-backer" | "open" | "with-panel" | "settled"
  * the host knows what to check and both sides can read the rule as written.
  * The team's own words go in `grounds` beside it.
  */
-export type BunkerGround = "stamp" | "window" | "location" | "twist" | "brief";
+export type BunkerGround = "stamp" | "window" | "location" | "twist" | "brief" | "colour" | "question" | "word";
 
 /** The host checks the stamp, the GPS and the twist, and nothing else. */
 export type HostCall = "stands" | "struck" | "unclear";
@@ -462,6 +464,7 @@ export type BunkerRefusal =
   | "already-raised"
   | "entry-not-scorable"
   | "own-tribe-entry"
+  | "other-tribe-entry"
   | "too-late"
   | "not-waiting";
 
