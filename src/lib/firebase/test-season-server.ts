@@ -9,7 +9,7 @@
  *
  * Server only. Takes the database as an argument so the emulator test can drive it.
  */
-import type { Firestore } from "firebase-admin/firestore";
+import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import {
   NIGHT_SETTLE_MS,
   createInvite,
@@ -147,6 +147,37 @@ export async function makeTestSeason(
   });
   if (!seated.ok) return { ok: false, message: seated.message };
   return { ok: true, seasonId: season.id, code: invite.code };
+}
+
+// ---------------------------------------------------------------------------
+// Stopping them
+// ---------------------------------------------------------------------------
+
+/** A season the island's clock, or its door, could still do something with. */
+const GOING: Season["status"][] = ["draft", "inviting", "running", "final"];
+
+/**
+ * Stop every test season this person runs, for good. The island's clock leaves an
+ * abandoned season alone, so nothing more happens in it and no phone hears from it.
+ * Real seasons are never touched.
+ */
+export async function stopTestSeasonsFor(db: Firestore, uid: string, nowMs: number): Promise<number> {
+  const mine = await db.collection(COLLECTIONS.seasons).where("organiserId", "==", uid).get();
+  const stopped = await Promise.all(
+    mine.docs.map((d) =>
+      db.runTransaction(async (tx) => {
+        const season = (await tx.get(d.ref)).data() as Season | undefined;
+        if (!season?.testSeason || season.organiserId !== uid || !GOING.includes(season.status)) return false;
+        const inviteRef = season.inviteCode ? db.doc(paths.invite(season.inviteCode)) : null;
+        const invite = inviteRef ? await tx.get(inviteRef) : null;
+        tx.update(d.ref, { status: "abandoned", updatedAt: iso(nowMs) });
+        // The door has a clock of its own.
+        if (inviteRef && invite?.exists) tx.update(inviteRef, { nextDue: FieldValue.delete() });
+        return true;
+      }),
+    ),
+  );
+  return stopped.filter(Boolean).length;
 }
 
 // ---------------------------------------------------------------------------
@@ -453,6 +484,8 @@ async function statusOf(db: Firestore, world: World, uid: string, nowMs: number)
     };
   };
 
+  if (season.status === "abandoned") return say("This test season has been stopped", "", "stopped");
+
   if (season.status === "inviting" || season.status === "draft") {
     const at = say("The departure lounge", "/departure-lounge", "start", [], "Start the season");
     if (players.filter((p) => !isComputer(p.id)).length > 1) return at;
@@ -573,7 +606,7 @@ export async function testSeasonStatusFor(
   let world = await load(db, seasonId, nowMs);
   if (!world) return null;
   if (world.season.organiserId !== uid && !world.players.some((p) => p.id === uid)) return null;
-  if (world.season.organiserId !== uid) return statusOf(db, world, uid, nowMs);
+  if (world.season.organiserId !== uid || world.season.status === "abandoned") return statusOf(db, world, uid, nowMs);
   let changed = 0;
   if (world.councils.some((c) => needsAdvance(c, nowMs))) {
     await tickOneSeason(db, sender, seasonId, nowMs, writer);
@@ -613,6 +646,7 @@ export async function nextInTestSeason(
 ): Promise<Answer> {
   if (!(await runsSeason(db, uid, seasonId))) return { ok: false, message: "Only whoever runs the season can do that." };
   const before = await load(db, seasonId, nowMs);
+  if (before?.season.status === "abandoned") return { ok: false, message: "This test season has been stopped." };
   const shown = before && (await statusOf(db, before, uid, nowMs)).step === step;
   // Anybody the computer plays goes first, so nothing closes on them.
   await playTheComputers(db, sender, writer, seasonId, nowMs, true);

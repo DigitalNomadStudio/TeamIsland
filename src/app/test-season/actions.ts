@@ -1,12 +1,12 @@
 "use server";
 
 /**
- * Make a test season. Where it is up to, and Next, are at /api/test-season/[id].
+ * Make a test season, or stop the ones you run. Where it is up to, and Next, are at /api/test-season/[id].
  * Who is asking comes from the sign-in token, never from the phone.
  */
 import { nowMs } from "@/modules/game-core";
 import { whoIsAsking } from "@/lib/firebase/caller-server";
-import { makeTestSeason, type MadeTestSeason } from "@/lib/firebase/test-season-server";
+import { makeTestSeason, stopTestSeasonsFor, type MadeTestSeason } from "@/lib/firebase/test-season-server";
 
 export async function startTestSeason(
   idToken: string,
@@ -22,4 +22,13 @@ export async function startTestSeason(
     { name: String(who.name), photoConsent: who.photoConsent === true, startDate },
     nowMs(),
   );
+}
+
+/** Stop every test season the caller runs. Says how many there were. */
+export async function stopTestSeasons(
+  idToken: string,
+): Promise<{ ok: true; stopped: number } | { ok: false; message: string }> {
+  const caller = await whoIsAsking(idToken);
+  if (!caller.ok) return caller;
+  return { ok: true, stopped: await stopTestSeasonsFor(caller.db, caller.uid, nowMs()) };
 }

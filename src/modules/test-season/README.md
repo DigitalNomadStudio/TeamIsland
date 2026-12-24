@@ -18,6 +18,8 @@ Things worth knowing:
 
 - A season is a test season when `season.testSeason` is true. Nothing here runs without it.
 - A computer player's id starts with `computer-`, which no signed-in person's does.
+- One left alone keeps going by the calendar. "Stop my test seasons" on `/test-season` marks
+  them `abandoned`, which the island's clock leaves alone.
 - Everything is seeded. Asking a computer player twice gives the same answer.
 - They will not vote for a person at the first two councils (`SAFE_COUNCILS`). After that
   a person is as fair game as anybody.

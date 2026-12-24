@@ -22,7 +22,7 @@ import { challengeNews, playingForWhat } from "../week-server";
 import { codedLine, isFenced, isPastDeadline, rankDigs } from "@/modules/challenge-engine";
 import type { IdolChance } from "@/modules/idols";
 import { digFor, sayFromMap, treasureViewFor } from "../treasure-server";
-import { makeTestSeason, nextInTestSeason, testSeasonStatusFor } from "../test-season-server";
+import { makeTestSeason, nextInTestSeason, stopTestSeasonsFor, testSeasonStatusFor } from "../test-season-server";
 
 const RUN = Boolean(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST);
 const SEASONS = Number(process.env.TEST_SEASONS ?? 2);
@@ -190,5 +190,35 @@ describe.skipIf(!RUN)("a test season, start to finish", { timeout: 300_000 }, ()
       if (i.periodIndex > season.plan.mergeAtPeriod) expect(i.scope).toBe("whole-game");
     }
     expect(refused).not.toHaveBeenCalled();
+  });
+});
+
+describe.skipIf(!RUN)("stopping test seasons", { timeout: 60_000 }, () => {
+  it("stops every one this person runs, and nothing else", async () => {
+    const db = getAdminDb()!;
+    const who = `stopper-${Date.now()}`;
+    const make = async (uid: string) =>
+      (await makeTestSeason(db, uid, { name: "Stopper", photoConsent: true, startDate: "2026-12-28" }, START)).seasonId!;
+    const [waiting, running, real, theirs] = [await make(who), await make(who), await make(who), await make(`${who}-other`)];
+    const season = async (id: string) => (await db.doc(paths.season(id)).get()).data() as Season;
+    const step = async () => (await testSeasonStatusFor(db, null, null, who, running, START))!.step;
+    expect(await nextInTestSeason(db, null, null, who, running, await step(), START + MINUTE)).toEqual({ ok: true });
+    expect((await season(running)).status).toBe("running");
+    // One that is not a test season is left alone.
+    await db.doc(paths.season(real)).update({ testSeason: false, status: "running" });
+
+    expect(await stopTestSeasonsFor(db, who, START + 2 * MINUTE)).toBe(2);
+    expect((await season(waiting)).status).toBe("abandoned");
+    expect((await season(running)).status).toBe("abandoned");
+    expect((await season(real)).status).toBe("running");
+    expect((await season(theirs)).status).toBe("inviting");
+    expect((await db.doc(paths.invite((await season(running)).inviteCode!)).get()).data()).not.toHaveProperty("nextDue");
+
+    const at = (await testSeasonStatusFor(db, null, null, who, running, START + 3 * MINUTE))!;
+    expect(at).toMatchObject({ now: "This test season has been stopped", yourTurn: false });
+    expect(at.next).toBeUndefined();
+    expect((await nextInTestSeason(db, null, null, who, running, at.step, START + 3 * MINUTE)).ok).toBe(false);
+    expect((await season(running)).status).toBe("abandoned");
+    expect(await stopTestSeasonsFor(db, who, START + 4 * MINUTE)).toBe(0);
   });
 });
