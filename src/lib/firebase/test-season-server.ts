@@ -559,6 +559,10 @@ async function statusOf(db: Firestore, world: World, uid: string, nowMs: number)
       const quiet = finale.finalistIds.filter((id) => !finale.words.some((w) => w.playerId === id));
       return say("The finalists speak to the jury", "/finale", step, quiet, "Open the jury vote");
     }
+    // The last juror's vote closes it, and the reading starts a moment after.
+    if (stage === "voting" && jury && !votingOpen(jury, nowMs)) {
+      return say("The votes are being read", "/finale", `finale-reading-${jury.council.revoteRound}`);
+    }
     if (stage === "voting" && jury) {
       const voted = await votedIn(db, season.id, jury);
       return say("The jury is voting", "/finale", step, votersIn(jury).filter((id) => !voted.has(id)), "Read the votes");
