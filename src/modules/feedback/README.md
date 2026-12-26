@@ -12,7 +12,11 @@ talked over or acted on later.
 - The button is in the test season's bar and at the foot of every page outside a season. A
   real season never shows it.
 - A note keeps the page, the challenge on it, what was on at the time and the screen size.
-- You can read the notes of anybody you have shared a test season with, and your own. The
+- A challenge to try has the box itself at the foot of the page, and nobody has to sign in to
+  use it. They can put a first name. Those notes are shorter, and stop once a day has had
+  `GUEST_NOTES_A_DAY`.
+- You can read the notes of anybody you have shared a test season with, and your own. Once
+  you have been in a test season you can also read everybody's notes on a challenge to try. The
   TeamIsland team (`staff/{uid}`) reads all of them.
 - The browser never touches the `feedback` collection. No rule allows it, so nothing can.
 

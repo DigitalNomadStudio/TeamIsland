@@ -1,9 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUser } from "@/lib/firebase/auth";
 import { FeedbackButton } from "./FeedbackButton";
+
+/** Fetched when it is wanted, because it knows every challenge by name and this file is on every page. */
+const ChallengeFeedback = dynamic(() => import("./ChallengeFeedback").then((m) => m.ChallengeFeedback));
 
 /**
  * Pages that go without. A season has its own, in the test season's bar, and a real one
@@ -12,10 +16,15 @@ import { FeedbackButton } from "./FeedbackButton";
  */
 const WITHOUT = /^\/($|season\/|c\/|offline|feedback)/;
 
-/** The feedback button at the foot of a page, for anybody signed in. In the page, so it never covers a game. */
+/**
+ * The foot of a page. A button for anybody signed in, and on a challenge to try the box
+ * itself, open and for anybody at all, so a friend can play it and say what they think.
+ * Les's call, 26 December 2026. In the page, so it never covers a game.
+ */
 export function FeedbackFoot() {
   const path = usePathname();
-  return WITHOUT.test(path) ? null : <Foot path={path} />;
+  if (WITHOUT.test(path)) return null;
+  return path.startsWith("/try/") ? <ChallengeFeedback key={path} path={path} /> : <Foot path={path} />;
 }
 
 function Foot({ path }: { path: string }) {

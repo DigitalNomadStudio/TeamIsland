@@ -7,6 +7,14 @@ import type { FeedbackDraft, FeedbackKind, FeedbackNote, FeedbackStatus } from "
 export const MAX_FEEDBACK_CHARS = 4000;
 export const MAX_ANSWER_CHARS = 2000;
 
+/** Who a note is from when nobody was signed in. Never a real account's id. */
+export const GUEST_ID = "guest";
+/** Shorter than a tester's, because anybody with the address can write one. */
+export const MAX_GUEST_CHARS = 1500;
+export const MAX_NAME_CHARS = 40;
+/** Notes in a day, everybody's together, before the ones from guests stop. Enough for a crowd, and it holds off a flood. */
+export const GUEST_NOTES_A_DAY = 200;
+
 export const KIND_WORDS: Record<FeedbackKind, string> = {
   change: "Change this",
   idea: "An idea",

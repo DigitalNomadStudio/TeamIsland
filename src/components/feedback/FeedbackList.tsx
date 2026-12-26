@@ -65,7 +65,7 @@ function Notes({ user }: { user: User }) {
   return (
     <>
       <p className="mt-3 max-w-prose text-mute">
-        What you and the people you have tested with have written. Each note keeps the page it was written on.
+        What you and the people you have tested with have written, and what anybody has said about a challenge they tried. Each note keeps the page it was written on.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <FeedbackButton user={user} path="/feedback" onSent={() => void ask()} />

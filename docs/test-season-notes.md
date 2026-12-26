@@ -127,3 +127,9 @@ Les saw both ideas in ads and asked for our own versions, for Les and Billy to t
 - Hidden Crabs (A113): one crab in every patch, row and column, and none touching. A wrong dig adds 20 seconds, a hint 45.
 - Both have easy, medium and hard. Both are on trial, so no season deals them until Les says so.
 - The times are guesses until Les and Billy have played.
+
+## Comments straight on a challenge, 26 December 2026
+
+- Les: somebody trying a challenge should be able to comment on it there and then. The box is open at the foot of each one, and nobody has to sign in. A first name if they like.
+- Anybody who has been in a test season can read what was said about a challenge. That covers Les and Billy.
+- All the challenges are linked from the challenge packs in setup.
