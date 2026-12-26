@@ -33,6 +33,7 @@ export const COLLECTIONS = {
   hosts: "hosts",
   packs: "packs",
   users: "users",
+  feedback: "feedback", // notes left while testing, read through the server
 } as const;
 
 export const paths = {

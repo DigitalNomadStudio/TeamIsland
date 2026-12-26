@@ -69,6 +69,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Notes left while testing the game. Read and written through the server, which
+    // decides whose notes somebody may see.
+    match /feedback/{noteId} {
+      allow read, write: if false;
+    }
+
     // Invites sit at the root on purpose. Somebody opening the link is not a
     // player yet, so they have no claim on the season document and cannot read
     // the roster. The invite carries its own copy of the season name and the

@@ -14,6 +14,7 @@
 import { useEffect, useState } from "react";
 import {
   GoogleAuthProvider,
+  browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   onIdTokenChanged,
   signInWithEmailAndPassword,
@@ -22,7 +23,7 @@ import {
   updateProfile,
   type User,
 } from "firebase/auth";
-import { firebaseConfigured, getAuthClient } from "./client";
+import { firebaseConfigured, getAuthClient, rememberSignedIn } from "./client";
 import { upsertProfile } from "./users";
 
 export interface AuthState {
@@ -48,7 +49,10 @@ export function useUser(): AuthState {
     // display name a moment after the account exists, and only a token change
     // tells us about it. Without this the join screen asks a player for a name
     // it already has.
-    return onIdTokenChanged(auth, (user) => setState({ user, loading: false }));
+    return onIdTokenChanged(auth, (user) => {
+      rememberSignedIn(user !== null);
+      setState({ user, loading: false });
+    });
   }, []);
 
   return { ...state, configured };
@@ -101,7 +105,7 @@ async function finish(user: User): Promise<User> {
 export async function signInWithGoogle(): Promise<User> {
   const auth = getAuthClient();
   if (!auth) throw new NoAuthError();
-  const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+  const credential = await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver);
   return finish(credential.user);
 }
 

@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Rubik_Dirt } from "next/font/google";
 import "./globals.css";
 import { OpenInBrowser } from "@/components/OpenInBrowser";
+import { FeedbackFoot } from "@/components/feedback/FeedbackFoot";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const display = Rubik_Dirt({
@@ -46,6 +48,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <OpenInBrowser />
         {children}
+        <Suspense fallback={null}>
+          <FeedbackFoot />
+        </Suspense>
         <ServiceWorkerRegister />
       </body>
     </html>

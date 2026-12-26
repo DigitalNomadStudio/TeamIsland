@@ -65,3 +65,11 @@ place on the map in `src/components/progress/spots.ts`, and a test fails until i
 ```bash
 npm test && npm run lint && npm run build
 ```
+
+## Feedback for Claude
+
+Les and the testers leave notes on the website while Claude is off. When Les asks for the
+feedback, open `/feedback` on the live site in the app's browser, signed in as Les, and
+read the page. Every note says which page, challenge and moment it came from. Talk it over
+with Les before changing a rule of the game, and mark each note once its change is live.
+The steps are in [the feedback module](./src/modules/feedback/README.md).

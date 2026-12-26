@@ -14,6 +14,7 @@ import type { Season } from "@/modules/game-core";
 import type { TestSeasonStatus } from "@/lib/firebase/test-season-server";
 import { useUser } from "@/lib/firebase/auth";
 import { watchSeason } from "@/lib/firebase/seasons";
+import { FeedbackButton } from "@/components/feedback/FeedbackButton";
 
 /**
  * A plain request and not a server action: those go one at a time, and a slow answer
@@ -117,7 +118,7 @@ function Bar({ seasonId, version, user }: { seasonId: string; version: string; u
   const playing = path === status.mapAt || (status.yourTurn && /\/(challenges\/.+|idol$)/.test(path)) || /\/chats\/.+/.test(path);
   return (
     <>
-      {playing ? null : <div className="h-44" aria-hidden />}
+      {playing ? null : <div className="h-56" aria-hidden />}
       <aside
         aria-label="Test season"
         className={`border-t border-gold bg-night-2 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] ${
@@ -165,6 +166,7 @@ function Bar({ seasonId, version, user }: { seasonId: string; version: string; u
                   : `Next: ${lowerFirst(status.next)}`}
             </button>
           ) : null}
+          <FeedbackButton user={user} path={path} moment={status.now} className="mt-2 w-full text-sm" />
           {problem ? (
             <p role="alert" className="mt-2 text-sm text-fire">
               {problem}

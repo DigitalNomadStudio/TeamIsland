@@ -6,7 +6,15 @@
  * false the setup screen still works, it just keeps the season in memory.
  */
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  type Auth,
+} from "firebase/auth";
 import {
   connectFirestoreEmulator,
   getFirestore,
@@ -66,11 +74,50 @@ export function getDb(): Firestore | null {
 
 let auth: Auth | null = null;
 
+const SIGNED_IN_KEY = "ti-signed-in";
+
+/** Remember, on this phone only, whether somebody is signed in. A hint for a quick start, never proof. */
+export function rememberSignedIn(yes: boolean): void {
+  try {
+    if (yes) window.localStorage.setItem(SIGNED_IN_KEY, "1");
+    else window.localStorage.removeItem(SIGNED_IN_KEY);
+  } catch {
+    // Storage is blocked. It starts the slow way.
+  }
+}
+
+function wasSignedIn(): boolean {
+  try {
+    return window.localStorage.getItem(SIGNED_IN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * On a phone, getAuth won't say who is signed in until it has fetched the helper for
+ * Google's sign-in window, and on a poor signal it waits up to a minute for it. Somebody
+ * already signed in has no use for that window, so they start without it.
+ * `signInWithGoogle` brings its own helper, for when they sign out and back in.
+ */
+function startAuth(app: FirebaseApp): Auth {
+  if (!wasSignedIn()) return getAuth(app);
+  try {
+    // The same places getAuth keeps a sign-in, in the same order.
+    return initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+    });
+  } catch {
+    // Already started somewhere else this session.
+    return getAuth(app);
+  }
+}
+
 export function getAuthClient(): Auth | null {
   const app = getFirebaseApp();
   if (!app) return null;
   if (!auth) {
-    auth = getAuth(app);
+    auth = startAuth(app);
     if (useEmulators) connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   }
   return auth;

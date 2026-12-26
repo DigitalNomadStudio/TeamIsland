@@ -54,3 +54,11 @@
     Buried Treasure works in a season now (23 Dec 2026). Letter Hunt is next, then the small games move.
     In a real season of 14, week 1's big challenge runs 11 hours, so none of the three day-long games fits it. Les to decide.
 37. "Message the game organiser" reaches nobody when the organiser is also a player, as in the test season.
+38. Results tell the other tribe who is safe. Once a week's quick-fire closes, the big challenge's results
+    screen shows it to both tribes. Found by the Camp session, 23 Dec 2026, not started. Look at `newsFor` and
+    `tribeNews` in `src/lib/firebase/week-server.ts` and `challengeNews` in `src/modules/host/news.ts`. Done =
+    only the safe player's own tribe is told, tested from both sides.
+39. Selfies still to go on the private chat rows and in the list you pick people from, and a "Take your selfie"
+    link on the tribes screen. Not tried yet: a real phone camera.
+40. Pages sat on "One moment" for 10 seconds or more on a first load on this computer. Looked into 26 Dec 2026: mostly the hidden test window not drawing. A real cause on phones, waiting for the Google sign-in helper, is fixed for anybody already signed in.
+41. Camp not looked at yet for Exile Island, the jury and the finale. Its "Coming up" leaves out digs landing.
