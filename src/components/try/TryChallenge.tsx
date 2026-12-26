@@ -43,7 +43,7 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
         <div className="sticky top-0 z-10 border-b border-edge bg-night">
           <div className="mx-auto w-full max-w-md px-4 py-2">
             <button type="button" onClick={again} className="min-h-11 w-full rounded-full border border-gold text-sm text-gold">
-              Start again
+              {level ? `Start again, or change from ${LEVEL_NAMES[level].toLowerCase()}` : "Start again"}
             </button>
           </div>
         </div>
@@ -65,8 +65,8 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
 /** How hard to make it. Here for trying things out: in a season it is set before anybody plays. */
 function LevelPicker({ levels, picked, onPick }: { levels: Level[]; picked: Level; onPick: (level: Level) => void }) {
   return (
-    <fieldset className="mx-auto w-full max-w-md px-4 pt-6">
-      <legend className="sr-only">How hard</legend>
+    <fieldset className="mx-auto w-full max-w-md px-4">
+      <legend className="pt-6 pb-3 text-lg font-semibold text-sand">How hard do you want it?</legend>
       <div className="flex gap-2">
         {levels.map((l) => (
           <label
