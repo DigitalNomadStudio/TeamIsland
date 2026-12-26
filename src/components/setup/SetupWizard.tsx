@@ -33,8 +33,16 @@ import { SeasonDrawer } from "./SeasonDrawer";
 import { useUser } from "@/lib/firebase/auth";
 import { launchSeason, NotConfiguredError } from "@/lib/firebase/seasons";
 import { SignInPanel } from "@/components/account/SignInPanel";
+import { TEST_SEASON_COMPUTERS, TEST_SEASON_PLAYERS } from "@/modules/test-season";
+import { startTestSeason } from "@/app/test-season/actions";
+import { StopTestSeasons } from "@/components/test-season/StopTestSeasons";
+import { TestSeasonPlayers } from "@/components/test-season/TestSeasonPlayers";
+import { TestSeasonReady } from "@/components/test-season/TestSeasonReady";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** What a test season has no use for: Next keeps the time, the tribes are drawn, and nobody pays. */
+const NOT_IN_A_TEST = [4, 8, 9];
 
 /**
  * "Monday 7 December". Locale *and* timezone are pinned so the server and the
@@ -148,23 +156,34 @@ export function SetupWizard() {
   const [calendar, setCalendar] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
+  // A test season is the standard season, mostly played by the computer.
+  const [test, setTest] = useState(false);
+  const [computers, setComputers] = useState(TEST_SEASON_COMPUTERS);
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const [photos, setPhotos] = useState(true);
+  const [made, setMade] = useState<{ seasonId: string; link: string } | null>(null);
+  const myName = typedName ?? user?.displayName ?? "";
+  /** Sections count up with no gaps, whichever are showing. */
+  const at = (step: number) => (test ? step - NOT_IN_A_TEST.filter((n) => n < step).length : step);
   const set = (patch: Partial<SeasonSetup>) => setSetup((s) => ({ ...s, ...patch }));
 
   const plan = useMemo(() => planSeason(setup), [setup]);
   const datesProvisional = !setup.startDate;
   const firstCouncilAt = plan.periods[0]?.council?.at;
   const firstChallengeAt = plan.periods[0]?.challenges[0]?.opensAt;
-  const price = formatDollars(SEASON_PRICE_CENTS);
+  const price = test ? "Free" : formatDollars(SEASON_PRICE_CENTS);
   const share = formatDollars(playerShareCents(setup.playerCount));
-  const paymentLine =
-    setup.paymentMode === "one-payment"
+  const paymentLine = test
+    ? "A test season is free, and nobody is asked for money."
+    : setup.paymentMode === "one-payment"
       ? `One payment covers all ${setup.playerCount} players.`
       : `Split ${setup.playerCount} ways, ${share} each. Every invite carries its own payment link.`;
 
   // What is still missing before this can go out to people.
   const blockers: string[] = [];
   if (!setup.name.trim()) blockers.push("a name");
-  if (!setup.startDate) blockers.push("a start date");
+  if (!test && !setup.startDate) blockers.push("a start date");
+  if (test && user && myName.trim().length < 2) blockers.push("your name in the game");
   if (setup.packIds.length === 0) blockers.push("at least one challenge pack");
 
   /**
@@ -176,6 +195,23 @@ export function SetupWizard() {
     setLaunching(true);
     setLaunchError(null);
     try {
+      if (test) {
+        const answer = await startTestSeason(await user.getIdToken(), {
+          name: myName,
+          photoConsent: photos,
+          startDate: nextMondayISO(),
+          setup,
+          computers,
+        });
+        if (answer.ok && answer.seasonId && answer.code) {
+          setMade({ seasonId: answer.seasonId, link: `${window.location.origin}/join/${answer.code}` });
+          window.scrollTo(0, 0);
+        } else {
+          setLaunchError(answer.message ?? "That did not go through. Try again.");
+          setLaunching(false);
+        }
+        return;
+      }
       const { season } = await launchSeason(setup, user.uid);
       router.push(`/season/${season.id}/roster`);
     } catch (err) {
@@ -195,6 +231,8 @@ export function SetupWizard() {
         ? setup.packIds.filter((p) => p !== id)
         : [...setup.packIds, id],
     });
+
+  if (made) return <TestSeasonReady seasonId={made.seasonId} link={made.link} people={setup.playerCount - computers - 1} />;
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">
@@ -225,7 +263,7 @@ export function SetupWizard() {
           </p>
         </section>
 
-        <Section step={1} title="Name it">
+        <Section step={at(1)} title="Name it">
           <input
             className={inputClass}
             placeholder="Our 2028 season"
@@ -235,7 +273,7 @@ export function SetupWizard() {
         </Section>
 
         <Section
-          step={2}
+          step={at(2)}
           title="Season format"
           blurb="How long it runs and how often challenges drop. Pick a preset or set your own."
         >
@@ -245,17 +283,32 @@ export function SetupWizard() {
               return (
                 <Card
                   key={id}
-                  selected={setup.formatId === id}
-                  onClick={() => set({ formatId: id })}
+                  selected={!test && setup.formatId === id}
+                  onClick={() => {
+                    setTest(false);
+                    set({ formatId: id });
+                  }}
                   title={f.name}
                   blurb={f.tagline}
                   meta={id === "custom" ? "your call" : `${f.periods} ${f.unit}s`}
                 />
               );
             })}
+            <Card
+              selected={test}
+              onClick={() => {
+                if (test) return;
+                setTest(true);
+                setComputers(TEST_SEASON_COMPUTERS);
+                set({ formatId: "classic", playerCount: TEST_SEASON_PLAYERS });
+              }}
+              title="Test season"
+              blurb="The six-week season in an afternoon. The computer plays most of the spots, and you press Next to move it on."
+              meta="free"
+            />
           </div>
 
-          {setup.formatId === "custom" && (
+          {!test && setup.formatId === "custom" && (
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <label>
                 <Label>How many</Label>
@@ -296,22 +349,38 @@ export function SetupWizard() {
         </Section>
 
         <Section
-          step={3}
+          step={at(3)}
           title="Players"
           blurb="Everyone bar the finalists has to be voted off, so the player count decides how many torches go out a night."
         >
+          {test && (
+            <TestSeasonPlayers
+              players={setup.playerCount}
+              computers={computers}
+              onChange={(size) => {
+                set({ playerCount: size.players });
+                setComputers(size.computers);
+              }}
+              name={myName}
+              onName={setTypedName}
+              photos={photos}
+              onPhotos={setPhotos}
+            />
+          )}
           <div className="grid gap-3 sm:grid-cols-3">
-            <label>
-              <Label>How many players</Label>
-              <input
-                type="number"
-                min={4}
-                max={60}
-                className={inputClass}
-                value={setup.playerCount}
-                onChange={(e) => set({ playerCount: Number(e.target.value) })}
-              />
-            </label>
+            {!test && (
+              <label>
+                <Label>How many players</Label>
+                <input
+                  type="number"
+                  min={4}
+                  max={60}
+                  className={inputClass}
+                  value={setup.playerCount}
+                  onChange={(e) => set({ playerCount: Number(e.target.value) })}
+                />
+              </label>
+            )}
             <label>
               <Label>Finalists</Label>
               <select
@@ -336,7 +405,7 @@ export function SetupWizard() {
               </select>
             </label>
           </div>
-          <label className="mt-4 block sm:max-w-xs">
+          {!test && <label className="mt-4 block sm:max-w-xs">
             <Label>How long an invite lasts</Label>
             <select
               className={inputClass}
@@ -352,83 +421,85 @@ export function SetupWizard() {
             <span className="mt-1 block text-[13px] text-mute">
               After that the spot goes back in the pool. You can add time, or change this, once you launch.
             </span>
-          </label>
+          </label>}
         </Section>
 
-        <Section
-          step={4}
-          title="When"
-          blurb="Two different dates, and people mix them up. The first day is when the season opens. Council night is the weekday a torch goes out, every week from then on."
-        >
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label>
-              <Label>First day</Label>
-              <input
-                type="date"
-                className={inputClass}
-                value={setup.startDate}
-                onChange={(e) => set({ startDate: e.target.value })}
-              />
-              {/* Reading the clock during render would make this page unprerenderable,
-                  so the date arrives from a click rather than a default. */}
-              <span className="mt-1 flex gap-2 text-xs">
-                <button
-                  type="button"
-                  className="text-gold underline-offset-2 hover:underline"
-                  onClick={() => set({ startDate: todayISO() })}
+        {!test && (
+          <Section
+            step={at(4)}
+            title="When"
+            blurb="Two different dates, and people mix them up. The first day is when the season opens. Council night is the weekday a torch goes out, every week from then on."
+          >
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label>
+                <Label>First day</Label>
+                <input
+                  type="date"
+                  className={inputClass}
+                  value={setup.startDate}
+                  onChange={(e) => set({ startDate: e.target.value })}
+                />
+                {/* Reading the clock during render would make this page unprerenderable,
+                    so the date arrives from a click rather than a default. */}
+                <span className="mt-1 flex gap-2 text-xs">
+                  <button
+                    type="button"
+                    className="text-gold underline-offset-2 hover:underline"
+                    onClick={() => set({ startDate: todayISO() })}
+                  >
+                    Today
+                  </button>
+                  <button
+                    type="button"
+                    className="text-gold underline-offset-2 hover:underline"
+                    onClick={() => set({ startDate: nextMondayISO() })}
+                  >
+                    Next Monday
+                  </button>
+                </span>
+              </label>
+              <label>
+                <Label>Council night</Label>
+                <select
+                  className={inputClass}
+                  disabled={plan.unit === "night"}
+                  value={setup.councilDay}
+                  onChange={(e) => set({ councilDay: Number(e.target.value) })}
                 >
-                  Today
-                </button>
-                <button
-                  type="button"
-                  className="text-gold underline-offset-2 hover:underline"
-                  onClick={() => set({ startDate: nextMondayISO() })}
-                >
-                  Next Monday
-                </button>
-              </span>
-            </label>
-            <label>
-              <Label>Council night</Label>
-              <select
-                className={inputClass}
-                disabled={plan.unit === "night"}
-                value={setup.councilDay}
-                onChange={(e) => set({ councilDay: Number(e.target.value) })}
-              >
-                {DAYS.map((d, i) => (
-                  <option key={d} value={i}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <Label>Council time</Label>
-              <input
-                type="time"
-                className={inputClass}
-                value={setup.councilTime}
-                onChange={(e) => set({ councilTime: e.target.value })}
-              />
-            </label>
-          </div>
-          {plan.unit === "night" && (
-            <p className="mt-2 text-[13px] text-mute">A nightly season councils every night, so the day picker is off.</p>
-          )}
-          {/* The organiser never saw a single real date before this, which is why
-              nobody could tell what "first day" meant. Say it back to them. */}
-          {!datesProvisional && firstCouncilAt && firstChallengeAt && (
-            <p className="mt-3 max-w-prose text-[13px] text-sand-2">
-              So: the season opens <strong className="text-sand">{longDate(`${setup.startDate}T12:00:00`)}</strong>{" "}
-              and the first challenge starts on{" "}
-              <strong className="text-sand">{longDate(firstChallengeAt)}</strong>. The first torch goes out at council on{" "}
-              <strong className="text-sand">{longDate(firstCouncilAt)}</strong>.
-            </p>
-          )}
-        </Section>
+                  {DAYS.map((d, i) => (
+                    <option key={d} value={i}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <Label>Council time</Label>
+                <input
+                  type="time"
+                  className={inputClass}
+                  value={setup.councilTime}
+                  onChange={(e) => set({ councilTime: e.target.value })}
+                />
+              </label>
+            </div>
+            {plan.unit === "night" && (
+              <p className="mt-2 text-[13px] text-mute">A nightly season councils every night, so the day picker is off.</p>
+            )}
+            {/* The organiser never saw a single real date before this, which is why
+                nobody could tell what "first day" meant. Say it back to them. */}
+            {!datesProvisional && firstCouncilAt && firstChallengeAt && (
+              <p className="mt-3 max-w-prose text-[13px] text-sand-2">
+                So: the season opens <strong className="text-sand">{longDate(`${setup.startDate}T12:00:00`)}</strong>{" "}
+                and the first challenge starts on{" "}
+                <strong className="text-sand">{longDate(firstChallengeAt)}</strong>. The first torch goes out at council on{" "}
+                <strong className="text-sand">{longDate(firstCouncilAt)}</strong>.
+              </p>
+            )}
+          </Section>
+        )}
 
-        <Section step={5} title="Island" blurb="Artwork, music, challenges and twists. More islands land after the pilot.">
+        <Section step={at(5)} title="Island" blurb="Artwork, music, challenges and twists. More islands land after the pilot.">
           <div className="grid gap-2 sm:grid-cols-2">
             {ISLANDS.map((island) => (
               <Card
@@ -444,7 +515,7 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={6} title="Host" blurb="Announces the challenges, scores what it can, and runs tribal council. Two to pick from; they run the same game very differently. Tap listen to hear each one introduce themselves.">
+        <Section step={at(6)} title="Host" blurb="Announces the challenges, scores what it can, and runs tribal council. Two to pick from; they run the same game very differently. Tap listen to hear each one introduce themselves.">
           <div className="grid gap-2 sm:grid-cols-2">
             {HOSTS.map((host) => (
               // The listen button sits over the card, not in it: a button cannot hold a button.
@@ -466,7 +537,7 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section step={7} title="Challenge packs" blurb="Your challenges are drawn from the packs you tick, on top of the island's own. Tick more than one to widen the mix: a club that also wants challenges away from the ground can take both. All of them are written in-house.">
+        <Section step={at(7)} title="Challenge packs" blurb="Your challenges are drawn from the packs you tick, on top of the island's own. Tick more than one to widen the mix: a club that also wants challenges away from the ground can take both. All of them are written in-house.">
           <div className="grid gap-2 sm:grid-cols-2">
             {CHALLENGE_PACKS.map((pack) => (
               <Card
@@ -482,53 +553,57 @@ export function SetupWizard() {
           </div>
         </Section>
 
-        <Section
-          step={8}
-          title="Tribe split"
-          blurb="How do we split the players into their initial teams?"
-        >
-          <div className="grid gap-2 sm:grid-cols-2">
-            {TRIBE_SPLITS.map((mode) => (
-              <Card
-                key={mode.id}
-                selected={setup.tribeSplit === mode.id}
-                onClick={() => set({ tribeSplit: mode.id })}
-                title={mode.name}
-                blurb={mode.blurb}
-              />
-            ))}
-          </div>
-        </Section>
+        {!test && (
+          <Section
+            step={at(8)}
+            title="Tribe split"
+            blurb="How do we split the players into their initial teams?"
+          >
+            <div className="grid gap-2 sm:grid-cols-2">
+              {TRIBE_SPLITS.map((mode) => (
+                <Card
+                  key={mode.id}
+                  selected={setup.tribeSplit === mode.id}
+                  onClick={() => set({ tribeSplit: mode.id })}
+                  title={mode.name}
+                  blurb={mode.blurb}
+                />
+              ))}
+            </div>
+          </Section>
+        )}
 
-        <Section step={9} title="Who pays" blurb={`${price} for the season, however many play and whoever pays. Every season is charged separately. No refunds once it starts.`}>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {(
-              [
-                {
-                  id: "pay-as-you-play",
-                  name: "Pay as you play",
-                  blurb: `The ${price} is split between the players, ${share} each. Every invite carries a payment link.`,
-                },
-                {
-                  id: "one-payment",
-                  name: "One payment for the season",
-                  blurb: `The organiser pays the ${price} in one go, and nobody else is asked for money.`,
-                },
-              ] as { id: PaymentMode; name: string; blurb: string }[]
-            ).map((mode) => (
-              <Card
-                key={mode.id}
-                selected={setup.paymentMode === mode.id}
-                onClick={() => set({ paymentMode: mode.id })}
-                title={mode.name}
-                blurb={mode.blurb}
-              />
-            ))}
-          </div>
-        </Section>
+        {!test && (
+          <Section step={at(9)} title="Who pays" blurb={`${price} for the season, however many play and whoever pays. Every season is charged separately. No refunds once it starts.`}>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(
+                [
+                  {
+                    id: "pay-as-you-play",
+                    name: "Pay as you play",
+                    blurb: `The ${price} is split between the players, ${share} each. Every invite carries a payment link.`,
+                  },
+                  {
+                    id: "one-payment",
+                    name: "One payment for the season",
+                    blurb: `The organiser pays the ${price} in one go, and nobody else is asked for money.`,
+                  },
+                ] as { id: PaymentMode; name: string; blurb: string }[]
+              ).map((mode) => (
+                <Card
+                  key={mode.id}
+                  selected={setup.paymentMode === mode.id}
+                  onClick={() => set({ paymentMode: mode.id })}
+                  title={mode.name}
+                  blurb={mode.blurb}
+                />
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section
-          step={10}
+          step={at(10)}
           title="The finale"
           blurb="On the weekend after the last council, so everybody can get together. In person or on everybody's own phone, it is run from the app either way."
         >
@@ -559,7 +634,7 @@ export function SetupWizard() {
           )}
         </Section>
 
-        <Section step={11} title="The prize" blurb="It has to matter. Cash, a voucher, skipping a recovery session, the captain's armband.">
+        <Section step={at(11)} title="The prize" blurb="It has to matter. Cash, a voucher, skipping a recovery session, the captain's armband.">
           <input
             className={inputClass}
             placeholder="A $500 voucher and the captain's armband for round one"
@@ -569,7 +644,7 @@ export function SetupWizard() {
         </Section>
 
         <Section
-          step={12}
+          step={at(12)}
           title="Sponsor"
           blurb="Optional. A business backing the season. Their name rides along on the winner screen and the team collage."
         >
@@ -604,7 +679,7 @@ export function SetupWizard() {
                 : "cursor-pointer hover:bg-gold"
             }`}
           >
-            {launching ? "Launching…" : "Launch and start inviting"}
+            {launching ? "Launching…" : test ? "Launch a test season" : "Launch and start inviting"}
           </button>
           {blockers.length > 0 ? (
             <p className="mt-2 text-sm text-sand-2">
@@ -612,8 +687,9 @@ export function SetupWizard() {
             </p>
           ) : (
             <p className="mt-2 text-sm text-mute">
-              This creates the season. Next you ask the people you want first, then open it up to
-              everybody else. Nobody is charged until they take a spot.
+              {test
+                ? "This makes the season and gives you a link to send to whoever is playing it with you."
+                : "This creates the season. Next you ask the people you want first, then open it up to everybody else. Nobody is charged until they take a spot."}
             </p>
           )}
           {launchError && (
@@ -621,6 +697,7 @@ export function SetupWizard() {
               {launchError}
             </p>
           )}
+          {test && user && <StopTestSeasons user={user} />}
         </div>
       </div>
 

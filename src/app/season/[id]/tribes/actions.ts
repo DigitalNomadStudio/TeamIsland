@@ -15,6 +15,7 @@ import {
   type SplitAnswer,
   type SplitWorld,
 } from "@/modules/game-core";
+import { fillEmptySpots } from "@/lib/firebase/test-season-server";
 import { keepApart } from "@/modules/test-season";
 import { getAdminAuth, getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
 import { runsSeason } from "@/lib/firebase/roster-server";
@@ -59,6 +60,9 @@ async function run(
 }
 
 export async function startTheSeason(idToken: string, seasonId: string): Promise<SplitResult> {
+  // In a test season the computer takes any spot still empty, first.
+  const who = await asker(idToken, seasonId);
+  if (who?.uid && who.runs) await fillEmptySpots(who.db, seasonId, nowMs());
   return run(idToken, seasonId, true, (world) => {
     const started = startSeason(world, nowISO());
     return world.season.testSeason ? keepApart(started) : started;

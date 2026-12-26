@@ -3,7 +3,7 @@ import { createSeason, defaultSetup, newPlayer, startSeason } from "@/modules/ga
 import { CATALOGUE, answerProblem, captionProblem, openInstance, scoredTogether, type Challenge } from "@/modules/challenge-engine";
 import type { LiveCouncil } from "@/modules/voting";
 import { ANSWERS, CAPTIONS } from "../people";
-import { COMPUTER_PLAYERS, FINAL_WORDS, SAFE_COUNCILS, TEST_SEASON_PLAYERS, councilVote, isComputer, juryVote, keepApart, soloGo } from "..";
+import { COMPUTER_PLAYERS, FINAL_WORDS, SAFE_COUNCILS, TEST_SEASON_SIZE, councilVote, isComputer, juryVote, keepApart, nextComputers, soloGo, testSeasonSize } from "..";
 
 const ids = COMPUTER_PLAYERS.map((p) => p.id);
 const people = ["Zq3human", "Yw8human"];
@@ -23,8 +23,9 @@ const council = (over: Partial<LiveCouncil["council"]> = {}) => ({
 });
 
 describe("the computer players", () => {
-  it("are twelve, with two spots left for people", () => {
-    expect(COMPUTER_PLAYERS).toHaveLength(TEST_SEASON_PLAYERS - 2);
+  it("are enough for the biggest test season, each with a name of its own", () => {
+    expect(COMPUTER_PLAYERS.length).toBeGreaterThanOrEqual(TEST_SEASON_SIZE.most);
+    expect(new Set(COMPUTER_PLAYERS.map((p) => p.displayName)).size).toBe(COMPUTER_PLAYERS.length);
     expect(ids.every(isComputer)).toBe(true);
     expect(people.some(isComputer)).toBe(false);
   });
@@ -43,6 +44,21 @@ describe("the computer players", () => {
     for (const said of ANSWERS) expect(answerProblem(said), said).toBeNull();
     for (const w of FINAL_WORDS) expect(w.length).toBeLessThanOrEqual(400);
     expect(CAPTIONS.length).toBeGreaterThanOrEqual(ids.length);
+  });
+});
+
+describe("how many play", () => {
+  it("is what was picked, kept inside what works, with a spot for whoever sets it up", () => {
+    expect(testSeasonSize(16, 10)).toEqual({ players: 16, computers: 10 });
+    expect(testSeasonSize(3, 12)).toEqual({ players: 8, computers: 7 });
+    expect(testSeasonSize(99, -4)).toEqual({ players: 20, computers: 0 });
+    expect(testSeasonSize(undefined, Number.NaN)).toEqual({ players: 14, computers: 12 });
+  });
+
+  it("passes over a computer player already in, and one with a person's name", () => {
+    const next = nextComputers([{ id: "u1", displayName: " mia " }, { id: "computer-2", displayName: "Jonno" }], 2);
+    expect(next.map((p) => p.displayName)).toEqual(["Priya", "Tane"]);
+    expect(nextComputers([], -1)).toEqual([]);
   });
 });
 
@@ -69,11 +85,26 @@ describe("a computer player's vote", () => {
   });
 });
 
+describe("sharing out more than two people", () => {
+  it.each([0, 1, 3, 5, 8])("is as even as it goes with %i", (n) => {
+    for (let s = 0; s < 20; s++) {
+      const season = { ...createSeason(defaultSetup({ playerCount: 14, tribeSplit: "random" }), "o", { id: `n${s}` }), status: "inviting" as const };
+      const all = [...Array.from({ length: n }, (_, i) => `person${i}`), ...ids].slice(0, 14);
+      const players = all.map((id) => newPlayer(season.id, `Name ${id}`, { id, paid: true, status: "paid" }));
+      const got = keepApart(startSeason({ season, players, tribes: [] }, "2027-01-01T00:00:00.000Z"));
+      if (!got.ok) throw new Error(got.message);
+      const counts = got.tribes.map((t) => t.memberIds.filter((id) => !isComputer(id)).length);
+      expect(Math.abs(counts[0] - counts[1])).toBeLessThanOrEqual(1);
+      expect(got.tribes.map((t) => t.memberIds.length)).toEqual([7, 7]);
+    }
+  });
+});
+
 describe("keeping the two people apart", () => {
   it("puts one in each tribe, whatever the draw, and keeps the tribes even", () => {
     for (let n = 0; n < 30; n++) {
       const season = { ...createSeason(defaultSetup({ playerCount: 14, tribeSplit: "random" }), "o", { id: `s${n}` }), status: "inviting" as const };
-      const players = [...ids, ...people].map((id) => newPlayer(season.id, `Name ${id}`, { id, paid: true, status: "paid" }));
+      const players = [...ids.slice(0, 12), ...people].map((id) => newPlayer(season.id, `Name ${id}`, { id, paid: true, status: "paid" }));
       const got = keepApart(startSeason({ season, players, tribes: [] }, "2027-01-01T00:00:00.000Z"));
       if (!got.ok) throw new Error(got.message);
       for (const t of got.tribes) {

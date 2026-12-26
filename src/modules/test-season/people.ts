@@ -5,17 +5,36 @@
  */
 import type { Player, SplitAnswer } from "@/modules/game-core";
 
-/** Two people and twelve computer players. */
+/** Two people and twelve computer players, unless setup says otherwise. */
 export const TEST_SEASON_PLAYERS = 14;
+export const TEST_SEASON_COMPUTERS = 12;
+
+/** Enough for two tribes and a merge, and no more than there are computer players for. */
+export const TEST_SEASON_SIZE = { fewest: 8, most: 20 };
+
+/** The two numbers somebody picked in setup, brought inside what works. Whoever sets it up always has a spot. */
+export function testSeasonSize(players: unknown, computers: unknown): { players: number; computers: number } {
+  const whole = (v: unknown, or: number) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : or);
+  const all = Math.min(TEST_SEASON_SIZE.most, Math.max(TEST_SEASON_SIZE.fewest, whole(players, TEST_SEASON_PLAYERS)));
+  return { players: all, computers: Math.min(all - 1, Math.max(0, whole(computers, TEST_SEASON_COMPUTERS))) };
+}
 
 /** The computer players, by the name everybody sees. The place in the list is the id. */
 export const COMPUTER_NAMES = [
   "Mia", "Jonno", "Priya", "Tane", "Dek", "Rosa", "Yusuf", "Bree", "Kofi", "Lena", "Omar", "Skye",
+  "Hugo", "Zara", "Nico", "Tess", "Remy", "Ivy", "Arlo", "Cleo",
 ];
 
 const PREFIX = "computer-";
 
 export const COMPUTER_PLAYERS = COMPUTER_NAMES.map((displayName, i) => ({ id: `${PREFIX}${i + 1}`, displayName }));
+
+/** The next computer players to take a spot, passing over anybody already in and any name already used. */
+export function nextComputers(taken: Pick<Player, "id" | "displayName">[], howMany: number) {
+  const names = new Set(taken.map((p) => p.displayName.trim().toLowerCase()));
+  const ids = new Set(taken.map((p) => p.id));
+  return COMPUTER_PLAYERS.filter((c) => !ids.has(c.id) && !names.has(c.displayName.toLowerCase())).slice(0, Math.max(0, howMany));
+}
 
 /** A signed-in person's id never looks like this, so nobody real is ever played by the computer. */
 export function isComputer(playerId: string): boolean {
@@ -23,25 +42,27 @@ export function isComputer(playerId: string): boolean {
 }
 
 /**
- * Put the two people in different tribes, so that between them they see both sides
- * and one of them is always at council. Changes nothing when they already are, or
- * when there are not exactly two of them.
+ * Share the people out between the two tribes as evenly as they go, so that between them
+ * they see both sides. Two people always land in different tribes, so one of them is
+ * always at council. Changes nothing when they are already even.
  */
 export function keepApart(answer: SplitAnswer): SplitAnswer {
-  if (!answer.ok) return answer;
-  const people = answer.players.filter((p) => !isComputer(p.id));
-  if (people.length !== 2 || people[0].tribeId !== people[1].tribeId) return answer;
-  const [stays, goes] = people;
-  const swap = answer.players.find((p) => isComputer(p.id) && p.tribeId !== stays.tribeId);
-  if (!swap) return answer;
-  const trade = (id: string) => (id === goes.id ? swap.id : id === swap.id ? goes.id : id);
-  const move = (p: Player): Player =>
-    p.id === goes.id ? { ...p, tribeId: swap.tribeId } : p.id === swap.id ? { ...p, tribeId: goes.tribeId } : p;
-  return {
-    ...answer,
-    players: answer.players.map(move),
-    tribes: answer.tribes.map((t) => ({ ...t, memberIds: t.memberIds.map(trade) })),
-  };
+  if (!answer.ok || answer.tribes.length !== 2) return answer;
+  let { players, tribes } = answer;
+  for (let n = 0; n < players.length; n++) {
+    const peopleIn = (tribeId: string) => players.filter((p) => !isComputer(p.id) && p.tribeId === tribeId);
+    const [light, heavy] = [...tribes].sort((a, b) => peopleIn(a.id).length - peopleIn(b.id).length);
+    if (peopleIn(heavy.id).length - peopleIn(light.id).length < 2) break;
+    const goes = peopleIn(heavy.id).at(-1);
+    const swap = players.find((p) => isComputer(p.id) && p.tribeId === light.id);
+    if (!goes || !swap) break;
+    const trade = (id: string) => (id === goes.id ? swap.id : id === swap.id ? goes.id : id);
+    players = players.map((p) =>
+      p.id === goes.id ? { ...p, tribeId: light.id } : p.id === swap.id ? { ...p, tribeId: heavy.id } : p,
+    );
+    tribes = tribes.map((t) => ({ ...t, memberIds: t.memberIds.map(trade) }));
+  }
+  return { ...answer, players, tribes };
 }
 
 /** Six words or fewer, and nobody's name, so they pass whichever twist is on. */
@@ -60,6 +81,13 @@ export const CAPTIONS = [
   "One of us has a plan.",
   "It was like this already.",
   "Five stars. Would get lost again.",
+  "Somebody left the gate open.",
+  "This is my good side.",
+  "Ask the crab. It saw everything.",
+  "We were told there'd be shade.",
+  "It floats. That's all I know.",
+  "Not my finest hour.",
+  "Hold this and look busy.",
 ];
 
 /** Short, and a fair answer to nearly anything, because nobody knows which question it will land on. */

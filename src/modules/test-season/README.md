@@ -1,10 +1,11 @@
 # test-season
 
-A season two people can play in an afternoon: fourteen spots, twelve of them played by
-the computer, and a Next button in place of the calendar.
+A season a few people can play in an afternoon: mostly played by the computer, with a Next
+button in place of the calendar. It is one of the choices in setup, which asks how many
+players (8 to 20) and how many the computer plays.
 
 **Owns:** who the computer players are, how they play a challenge, how they vote, and
-keeping the two people in different tribes.
+sharing the people out between the two tribes.
 
 **Does not own:** any rule of the game. A computer player's entry goes through
 `enterFor` and its vote through `castVoteFor`, the same as a phone's. How the calendar
@@ -18,7 +19,8 @@ Things worth knowing:
 
 - A season is a test season when `season.testSeason` is true. Nothing here runs without it.
 - A computer player's id starts with `computer-`, which no signed-in person's does.
-- One left alone keeps going by the calendar. "Stop my test seasons" on `/test-season` marks
+- Starting before everybody has joined gives the empty spots to the computer.
+- One left alone keeps going by the calendar. "Stop my test seasons" in setup marks
   them `abandoned`, which the island's clock leaves alone.
 - Everything is seeded. Asking a computer player twice gives the same answer.
 - They will not vote for a person at the first two councils (`SAFE_COUNCILS`). After that

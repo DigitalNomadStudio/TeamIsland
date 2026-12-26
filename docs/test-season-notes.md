@@ -62,3 +62,14 @@
     link on the tribes screen. Not tried yet: a real phone camera.
 40. Pages sat on "One moment" for 10 seconds or more on a first load on this computer. Looked into 26 Dec 2026: mostly the hidden test window not drawing. A real cause on phones, waiting for the Google sign-in helper, is fixed for anybody already signed in.
 41. Camp not looked at yet for Exile Island, the jury and the finale. Its "Coming up" leaves out digs landing.
+
+## Billy's feedback on the 21 small challenges, 26 December 2026
+
+Billy played all 21 on the challenges page and enjoyed them all.
+
+42. Favourites: Lights in Order (1), Ten Minutes, One Colour (3), Break the Code (9), Carry the Fire (10), Odd One
+    Out (14), The Long Word (15), Pairs in the Sand (17), Beat the Light (20).
+43. True or Not (18) and Watch and Answer (19) are too similar. Les to decide which one stays.
+44. Untangle the Ropes (11) was a bit too hard, "but maybe that's just me".
+45. Read the Room (16) and Who's the Target (7) are hard to do without knowing the people you play with. The page
+    uses pretend players, so try them again in a season with people who know each other before changing them.

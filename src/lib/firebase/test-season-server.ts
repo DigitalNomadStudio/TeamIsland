@@ -22,7 +22,10 @@ import {
   type Invite,
   type Membership,
   type Player,
+  type DoorAnswer,
+  type DoorWorld,
   type Season,
+  type SeasonSetup,
 } from "@/modules/game-core";
 import {
   DIGS_EACH,
@@ -38,17 +41,17 @@ import {
   ladderFor,
   scoredTogether,
   takeEntry,
+  CHALLENGE_PACKS,
   type ChallengeInstance,
   type Entry,
 } from "@/modules/challenge-engine";
 import { twistChoices } from "@/modules/exile";
 import { finaleReadiness, finaleStage, type Finale } from "@/modules/finale-sponsors";
-import { getIsland } from "@/modules/island";
+import { ISLANDS, getIsland } from "@/modules/island";
+import { HOSTS } from "@/modules/host";
 import { needsAdvance, votingOpen, type Ballot, type LiveCouncil } from "@/modules/voting";
 import {
-  COMPUTER_PLAYERS,
   FINAL_WORDS,
-  TEST_SEASON_PLAYERS,
   beatsThePuzzle,
   computerDig,
   computerWords,
@@ -57,9 +60,11 @@ import {
   isComputer,
   juryVote,
   keepApart,
+  nextComputers,
   playsItsIdol,
   pretendPhoto,
   soloGo,
+  testSeasonSize,
   wrongColour,
 } from "@/modules/test-season";
 import type { getLineWriter } from "@/lib/host/writer-server";
@@ -96,24 +101,75 @@ export interface MadeTestSeason {
 }
 
 /**
- * A season with whoever asked for it running it and playing in it, twelve computer
- * players in their spots, and one spot left for somebody on another phone.
+ * What setup may choose about a test season. A phone sent it, so each piece is checked and
+ * the rest is ours: nobody pays, the tribes are drawn, and Next keeps the time.
+ */
+function chosen(raw: Partial<SeasonSetup>): Partial<SeasonSetup> {
+  const words = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 200) : "");
+  const packs = CHALLENGE_PACKS.filter((p) => p.available && Array.isArray(raw.packIds) && raw.packIds.includes(p.id));
+  return {
+    name: words(raw.name) || "Test season",
+    prize: words(raw.prize),
+    sponsor: words(raw.sponsor),
+    ...(raw.finalistCount === 2 || raw.finalistCount === 3 ? { finalistCount: raw.finalistCount } : {}),
+    ...([0, 1, 2].includes(raw.exileReturns ?? -1) ? { exileReturns: raw.exileReturns } : {}),
+    ...(ISLANDS.some((i) => i.available && i.id === raw.islandId) ? { islandId: raw.islandId } : {}),
+    ...(HOSTS.some((h) => h.available && h.id === raw.hostId) ? { hostId: raw.hostId } : {}),
+    ...(packs.length > 0 ? { packIds: packs.map((p) => p.id) } : {}),
+    ...(raw.finaleMode === "in-person" || raw.finaleMode === "remote" ? { finaleMode: raw.finaleMode } : {}),
+  };
+}
+
+/** Spots with nobody in them. Somebody who gave theirs back is still on the list. */
+const emptySpots = (setup: SeasonSetup, players: Player[]) =>
+  setup.playerCount - players.filter((p) => p.status !== "withdrawn").length;
+
+/** Give the next computer players a spot each. */
+function seatComputers(world: DoorWorld, code: string, howMany: number, nowMs: number): DoorAnswer {
+  let answer: DoorAnswer = { ok: true, world, message: "" };
+  for (const p of nextComputers(world.players, howMany)) {
+    if (!answer.ok) break;
+    answer = takeSpot(answer.world, code, { userId: p.id, displayName: p.displayName, photoConsent: true }, nowMs);
+  }
+  return answer;
+}
+
+const asTestAccounts = (answer: DoorAnswer): DoorAnswer =>
+  answer.ok
+    ? { ...answer, world: { ...answer.world, players: answer.world.players.map((p) => ({ ...p, isTestAccount: true })) } }
+    : answer;
+
+/**
+ * The computer takes every spot still empty, so a season can start without somebody who
+ * never turned up. The plan was made for a full season.
+ */
+export async function fillEmptySpots(db: Firestore, seasonId: string, nowMs: number): Promise<void> {
+  const season = (await db.doc(paths.season(seasonId)).get()).data() as Season | undefined;
+  if (!season?.testSeason || !season.inviteCode || !["draft", "inviting"].includes(season.status)) return;
+  const code = season.inviteCode;
+  const filled = await changeDoor(db, null, seasonId, nowMs, (world) =>
+    asTestAccounts(seatComputers(world, code, emptySpots(season.setup, world.players), nowMs)),
+  );
+  if (!filled.ok) console.error("The computer could not take the empty spots.", filled.message);
+}
+
+/**
+ * A season with whoever asked for it running it and playing in it, as many computer
+ * players as they asked for in their spots, and the rest left for people.
  */
 export async function makeTestSeason(
   db: Firestore,
   uid: string,
-  who: { name: string; photoConsent: boolean; startDate: string },
+  who: { name: string; photoConsent: boolean; startDate: string; setup?: Partial<SeasonSetup>; computers?: number },
   nowMs: number,
 ): Promise<MadeTestSeason> {
   const name = who.name.trim();
   if (name.length < 2) return { ok: false, message: "Put your name in first." };
-  if (COMPUTER_PLAYERS.some((p) => p.displayName.toLowerCase() === name.toLowerCase())) {
-    return { ok: false, message: `One of the computer players is called ${name}. Use another name.` };
-  }
 
+  const size = testSeasonSize(who.setup?.playerCount, who.computers);
   const setup = defaultSetup({
-    name: "Test season",
-    playerCount: TEST_SEASON_PLAYERS,
+    ...chosen(who.setup ?? {}),
+    playerCount: size.players,
     startDate: who.startDate,
     tribeSplit: "random",
     // Everybody counts as paid the moment they are in, so there is nothing to tick off.
@@ -137,13 +193,8 @@ export async function makeTestSeason(
   const seated = await changeDoor(db, null, season.id, nowMs, (world) => {
     let answer = takeSpot(world, invite.code, { userId: uid, displayName: name, photoConsent: who.photoConsent }, nowMs);
     if (answer.ok) answer = openDoor(answer.world, undefined, nowMs);
-    for (const p of COMPUTER_PLAYERS) {
-      if (!answer.ok) break;
-      answer = takeSpot(answer.world, invite.code, { userId: p.id, displayName: p.displayName, photoConsent: true }, nowMs);
-    }
-    return answer.ok
-      ? { ...answer, world: { ...answer.world, players: answer.world.players.map((p) => ({ ...p, isTestAccount: true })) } }
-      : answer;
+    if (answer.ok) answer = seatComputers(answer.world, invite.code, size.computers, nowMs);
+    return asTestAccounts(answer);
   });
   if (!seated.ok) return { ok: false, message: seated.message };
   return { ok: true, seasonId: season.id, code: invite.code };
@@ -488,9 +539,15 @@ async function statusOf(db: Firestore, world: World, uid: string, nowMs: number)
 
   if (season.status === "inviting" || season.status === "draft") {
     const at = say("The departure lounge", "/departure-lounge", "start", [], "Start the season");
-    if (players.filter((p) => !isComputer(p.id)).length > 1) return at;
+    const empty = emptySpots(season.setup, players);
+    if (empty <= 0) return at;
     // The address stays on screen, because the page that first showed it is easy to leave.
-    return { ...at, now: `The second player joins at /join/${season.inviteCode}`, waitingFor: ["the second player"] };
+    return {
+      ...at,
+      now: `${empty === 1 ? "One more player joins" : `${empty} more players join`} at /join/${season.inviteCode}`,
+      waitingFor: [empty === 1 ? "one more player" : `${empty} more players`],
+      next: "Start, and the computer takes the empty spots",
+    };
   }
 
   const jury = councils.find((c) => c.council.kind === "jury") ?? null;
@@ -614,6 +671,13 @@ export async function testSeasonStatusFor(
   }
   changed += await playTheComputers(db, sender, writer, seasonId, nowMs);
   if (changed > 0) world = (await load(db, seasonId, nowMs)) ?? world;
+  const status = await statusOf(db, world, uid, nowMs);
+  // Somebody can still be on the way back from Exile Island after the last council. The
+  // finale waits for them, so there is nothing to press until the night is finished.
+  const voting = world.councils.some((c) => ["open", "revote"].includes(c.council.status));
+  if (status.next || voting || world.finale || world.season.status !== "running") return status;
+  await finishTheNight(db, sender, writer, world, nowMs, true);
+  world = (await load(db, seasonId, nowMs)) ?? world;
   return statusOf(db, world, uid, nowMs);
 }
 
@@ -622,10 +686,18 @@ export async function testSeasonStatusFor(
  * the way back. Nobody is waiting on a season like this one, so they are taken as gone.
  * Without it the next challenge would open for two tribes that should be one.
  */
-async function finishTheNight(db: Firestore, sender: PushSender | null, writer: Writer, world: World, nowMs: number) {
+async function finishTheNight(
+  db: Firestore,
+  sender: PushSender | null,
+  writer: Writer,
+  world: World,
+  nowMs: number,
+  /** Run the clock even when the two minutes have already gone by. */
+  always = false,
+) {
   const settledBy = iso(nowMs - NIGHT_SETTLE_MS);
   const fresh = world.councils.filter((c) => c.council.kind === "tribal" && c.settledAt && c.settledAt > settledBy);
-  if (fresh.length === 0) return;
+  if (fresh.length === 0 && !always) return;
   await Promise.all(
     fresh.map((c) =>
       db.doc(`${paths.councils(world.season.id)}/${c.council.id}`).set({ settledAt: settledBy }, { merge: true }),
@@ -673,6 +745,7 @@ async function move(
 ): Promise<Answer> {
   const { season, finale, councils } = world;
   if (season.status === "inviting" || season.status === "draft") {
+    await fillEmptySpots(db, season.id, nowMs);
     const started = await runSplit(db, sender, season.id, (w) => keepApart(startSeason(w, iso(nowMs))), nowMs);
     return started.ok ? { ok: true } : { ok: false, message: started.message };
   }

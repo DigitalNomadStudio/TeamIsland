@@ -4,13 +4,13 @@
  * Make a test season, or stop the ones you run. Where it is up to, and Next, are at /api/test-season/[id].
  * Who is asking comes from the sign-in token, never from the phone.
  */
-import { nowMs } from "@/modules/game-core";
+import { nowMs, type SeasonSetup } from "@/modules/game-core";
 import { whoIsAsking } from "@/lib/firebase/caller-server";
 import { makeTestSeason, stopTestSeasonsFor, type MadeTestSeason } from "@/lib/firebase/test-season-server";
 
 export async function startTestSeason(
   idToken: string,
-  who: { name: string; photoConsent: boolean; startDate: string },
+  who: { name: string; photoConsent: boolean; startDate: string; setup: Partial<SeasonSetup>; computers: number },
 ): Promise<MadeTestSeason> {
   const caller = await whoIsAsking(idToken);
   if (!caller.ok) return caller;
@@ -19,7 +19,7 @@ export async function startTestSeason(
   return makeTestSeason(
     caller.db,
     caller.uid,
-    { name: String(who.name), photoConsent: who.photoConsent === true, startDate },
+    { name: String(who.name), photoConsent: who.photoConsent === true, startDate, setup: who.setup ?? {}, computers: Number(who.computers) },
     nowMs(),
   );
 }
