@@ -14,6 +14,7 @@
  * - `Entry` is one player's go at an instance.
  */
 import type { ChallengeKind, PeriodUnit } from "@/modules/game-core";
+import type { Level } from "./levels";
 import type { ChallengeType } from "./packs";
 
 /** What a challenge is worth. Only immunity changes who can be voted out. */
@@ -137,6 +138,10 @@ export interface Challenge {
   scope: "individual" | "pairs" | "tribe";
   /** One go, or keep your best. */
   attempts: "one" | "best-of-three" | "best-of-many";
+  /** The levels it can be played at. Left off, it has only the one and nothing changes it. */
+  levels?: Level[];
+  /** The level it is played at when nobody says otherwise. Defaults to medium. */
+  level?: Level;
   /** Defaults to "break" where the slot awards immunity, "share" otherwise. */
   tiePolicy?: TiePolicy;
   aggregate?: Aggregate;
@@ -222,6 +227,8 @@ export interface ChallengeInstance {
   twistId?: string;
   /** Seeds the generated content, and any draw the result needs. */
   seed?: string;
+  /** How hard it is, fixed when it is made so everybody gets the same. Read it with `levelOf`. */
+  level?: Level;
   /** Pre-merge a tribe challenge runs once per tribe; after it, once for everyone. */
   scope: "per-tribe" | "whole-game";
   tribeIds?: string[];

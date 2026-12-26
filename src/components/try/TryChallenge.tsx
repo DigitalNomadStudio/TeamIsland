@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Challenge } from "@/modules/challenge-engine";
+import { LEVELS, LEVEL_NAMES, levelFor, type Challenge, type Level } from "@/modules/challenge-engine";
 import { ChallengePlay } from "@/components/challenge/ChallengePlay";
 import { FarRealTest } from "@/components/challenge/far/FarRealTest";
 import { HOW_TO, type HowTo } from "./howto";
@@ -15,6 +15,8 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
   const [playing, setPlaying] = useState(false);
   /** Each go is a fresh one: new lights, a new number, perhaps a new twist. */
   const [go, setGo] = useState(0);
+  /** Kept from one go to the next. Undefined for a challenge with no levels. */
+  const [level, setLevel] = useState(() => levelFor(challenge));
   const how = HOW_TO[challenge.id];
   const decidedBy = TEN.find((t) => t.id === challenge.id)?.decidedBy;
 
@@ -45,15 +47,38 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
             </button>
           </div>
         </div>
+      ) : level ? (
+        <LevelPicker levels={LEVELS.filter((l) => challenge.levels?.includes(l))} picked={level} onPick={setLevel} />
       ) : null}
       <ChallengePlay
         key={go}
         challenge={challenge}
         go={go}
+        level={level}
         howTo={how ? <HowToWords how={how} minutes={challenge.minutes.typical} decidedBy={decidedBy} /> : undefined}
         onBegin={() => setPlaying(true)}
       />
     </>
+  );
+}
+
+/** How hard to make it. Here for trying things out: in a season it is set before anybody plays. */
+function LevelPicker({ levels, picked, onPick }: { levels: Level[]; picked: Level; onPick: (level: Level) => void }) {
+  return (
+    <fieldset className="mx-auto w-full max-w-md px-4 pt-6">
+      <legend className="sr-only">How hard</legend>
+      <div className="flex gap-2">
+        {levels.map((l) => (
+          <label
+            key={l}
+            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border border-edge text-sm text-txt has-checked:border-gold has-checked:bg-gold has-checked:font-semibold has-checked:text-night has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold"
+          >
+            <input type="radio" name="level" value={l} checked={l === picked} onChange={() => onPick(l)} className="sr-only" />
+            {LEVEL_NAMES[l]}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

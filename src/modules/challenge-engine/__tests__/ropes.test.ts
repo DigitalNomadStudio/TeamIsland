@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ROPE_AREA, ROPE_HINT_MS, ROPE_SIZE, onSand, ropeBoard, ropeHint, ropesCaught, type RopeBoard, type Spot } from "../ropes";
+import { ROPE_AREA, ROPE_HINT_MS, ROPE_LEVELS, onSand, ropeBoard, ropeHint, ropesCaught, type RopeBoard, type Spot } from "../ropes";
 
+const ROPE_SIZE = ROPE_LEVELS.medium;
 const SEEDS = Array.from({ length: 200 }, (_, i) => `seed-${i}`);
 
 /** Two ropes, four knots. */

@@ -8,6 +8,7 @@
  * called so two clocks open the same one, and what the server stamps.
  */
 import { stampEntry, submitEntry, openInstance } from "./entries";
+import type { LevelChoice } from "./levels";
 import { runAutoChecks } from "./checks";
 import { scoreEntry } from "./score";
 import type { SeasonPlan } from "@/modules/game-core";
@@ -38,7 +39,7 @@ export function duePicks(picks: PickedChallenge[], nowMs: number, openedIds: str
   );
 }
 
-export interface InstanceFromPickArgs {
+export interface InstanceFromPickArgs extends LevelChoice {
   pick: PickedChallenge;
   seasonId: string;
   challenge: Challenge;
@@ -72,6 +73,8 @@ export function instanceFromPick(args: InstanceFromPickArgs): ChallengeInstance 
     eligiblePlayerIds: duel ? exileIds : args.inPlay.map((p) => p.id),
     exilePlayerIds: duel ? undefined : exileIds,
     seed: `${args.seasonId}/${pick.periodIndex}/${pick.slot}`,
+    level: args.level,
+    easier: args.easier,
     tribes: !args.merged && tribeIds.length > 1,
     tribeOf: perTribe
       ? Object.fromEntries(args.inPlay.flatMap((p) => (p.tribeId ? [[p.id, p.tribeId]] : [])))

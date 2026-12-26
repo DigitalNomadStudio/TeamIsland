@@ -8,8 +8,11 @@
  * Reference data, not a season's copy of one — nothing here knows about a game.
  * `ChallengeInstance` is the per-season thing.
  */
+import { FIRE_LEVELS } from "./fire";
 import { FAR_HOURS } from "./far";
 import { JUNIOR_APPROVED } from "./junior";
+import { levelsIn } from "./levels";
+import { ROPE_LEVELS } from "./ropes";
 import { TREASURE_HOURS } from "./treasure";
 import type { Challenge } from "./types";
 
@@ -637,6 +640,7 @@ const carryTheFire: Challenge = {
   type: "brain",
   kinds: ["immunity", "return-duel"],
   format: "fire-paths",
+  levels: levelsIn(FIRE_LEVELS),
   scoring: "fastest",
   normalise: "raw",
   judging: "auto",
@@ -662,8 +666,8 @@ const carryTheFire: Challenge = {
 
 /**
  * A105. The second of the harder ones. Les's call, 19 December 2026. Dragging and not
- * tapping, so it isn't Carry the Fire over again. The same terms: one go, one size, no
- * twist, hints that cost time, and once a season.
+ * tapping, so it isn't Carry the Fire over again. The same terms: one go, one size
+ * at each level, no twist, hints that cost time, and once a season.
  */
 const untangleTheRopes: Challenge = {
   id: "A105",
@@ -673,6 +677,7 @@ const untangleTheRopes: Challenge = {
   type: "brain",
   kinds: ["immunity", "return-duel"],
   format: "rope-tangle",
+  levels: levelsIn(ROPE_LEVELS),
   scoring: "fastest",
   normalise: "raw",
   judging: "auto",

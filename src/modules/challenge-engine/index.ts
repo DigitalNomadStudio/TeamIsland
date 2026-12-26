@@ -35,6 +35,8 @@ export {
   type CodedLine,
   type HuntColour,
 } from "./generate";
+export { DEFAULT_LEVEL, LEVELS, LEVEL_NAMES, levelFor, levelOf } from "./levels";
+export type { Level, LevelChoice } from "./levels";
 export {
   FIRE_HINT_MS,
   boardSeed,

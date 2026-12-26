@@ -7,6 +7,7 @@
  * Pure and seeded. No clock reads.
  */
 import { mulberry32, seedFrom } from "./generate";
+import { atLevel, type Level, type LevelTable } from "./levels";
 
 export interface Spot {
   x: number;
@@ -25,8 +26,19 @@ export interface RopeBoard {
 /** The sand the knots sit on. A phone gets about three and a half pixels to each of these. */
 export const ROPE_AREA = { wide: 100, tall: 116 };
 
-/** One size for everybody, like Carry the Fire, so nobody's tangle is a smaller one. */
-export const ROPE_SIZE = { knots: 14, ropes: 21 };
+export interface RopeSize {
+  knots: number;
+  ropes: number;
+  /** How many places ropes cross when it is dealt. Kept close, so one isn't a worse mess than another. */
+  crossings: { least: number; most: number };
+}
+
+/** One size for everybody at a level, like Carry the Fire, so nobody's tangle is a smaller one. */
+export const ROPE_LEVELS = {
+  easy: { knots: 10, ropes: 14, crossings: { least: 20, most: 26 } },
+  medium: { knots: 14, ropes: 21, crossings: { least: 44, most: 56 } },
+  hard: { knots: 17, ropes: 26, crossings: { least: 72, most: 88 } },
+} satisfies LevelTable<RopeSize>;
 
 /** How close a knot can get to the edge, so there's always enough of it to take hold of. */
 const EDGE = 6;
@@ -36,8 +48,6 @@ const KNOT_REACH = 3;
 const ANSWER_REACH = 5.5;
 const APART = 17;
 const MOST_ROPES = 4;
-/** How many places ropes cross when it is dealt. Kept close, so one isn't a worse mess than another. */
-const CROSSINGS = { least: 44, most: 56 };
 
 /**
  * What a hint adds to the time. More than Carry the Fire, because about eight of them undo
@@ -97,9 +107,9 @@ export function onSand({ x, y }: Spot): Spot {
 }
 
 /** Knots scattered with room between them. */
-function scatter(rand: () => number): Spot[] {
+function scatter(rand: () => number, wanted: number): Spot[] {
   const out: Spot[] = [];
-  for (let go = 0; go < 2_000 && out.length < ROPE_SIZE.knots; go++) {
+  for (let go = 0; go < 2_000 && out.length < wanted; go++) {
     const p = {
       x: EDGE + rand() * (ROPE_AREA.wide - 2 * EDGE),
       y: EDGE + rand() * (ROPE_AREA.tall - 2 * EDGE),
@@ -113,10 +123,10 @@ function scatter(rand: () => number): Spot[] {
  * Ties the knots together without crossing anything. The knot with the fewest ropes goes
  * next and takes its nearest free neighbour, so the ropes end up shared about evenly.
  */
-function tie(spots: Spot[]): [number, number][] {
+function tie(spots: Spot[], wanted: number): [number, number][] {
   const ropes: [number, number][] = [];
   const tied = spots.map(() => 0);
-  while (ropes.length < ROPE_SIZE.ropes) {
+  while (ropes.length < wanted) {
     const order = spots.map((_, i) => i).sort((a, b) => tied[a] - tied[b] || a - b);
     const next = order.flatMap((a) => {
       if (tied[a] >= MOST_ROPES) return [];
@@ -139,7 +149,7 @@ function tie(spots: Spot[]): [number, number][] {
 }
 
 /** One tangle, and not two lying side by side. Every knot on at least two ropes. */
-function holdsTogether(ropes: [number, number][]): boolean {
+function holdsTogether(ropes: [number, number][], knots: number): boolean {
   const reached = new Set([0]);
   for (let grew = true; grew; ) {
     const before = reached.size;
@@ -148,20 +158,21 @@ function holdsTogether(ropes: [number, number][]): boolean {
     });
     grew = reached.size > before;
   }
-  return reached.size === ROPE_SIZE.knots && [...reached].every((k) => ropes.filter((r) => r.includes(k)).length >= 2);
+  return reached.size === knots && [...reached].every((k) => ropes.filter((r) => r.includes(k)).length >= 2);
 }
 
 /**
  * A tangle that can always be undone, because it is tied undone first. The knots are then
- * dealt round a ring in any old order. The same seed deals the same tangle.
+ * dealt round a ring in any old order. The same seed and level deal the same tangle.
  */
-export function ropeBoard(seed: string): RopeBoard {
+export function ropeBoard(seed: string, level?: Level): RopeBoard {
+  const size = atLevel<RopeSize>(ROPE_LEVELS, level);
   const rand = mulberry32(seedFrom(`ropes:${seed}`));
   for (;;) {
-    const home = scatter(rand);
-    if (home.length < ROPE_SIZE.knots) continue;
-    const ropes = tie(home);
-    if (ropes.length === 0 || !holdsTogether(ropes)) continue;
+    const home = scatter(rand, size.knots);
+    if (home.length < size.knots) continue;
+    const ropes = tie(home, size.ropes);
+    if (ropes.length === 0 || !holdsTogether(ropes, size.knots)) continue;
     for (let deal = 0; deal < 40; deal++) {
       const places = home.map((_, i) => i);
       for (let i = places.length - 1; i > 0; i--) {
@@ -176,7 +187,7 @@ export function ropeBoard(seed: string): RopeBoard {
         };
       });
       const { crossings } = tangles(knots, ropes);
-      if (crossings >= CROSSINGS.least && crossings <= CROSSINGS.most) return { knots, home, ropes };
+      if (crossings >= size.crossings.least && crossings <= size.crossings.most) return { knots, home, ropes };
     }
   }
 }

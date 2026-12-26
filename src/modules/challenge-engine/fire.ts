@@ -7,6 +7,7 @@
  * Pure and seeded. No clock reads.
  */
 import { mulberry32, seedFrom } from "./generate";
+import { atLevel, type Level, type LevelTable } from "./levels";
 import type { ChallengeInstance } from "./types";
 
 /** The ways a path can leave a piece, added together: up, right, down, left. */
@@ -23,11 +24,22 @@ export interface FireBoard {
   pieces: number[];
 }
 
+export interface FireSize {
+  columns: number;
+  rows: number;
+  torches: number;
+}
+
 /**
- * One size, Les's call, 19 December 2026. Six across keeps a piece big enough for a thumb,
- * and the number of torches is fixed, so nobody's board is an easier one by luck.
+ * One size for everybody at a level. Medium is Les's call, 19 December 2026. Never more than
+ * six across, which keeps a piece big enough for a thumb, and the number of torches is
+ * fixed, so nobody's board is an easier one by luck.
  */
-export const FIRE_SIZE = { columns: 6, rows: 8, torches: 14 };
+export const FIRE_LEVELS = {
+  easy: { columns: 5, rows: 6, torches: 9 },
+  medium: { columns: 6, rows: 8, torches: 14 },
+  hard: { columns: 6, rows: 9, torches: 16 },
+} satisfies LevelTable<FireSize>;
 
 /** A piece after some quarter turns to the right. */
 export function turnPiece(piece: number, turns: number): number {
@@ -140,10 +152,10 @@ export function fireHint(board: FireBoard, pieces: number[]): { piece: number; t
 
 /**
  * A board that can always be solved: the paths are grown joined up, and then every piece
- * is given a spin. The same seed deals the same board.
+ * is given a spin. The same seed and level deal the same board.
  */
-export function fireBoard(seed: string): FireBoard {
-  const { columns, rows, torches: wanted } = FIRE_SIZE;
+export function fireBoard(seed: string, level?: Level): FireBoard {
+  const { columns, rows, torches: wanted } = atLevel<FireSize>(FIRE_LEVELS, level);
   const rand = mulberry32(seedFrom(`fire:${seed}`));
   const camp = Math.floor(rows / 2) * columns + Math.floor(columns / 2);
 
