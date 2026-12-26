@@ -78,3 +78,42 @@ Billy played all 21 on the challenges page and enjoyed them all.
 
 46. Les's idea, from Billy's note on the ropes: a challenge has a difficulty that can be changed without rewriting it,
     from feedback or for an under 16s season. Easy, medium and hard to start with, and more later if three isn't enough.
+
+## Letter Hunt, being settled with Les, 26 December 2026
+
+- Nobody is told which letter to find. The tribe works out between them who goes after which letter, in the chat or
+  however they like. Les wants it a bit harder that way.
+- Two steps. Step one: the tribe sees blanks and a clue and guesses the phrase. Told when it's right, and nobody
+  photographs anything until then. Step two: each player finds one letter of it.
+- The letter photos go side by side to spell out the phrase. (The box each player draws can be the crop.)
+- Claude's phrase ideas, one letter a player: LOW TIDE, HOT SAND (7), PALM TREE, COLD FEET (8), LOST AT SEA,
+  SHARK BAIT (9), SINK OR SWIM, TELL NO LIES, BURIED GOLD (10). No J, Q, X or Z. The clue can set the difficulty.
+- Anybody in the tribe can guess the phrase. A wrong guess locks the whole tribe out for five minutes.
+- One photo each, of the whole sign, with the app's camera. The player then zooms in and puts a square round their
+  letter. The square is cropped for the word, and the full photo is kept for the other tribe to check. (Les's version,
+  instead of Claude's two shots. The camera needs to ask for a sharper picture, so a zoomed-in letter isn't a blur.)
+- No hidden watermark: it can show a photo came from our camera, but not that it isn't a photo of a screen.
+- The host decides a challenged photo, and only looks when there is one. Proposed to Les, not settled: the host (AI)
+  looks at the full photo plus about two seconds of camera movement saved with it, checks for the right letter, a
+  real sign and signs of a screen or printout, and gives the player the benefit of the doubt when it can't tell.
+  Test it on real signs and on photos of screens before trusting it.
+- Les's idea for checking: save the phone's location with the photo, and check it is within about 50 metres of the
+  street on the sign. Works well for street signs, patchy for shop signs. Asked Les: street signs only? The
+  location is for the check alone: never shown to players, and deleted when the challenge is over.
+- Settled: street signs only, checked against the street with the 50 metre zone. Players are told clearly, before they
+  go out and again on the camera, that the camera notes how close they are to the street. Location has to be on to take
+  a letter photo (Claude's addition, told to Les), or turning it off would be the way to cheat. The map lookup happens
+  only when a photo is challenged. The two seconds of movement is dropped.
+- Les: handing your letter to somebody else costs the tribe, and a tribe can hand in the phrase with letters missing,
+  for a bigger cost, and still score. Proposed points, waiting on Les: 10 for a letter found by its own player, 5 if
+  somebody else had to find it, 5 off for each one missing, 5 extra for handing in first. Level scores go to whoever
+  handed in first. No cost for the spare letter in a smaller tribe. At 24 hours it is handed in as it stands.
+- Tribe sizes, worked out from the planner, six weeks: 14 players go 7 v 7, 7 v 5, then 5 v 5 or 7 v 3. 20 players go
+  10 v 10, 10 v 7, then 7 v 7 or 10 v 4. Proposed, waiting on Les: each tribe gets its own phrase, a letter a player
+  (never fewer than five), and the points become a mark out of 100 so sizes don't matter. Different phrases also stop leaks.
+- Settled by Les: own phrase for each tribe, one letter a player, marks out of 100, pairs matched for difficulty.
+- Claude's defaults, told to Les: if a tribe is stuck, a letter of the phrase shows after two hours and another every
+  hour. Somebody who said no to photos or location helps with the phrase, and their letter goes to somebody else at full points.
+- Built for the Try it page, 26 December 2026. Being first is worth 3 marks out of 100, not the 5 points first
+  suggested: at 5, a tribe that needed help could still beat one that found every letter themselves.
+- Open: a wrong challenge costs nothing yet, so a tribe could challenge everything.

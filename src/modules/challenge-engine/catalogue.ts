@@ -1068,6 +1068,44 @@ const crackThePattern: Challenge = {
   },
 };
 
+/**
+ * A111. Les's idea, and the third of the big ones, tribe against tribe. On trial: the Try it
+ * page has a pretend tribe, and a season needs the photos on the server and the street check
+ * first. See letters.ts, and docs/test-season-notes.md for what was settled.
+ */
+const letterHunt: Challenge = {
+  id: "A111",
+  trial: true,
+  packIds: ["around-town", "workplace", "corporate"],
+  familyId: "letter-hunt",
+  name: "Letter Hunt",
+  type: "social",
+  kinds: ["immunity"],
+  format: "letter-hunt",
+  scoring: "highest",
+  normalise: "raw",
+  judging: "auto",
+  result: "score",
+  media: "photo",
+  needsLocation: true,
+  scope: "tribe",
+  attempts: "one",
+  openForHours: 24,
+  minutes: { typical: 10 },
+  players: { min: 3 },
+  units: ["week"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  copy: {
+    drop: "I've hidden a phrase. Work out what it is, then go and find it, one letter at a time, on the street signs around you.",
+    brief: "Crack your tribe's phrase from the clue. Then everybody finds one letter of it on a street sign and takes a photo. The photos spell it out. Best mark out of 100 wins.",
+    proof: "Street signs only. The camera checks how close you are to the street on the sign, so you have to be there. No cheating.",
+    recap: "Two tribes, one alphabet, and some very confused neighbours.",
+  },
+  safetyNote: "Stay on the footpath, watch for cars, and stop walking before you use your phone.",
+};
+
 /** Held back until a child-safety adviser has approved them. Not in the catalogue, so no season can find one. */
 export const JUNIOR_CHALLENGES: Challenge[] = [farawayFriendsJunior];
 
@@ -1098,6 +1136,7 @@ export const CATALOGUE: Challenge[] = [
   shellDig,
   amIUnique,
   crackThePattern,
+  letterHunt,
   ...(JUNIOR_APPROVED ? JUNIOR_CHALLENGES : []),
 ];
 

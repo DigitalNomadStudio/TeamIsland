@@ -31,7 +31,7 @@ describe("the computer players", () => {
   });
 
   it("have a go at every challenge a season can deal that one player scores alone", () => {
-    const dealt = CATALOGUE.filter((c) => !c.setAside && c.kinds.length > 0 && !scoredTogether(c.format) && !["treasure-dig", "shell-dig"].includes(c.format));
+    const dealt = CATALOGUE.filter((c) => !c.setAside && c.kinds.length > 0 && !scoredTogether(c.format) && !["treasure-dig", "shell-dig", "letter-hunt"].includes(c.format));
     for (const c of dealt) {
       const goes = ids.map((id) => soloGo(c, open(c, "a"), id));
       expect(goes.some((g) => g && g.score >= 0), c.name).toBe(true);

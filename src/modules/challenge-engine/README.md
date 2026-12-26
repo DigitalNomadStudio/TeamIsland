@@ -471,3 +471,19 @@ lines land in the host channel.
 `src/__tests__/season-walk.test.ts` runs a whole six-week season through the real
 draw and the real catalogue: plan, draw, open, submit, score, immunity, council,
 jury, winner.
+
+## Letter Hunt
+
+A111, tribe against tribe. `letters.ts` holds the rules and `components/challenge/letters/` the
+screens. On trial: the Try it page has a pretend tribe, and nothing deals it to a season yet.
+
+- Each tribe has its own phrase, a letter to a player and never fewer than five. The two come as a
+  pair, matched for length and difficulty, so sizes don't matter and there is nothing to leak.
+- A wrong guess shuts the tribe out for `GUESS_LOCK_MS`. A stuck tribe gets a letter after two hours,
+  then one an hour (`freeLetters`, `shownSpots`).
+- `letterMark` is out of 100. Being first is worth `FIRST_IN_MARKS`, kept small enough that it never
+  beats a tribe that found every letter themselves.
+- The camera won't open without the phone's location. On the Try it page that is found and thrown away.
+- **Still to do for a season:** photos and tribes' letters on the server, checking a challenged photo
+  against the street (it needs a map service, for Les to agree to), and deciding how many
+  challenges a tribe gets.

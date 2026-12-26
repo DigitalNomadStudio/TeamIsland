@@ -183,6 +183,20 @@ export const HOW_TO: Record<string, HowTo> = {
     win: "First tribe to find every bag. If nobody does, the most bags wins.",
     worthKnowing: "Your tribe and the other tribe are pretend here, and some of yours don't know east from west. In a real season it runs for a full day.",
   },
+  A111: {
+    time: "Runs all day. This try takes about 5 min",
+    idea: "Your tribe has a hidden phrase. Crack it, then spell it out in letters from real street signs.",
+    steps: [
+      "Work out the phrase from the clue. A wrong guess shuts your whole tribe out for five minutes.",
+      "Pick a letter to find. Your tribe sorts out between you who goes after which one.",
+      "Go to a street sign with your letter on it and take a photo. Street signs only.",
+      "Zoom in and put the square around your letter. It drops into the phrase.",
+      "Keep an eye on the other tribe's photos. If one looks wrong, challenge it and the host will check.",
+      "Hand it in when you're ready. You can hand it in with letters missing, but it costs you.",
+    ],
+    win: "Best mark out of 100. Every letter found by its own player is the full 100. It costs you a little when somebody else has to find a letter, and more when one is missing. The first tribe to hand in gets 3 extra marks.",
+    worthKnowing: "The camera checks how close you are to the street on the sign, so you have to be there. In this try the tribes are pretend, your photo and your location stay on your phone, and the street isn't checked yet. In a real season it runs for a full day.",
+  },
   A108: {
     time: "About 2 min",
     idea: "The first thing in a season. There's a shell on the beach with your name on it, and your tribe is inside.",

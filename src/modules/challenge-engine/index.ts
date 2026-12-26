@@ -86,6 +86,27 @@ export {
   type TreasureMap,
 } from "./treasure";
 export {
+  FEWEST_LETTERS,
+  FIRST_IN_MARKS,
+  FIRST_LETTER_MS,
+  GUESS_LOCK_MS,
+  LETTER_POINTS,
+  MOST_LETTERS,
+  PHRASE_PAIRS,
+  SCARCE_LETTERS,
+  freeLetters,
+  letterMark,
+  letterWinner,
+  lettersFor,
+  lettersOf,
+  phraseCracked,
+  phrasesFor,
+  shownSpots,
+  type LetterFound,
+  type Phrase,
+  type PhrasePair,
+} from "./letters";
+export {
   EXILE_SIDE,
   allFound,
   digSideOf,

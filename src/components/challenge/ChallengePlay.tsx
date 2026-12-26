@@ -64,6 +64,7 @@ import { BestCaption } from "./surfaces/BestCaption";
 import { CarryTheFire } from "./surfaces/CarryTheFire";
 import { BuriedTreasure } from "./treasure/BuriedTreasure";
 import { ShellDig } from "./shells/ShellDig";
+import { LetterHunt } from "./letters/LetterHunt";
 import { BuildTheBridges } from "./surfaces/BuildTheBridges";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
@@ -491,7 +492,7 @@ function Surface({
   const twistId = challenge.twists.find((t) => t.text === twist)?.id;
 
   // Made of the other players, and only the pretend ones are wired up so far.
-  if (live && ["allocation", "shell-dig"].includes(challenge.format)) {
+  if (live && ["allocation", "shell-dig", "letter-hunt"].includes(challenge.format)) {
     return (
       <p className="rounded-2xl border border-edge bg-night-2 p-5 text-mute">
         This one needs the whole group, and it isn&apos;t ready for a real season yet.
@@ -670,6 +671,8 @@ function Surface({
       return live ? map : <BuriedTreasure seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
     case "shell-dig":
       return <ShellDig seed={seed} names={RIVALS} recap={challenge.copy.recap} />;
+    case "letter-hunt":
+      return <LetterHunt seed={seed} names={RIVALS} stamp={stamp} recap={challenge.copy.recap} />;
     case "spot-the-one":
       return (
         <OddOneOut rounds={oddRounds(seed)} slips={oddSlips(twistId)} noZoom={twistIs("A83-t1")} onDone={onDone} />
@@ -915,6 +918,7 @@ export function describeValue(
   if (format === "pattern" && tookMs) return `${value} right in ${minutes(tookMs)}`;
   if (format === "far-photo") return kmWords(value);
   if (format === "treasure-dig") return `${value} ${value === 1 ? "bag" : "bags"}`;
+  if (format === "letter-hunt") return `${value} out of 100`;
   if (format === "spot-the-one") return `${value} ${value === 1 ? "round" : "rounds"}`;
   if (format === "word-grid") return `${value} letters`;
   if (format === "ordering") return value === 0 ? "spot on" : `${value} ${value === 1 ? "place" : "places"} off`;

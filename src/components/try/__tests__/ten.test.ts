@@ -8,8 +8,8 @@ import { hasHint } from "@/components/challenge/show/ShowMe";
 import { IN_PLAY, TEN, isAside, isBig } from "../ten";
 
 describe("the ten to try", () => {
-  it("is twenty-six different challenges from the catalogue", () => {
-    expect(new Set(TEN.map((t) => t.id)).size).toBe(26);
+  it("is twenty-seven different challenges from the catalogue", () => {
+    expect(new Set(TEN.map((t) => t.id)).size).toBe(27);
     for (const t of TEN) expect(getChallenge(t.id), t.id).toBeDefined();
   });
 
@@ -29,12 +29,12 @@ describe("the ten to try", () => {
   });
 
   it("keeps the big ones out of the small list", () => {
-    expect(IN_PLAY.filter(isBig).map((t) => t.id)).toEqual(["A104", "A107", "A108"]);
+    expect(IN_PLAY.filter(isBig).map((t) => t.id)).toEqual(["A104", "A107", "A108", "A111"]);
   });
 
   it("keeps the ones put aside in the list, and leaves it out of the count", () => {
     expect(TEN.filter(isAside).map((t) => t.id)).toEqual(["A81", "A106"]);
-    expect(IN_PLAY).toHaveLength(24);
+    expect(IN_PLAY).toHaveLength(25);
   });
 
   it("lights every torch in the Show me for Carry the Fire", () => {

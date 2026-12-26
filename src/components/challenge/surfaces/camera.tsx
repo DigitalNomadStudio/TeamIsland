@@ -17,8 +17,11 @@ const BUSY = "The camera wouldn't open. Close any other app that might be using 
 /** Away from you, or looking back at you. */
 export type Facing = "environment" | "user";
 
-/** The live camera. It is opened by a tap, and let go of when the screen goes away. */
-export function useCamera(first: Facing = "environment") {
+/**
+ * The live camera. It is opened by a tap, and let go of when the screen goes away. `sharp`
+ * asks for the biggest picture the phone will give, for one that gets zoomed into afterwards.
+ */
+export function useCamera(first: Facing = "environment", { sharp = false }: { sharp?: boolean } = {}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const gone = useRef(false);
@@ -59,7 +62,7 @@ export function useCamera(first: Facing = "environment") {
     cancelled.current = false;
     try {
       const opened = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: which } },
+        video: { facingMode: { ideal: which }, ...(sharp ? { width: { ideal: 2560 }, height: { ideal: 1920 } } : {}) },
         audio: false,
       });
       // They can walk away while the phone is still asking. Don't leave the camera on.
