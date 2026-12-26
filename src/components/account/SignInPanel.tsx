@@ -9,6 +9,7 @@
  */
 import { useState } from "react";
 import {
+  sendNewPasswordLink,
   signInProblem,
   signInWithEmail,
   signInWithGoogle,
@@ -36,6 +37,28 @@ export function SignInPanel({ onDone }: { onDone: () => void }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+
+  /** Where the link for a new password went, once it has gone. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  const forgot = async () => {
+    if (busy) return;
+    setSentTo(null);
+    setProblem(null);
+    if (!email.trim()) {
+      setProblem("Type your email in first, then tap this again.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await sendNewPasswordLink(email);
+      setSentTo(email.trim());
+    } catch (err) {
+      setProblem(signInProblem(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   /** The button says what it will do, so sign-up never reads "Sign in". */
   const label = mode === "sign-up" ? "Make my account" : "Sign in";
@@ -175,11 +198,29 @@ export function SignInPanel({ onDone }: { onDone: () => void }) {
             {busy ? "One moment…" : label}
           </button>
 
+          {mode === "sign-in" ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void forgot()}
+              className="block py-2 text-gold underline hover:text-sand"
+            >
+              Forgot your password?
+            </button>
+          ) : null}
+          {mode === "sign-in" && sentTo ? (
+            <p role="status" className="rounded-md border border-gold px-4 py-3 text-sand">
+              If there&rsquo;s an account for {sentTo}, an email is on its way with a link to set a new password. Have a
+              look in your junk mail too.
+            </p>
+          ) : null}
+
           <button
             type="button"
             onClick={() => {
               setMode(mode === "sign-up" ? "sign-in" : "sign-up");
               setProblem(null);
+              setSentTo(null);
             }}
             className="text-sm text-mute underline transition hover:text-sand"
           >

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getChallenge } from "../catalogue";
-import { EEL_HINT_MS, EEL_LEVELS, EEL_WRONG_MS, eelHint, eelInTheWay, eelPool, eelsFree, wayOut, type EelPool } from "../eels";
+import { EEL_HINT_MS, EEL_LEVELS, EEL_WRONG_MS, eelHint, eelInTheWay, eelPool, eelsFree, freeOnAverage, wayOut, type EelPool } from "../eels";
 import { LEVELS } from "../levels";
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => `seed-${i}`);
@@ -87,6 +87,16 @@ describe("Free the Eels", () => {
       }
     });
   });
+
+  it("has fewer to choose from on hard, for its size, than on medium", () => {
+    const free = (level: "medium" | "hard") => SEEDS.map((s) => freeOnAverage(eelPool(s, level)));
+    const share = (all: number[], level: "medium" | "hard") =>
+      all.reduce((a, b) => a + b, 0) / all.length / EEL_LEVELS[level].eels;
+    const hard = free("hard");
+    expect(share(hard, "hard")).toBeLessThan(share(free("medium"), "medium") * 0.75);
+    expect(Math.max(...hard)).toBeLessThan(EEL_LEVELS.hard.freeOnAverage + 0.5);
+    expect(freeOnAverage(LITTLE)).toBe(1);
+  }, 20_000);
 
   it("makes a hint dearer than a wrong tap", () => {
     expect(EEL_HINT_MS).toBeGreaterThan(EEL_WRONG_MS);

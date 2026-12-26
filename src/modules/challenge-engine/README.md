@@ -180,7 +180,7 @@ default, and it is what every game was before there were levels.
 | | Easy | Medium | Hard |
 |---|---|---|---|
 | Untangle the Ropes | 10 knots, 14 ropes | 14 knots, 21 ropes | 17 knots, 26 ropes |
-| Free the Eels | 7 by 9, 11 eels | 9 by 11, 18 eels | 11 by 13, 24 eels |
+| Free the Eels | 7 by 9, 11 eels | 9 by 11, 18 eels | 12 by 16, 30 eels, and few free at once |
 | Hidden Crabs | 6 by 6 | 8 by 8 | 9 by 9 |
 | Carry the Fire | 5 by 6, 9 torches | 6 by 8, 14 torches | 6 by 9, 16 torches |
 

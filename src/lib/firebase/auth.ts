@@ -17,6 +17,7 @@ import {
   browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   onIdTokenChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -90,6 +91,8 @@ export function signInProblem(error: unknown): string {
       return "Your browser blocked the Google window. Allow pop-ups and try again.";
     case "auth/operation-not-allowed":
       return "That way of signing in is not switched on for this app yet.";
+    case "auth/too-many-requests":
+      return "That's a lot of goes in a row. Give it a few minutes.";
     case "auth/network-request-failed":
       return "Could not reach the island. Check your connection.";
     default:
@@ -131,6 +134,20 @@ export async function signUpWithEmail(
     await credential.user.getIdToken(true);
   }
   return finish(credential.user);
+}
+
+/**
+ * Send a link for setting a new password. An address nobody has used looks the same as
+ * one somebody has, so this can't be used to find out who has an account.
+ */
+export async function sendNewPasswordLink(email: string): Promise<void> {
+  const auth = getAuthClient();
+  if (!auth) throw new NoAuthError();
+  try {
+    await sendPasswordResetEmail(auth, email.trim());
+  } catch (error) {
+    if ((error as { code?: string })?.code !== "auth/user-not-found") throw error;
+  }
 }
 
 export async function signOutNow(): Promise<void> {

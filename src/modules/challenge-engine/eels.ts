@@ -43,13 +43,30 @@ export interface EelSize {
   longest: number;
   /** The most that can swim out before anybody has moved. */
   openAtStart: number;
+  /**
+   * The most that are free at any one time, on average, all the way through. This is what
+   * makes a pool hard, more than its size: with plenty free, wherever they look there's one to tap.
+   */
+  freeOnAverage: number;
+  /** How many places each eel tries before it takes the best of them. */
+  looks: number;
+  /** What shutting one eel in is worth, and how long a way out goes on being worth more. */
+  shutIn: number;
+  reach: number;
 }
 
-/** One size for everybody at a level, like the ropes, so nobody's pool is a smaller one. */
+const USUAL = { looks: 10, shutIn: 1, reach: 4 };
+
+/**
+ * One size for everybody at a level, like the ropes, so nobody's pool is a smaller one.
+ *
+ * Hard was 24 eels until 26 December 2026. Les cleared it in 22 seconds, two quicker than
+ * medium, because more of them were free at once.
+ */
 export const EEL_LEVELS = {
-  easy: { wide: 7, tall: 9, eels: 11, longest: 6, openAtStart: 4 },
-  medium: { wide: 9, tall: 11, eels: 18, longest: 7, openAtStart: 5 },
-  hard: { wide: 11, tall: 13, eels: 24, longest: 8, openAtStart: 7 },
+  easy: { wide: 7, tall: 9, eels: 11, longest: 6, openAtStart: 4, freeOnAverage: Infinity, ...USUAL },
+  medium: { wide: 9, tall: 11, eels: 18, longest: 7, openAtStart: 5, freeOnAverage: Infinity, ...USUAL },
+  hard: { wide: 12, tall: 16, eels: 30, longest: 7, openAtStart: 6, freeOnAverage: 2.8, looks: 40, shutIn: 3, reach: 6 },
 } satisfies LevelTable<EelSize>;
 
 /** What tapping an eel that can't get out adds to the time. */
@@ -114,9 +131,6 @@ export function eelHint(pool: EelPool, gone: ReadonlySet<number>): number | null
   return best;
 }
 
-/** How many places an eel tries before it takes the best of them. */
-const LOOKS = 10;
-
 /**
  * One go at filling a pool. Each eel goes in where it could swim straight back out past the
  * ones already there. So the last one in can always be the first one out, and every pool
@@ -155,9 +169,9 @@ function fill(size: EelSize, rand: () => number): Omit<Eel, "colour">[] {
       if (body.length < SHORTEST) continue;
       const shutIn = open.filter((o) => o.some((c) => body.includes(c))).length;
       // One with its nose at the edge can never be shut in, so a longer way out is worth having.
-      const worth = shutIn + Math.min(out.length, 4);
+      const worth = shutIn * size.shutIn + Math.min(out.length, size.reach);
       if (worth > most) [best, most] = [{ eel: { cells: body.reverse(), way }, out }, worth];
-      if (++looks === LOOKS) break;
+      if (++looks === size.looks) break;
     }
     if (!best) break;
     const { eel, out } = best;
@@ -166,6 +180,24 @@ function fill(size: EelSize, rand: () => number): Omit<Eel, "colour">[] {
     eels.push(eel);
   }
   return eels;
+}
+
+/** How many are free at once, on average, letting them out in the order they come free. */
+export function freeOnAverage(pool: Pick<EelPool, "wide" | "tall"> & { eels: Omit<Eel, "colour">[] }): number {
+  const lying = new Map<number, number>();
+  pool.eels.forEach((e, i) => e.cells.forEach((c) => lying.set(c, i)));
+  const inTheWay = pool.eels.map(
+    (e) => new Set(wayOut(pool, e.cells[e.cells.length - 1], e.way).flatMap((c) => lying.get(c) ?? [])),
+  );
+  const free = inTheWay.flatMap((by, i) => (by.size === 0 ? [i] : []));
+  let total = 0;
+  for (let next = 0; next < free.length; next++) {
+    total += free.length - next;
+    inTheWay.forEach((by, i) => {
+      if (by.delete(free[next]) && by.size === 0) free.push(i);
+    });
+  }
+  return total / pool.eels.length;
 }
 
 function coloured(eels: Omit<Eel, "colour">[], wide: number, tall: number): Eel[] {
@@ -192,7 +224,8 @@ export function eelPool(seed: string, level?: Level): EelPool {
     const eels = fill(size, rand);
     const pool: EelPool = { wide: size.wide, tall: size.tall, eels: coloured(eels, size.wide, size.tall) };
     const open = eelsFree(pool, new Set()).length;
-    const now = (size.eels - eels.length) * 100 + open;
+    const tooMany = Math.max(0, freeOnAverage(pool) - size.freeOnAverage);
+    const now = (size.eels - eels.length) * 100 + tooMany * 20 + open;
     if (now < score) [best, score] = [pool, now];
     if (score <= size.openAtStart) break;
   }

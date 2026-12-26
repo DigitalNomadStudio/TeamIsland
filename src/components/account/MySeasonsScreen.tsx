@@ -48,13 +48,20 @@ export function MySeasonsScreen() {
 
   return (
     <Shell title="My seasons">
-      <p className="text-mute">
-        Signed in as {user.displayName || user.email}
-        {" · "}
-        <button type="button" onClick={signOutNow} className="text-gold underline">
-          Sign out
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-edge bg-night-2 px-4 py-4">
+        <p className="min-w-0 text-mute">
+          You&rsquo;re signed in as
+          <span className="block truncate text-lg font-semibold text-sand">{user.displayName || user.email}</span>
+          {user.displayName && user.email ? <span className="block truncate text-sm">{user.email}</span> : null}
+        </p>
+        <button
+          type="button"
+          onClick={signOutNow}
+          className="press rounded-full border-2 border-gold px-5 py-2.5 font-semibold text-gold hover:bg-gold hover:text-night"
+        >
+          Log out
         </button>
-      </p>
+      </div>
 
       {seasons === null ? (
         <p className="mt-8 text-mute">Looking them up.</p>

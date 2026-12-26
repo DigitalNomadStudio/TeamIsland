@@ -62,20 +62,27 @@ export function TryChallenge({ challenge }: { challenge: Challenge }) {
   );
 }
 
-/** How hard to make it. Here for trying things out: in a season it is set before anybody plays. */
+/**
+ * How hard to make it. Here for trying things out: in a season it is set before anybody plays.
+ *
+ * Plain buttons, not radios. A radio tapped before the page has finished starting up lights
+ * up by itself while the game stays on medium, so somebody plays medium thinking it's hard.
+ */
 function LevelPicker({ levels, picked, onPick }: { levels: Level[]; picked: Level; onPick: (level: Level) => void }) {
   return (
     <fieldset className="mx-auto w-full max-w-md px-4">
       <legend className="pt-6 pb-3 text-lg font-semibold text-sand">How hard do you want it?</legend>
       <div className="flex gap-2">
         {levels.map((l) => (
-          <label
+          <button
             key={l}
-            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border border-edge text-sm text-txt has-checked:border-gold has-checked:bg-gold has-checked:font-semibold has-checked:text-night has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold"
+            type="button"
+            aria-pressed={l === picked}
+            onClick={() => onPick(l)}
+            className="press min-h-11 flex-1 rounded-full border border-edge text-sm text-txt aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:font-semibold aria-pressed:text-night"
           >
-            <input type="radio" name="level" value={l} checked={l === picked} onChange={() => onPick(l)} className="sr-only" />
             {LEVEL_NAMES[l]}
-          </label>
+          </button>
         ))}
       </div>
     </fieldset>
