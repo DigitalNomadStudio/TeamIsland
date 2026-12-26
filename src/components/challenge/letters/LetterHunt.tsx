@@ -315,14 +315,17 @@ function CheckPhoto({ sign, letter, bad, onDone }: { sign: Sign; letter: string;
           </button>
         </>
       ) : (
-        <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => onDone("fine")} className="flex-1 rounded-full border border-edge py-3 text-txt">
-            Looks fine
-          </button>
-          <button type="button" onClick={() => setAsked(true)} className="flex-1 rounded-full border border-fire py-3 font-semibold text-fire">
-            Challenge it
-          </button>
-        </div>
+        <>
+          <p className="mt-3 text-center text-txt">Is it a real street sign? If it looks wrong, challenge it and the host will check. A cheat&apos;s letter comes out.</p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={() => onDone("fine")} className="flex-1 rounded-full border border-edge py-3 text-txt">
+              Looks fine
+            </button>
+            <button type="button" onClick={() => setAsked(true)} className="flex-1 rounded-full border border-fire py-3 font-semibold text-fire">
+              Challenge it
+            </button>
+          </div>
+        </>
       )}
     </section>
   );

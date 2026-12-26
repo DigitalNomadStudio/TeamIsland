@@ -117,3 +117,4 @@ Billy played all 21 on the challenges page and enjoyed them all.
 - Built for the Try it page, 26 December 2026. Being first is worth 3 marks out of 100, not the 5 points first
   suggested: at 5, a tribe that needed help could still beat one that found every letter themselves.
 - Open: a wrong challenge costs nothing yet, so a tribe could challenge everything.
+- Les: the hint is only about taking the photo. Challenging a photo is explained on the photo you're checking.
