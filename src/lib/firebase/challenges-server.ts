@@ -124,7 +124,15 @@ export async function openDueChallenges(db: Firestore, seasonId: string, nowMs: 
     if (!challenge) continue;
     // Nobody out yet means nobody to fight for the way back.
     if (pick.kind === "return-duel" && exileIds.length === 0) continue;
-    const instance = instanceFromPick({ pick, seasonId, challenge, inPlay, merged: season.merged, exileIds });
+    const instance = instanceFromPick({
+      pick,
+      seasonId,
+      challenge,
+      inPlay,
+      merged: season.merged,
+      exileIds,
+      easier: season.setup?.junior,
+    });
     const ref = instanceDoc(db, seasonId, instance.id);
     const created = await db.runTransaction(async (tx) => {
       if ((await tx.get(ref)).exists) return false;

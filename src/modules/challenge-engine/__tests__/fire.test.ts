@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FIRE_SIZE, boardSeed, fireBoard, fireHint, fireReaches, needsNoGuess, stoppedShort, torchesLit, turnPiece, type FireBoard } from "../fire";
+import { FIRE_LEVELS, boardSeed, fireBoard, fireHint, fireReaches, needsNoGuess, stoppedShort, torchesLit, turnPiece, type FireBoard } from "../fire";
 
+const FIRE_SIZE = FIRE_LEVELS.medium;
 const SEEDS = Array.from({ length: 200 }, (_, i) => `seed-${i}`);
 
 /** A campfire in the middle of a row of three, with a torch each side. */

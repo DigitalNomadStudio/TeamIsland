@@ -1,10 +1,10 @@
 # Challenge engine
 
-Nineteen files. `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
+`packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
 What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `pattern.ts` the twenty puzzles for Crack the Pattern, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `dig.ts` a whole tribe digging on it in a season, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
-best one counting, `entries.ts` the stamp and the window, `checks.ts` what the
+best one counting, `levels.ts` how hard a challenge is, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
 challenges opened on their day and entered on the server.
@@ -79,6 +79,8 @@ import { openInstance, submitEntry, settleChallenge, aggregateTribes } from "@/m
   own, the same size with the same number of torches, so a picture of an answer is no use.
   Every board can be worked out without a guess (`needsNoGuess`). It has `noTwist` and
   `oncePerSeason`, the two flags for a challenge that is the same game every time.
+- `levelFor(challenge, { level, easier })` / `levelOf(instance)` — how hard it is. See
+  [Levels](#levels).
 - `peerQuiz`, `captionScores`, `targetCounts`, `targeted` — Who Said What, Best Caption and Who's the
   Target. They take player ids and don't care whether the people are real. Only the
   pretend group is wired up: a live season shows "isn't ready" for these three, because
@@ -157,6 +159,34 @@ own seed set:
   challenge runs once per tribe, so a challenge wanting eight players needs eight on
   a side. The proposal checks it against the number still in, which passes a group
   challenge into a tribe half that size.
+
+## Levels
+
+`LEVELS` in `levels.ts` is the one list, easiest first: easy, medium, hard. Medium is the
+default, and it is what every game was before there were levels.
+
+- **The game says what a level means.** `ROPE_LEVELS` and `FIRE_LEVELS` have a row each for
+  the levels they offer, and the challenge's `levels` in the catalogue is read off that
+  table, so the two can't disagree. A challenge with no `levels` ignores all of this.
+- **`levelFor` decides, in one place.** A level picked on purpose stands as picked. Otherwise
+  it is the challenge's own `level`, or medium, and one easier than that in a junior season
+  (`setup.junior`) if the game has one. Nothing in season setup picks a level yet.
+- **It is fixed when the instance is made**, on the server, as `instance.level`, so everybody
+  gets the same. Read it with `levelOf`. An instance without one plays at medium, even if
+  the challenge's own level has been changed since.
+- **Medium never moves.** The same seed deals the same medium board it always did, and a
+  test holds it to that, because a running season deals its boards again on every look.
+
+| | Easy | Medium | Hard |
+|---|---|---|---|
+| Untangle the Ropes | 10 knots, 14 ropes | 14 knots, 21 ropes | 17 knots, 26 ropes |
+| Carry the Fire | 5 by 6, 9 torches | 6 by 8, 14 torches | 6 by 9, 16 torches |
+
+To change how hard a challenge usually is, set `level` on it in the catalogue. To give
+another game levels, make it a table and read `levels` off it. To add a level, put it in
+`LEVELS` in its place, name it, and add a row to each game that should have it. Anything
+that builds a board again to check a score has to pass it `levelOf(instance)`. The phone
+keeps the time for the two games above, so nothing does yet.
 
 ## The screens
 

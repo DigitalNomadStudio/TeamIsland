@@ -10,6 +10,7 @@
  * a twist readable in advance is a twist somebody has already filmed for.
  */
 import { digTimes } from "./dig";
+import { levelFor, type LevelChoice } from "./levels";
 import { PROOF_RULES } from "./packs";
 import type {
   Challenge,
@@ -69,7 +70,7 @@ export function drawTwist(challenge: Challenge, seed: string, tribes = false): T
   return pool[hash(`${challenge.id}:${seed}`) % pool.length];
 }
 
-export interface OpenInstanceArgs {
+export interface OpenInstanceArgs extends LevelChoice {
   id: string;
   seasonId: string;
   challenge: Challenge;
@@ -94,6 +95,7 @@ export interface OpenInstanceArgs {
 /** Open it: draw the twist, freeze the field, and let entries in. */
 export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
   const twist = args.challenge.noTwist ? null : drawTwist(args.challenge, args.seed, args.tribes);
+  const level = levelFor(args.challenge, args);
   return {
     id: args.id,
     seasonId: args.seasonId,
@@ -105,6 +107,7 @@ export function openInstance(args: OpenInstanceArgs): ChallengeInstance {
     deadlineAt: args.deadlineAt,
     ...(twist ? { twistId: twist.id, twist: twist.text } : {}),
     seed: args.seed,
+    ...(level ? { level } : {}),
     scope: args.scope,
     tribeIds: args.tribeIds,
     status: "open",

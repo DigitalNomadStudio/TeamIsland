@@ -18,6 +18,7 @@ import {
   huntExample,
   kmWords,
   letterGrid,
+  levelOf,
   lightSequence,
   lightWaits,
   loreRun,
@@ -48,6 +49,7 @@ import {
   type Challenge,
   type ChallengeInstance,
   type Entry,
+  type Level,
 } from "@/modules/challenge-engine";
 import type { GroupView } from "@/app/season/[id]/challenges/actions";
 import { wonNews, type PlayingFor } from "@/modules/host";
@@ -186,6 +188,7 @@ export function ChallengePlay({
   challenge,
   live,
   go = 0,
+  level,
   howTo,
   onBegin,
 }: {
@@ -197,6 +200,8 @@ export function ChallengePlay({
   onBegin?: () => void;
   /** Which try this is when somebody plays the demo over, so each one is dealt fresh. */
   go?: number;
+  /** How hard to make the demo. A live one was fixed when it opened. */
+  level?: Level;
 }) {
   // Part two of a challenge is the same challenge, already explained, so it goes straight in.
   const [stage, setStage] = useState<Stage>(live?.far?.mine.token || live?.group?.todo === "two" || live?.begun ? "playing" : "drop");
@@ -222,6 +227,7 @@ export function ChallengePlay({
     scope: "whole-game",
     eligiblePlayerIds: [ME, ...RIVALS],
     seed: `demo-seed-${challenge.id}${go > 0 ? `-${go}` : ""}`,
+    level,
   });
 
   const seed = instance.seed as string;
@@ -391,6 +397,7 @@ export function ChallengePlay({
             <Surface
               challenge={challenge}
               seed={PUZZLES.includes(challenge.format) ? boardSeed({ ...instance, seed: goSeed }, live?.playerId ?? ME) : goSeed}
+              level={levelOf(instance)}
               twist={instance.twist}
               live={live !== undefined}
               far={live?.far}
@@ -457,6 +464,7 @@ export function ChallengePlay({
 function Surface({
   challenge,
   seed,
+  level,
   twist,
   live,
   far,
@@ -468,6 +476,7 @@ function Surface({
 }: {
   challenge: Challenge;
   seed: string;
+  level: Level;
   twist?: string;
   live: boolean;
   far?: FarPlay;
@@ -628,11 +637,11 @@ function Surface({
         />
       );
     case "fire-paths":
-      return <CarryTheFire board={fireBoard(seed)} onDone={onDone} />;
+      return <CarryTheFire board={fireBoard(seed, level)} onDone={onDone} />;
     case "island-bridges":
       return <BuildTheBridges board={bridgeBoard(seed)} onDone={onDone} />;
     case "rope-tangle":
-      return <UntangleTheRopes board={ropeBoard(seed)} onDone={onDone} />;
+      return <UntangleTheRopes board={ropeBoard(seed, level)} onDone={onDone} />;
     case "reaction":
       return challenge.scoring === "fastest" ? (
         <BeatTheLight waits={lightWaits(seed, twistIs("A64-t2"))} requeue={twistIs("A64-t1")} onDone={onDone} />
