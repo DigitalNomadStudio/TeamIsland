@@ -8,6 +8,7 @@
 import {
   chooseCaptains,
   convene,
+  endDig,
   makePick,
   nowISO,
   nowMs,
@@ -19,7 +20,7 @@ import { fillEmptySpots } from "@/lib/firebase/test-season-server";
 import { keepApart } from "@/modules/test-season";
 import { getAdminAuth, getAdminDb, getAdminMessaging } from "@/lib/firebase/admin";
 import { runsSeason } from "@/lib/firebase/roster-server";
-import { runSplit, type SplitResult } from "@/lib/firebase/split-server";
+import { openShellFor, runSplit, type SplitResult } from "@/lib/firebase/split-server";
 import { serviceSender } from "@/lib/firebase/notify-server";
 
 const NOT_RUNNING: SplitResult = { ok: false, message: "Picking tribes is not running on this build yet." };
@@ -83,4 +84,18 @@ export async function placeTeams(
   placements: Record<string, string>,
 ): Promise<SplitResult> {
   return run(idToken, seasonId, true, (world) => convene(world, placements, nowISO()));
+}
+
+/** Their own shell is open: which bandana was in it. */
+export async function openMyShell(idToken: string, seasonId: string): Promise<SplitResult & { colour?: string }> {
+  const who = await asker(idToken, seasonId);
+  if (!who) return NOT_RUNNING;
+  if (!who.uid) return { ok: false, message: "Your sign-in has run out. Sign in again." };
+  const messaging = getAdminMessaging();
+  return openShellFor(who.db, messaging ? serviceSender(messaging) : null, who.uid, seasonId, nowMs());
+}
+
+/** Whoever runs the season has waited long enough. */
+export async function showTheTribes(idToken: string, seasonId: string): Promise<SplitResult> {
+  return run(idToken, seasonId, true, (world) => endDig(world, nowISO()));
 }

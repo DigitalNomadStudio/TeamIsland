@@ -30,6 +30,7 @@ import { TribeChatButton } from "@/components/chat/TribeChatButton";
 import { useNow } from "@/components/roster/useNow";
 import { HostAvatar } from "@/components/setup/HostAvatar";
 import { nameCaptains, pickPlayer, placeTeams } from "@/app/season/[id]/tribes/actions";
+import { DigScreen } from "./DigScreen";
 import { StartSeasonPanel } from "./StartSeasonPanel";
 import { Bandana, TribeCard } from "./parts";
 
@@ -40,8 +41,21 @@ export function TribesScreen({ seasonId }: { seasonId: string }) {
   const [tribes, setTribes] = useState<Tribe[]>([]);
   const [me, setMe] = useState<Player | null>(null);
   const [refused, setRefused] = useState(false);
+  /** They were on this screen while everybody dug, and have not moved on from it. */
+  const [atTheDig, setAtTheDig] = useState(false);
 
-  useEffect(() => watchSeason(seasonId, setSeason, () => setRefused(true)), [seasonId]);
+  useEffect(
+    () =>
+      watchSeason(
+        seasonId,
+        (s) => {
+          setSeason(s);
+          if (s?.split?.stage === "digging") setAtTheDig(true);
+        },
+        () => setRefused(true),
+      ),
+    [seasonId],
+  );
   useEffect(() => watchPlayers(seasonId, setPlayers), [seasonId]);
   useEffect(() => watchSeasonTribes(seasonId, setTribes), [seasonId]);
   useEffect(() => {
@@ -85,6 +99,19 @@ export function TribesScreen({ seasonId }: { seasonId: string }) {
             </Link>
           )}
         </div>
+      </Shell>
+    );
+  }
+
+  if (split?.stage === "digging" || atTheDig) {
+    const placed = tribes.some((t) => t.memberIds.includes(user.uid));
+    return (
+      <Shell kicker={name} title="Shell Dig">
+        {players.length === 0 || (split?.stage === "revealed" && me && me.role !== "offsider" && !placed) ? (
+          <p className="text-mute">One moment…</p>
+        ) : (
+          <DigScreen season={season} players={players} tribes={tribes} user={user} runs={runs} onDone={() => setAtTheDig(false)} />
+        )}
       </Shell>
     );
   }

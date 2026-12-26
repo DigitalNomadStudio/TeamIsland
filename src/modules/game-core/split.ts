@@ -7,6 +7,8 @@
  * turns, the organiser putting the teams together, and the moment it is done.
  *
  * - Random and balanced splits land the moment the season starts.
+ * - Shell Dig: dealt in secret when the season starts. Everybody digs up their own
+ *   bandana, and both tribes show once the last shell is open, or a day later.
  * - By challenge: a quick first challenge decides the two captains, and they
  *   pick one player at a time, turn about, the challenge winner first. Until
  *   challenge results are saved on the server, whoever runs the season names
@@ -79,7 +81,12 @@ export interface SplitWorld {
   season: Season;
   players: Player[];
   tribes: Tribe[];
+  /** Shell Dig: which tribe's bandana is in whose shell. The server's secret until the end. */
+  deal?: ShellDeal;
 }
+
+/** Player id to tribe id. */
+export type ShellDeal = Record<string, string>;
 
 export interface SplitChange {
   season: Season;
@@ -89,6 +96,8 @@ export interface SplitChange {
   tribes: Tribe[];
   /** True when this change finished the split: time for the reveal. */
   revealed: boolean;
+  /** Shell Dig has just been dealt. Kept where no phone can read it. */
+  deal?: ShellDeal;
 }
 
 export type SplitAnswer = ({ ok: true } & SplitChange) | { ok: false; message: string };
@@ -147,12 +156,68 @@ export function startSeason(world: SplitWorld, at: string): SplitAnswer {
     return { ok: true, season: { ...started, split, updatedAt: at }, players: [], tribes, revealed: false };
   }
 
+  if (mode === "shell-dig") {
+    return {
+      ok: true,
+      season: { ...started, split: { mode, stage: "digging", startedAt: at, picks: [], dugIds: [] }, updatedAt: at },
+      players: [],
+      tribes: tribes.map((t) => ({ ...t, memberIds: [] })),
+      revealed: false,
+      deal: Object.fromEntries(tribes.flatMap((t) => t.memberIds.map((id) => [id, t.id]))),
+    };
+  }
+
   const changed = pool.map((p) => {
     const tribe = tribes.find((t) => t.memberIds.includes(p.id)) as Tribe;
     return place(p, tribe).player;
   });
   // A random or balanced split goes straight to the reveal: there is nothing to watch.
   return revealed({ ...world, season: started }, { mode, stage: "revealed", startedAt: at, picks: [] }, changed, tribes, at);
+}
+
+/** How long everybody has to dig before the rest of the shells are opened for them. */
+export const DIG_HOURS = 24;
+
+/** Everybody still to open their shell. */
+export function stillDigging(season: Pick<Season, "split">, players: Player[]): Player[] {
+  if (season.split?.stage !== "digging") return [];
+  const dug = season.split.dugIds ?? [];
+  return splitPool(players).filter((p) => !dug.includes(p.id));
+}
+
+/** Time to stop waiting: a day has gone, or the first challenge is about to need two tribes. */
+export function digIsOver(season: Pick<Season, "split" | "plan">, nowMs: number): boolean {
+  if (season.split?.stage !== "digging") return false;
+  const began = Date.parse(season.split.startedAt);
+  const first = Date.parse(season.plan?.periods[0]?.challenges[0]?.opensAt ?? "");
+  return nowMs >= began + DIG_HOURS * 3_600_000 || (first > began && nowMs >= first);
+}
+
+/** Somebody has found their own shell. The last one in shows everybody both tribes. */
+export function openShell(world: SplitWorld, playerId: string, at: string): SplitAnswer {
+  const split = world.season.split;
+  if (!split || split.stage !== "digging") return refuse("The digging is over.");
+  if (!splitPool(world.players).some((p) => p.id === playerId)) return refuse("There is no shell with your name on it.");
+  const season = { ...world.season, split: { ...split, dugIds: [...new Set([...(split.dugIds ?? []), playerId])] }, updatedAt: at };
+  if (stillDigging(season, world.players).length === 0) return endDig({ ...world, season }, at);
+  return { ok: true, season, players: [], tribes: world.tribes, revealed: false };
+}
+
+/** Both tribes, now. Anybody who never dug gets the bandana that was waiting for them. */
+export function endDig(world: SplitWorld, at: string): SplitAnswer {
+  const split = world.season.split;
+  if (!split || split.stage !== "digging") return refuse("The digging is over.");
+  let tribes = [...world.tribes].sort((a, b) => a.id.localeCompare(b.id));
+  const pool = splitPool(world.players);
+  // Anybody who paid after the deal goes last, wherever there are fewer.
+  const dealt = (p: Player) => tribes.some((t) => t.id === world.deal?.[p.id]);
+  const changed = [...pool.filter(dealt), ...pool.filter((p) => !dealt(p))].map((p) => {
+    const smallest = [...tribes].sort((a, b) => a.memberIds.length - b.memberIds.length)[0];
+    const placed = place(p, tribes.find((t) => t.id === world.deal?.[p.id]) ?? smallest);
+    tribes = tribes.map((t) => (t.id === placed.tribe.id ? placed.tribe : t));
+    return placed.player;
+  });
+  return revealed(world, split, changed, tribes, at);
 }
 
 /**

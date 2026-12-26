@@ -60,6 +60,11 @@ function longDate(iso: string): string {
 
 const TRIBE_SPLITS: { id: TribeSplitMode; name: string; blurb: string }[] = [
   {
+    id: "shell-dig",
+    name: "Shell Dig",
+    blurb: "Everybody digs on the beach for the shell with their bandana in it. The tribes come out even, and nobody is picked last.",
+  },
+  {
     id: "by-challenge",
     name: "By challenge",
     blurb:

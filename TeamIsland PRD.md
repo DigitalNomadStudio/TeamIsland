@@ -112,7 +112,7 @@ Setup is the most important screen in the app. Everything the organiser chooses 
 | Island | Tropical at launch, more later | Full themed package: artwork, music, challenge pack, twists |
 | Host | One at launch, three or more later | AI character with its own voice and catchphrases |
 | Challenge packs | Sporting Club, Club Ground, Around Town at launch; Workplace, Corporate, Rainy Day, Junior later | Ticked on top of the island's own pack |
-| Tribe split | By challenge, convener picks, random, or AI-balanced | Answers one question: how do we split the players into their initial teams? By challenge gives the most drama |
+| Tribe split | Shell Dig, by challenge, convener picks, random, or AI-balanced | Answers one question: how do we split the players into their initial teams? By challenge gives the most drama |
 | Council nights | Day and time, each week or each night | Drives the schedule, deadlines and push notifications |
 | Payment mode | Pay as you play, or one payment for the game | Pay as you play: every invite carries a payment link and each player pays an equal share of the $100. One payment: the organiser gets a single link and pays the $100. Never worded as "the club pays", since half the market is businesses |
 | Invite time | 2 hours, 24 hours, 48 hours, a week, or until full | How long an invite lasts before the spot goes back in the pool. The organiser can add time with one tap |
@@ -444,7 +444,7 @@ MVP is what the Newcastle Olympic pilot needs. Everything else waits until the p
 | Setup | Season format picker: Classic, Traditional, Blitz, Mini or custom, with a live breakdown of challenges and council nights | Organiser sees how many challenges land and when before confirming | MVP |
 | Setup | Payment mode picker: pay as you play, or one payment for the game | Organiser chooses who pays before invites go out | MVP |
 | Setup | Finale mode picker: in person or fully remote | Choice recorded at setup and drives the finale | MVP |
-| Setup | Tribe split: by challenge, convener picks, random, AI-balanced | Two tribes of 10 formed, with names and bandana colours | MVP |
+| Setup | Tribe split: Shell Dig, by challenge, convener picks, random, AI-balanced | Two tribes of 10 formed, with names and bandana colours | MVP |
 | Guide | NPC guide onboarding: story and rules in 1 to 2 minutes, hand-over to host | New player understands the game before their first challenge | MVP |
 | Guide | Guide in help, empty, error and loading screens | Guide appears consistently across the app | Later |
 | Islands | One island (Tropical) with art, music and twists | Full look and sound in every screen | MVP |

@@ -29,6 +29,9 @@ import { defaultSetup, planSeason, createSeason, splitTribes, evacuate } from "@
 - `splitTribes(candidates, mode)` — random or AI-balanced split by snake draft.
   By-challenge and convener splits return `pending: true`, because something has to
   happen before the tribes exist: the first challenge, or the organiser.
+- Shell Dig (`openShell`, `endDig`, `digIsOver`): the season starts with a secret deal, which only the
+  server keeps. Each shell opened is noted by name, never by colour. The last one, a day, or
+  whoever runs the season ends it.
 - `startSeason`, `chooseCaptains`, `makePick`, `convene` (`split.ts`) — the split as it
   happens in a season, each pure: the season as it stands in, what changes out. Starting
   shares out the paid players (`splitPool`); random and balanced land at once, by

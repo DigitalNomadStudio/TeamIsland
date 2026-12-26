@@ -104,6 +104,11 @@ function Bar({ seasonId, version, user }: { seasonId: string; version: string; u
         await ask();
         return;
       }
+      // Already on the beach: the tribes come out there by themselves, countdown and all.
+      if (status.step === "digging" && path === status.href) {
+        await ask();
+        return;
+      }
       // Straight to whatever is on now. A full load, so the screen starts fresh.
       const after = await call<TestSeasonStatus | null>(user, seasonId);
       if (after) window.location.assign(after.href);
@@ -115,7 +120,8 @@ function Bar({ seasonId, version, user }: { seasonId: string; version: string; u
   }
 
   // A chat needs its typing box at the bottom of the screen, so there the bar goes under it.
-  const playing = path === status.mapAt || (status.yourTurn && /\/(challenges\/.+|idol$)/.test(path)) || /\/chats\/.+/.test(path);
+  const digging = status.step === "digging" && status.yourTurn && path === status.href;
+  const playing = digging || path === status.mapAt || (status.yourTurn && /\/(challenges\/.+|idol$)/.test(path)) || /\/chats\/.+/.test(path);
   return (
     <>
       {playing ? null : <div className="h-56" aria-hidden />}

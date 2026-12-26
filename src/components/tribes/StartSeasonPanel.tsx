@@ -15,6 +15,8 @@ import { startCheck, type Player, type Season, type TribeSplitMode } from "@/mod
 import { startTheSeason } from "@/app/season/[id]/tribes/actions";
 
 const WHAT_HAPPENS: Record<TribeSplitMode, string> = {
+  "shell-dig":
+    "Everybody digs on the beach for the shell with their bandana in it. The tribes show once everybody has found theirs, or after a day.",
   "by-challenge":
     "A quick first challenge decides the two captains. Once you name them, they pick their teams one player at a time, live on every phone.",
   convener: "You put the teams together yourself, and everybody sees them at the same moment.",

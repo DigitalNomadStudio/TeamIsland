@@ -133,6 +133,8 @@ export interface CardsInput {
   finaleReady: boolean;
   /** Whether the tribes are still being picked by captains, one at a time. */
   picking?: boolean;
+  /** Everybody is digging for their bandana. */
+  digging?: boolean;
   winner?: string;
   nowMs: number;
 }
@@ -158,10 +160,10 @@ export function campCards(input: CardsInput): CampCard[] {
       {
         id: "tribes",
         kicker: "The season has started",
-        title: input.picking ? "The captains are picking" : "The tribes are being sorted",
+        title: input.digging ? "Dig up your bandana" : input.picking ? "The captains are picking" : "The tribes are being sorted",
         yourTurn: true,
         path: "/tribes",
-        button: input.picking ? "Watch the pick" : "Go to the tribes",
+        button: input.digging ? "Go to the beach" : input.picking ? "Watch the pick" : "Go to the tribes",
       },
     ];
   }

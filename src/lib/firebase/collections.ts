@@ -43,6 +43,8 @@ export const paths = {
   player: (seasonId: string, playerId: string) => `${paths.players(seasonId)}/${playerId}`,
   handPicked: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.handPicked}`,
   standby: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.standby}`,
+  /** Shell Dig: whose bandana is in which shell. No rule lets a phone read it. */
+  shellDeal: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/shells/deal`,
   tribes: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.tribes}`,
   challenges: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.challenges}`,
   entries: (seasonId: string) => `${COLLECTIONS.seasons}/${seasonId}/${COLLECTIONS.entries}`,

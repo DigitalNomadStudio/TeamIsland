@@ -1,7 +1,7 @@
 ﻿1. Sign-in / make an account: eye symbol on the password box to show what was typed.
 2. Welcome guide (8 screens): the 'In short' pill at the bottom wraps onto two lines on a phone; keep it on one line. (The 'Hear Finn' button wraps too, seen in the phone-size check.)
 3. Links opened inside Messenger, WhatsApp etc: get people out into their real browser (detect the in-app browser; open the real one where the phone allows, otherwise a clear 'open in your browser' screen). Google sign-in is also often refused inside those apps, so this matters for joining, not just looks.
-4. Shell Dig (dig for your bandana) is not in the test season; tribes are drawn at random. To think about: make it the opening of a season.
+4. Shell Dig (dig for your bandana) opens a season now, test seasons included. Built 26 December 2026.
 5. Chats list: nobody can tell the 'Tide' row IS the whole-tribe chat. Rename it (e.g. 'Everyone in Tide'), make it obvious, and make the pick-people part clearly for private chats. 6. To decide: private chats across tribes before the merge. Allowed now (PRD: any two players still in). Keep, or tribe-only until the merge? Good one for Billy.
 7. Chat room: the typing box is off the bottom of the page, had to scroll to find it. Pin it in view. Check whether the test-season bar (fixed, plus its spacer) is what covers it, or whether real seasons have it too.
 8. Tribes screen ('You're in Ember'): the tiny 'Meet Ember in your tribe chat' link should be a big button at the bottom, 'Meet your tribe' / 'Chat with your tribe'. The screen leaves people unsure where to go next.
@@ -73,3 +73,8 @@ Billy played all 21 on the challenges page and enjoyed them all.
 44. Untangle the Ropes (11) was a bit too hard, "but maybe that's just me".
 45. Read the Room (16) and Who's the Target (7) are hard to do without knowing the people you play with. The page
     uses pretend players, so try them again in a season with people who know each other before changing them.
+
+## Difficulty levels, 26 December 2026
+
+46. Les's idea, from Billy's note on the ropes: a challenge has a difficulty that can be changed without rewriting it,
+    from feedback or for an under 16s season. Easy, medium and hard to start with, and more later if three isn't enough.

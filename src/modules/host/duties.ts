@@ -118,7 +118,7 @@ export const HOST_DUTIES: HostDuty[] = [
     needs: "narration",
     bigScreen: true,
     mustNever: [
-      "Say how the split was decided unless the organiser chose by-challenge. A random or AI-balanced split reads better left alone",
+      "Say how the split was decided unless the organiser chose by-challenge or shell-dig. A random or AI-balanced split reads better left alone",
       "Rank the tribes or call one stronger",
     ],
     fallback: "The tribes are set. Check your bandana.",

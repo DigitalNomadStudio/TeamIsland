@@ -3,7 +3,7 @@
  *
  * Nothing here assumes a sport, a job or a place, the same as the rest of the game.
  */
-import type { Player, SplitAnswer } from "@/modules/game-core";
+import type { Player, SplitAnswer, Tribe } from "@/modules/game-core";
 
 /** Two people and twelve computer players, unless setup says otherwise. */
 export const TEST_SEASON_PLAYERS = 14;
@@ -48,7 +48,20 @@ export function isComputer(playerId: string): boolean {
  */
 export function keepApart(answer: SplitAnswer): SplitAnswer {
   if (!answer.ok || answer.tribes.length !== 2) return answer;
-  let { players, tribes } = answer;
+  if (answer.deal && answer.season.split) {
+    // Shell Dig: the same, in the deal. The computer players have dug theirs up already.
+    const { split } = answer.season;
+    const dealt = Object.entries(answer.deal).map(([id, tribeId]) => ({ id, tribeId }));
+    const deal = Object.fromEntries(evenOut(dealt, answer.tribes).players.map((p) => [p.id, p.tribeId ?? ""]));
+    const dugIds = dealt.map((p) => p.id).filter(isComputer);
+    return { ...answer, deal, season: { ...answer.season, split: { ...split, dugIds } } };
+  }
+  return { ...answer, ...evenOut(answer.players, answer.tribes) };
+}
+
+function evenOut<P extends { id: string; tribeId?: string }>(everybody: P[], both: Tribe[]): { players: P[]; tribes: Tribe[] } {
+  let players = everybody;
+  let tribes = both;
   for (let n = 0; n < players.length; n++) {
     const peopleIn = (tribeId: string) => players.filter((p) => !isComputer(p.id) && p.tribeId === tribeId);
     const [light, heavy] = [...tribes].sort((a, b) => peopleIn(a.id).length - peopleIn(b.id).length);
@@ -62,7 +75,7 @@ export function keepApart(answer: SplitAnswer): SplitAnswer {
     );
     tribes = tribes.map((t) => ({ ...t, memberIds: t.memberIds.map(trade) }));
   }
-  return { ...answer, players, tribes };
+  return { players, tribes };
 }
 
 /** Six words or fewer, and nobody's name, so they pass whichever twist is on. */

@@ -1,5 +1,6 @@
 /**
  * Tribe split. How the players become their initial teams, chosen at setup:
+ * - shell-dig: dealt at random, and everybody digs up a shell with their own bandana in it
  * - by-challenge: a quick first challenge decides the two tribe captains, who then pick their teams
  * - convener: the organiser sets the teams themselves
  * - random
@@ -31,6 +32,12 @@ export const TRIBE_SEEDS: TribeSeed[] = [
   { name: "Frond", colour: "#5d8a3a", colourName: "green" },
 ];
 
+/** Les's call, 20 December 2026: the bandanas in the shells are red and blue. */
+export const SHELL_SEEDS: TribeSeed[] = [
+  { name: "Ember", colour: "#e02f2c", colourName: "red" },
+  { name: "Tide", colour: "#2b84dd", colourName: "blue" },
+];
+
 export const MERGED_TRIBE: TribeSeed = { name: "One Island", colour: "#ffc142", colourName: "gold" };
 
 /**
@@ -46,7 +53,7 @@ export const EXILE_COLOURS: Omit<TribeSeed, "name">[] = [
 /** A bandana colour in words. Empty when the colour is not one of ours. */
 export function bandanaName(colour: string): string {
   const c = colour.toLowerCase();
-  return [...TRIBE_SEEDS, MERGED_TRIBE, ...EXILE_COLOURS].find((s) => s.colour === c)?.colourName ?? "";
+  return [...TRIBE_SEEDS, ...SHELL_SEEDS, MERGED_TRIBE, ...EXILE_COLOURS].find((s) => s.colour === c)?.colourName ?? "";
 }
 
 /** Deterministic RNG so a split can be replayed and audited. */
@@ -116,7 +123,7 @@ export function splitTribes(
 ): SplitResult {
   const tribeCount = Math.max(2, options.tribeCount ?? 2);
   const seed = options.seed ?? 7;
-  const seeds = TRIBE_SEEDS.slice(0, tribeCount);
+  const seeds = (mode === "shell-dig" ? SHELL_SEEDS : TRIBE_SEEDS).slice(0, tribeCount);
 
   const empty = seeds.map((s, i) => ({
     id: `tribe-${i + 1}`,

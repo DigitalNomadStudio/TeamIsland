@@ -7,6 +7,7 @@
  * Server only. Takes the database as an argument so the emulator test can drive it.
  */
 import type { Firestore } from "firebase-admin/firestore";
+import { endDigWhenDue } from "./split-server";
 import { tickSeason } from "./councils-server";
 import { notifySeason } from "./notify-server";
 import { syncRooms } from "./chats-server";
@@ -39,6 +40,7 @@ export async function tickOneSeason(
   now: number,
   writer: Writer,
 ): Promise<SeasonTickReport> {
+  await endDigWhenDue(db, sender, seasonId, now);
   const { torchesOut } = await tickSeason(db, seasonId, now, () => settleDueCases(db, sender, seasonId, now, writer));
   // A torch going out changes who is in which room, at once.
   if (torchesOut.length > 0) await syncRooms(db, seasonId, now);

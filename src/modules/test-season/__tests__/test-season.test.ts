@@ -86,6 +86,19 @@ describe("a computer player's vote", () => {
 });
 
 describe("sharing out more than two people", () => {
+  it("does the same with the bandanas in Shell Dig, where the computer players have already dug", () => {
+    for (let s = 0; s < 20; s++) {
+      const season = { ...createSeason(defaultSetup({ playerCount: 14, tribeSplit: "shell-dig" }), "o", { id: `d${s}` }), status: "inviting" as const };
+      const players = ["one", "two", "three", ...ids.slice(0, 11)].map((id) => newPlayer(season.id, id, { id, paid: true, status: "paid" }));
+      const got = keepApart(startSeason({ season, players, tribes: [] }, "2027-01-01T00:00:00.000Z"));
+      if (!got.ok || !got.deal) throw new Error("No deal.");
+      const red = Object.keys(got.deal).filter((id) => got.deal![id] === "tribe-1");
+      expect(red).toHaveLength(7);
+      expect([1, 2]).toContain(red.filter((id) => !isComputer(id)).length);
+      expect(got.season.split?.dugIds).toHaveLength(11);
+    }
+  });
+
   it.each([0, 1, 3, 5, 8])("is as even as it goes with %i", (n) => {
     for (let s = 0; s < 20; s++) {
       const season = { ...createSeason(defaultSetup({ playerCount: 14, tribeSplit: "random" }), "o", { id: `n${s}` }), status: "inviting" as const };

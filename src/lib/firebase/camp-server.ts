@@ -223,6 +223,7 @@ export async function campFor(db: Firestore, uid: string, seasonId: string, nowM
     const cards = campCards({
       ...quiet,
       picking: season.split?.stage === "picking",
+      digging: season.split?.stage === "digging",
       winner: finale?.winnerId ? nameOf(finale.winnerId) : undefined,
     });
     return { ...base, cards, next: [], news: [] };

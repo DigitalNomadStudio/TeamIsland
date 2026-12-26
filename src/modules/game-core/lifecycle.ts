@@ -87,7 +87,7 @@ export function defaultSetup(partial: Partial<SeasonSetup> = {}): SeasonSetup {
     islandId: "tropical",
     hostId: "hollis",
     packIds: ["sporting-club", "club-ground", "around-town"],
-    tribeSplit: "by-challenge",
+    tribeSplit: "shell-dig",
     paymentMode: "pay-as-you-play",
     inviteTime: "48h",
     finaleMode: "in-person",

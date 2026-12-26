@@ -4,11 +4,15 @@ import {
   bandanaName,
   chooseCaptains,
   convene,
+  digIsOver,
+  endDig,
   makePick,
+  openShell,
   revealFacts,
   splitPool,
   startCheck,
   startSeason,
+  stillDigging,
   tribeOf,
   tribesSet,
   whoseTurn,
@@ -50,6 +54,7 @@ function apply(world: SplitWorld, answer: SplitAnswer): SplitWorld {
     season: answer.season,
     players: world.players.map((x) => answer.players.find((c) => c.id === x.id) ?? x),
     tribes: answer.tribes,
+    deal: answer.deal ?? world.deal,
   };
 }
 
@@ -240,5 +245,56 @@ describe("what the host is handed at the reveal", () => {
     expect(facts["Both bandana colours"]).toBe("Ember orange, Tide blue");
     expect(facts["Who is in each"]).toMatch(/^Ember: .+\. Tide: .+$/);
     expect(JSON.stringify(facts)).not.toMatch(/random|balanced|captain/i);
+  });
+});
+
+describe("Shell Dig", () => {
+  const dealt = () => {
+    const { world, answer } = start("shell-dig");
+    return apply(world, answer);
+  };
+  const ids = ["ana", "ben", "cal", "dee", "eli", "fay"];
+
+  it("deals red and blue evenly, and gives nothing away to the phones", () => {
+    const world = dealt();
+    expect(world.tribes.map((t) => [t.name, bandanaName(t.colour), t.memberIds])).toEqual([["Ember", "red", []], ["Tide", "blue", []]]);
+    expect(Object.keys(world.deal!).sort()).toEqual(ids);
+    expect(Object.values(world.deal!).filter((t) => t === "tribe-1")).toHaveLength(3);
+    expect(world.players.every((x) => !x.tribeId)).toBe(true);
+    expect(JSON.stringify(world.season)).not.toContain("tribe-1");
+    expect(tribesSet(world.season)).toBe(false);
+  });
+
+  it("waits for the last shell, then puts everybody where their bandana says", () => {
+    let world = dealt();
+    for (const id of ids.slice(0, 5)) world = apply(world, openShell(world, id, AT));
+    // Twice is the same as once, and nobody without a shell can finish it.
+    world = apply(world, openShell(world, "ana", AT));
+    expect(openShell(world, "gus", AT).ok).toBe(false);
+    expect(openShell(world, "ivy", AT).ok).toBe(false);
+    expect(stillDigging(world.season, world.players).map((x) => x.id)).toEqual(["fay"]);
+    const last = openShell(world, "fay", AT);
+    expect(last.ok && last.revealed).toBe(true);
+    const after = apply(world, last);
+    for (const id of ids) expect(tribeOf(after.tribes, id)?.id).toBe(world.deal![id]);
+    expect(openShell(after, "fay", AT).ok).toBe(false);
+  });
+
+  it("can end early, with a place for somebody who paid after the deal", () => {
+    const world = dealt();
+    const late = { ...world, players: world.players.map((x) => (x.id === "gus" ? p("gus") : x)) };
+    const after = apply(late, endDig(late, AT));
+    expect(after.tribes.map((t) => t.memberIds.length).sort()).toEqual([3, 4]);
+    expect(after.players.find((x) => x.id === "gus")).toMatchObject({ status: "in" });
+  });
+
+  it("is over after a day, or when the first challenge opens", () => {
+    const { season } = dealt();
+    const from = Date.parse(AT);
+    expect(digIsOver(season, from + 23 * 3_600_000)).toBe(false);
+    expect(digIsOver(season, from + 24 * 3_600_000)).toBe(true);
+    const plan = { ...season.plan, periods: [{ ...season.plan.periods[0], challenges: [{ opensAt: new Date(from + 7_200_000).toISOString() }] }] } as unknown as Season["plan"];
+    expect(digIsOver({ ...season, plan }, from + 3_600_000)).toBe(false);
+    expect(digIsOver({ ...season, plan }, from + 7_200_000)).toBe(true);
   });
 });

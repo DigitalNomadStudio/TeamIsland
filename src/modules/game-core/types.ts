@@ -23,6 +23,8 @@ export type FinaleMode = "in-person" | "remote";
 
 /** How the 20 players become two tribes. */
 export type TribeSplitMode =
+  /** Shell Dig: the bandanas are dealt in secret and everybody digs up their own. */
+  | "shell-dig"
   /** A quick first challenge decides the two tribe captains, who then pick their teams. */
   | "by-challenge"
   /** The organiser sets the teams themselves. */
@@ -146,7 +148,7 @@ export interface Membership {
  * - convener: the organiser putting the teams together
  * - revealed: everybody has a tribe and can see it
  */
-export type SplitStage = "captains" | "picking" | "convener" | "revealed";
+export type SplitStage = "digging" | "captains" | "picking" | "convener" | "revealed";
 
 /** One pick by a captain, in the order it was made. */
 export interface TribePick {
@@ -163,6 +165,8 @@ export interface SeasonSplit {
   startedAt: string;
   /** By challenge: the two captains, in the order they pick. Captain i leads tribe i. */
   captainIds?: string[];
+  /** Shell Dig: who has opened their shell. Never which bandana was in it. */
+  dugIds?: string[];
   /** Every pick a captain made, in order. Captains themselves are not picks. */
   picks: TribePick[];
   revealedAt?: string;

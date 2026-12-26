@@ -38,7 +38,7 @@ describe.skipIf(!RUN)("a test season of any size", { timeout: 200_000 }, () => {
     const players = async () => (await db.collection(paths.players(id)).get()).docs.map((d) => d.data() as Player);
     const season = async () => (await db.doc(paths.season(id)).get()).data() as Season;
     expect((await players()).filter((p) => isComputer(p.id))).toHaveLength(computers);
-    expect((await season()).setup).toMatchObject({ name: "Sizes", playerCount, tribeSplit: "random", ...over });
+    expect((await season()).setup).toMatchObject({ name: "Sizes", playerCount, tribeSplit: "shell-dig", ...over });
     for (let n = 0; n < turnUp; n++) {
       const joined = await changeDoor(db, null, id, now, (w) =>
         takeSpot(w, made.code!, { userId: `${me}-${n}`, displayName: `Friend ${n}`, photoConsent: true }, now),
@@ -52,7 +52,8 @@ describe.skipIf(!RUN)("a test season of any size", { timeout: 200_000 }, () => {
       if (!at.next) continue;
       const pressed = await nextInTestSeason(db, null, null, me, id, at.step, now);
       expect(pressed, `${at.now} -> ${at.next}`).toEqual({ ok: true });
-      if (turn === 0) {
+      if (turn === 0) expect((await season()).split?.stage).toBe("digging");
+      if (turn === 1) {
         // Every spot is full, and the people are shared out.
         expect(await players()).toHaveLength(playerCount);
         const tribes = (await db.collection(paths.tribes(id)).get()).docs.map((d) => d.data() as Tribe);

@@ -343,7 +343,9 @@ function IslandOpen({
 }) {
   const waiting = me && !me.tribeId && me.role !== "offsider";
   const words =
-    stage === "captains"
+    stage === "digging"
+      ? { title: "The season has started", body: "There's a shell on the beach with your name on it. Dig it up to find your tribe.", link: "Go to the beach" }
+      : stage === "captains"
       ? { title: "The season has started", body: "The first challenge decides the two tribe captains. Then they pick their teams, live.", link: "Go to the tribes" }
       : stage === "picking"
         ? { title: "The captains are picking", body: "Every pick lands on every phone as it happens.", link: "Watch the pick" }

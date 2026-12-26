@@ -17,7 +17,7 @@ import {
 } from "@/modules/game-core";
 import { roomId } from "@/modules/messaging";
 import { getAdminDb } from "../admin";
-import { runSplit } from "../split-server";
+import { endDigWhenDue, openShellFor, runSplit } from "../split-server";
 import { chatPaths, type LineDoc } from "../chat-docs";
 import { paths } from "../collections";
 import type { PushSender } from "../notify-server";
@@ -109,6 +109,38 @@ describe.skipIf(!RUN)("the tribe split on the server", () => {
     expect((await season(S)).split?.stage).toBe("revealed");
     expect((await tribes(S)).map((t) => t.memberIds.length)).toEqual([3, 3]);
     expect(await hostLines(S)).toHaveLength(1);
+  });
+
+  it.skipIf(!RUN)("Shell Dig keeps the deal secret, tells each player their own, and reveals on the last shell", { timeout: 60_000 }, async () => {
+    const S = `sd-${Date.now()}`;
+    await seed(S, "shell-dig");
+    expect((await runSplit(db, quiet, S, (w) => startSeason(w, AT), NOW)).ok).toBe(true);
+    expect((await season(S)).split).toMatchObject({ stage: "digging", dugIds: [] });
+    expect((await tribes(S)).map((t) => t.memberIds)).toEqual([[], []]);
+    expect((await hostLines(S)).map((l) => l.body)).toEqual([expect.stringContaining("shell on this beach")]);
+    const deal = (await db.doc(paths.shellDeal(S)).get()).data() as Record<string, string>;
+    // Everybody at once, the way a group in one room would.
+    const found = await Promise.all(["ana", "ben", "cal", "dee", "eli", "fay"].map(async (id) => [id, await openShellFor(db, quiet, id, S, NOW)] as const));
+    const after = await tribes(S);
+    for (const [id, answer] of found) {
+      expect(answer).toMatchObject({ ok: true, colour: after.find((t) => t.id === deal[id])!.colour });
+      expect((await player(S, id)).tribeId).toBe(deal[id]);
+    }
+    expect((await season(S)).split).toMatchObject({ stage: "revealed" });
+    expect(await hostLines(S)).toHaveLength(2);
+    // Somebody whose phone asks again still hears their own colour.
+    expect((await openShellFor(db, quiet, "ana", S, NOW)).colour).toBe(found[0][1].colour);
+  });
+
+  it.skipIf(!RUN)("Shell Dig ends by itself after a day", async () => {
+    const S = `sx-${Date.now()}`;
+    await seed(S, "shell-dig");
+    await runSplit(db, quiet, S, (w) => startSeason(w, AT), NOW);
+    await endDigWhenDue(db, quiet, S, NOW + 3_600_000);
+    expect((await season(S)).split?.stage).toBe("digging");
+    await endDigWhenDue(db, quiet, S, NOW + 86_400_000);
+    expect((await season(S)).split?.stage).toBe("revealed");
+    expect((await tribes(S)).map((t) => t.memberIds.length)).toEqual([3, 3]);
   });
 
   it.skipIf(!RUN)("the organiser's teams land together", async () => {

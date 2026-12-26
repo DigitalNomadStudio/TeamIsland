@@ -17,7 +17,9 @@ import {
   defaultSetup,
   firstCouncilAt,
   openDoor,
+  endDig,
   startSeason,
+  stillDigging,
   takeSpot,
   type Invite,
   type Membership,
@@ -171,7 +173,7 @@ export async function makeTestSeason(
     ...chosen(who.setup ?? {}),
     playerCount: size.players,
     startDate: who.startDate,
-    tribeSplit: "random",
+    tribeSplit: "shell-dig",
     // Everybody counts as paid the moment they are in, so there is nothing to tick off.
     paymentMode: "one-payment",
     inviteTime: "until-full",
@@ -550,6 +552,11 @@ async function statusOf(db: Firestore, world: World, uid: string, nowMs: number)
     };
   }
 
+  if (season.split?.stage === "digging") {
+    const digging = stillDigging(season, players).map((p) => p.id);
+    return say("Shell Dig: dig up your bandana", "/tribes", "digging", digging, "Show the tribes");
+  }
+
   const jury = councils.find((c) => c.council.kind === "jury") ?? null;
   const ready = finaleReadiness({ season, players, councils });
   if (finale || season.status === "complete") {
@@ -752,6 +759,10 @@ async function move(
     await fillEmptySpots(db, season.id, nowMs);
     const started = await runSplit(db, sender, season.id, (w) => keepApart(startSeason(w, iso(nowMs))), nowMs);
     return started.ok ? { ok: true } : { ok: false, message: started.message };
+  }
+  if (season.split?.stage === "digging") {
+    const ended = await runSplit(db, sender, season.id, (w) => endDig(w, iso(nowMs)), nowMs);
+    return ended.ok ? { ok: true } : { ok: false, message: ended.message };
   }
   if (finale) {
     return finale.councilId

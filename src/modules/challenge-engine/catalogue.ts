@@ -949,8 +949,8 @@ const buriedTreasure: Challenge = {
 
 /**
  * A108. Les's idea, 20 December 2026: the first thing in a season, and how everybody lands in a
- * tribe. The Try it page has nineteen pretend players. Seasons still split the old ways until
- * the server can hold the deal.
+ * tribe. The Try it page has nineteen pretend players. In a season it is one of the tribe
+ * splits, and the server holds the deal: see `split.ts` in game core.
  */
 const shellDig: Challenge = {
   id: "A108",
