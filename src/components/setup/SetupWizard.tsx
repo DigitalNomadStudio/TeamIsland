@@ -556,6 +556,16 @@ export function SetupWizard() {
               />
             ))}
           </div>
+          {/* A new tab, because what they've filled in here is only kept on this page. */}
+          <a
+            href="/try"
+            target="_blank"
+            rel="noopener"
+            className="mt-4 flex min-h-12 items-center justify-center rounded-full border-2 border-gold px-5 text-center font-semibold text-gold"
+          >
+            Try the challenges yourself
+          </a>
+          <p className="mt-2 text-center text-sm text-mute">Opens in a new tab, so nothing you&apos;ve filled in here is lost.</p>
         </Section>
 
         {!test && (
