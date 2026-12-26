@@ -3,7 +3,7 @@
 `packs.ts` holds the seven packs and the proof rules, `catalogue.ts` the
 challenges themselves, `pick.ts` the season draw, `generate.ts` the content a play
 surface needs, `whosaid.ts` the hundred questions and both parts of Who Said
-What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `pattern.ts` the twenty puzzles for Crack the Pattern, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `treasure.ts` the map and the digs for Buried Treasure, `dig.ts` a whole tribe digging on it in a season, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
+What, `group.ts` the other two made of the other players (what they wrote, who they picked as a target), `together.ts` taking and scoring the answers of the four challenges nobody can score alone, `odd.ts` the grids for Odd One Out, `unique.ts` the questions, answer lists and points for Am I Unique, `pattern.ts` the twenty puzzles for Crack the Pattern, `words.ts` the letters and the word check for The Long Word, `fire.ts` the board for Carry the Fire, `ropes.ts` the tangle for Untangle the Ropes, `bridges.ts` the islands for Build the Bridges, `eels.ts` the pool for Free the Eels, `crabs.ts` the beach for Hidden Crabs, `treasure.ts` the map and the digs for Buried Treasure, `dig.ts` a whole tribe digging on it in a season, `shells.ts` the hunt and the deal for Shell Dig, `goes.ts` having three goes with the
 best one counting, `levels.ts` how hard a challenge is, `entries.ts` the stamp and the window, `checks.ts` what the
 server can decide on its own, `score.ts` the ladder and immunity, `tribes.ts` the
 roll-up before the merge, `bunker.ts` dispute review, `season.ts` a live season's
@@ -180,6 +180,8 @@ default, and it is what every game was before there were levels.
 | | Easy | Medium | Hard |
 |---|---|---|---|
 | Untangle the Ropes | 10 knots, 14 ropes | 14 knots, 21 ropes | 17 knots, 26 ropes |
+| Free the Eels | 7 by 9, 11 eels | 9 by 11, 18 eels | 11 by 13, 24 eels |
+| Hidden Crabs | 6 by 6 | 8 by 8 | 9 by 9 |
 | Carry the Fire | 5 by 6, 9 torches | 6 by 8, 14 torches | 6 by 9, 16 torches |
 
 To change how hard a challenge usually is, set `level` on it in the catalogue. To give

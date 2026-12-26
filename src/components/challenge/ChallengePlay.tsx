@@ -10,6 +10,8 @@ import {
   fireBoard,
   ropeBoard,
   bridgeBoard,
+  crabBeach,
+  eelPool,
   goesFor,
   groupOrder,
   hiddenNumber,
@@ -66,6 +68,8 @@ import { BuriedTreasure } from "./treasure/BuriedTreasure";
 import { ShellDig } from "./shells/ShellDig";
 import { LetterHunt } from "./letters/LetterHunt";
 import { BuildTheBridges } from "./surfaces/BuildTheBridges";
+import { FreeTheEels } from "./surfaces/FreeTheEels";
+import { HiddenCrabs } from "./surfaces/HiddenCrabs";
 import { UntangleTheRopes } from "./surfaces/UntangleTheRopes";
 import { FarDemo } from "./far/FarDemo";
 import { AmIUnique } from "./surfaces/AmIUnique";
@@ -152,7 +156,7 @@ const START_NOTE: Partial<Record<Challenge["format"], string>> = {
   pattern: "Twenty puzzles, about seven minutes. The clock starts when you tap Start.",
 };
 /** The harder ones, where each player gets a board of their own and the quickest wins. */
-const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges"];
+const PUZZLES: Challenge["format"][] = ["fire-paths", "rope-tangle", "island-bridges", "eel-pool", "crab-beach"];
 const ME = "you";
 
 const WINDOW = {
@@ -643,6 +647,10 @@ function Surface({
       return <BuildTheBridges board={bridgeBoard(seed)} onDone={onDone} />;
     case "rope-tangle":
       return <UntangleTheRopes board={ropeBoard(seed, level)} onDone={onDone} />;
+    case "eel-pool":
+      return <FreeTheEels pool={eelPool(seed, level)} onDone={onDone} />;
+    case "crab-beach":
+      return <HiddenCrabs beach={crabBeach(seed, level)} onDone={onDone} />;
     case "reaction":
       return challenge.scoring === "fastest" ? (
         <BeatTheLight waits={lightWaits(seed, twistIs("A64-t2"))} requeue={twistIs("A64-t1")} onDone={onDone} />

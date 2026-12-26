@@ -59,6 +59,24 @@ export {
   type Spot,
 } from "./ropes";
 export {
+  EEL_HINT_MS,
+  EEL_WRONG_MS,
+  WAYS,
+  eelHint,
+  eelInTheWay,
+  eelPool,
+  wayOut,
+  type EelPool,
+} from "./eels";
+export {
+  CRAB_HINT_MS,
+  CRAB_WRONG_MS,
+  crabBeach,
+  crabHint,
+  crabRulesOut,
+  type CrabBeach,
+} from "./crabs";
+export {
   BRIDGE_HINT_MS,
   allJoined,
   bridgeBoard,

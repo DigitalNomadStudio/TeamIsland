@@ -162,6 +162,35 @@ export const HOW_TO: Record<string, HowTo> = {
     worthKnowing:
       "There's more than one way to undo it. A rope that runs right behind a knot counts as crossed, because it looks tied to it. I've guessed the pretend players' times, so tell me how long you took.",
   },
+  A112: {
+    time: "About 3 min",
+    idea: "A rock pool full of eels. Let them out, one at a time, until it's empty.",
+    steps: [
+      "Tap \"Show me the pool\". The clock starts then.",
+      "Tap an eel and it swims out the way its head is pointing.",
+      "It can only get out if nothing is in front of it, all the way to the edge. If something is, that adds 10 seconds, and you'll see what's in the way.",
+      "Let the free ones out first. That makes room for the ones stuck behind them.",
+      "Stuck? Tap \"Give me a hint\". It lets one out for you and adds 20 seconds.",
+      "Had enough? Tap \"Stop here\". You only get one go, so that's the end of it.",
+    ],
+    win: "The quickest to empty the pool. Anybody who finishes is ahead of anybody who stops. If it's a tie, fewer wrong taps wins.",
+    worthKnowing: "You can't get stuck for good. There's always at least one eel that can go. I've guessed the pretend players' times, so tell me how long you took.",
+  },
+  A113: {
+    time: "About 5 min",
+    idea: "A beach in coloured patches, with one crab hiding under each. Work out where they are.",
+    steps: [
+      "Tap \"Show me the beach\". The clock starts then.",
+      "Every patch has one crab. So does every row, and every column.",
+      "Crabs never touch, not even at the corners.",
+      "Tap a square once to cross it out. Tap it again to dig there.",
+      "Find a crab and the app crosses out everywhere it rules out. Dig in the wrong place and it adds 20 seconds.",
+      "Stuck? Tap \"Give me a hint\". It finds a crab for you and adds 45 seconds.",
+      "Had enough? Tap \"Stop here\". You only get one go, so that's the end of it.",
+    ],
+    win: "The quickest to find every crab. Anybody who finishes is ahead of anybody who stops. If it's a tie, fewer wrong digs wins.",
+    worthKnowing: "Start with the smallest patch, because it has the fewest places to hide. Every beach can be worked out, so you never have to guess. I've guessed the pretend players' times, so tell me how long you took.",
+  },
   A106: {
     idea: "Join up the islands. You get three taps of practice before the clock starts.",
     steps: [

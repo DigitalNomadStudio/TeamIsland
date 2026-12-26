@@ -80,6 +80,8 @@ export function soloGo(challenge: Pick<Challenge, "format" | "scoring">, instanc
     case "fire-paths":
     case "rope-tangle":
     case "island-bridges":
+    case "eel-pool":
+    case "crab-beach":
       return { score: n("score", 70_000, 260_000), secondary: n("moves", 20, 70) };
     case "reaction":
       return challenge.scoring === "fastest"

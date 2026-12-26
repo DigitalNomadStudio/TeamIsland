@@ -5,6 +5,8 @@ import { BRIDGE_FRAMES, BridgeShow } from "./BridgeShow";
 import { CAPTION_FRAMES, CaptionShow } from "./CaptionShow";
 import { CODE_FRAMES, CodeShow } from "./CodeShow";
 import { CRAB_FRAMES, CrabShow } from "./CrabShow";
+import { EEL_FRAMES, EelShow } from "./EelShow";
+import { HIDDEN_FRAMES, HiddenShow } from "./HiddenShow";
 import { FIRE_FRAMES, FireShow } from "./FireShow";
 import { FAR_FRAMES, FarShow } from "./FarShow";
 import { HUNT_FRAMES, HuntShow } from "./HuntShow";
@@ -54,6 +56,8 @@ const SHOWS: Record<string, Show> = {
   A108: { frames: SHELL_FRAMES, draw: (at) => <ShellShow frame={SHELL_FRAMES[at]} /> },
   A109: { frames: UNIQUE_FRAMES, draw: (at) => <UniqueShow frame={UNIQUE_FRAMES[at]} /> },
   A110: { frames: PATTERN_FRAMES, draw: (at) => <PatternShow frame={PATTERN_FRAMES[at]} /> },
+  A112: { frames: EEL_FRAMES, draw: (at) => <EelShow frame={EEL_FRAMES[at]} /> },
+  A113: { frames: HIDDEN_FRAMES, draw: (at) => <HiddenShow frame={HIDDEN_FRAMES[at]} /> },
   A111: { frames: LETTER_FRAMES, draw: (at) => <LetterShow frame={LETTER_FRAMES[at]} /> },
   A104: { frames: FAR_FRAMES, draw: (at) => <FarShow frame={FAR_FRAMES[at]} />, open: true },
 };

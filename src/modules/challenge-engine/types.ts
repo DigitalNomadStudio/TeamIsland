@@ -94,7 +94,7 @@ export type ChallengeFormat =
   | "ordering" | "logic-grid" | "cipher" | "count-and-code" | "maze"
   | "escape-chain" | "spot-the-one" | "spot-the-difference" | "hold"
   | "tilt-balance" | "reaction" | "guided-maze" | "allocation" | "auction"
-  | "sabotage" | "turn-based-board" | "fire-paths" | "rope-tangle" | "island-bridges" | "treasure-dig" | "shell-dig" | "letter-hunt" | "guess-number" | "group-guess" | "rare-pick" | "pattern"
+  | "sabotage" | "turn-based-board" | "fire-paths" | "rope-tangle" | "island-bridges" | "eel-pool" | "crab-beach" | "treasure-dig" | "shell-dig" | "letter-hunt" | "guess-number" | "group-guess" | "rare-pick" | "pattern"
   | "photo-brief" | "photo-list" | "video-brief" | "caption" | "far-photo"
   | "rally-chain" | "organiser-entered";
 

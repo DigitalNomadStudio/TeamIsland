@@ -118,3 +118,12 @@ Billy played all 21 on the challenges page and enjoyed them all.
   suggested: at 5, a tribe that needed help could still beat one that found every letter themselves.
 - Open: a wrong challenge costs nothing yet, so a tribe could challenge everything.
 - Les: the hint is only about taking the photo. Challenging a photo is explained on the photo you're checking.
+
+## Free the Eels and Hidden Crabs, 26 December 2026
+
+Les saw both ideas in ads and asked for our own versions, for Les and Billy to try online.
+
+- Free the Eels (A112): tap an eel and it swims out if nothing is in front of it. A wrong tap adds 10 seconds, a hint 20.
+- Hidden Crabs (A113): one crab in every patch, row and column, and none touching. A wrong dig adds 20 seconds, a hint 45.
+- Both have easy, medium and hard. Both are on trial, so no season deals them until Les says so.
+- The times are guesses until Les and Billy have played.

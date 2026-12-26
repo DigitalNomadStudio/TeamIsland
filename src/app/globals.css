@@ -480,6 +480,63 @@ html:has(.season-calendar[open]) {
   }
 }
 
+/* The rock pool: an eel swimming out along its own body, and one bumping what's in its way. */
+.eel-body,
+.eel-head {
+  opacity: 0;
+}
+
+.eel-blocks {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eel-body {
+    opacity: 1;
+    animation: eel-body var(--eel-ms) ease-in both;
+  }
+  .eel-head {
+    opacity: 1;
+    animation: eel-head var(--eel-ms) ease-in both;
+  }
+  .eel-stuck {
+    animation: eel-bump 0.16s ease-in-out 4 alternate;
+  }
+  .crab-up {
+    animation: find-up 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .crab-none {
+    animation: eel-shake 0.09s ease-in-out 6 alternate;
+  }
+}
+
+@keyframes eel-body {
+  to {
+    stroke-dashoffset: var(--eel-swim);
+  }
+}
+
+@keyframes eel-head {
+  to {
+    transform: translate(var(--eel-x), var(--eel-y));
+  }
+}
+
+@keyframes eel-bump {
+  to {
+    transform: translate(var(--eel-x), var(--eel-y));
+  }
+}
+
+@keyframes eel-shake {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+
 /* The finale: the last torch still burning, and the winner coming up to meet it. */
 .finale-glow::after {
   content: "";

@@ -12,6 +12,8 @@ import { FIRE_LEVELS } from "./fire";
 import { FAR_HOURS } from "./far";
 import { JUNIOR_APPROVED } from "./junior";
 import { levelsIn } from "./levels";
+import { CRAB_LEVELS } from "./crabs";
+import { EEL_LEVELS } from "./eels";
 import { ROPE_LEVELS } from "./ropes";
 import { TREASURE_HOURS } from "./treasure";
 import type { Challenge } from "./types";
@@ -1106,6 +1108,81 @@ const letterHunt: Challenge = {
   safetyNote: "Stay on the footpath, watch for cars, and stop walking before you use your phone.",
 };
 
+/**
+ * A112. Les's idea, 26 December 2026, from a game of arrows seen in an ad. Quick eyes, where
+ * Hidden Crabs is careful thinking. The same terms as the other puzzles, but a wrong tap
+ * costs time, or tapping everything would win. On trial until Les and Billy have played it.
+ */
+const freeTheEels: Challenge = {
+  id: "A112",
+  packIds: [CORE_PACK_ID],
+  familyId: "eels",
+  name: "Free the Eels",
+  type: "brain",
+  kinds: ["immunity", "return-duel"],
+  format: "eel-pool",
+  levels: levelsIn(EEL_LEVELS),
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 3 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  trial: true,
+  copy: {
+    drop: "The tide's gone out and the eels haven't. Somebody let them out, please.",
+    brief:
+      "Tap an eel and it swims out the way it's facing. It only gets out if nothing is in front of it, and a wrong tap adds 10 seconds. Empty the pool. Quickest wins.",
+    proof: "The app keeps the time.",
+    recap: "Some of you emptied that pool in no time. Some of you just upset the eels.",
+  },
+};
+
+/**
+ * A113. Les's idea, 26 December 2026, from a puzzle about finding cats. The careful one of
+ * the pair. On trial until Les and Billy have played it.
+ */
+const hiddenCrabs: Challenge = {
+  id: "A113",
+  packIds: [CORE_PACK_ID],
+  familyId: "hidden-crabs",
+  name: "Hidden Crabs",
+  type: "brain",
+  kinds: ["immunity", "return-duel"],
+  format: "crab-beach",
+  levels: levelsIn(CRAB_LEVELS),
+  scoring: "fastest",
+  normalise: "raw",
+  judging: "auto",
+  result: "time",
+  media: "none",
+  needsLocation: false,
+  scope: "individual",
+  attempts: "one",
+  minutes: { typical: 5 },
+  players: { min: 1 },
+  units: ["week", "night"],
+  twists: [],
+  noTwist: true,
+  oncePerSeason: true,
+  trial: true,
+  copy: {
+    drop: "There's a crab under every patch of sand. Mind your fingers.",
+    brief:
+      "Every patch of sand hides one crab. There's one in every row and one in every column, and crabs never touch, not even at the corners. Tap once to cross a square out, and again to dig. A wrong dig adds 20 seconds. Quickest wins.",
+    proof: "The app keeps the time.",
+    recap: "Some of you worked it out. Some of you dug up the whole beach.",
+  },
+};
+
 /** Held back until a child-safety adviser has approved them. Not in the catalogue, so no season can find one. */
 export const JUNIOR_CHALLENGES: Challenge[] = [farawayFriendsJunior];
 
@@ -1137,6 +1214,8 @@ export const CATALOGUE: Challenge[] = [
   amIUnique,
   crackThePattern,
   letterHunt,
+  freeTheEels,
+  hiddenCrabs,
   ...(JUNIOR_APPROVED ? JUNIOR_CHALLENGES : []),
 ];
 
